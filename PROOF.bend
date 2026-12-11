@@ -10,6 +10,7 @@ import ./proof/xb.bend as Xb
 import ./proof/dd.bend as Dd
 import ./proof/clil.bend as Cl
 import ./proof/tgz.bend as Tgz
+import ./proof/su5.bend as Su
 
 # The real tar law: proof/law.bend. Passing tar c's check (create_ok)
 # gives every fact the round trip needs (ck.bend: BR, the check is
@@ -57,3 +58,11 @@ def Laws.tar_gz_bad(bytes, gz, out, v, isb, hz, ho, gin):
 
 def Laws.tar_bad_header(fuel, f, a, name, size, off, n, extract, verbose, files):
   Xb.BADH(fuel, f, a, name, size, off, n, extract, verbose, files)
+
+# Unprivileged extraction: proof/su1-su5.bend. As non-root, every move of
+# the fs layer asks no chown and no device mknod and keeps the Xs
+# non-root (su1); the walk and the input's start hand on only such
+# requests (su3, su4); each step keeps the run fine (su5's STEP), so does
+# the run at any depth (RUN), and a fine run's trace is unprivileged (FIN).
+def Laws.tar_unprivileged(bytes, gz, w, nr):
+  Su.UNPRIV(bytes, gz, w, nr)

@@ -2500,6 +2500,17 @@ def x_create(+mc: Mc, +x: Xs) -> Fx:
   +k = mh_kind(mc_m(mc))
   x_make(U32.is_eq(k, 53), U32.is_eq(k, 50), U32.is_eq(k, 49), U32.is_eq(k, 54) || U32.is_eq(k, 51) || U32.is_eq(k, 52), mc, x)
 
+# a hard link to its own name (its cleaned components) is skipped before
+# the name is unlinked, as bsdtar does ("Skipping hardlink pointing to
+# itself"; bsdtar compares the names as written), exit status 2; else the
+# old name goes first
+def x_self(same: Bool, +mc: Mc, +x: Xs) -> Fx:
+  match same:
+    case True{}:
+      FxQ{QSay{"tar: " ++ mc_raw(mc) ++ ": Skipping hardlink pointing to itself"}, XoSkip{}, mc, xs_bad(x)}
+    case False{}:
+      FxQ{QUnlinkAt{xs_top(x), mc_last(mc), 0}, XoUnlink{False{}}, mc, x}
+
 # the parents are open: a deferred directory's metadata (fin), a directory
 # made, anything else made after its old name is unlinked
 def x_final(fin: Bool, dir: Bool, +mc: Mc, +x: Xs) -> Fx:
@@ -2509,7 +2520,8 @@ def x_final(fin: Bool, dir: Bool, +mc: Mc, +x: Xs) -> Fx:
     case False{}, True{}:
       FxQ{QMkdirAt{xs_top(x), mc_last(mc), 448}, XoFinal{}, mc, x}
     case False{}, False{}:
-      FxQ{QUnlinkAt{xs_top(x), mc_last(mc), 0}, XoUnlink{False{}}, mc, x}
+      +mm = mc_m(mc)
+      x_self(U32.is_eq(mh_kind(mm), 49) && M.seq(comps(mh_link(mm)), mc_comps(mc)), mc, x)
 
 def mc_fin(+mc: Mc) -> Bool:
   match mc:

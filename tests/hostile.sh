@@ -5,7 +5,10 @@
 # symlink parent; an existing symlink at a member's name; '../' and
 # absolute names; hard links to ../x and /etc/x; a 65000-byte path more
 # than 64 levels deep; a FIFO; a device as non-root; pax path and linkpath
-# values with a NUL byte.
+# values with a NUL byte. Then, against bsdtar: a directory member over
+# an existing file, symlink or directory; the end pass's directory
+# metadata where a later member replaced the directory; a hard link to its
+# own name.
 # Usage: tests/hostile.sh TAR_BINARY
 set -u
 T=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
@@ -151,9 +154,17 @@ i = tarfile.TarInfo('p'); i.type = tarfile.DIRTYPE; i.mode = 0o755; i.mtime = 13
   mk dirtwice "i = tarfile.TarInfo('d'); i.type = tarfile.DIRTYPE; i.mode = 0o700; i.mtime = 1111111111; t.addfile(i)
 i = tarfile.TarInfo('d'); i.type = tarfile.DIRTYPE; i.mode = 0o750; i.mtime = 1222222222; t.addfile(i)"
   vsb dirtwice "" "a directory member twice"
-else
-  echo "SKIP bsdtar comparisons (no bsdtar)"
+  # a hard link to its own name: skipped (a message), the file kept
+  mk selflink "reg('f', b'data\\n'); hard('f', 'f'); reg('g', b'g\\n'); hard('./g', 'g')"
+  vsb selflink "" "a hard link to its own name"
+  grep -q 'f: Skipping hardlink pointing to itself' $W/err.selflink && ok "a hard link to its own name: message" || bad "self hard link message"
 fi
+# bsdtar compares the names as written, so it unlinks the file for these
+# and then fails (file lost); we compare cleaned names and keep it
+mk selflink2 "reg('f', b'data\\n'); hard('f', './f'); reg('d/g', b'g\\n'); hard('d/g', 'd//g')"
+rc=$(run selflink2)
+[ "$(cat $W/x.selflink2/f)" = data ] && [ "$(cat $W/x.selflink2/d/g)" = g ] && [ $rc = 2 ] && ok "a hard link to its own name spelled otherwise: file kept (rc $rc)" || bad "self hard link spelled otherwise (rc $rc)"
+command -v bsdtar > /dev/null || echo "SKIP bsdtar comparisons (no bsdtar)"
 untouched || bad "outside changed"
 for f in $W/err.*; do echo "--- ${f##*/}"; head -3 $f; done
 exit $fail

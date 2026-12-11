@@ -16,6 +16,8 @@ import ../fsm.bend as M
 import ./fsm1.bend as F1
 import ./fsm3.bend as F3
 import ./fsm4.bend as F4
+import ./fsm5.bend as F5
+import ./fsm6.bend as F6
 import ./fsm7.bend as F7
 import ./fsm9.bend as F9
 import ./fsm11.bend as F11
@@ -640,3 +642,304 @@ def FINW_DMKU(dfs: List<&2, M.Df>, ans: List<&2, F13.Ip>, dp: List<&2, F13.Ip>, 
       Equal.trans(LM, M.meta_of(M.nget(NSF, j2)) <> F20.dmk(q, NSF), Mx <> F20.dmk(q, NSF), Mx <> F22.dmxu(q, rq, ns, us, gs, u, g),
         Equal.cong(Fs.Meta, LM, z => z <> F20.dmk(q, NSF), M.meta_of(M.nget(NSF, j2)), Mx, eh),
         Equal.cong(LM, LM, z => Mx <> z, F20.dmk(q, NSF), F22.dmxu(q, rq, ns, us, gs, u, g), ih))
+
+# The steps, not as root
+# ----------------------
+
+def MSU(m: Fs.Meta, b: Fs.Meta, +X: U32, +Y: U32)
+    -> {M.m_sym(M.meta_set(b, False{}, False{}, X, Y, False{}, M.m_mode(m), M.m_mtime(m), M.m_ns(m))) == M.m_own(M.m_sym(m), M.m_uid(b), M.m_gid(b)) : Fs.Meta}:
+  match m:
+    case Fs.Meta{+md, +t, +x, u, g}:
+      match b:
+        case Fs.Meta{bm, bt, bx, +bu, +bg}:
+          {==}
+
+# not as root, a symlink's metadata is its entry's, owned by the runner
+def XMS_U(+W: Fs.World, +m: Fs.Meta, +un: String, +gn: String, +b: Fs.Meta, +hr: {M.is_root(W) == False{} : Bool})
+    -> {M.m_sym(F4.xm(W, m, un, gn, False{}, b)) == M.m_own(M.m_sym(m), M.m_uid(b), M.m_gid(b)) : Fs.Meta}:
+  +X = M.x_uid(W, un, m)
+  +Y = M.x_gid(W, gn, m)
+  Equal.trans(Fs.Meta, M.m_sym(M.meta_set(b, M.is_root(W), M.is_root(W), X, Y, False{}, M.m_mode(m), M.m_mtime(m), M.m_ns(m))),
+    M.m_sym(M.meta_set(b, False{}, False{}, X, Y, False{}, M.m_mode(m), M.m_mtime(m), M.m_ns(m))), M.m_own(M.m_sym(m), M.m_uid(b), M.m_gid(b)),
+    Equal.cong(Bool, Fs.Meta, z => M.m_sym(M.meta_set(b, z, z, X, Y, False{}, M.m_mode(m), M.m_mtime(m), M.m_ns(m))), M.is_root(W), False{}, hr),
+    MSU(m, b, X, Y))
+
+# a non-device's first visit, not as root: its node shows its entry's kind owned by the runner
+def STEP_NDU.k(o: Fs.Node, +w: Fs.World, +i: Nat, +p: String, +cs: List<&2, String>, +n: String,
+    +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +X0: M.Xs,
+    +NS: List<&2, Fs.Node>, +r: Nat, +c0: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +tn: U64.U64,
+    +dfs: List<&2, M.Df>, +td: Nat, +dm: Fs.Meta, +K: List<&2, Fs.Kid>,
+    +hd: {M.is_dir(o) == False{} : Bool}, +hfr: {M.is_free(o) == False{} : Bool}, +hv: {F22.is_dev(o) == False{} : Bool}, +hm: {M.meta_ok(M.meta_of(o)) == True{} : Bool},
+    +hf: {M.hfind(hl, i) == None{} : Maybe<&2, String>},
+    +hr: {U32.is_eq(eu, 0) == False{} : Bool},
+    +hp: {M.clean(p) == Some{M.sapp(cs, [n])} : Maybe<&2, List<&2, String>>}, hc: F3.CP(M.sinit(M.sapp(cs, [n])), NS, c0, td),
+    +htd: {M.nget(NS, td) == Fs.NDir{dm, K} : Fs.Node},
+    +hk: {M.kfind(K, M.slast(M.sapp(cs, [n]))) == None{} : Maybe<&2, Nat>}, +hcn: {M.cname_ok(M.slast(M.sapp(cs, [n]))) == True{} : Bool},
+    hs: F6.XR(M.x_all(List.reverse(&2, Fs.Xe, xs), X0), Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, dfs))
+    -> F30.NDR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, o, i, p, w, M.Va{xs, hl}))), X0), Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, td, n, dfs,
+         M.k_own(M.kx(M.ekind(o), p, M.acct_name(Fs.users(w), M.m_uid(M.meta_of(o))), M.acct_name(Fs.groups(w), M.m_gid(M.meta_of(o)))), eu, eg)):
+  match o:
+    case Fs.NDir{m, ks}:
+      +W = {Fs.World{NS, r, c0, us, gs, eu, eg, um, tn} : Fs.World}
+      F30.NDK(F30.NDR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, Fs.NDir{m, ks}, i, p, w, M.Va{xs, hl}))), X0), W, td, n, dfs, M.k_own(M.kx(Fs.EDir{m}, p, M.acct_name(Fs.users(w), M.m_uid(m)), M.acct_name(Fs.groups(w), M.m_gid(m))), eu, eg)), hd)
+    case Fs.NFree{}:
+      +W = {Fs.World{NS, r, c0, us, gs, eu, eg, um, tn} : Fs.World}
+      F30.NDK(F30.NDR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, Fs.NFree{}, i, p, w, M.Va{xs, hl}))), X0), W, td, n, dfs, M.k_own(M.kx(Fs.ELink{""}, p, M.acct_name(Fs.users(w), M.m_uid(M.meta_of(Fs.NFree{}))), M.acct_name(Fs.groups(w), M.m_gid(M.meta_of(Fs.NFree{})))), eu, eg)), hfr)
+    case Fs.NDev{m, bk, x, y}:
+      +W = {Fs.World{NS, r, c0, us, gs, eu, eg, um, tn} : Fs.World}
+      F30.NDK(F30.NDR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, Fs.NDev{m, bk, x, y}, i, p, w, M.Va{xs, hl}))), X0), W, td, n, dfs, M.k_own(M.kx(Fs.EDev{m, bk, x, y}, p, M.acct_name(Fs.users(w), M.m_uid(m)), M.acct_name(Fs.groups(w), M.m_gid(m))), eu, eg)), hv)
+    case Fs.NReg{+m, +d}:
+      +W = {Fs.World{NS, r, c0, us, gs, eu, eg, um, tn} : Fs.World}
+      +cs2 = M.sapp(cs, [n])
+      +F = M.ps_fds(F6.xps(M.x_all(List.reverse(&2, Fs.Xe, xs), X0)))
+      +un = M.acct_name(Fs.users(w), M.m_uid(m))
+      +gn = M.acct_name(Fs.groups(w), M.m_gid(m))
+      +kp = M.ns_keep(p, 48, m, un, gn, "", 0, 0)
+      +Mz = M.zns(m, kp)
+      +X = {Fs.Xe{Fs.Ent{p, Fs.EReg{Mz, d}}, un, gn} : Fs.Xe}
+      +b = M.new_meta(W, 384)
+      +N = {Fs.NReg{F4.xm(W, Mz, un, gn, True{}, b), d} : Fs.Node}
+      +V = M.vemit(False{}, Fs.NReg{m, d}, i, p, w, M.Va{xs, hl})
+      +ev = Equal.cong(Maybe<&2, String>, M.Xs, z => M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.v_seen(z, False{}, w, Fs.EReg{m, d}, m, i, p, M.nlink(Fs.nodes(w), i), xs, hl))), X0), M.hfind(hl, i), None{}, hf)
+      +em = F15.XM_U(W, Mz, un, gn, b, hr, F29.ZNS_OK(m, kp, hm))
+      (N, (F30.NDFIN(V, X, xs, X0, W, dfs, td, cs, n, N, ev, hs, F6.ENT_REG(p, Mz, d, un, gn, W, F, dfs, cs2, td, dm, K, hp, hc, htd, hk, hcn)),
+        (Equal.cong(Fs.Meta, Fs.EKind, z => Fs.EReg{z, d}, F4.xm(W, Mz, un, gn, True{}, b), M.m_own(Mz, eu, eg), em), {==})))
+    case Fs.NSym{+m, +tg}:
+      +W = {Fs.World{NS, r, c0, us, gs, eu, eg, um, tn} : Fs.World}
+      +cs2 = M.sapp(cs, [n])
+      +F = M.ps_fds(F6.xps(M.x_all(List.reverse(&2, Fs.Xe, xs), X0)))
+      +un = M.acct_name(Fs.users(w), M.m_uid(m))
+      +gn = M.acct_name(Fs.groups(w), M.m_gid(m))
+      +ms = M.m_sym(m)
+      +kp = M.ns_keep(p, 50, ms, un, gn, tg, 0, 0)
+      +Mz = M.zns(ms, kp)
+      +X = {Fs.Xe{Fs.Ent{p, Fs.ESym{Mz, tg}}, un, gn} : Fs.Xe}
+      +b = M.meta_of(F5.sym_node(W, tg))
+      +N = F5.lmn(W, F5.sym_node(W, tg), False{}, Mz, un, gn)
+      +V = M.vemit(False{}, Fs.NSym{m, tg}, i, p, w, M.Va{xs, hl})
+      +ev = Equal.cong(Maybe<&2, String>, M.Xs, z => M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.v_seen(z, False{}, w, Fs.ESym{ms, tg}, m, i, p, M.nlink(Fs.nodes(w), i), xs, hl))), X0), M.hfind(hl, i), None{}, hf)
+      +em = Equal.trans(Fs.Meta, M.m_sym(F4.xm(W, Mz, un, gn, False{}, b)), M.m_own(M.m_sym(Mz), eu, eg), M.m_own(Mz, eu, eg),
+        XMS_U(W, Mz, un, gn, b, hr),
+        Equal.cong(Fs.Meta, Fs.Meta, z => M.m_own(z, eu, eg), M.m_sym(Mz), Mz, F29.MSYM_ZNS(m, kp)))
+      (N, (F30.NDFIN(V, X, xs, X0, W, dfs, td, cs, n, N, ev, hs, F6.ENT_SYM(p, Mz, tg, un, gn, W, F, dfs, cs2, td, dm, K, hp, hc, htd, hk, hcn)),
+        (Equal.cong(Fs.Meta, Fs.EKind, z => Fs.ESym{z, tg}, M.m_sym(F4.xm(W, Mz, un, gn, False{}, b)), M.m_own(Mz, eu, eg), em), {==})))
+    case Fs.NFifo{+m}:
+      +W = {Fs.World{NS, r, c0, us, gs, eu, eg, um, tn} : Fs.World}
+      +cs2 = M.sapp(cs, [n])
+      +F = M.ps_fds(F6.xps(M.x_all(List.reverse(&2, Fs.Xe, xs), X0)))
+      +un = M.acct_name(Fs.users(w), M.m_uid(m))
+      +gn = M.acct_name(Fs.groups(w), M.m_gid(m))
+      +kp = M.ns_keep(p, 54, m, un, gn, "", 0, 0)
+      +Mz = M.zns(m, kp)
+      +X = {Fs.Xe{Fs.Ent{p, Fs.EFifo{Mz}}, un, gn} : Fs.Xe}
+      +b = M.new_meta(W, 384)
+      +N = F5.lmn(W, Fs.NFifo{b}, True{}, Mz, un, gn)
+      +V = M.vemit(False{}, Fs.NFifo{m}, i, p, w, M.Va{xs, hl})
+      +ev = Equal.cong(Maybe<&2, String>, M.Xs, z => M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.v_seen(z, False{}, w, Fs.EFifo{m}, m, i, p, M.nlink(Fs.nodes(w), i), xs, hl))), X0), M.hfind(hl, i), None{}, hf)
+      +em = F15.XM_U(W, Mz, un, gn, b, hr, F29.ZNS_OK(m, kp, hm))
+      (N, (F30.NDFIN(V, X, xs, X0, W, dfs, td, cs, n, N, ev, hs, F6.ENT_FIFO(p, Mz, un, gn, W, F, dfs, cs2, td, dm, K, hp, hc, htd, hk, hcn)),
+        (Equal.cong(Fs.Meta, Fs.EKind, z => Fs.EFifo{z}, F4.xm(W, Mz, un, gn, True{}, b), M.m_own(Mz, eu, eg), em), {==})))
+
+# a device's first visit, not as root: no node is made
+def STEP_DEVU(o: Fs.Node, +w: Fs.World, +i: Nat, +p: String, +cs: List<&2, String>, +n: String,
+    +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +X0: M.Xs,
+    +NS: List<&2, Fs.Node>, +r: Nat, +c0: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +tn: U64.U64,
+    +dfs: List<&2, M.Df>, +td: Nat,
+    +hv: {F22.is_dev(o) == True{} : Bool}, +hf: {M.hfind(hl, i) == None{} : Maybe<&2, String>}, +hr: {U32.is_eq(eu, 0) == False{} : Bool},
+    +hp: {M.clean(p) == Some{M.sapp(cs, [n])} : Maybe<&2, List<&2, String>>}, hc: F3.CP(M.sinit(M.sapp(cs, [n])), NS, c0, td),
+    hs: F6.XR(M.x_all(List.reverse(&2, Fs.Xe, xs), X0), Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, dfs))
+    -> F6.XR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, o, i, p, w, M.Va{xs, hl}))), X0), Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, dfs):
+  match o:
+    case Fs.NDev{+m, +bk, +x, +y}:
+      +W = {Fs.World{NS, r, c0, us, gs, eu, eg, um, tn} : Fs.World}
+      +cs2 = M.sapp(cs, [n])
+      +xx = M.x_all(List.reverse(&2, Fs.Xe, xs), X0)
+      +F = M.ps_fds(F6.xps(xx))
+      +un = M.acct_name(Fs.users(w), M.m_uid(m))
+      +gn = M.acct_name(Fs.groups(w), M.m_gid(m))
+      +kp = M.ns_keep(p, Bool.pick(U32, bk, 52, 51), m, un, gn, "", x, y)
+      +Mz = M.zns(m, kp)
+      +X = {Fs.Xe{Fs.Ent{p, Fs.EDev{Mz, bk, x, y}}, un, gn} : Fs.Xe}
+      +S = {M.Xs{M.Ps{W, F}, dfs} : M.Xs}
+      +V = M.vemit(False{}, Fs.NDev{m, bk, x, y}, i, p, w, M.Va{xs, hl})
+      +ev = Equal.cong(Maybe<&2, String>, M.Xs, z => M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.v_seen(z, False{}, w, Fs.EDev{m, bk, x, y}, m, i, p, M.nlink(Fs.nodes(w), i), xs, hl))), X0), M.hfind(hl, i), None{}, hf)
+      F6.XR_EQ(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(V)), X0), M.x_ent(X, S), W, dfs,
+        Equal.trans(M.Xs, M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(V)), X0), M.x_all(List.reverse(&2, Fs.Xe, X <> xs), X0), M.x_ent(X, S), ev, F30.XR_SNOC(X, xs, X0, W, dfs, hs)),
+        F6.ENT_DEV_U(p, Mz, bk, x, y, un, gn, W, F, dfs, cs2, td, hr, hp, hc))
+    case Fs.NReg{m, d}:
+      Arr.C1.Bool.clash.ft(F6.XR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, Fs.NReg{m, d}, i, p, w, M.Va{xs, hl}))), X0), Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, dfs), hv)
+    case Fs.NDir{m, ks}:
+      Arr.C1.Bool.clash.ft(F6.XR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, Fs.NDir{m, ks}, i, p, w, M.Va{xs, hl}))), X0), Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, dfs), hv)
+    case Fs.NSym{m, t}:
+      Arr.C1.Bool.clash.ft(F6.XR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, Fs.NSym{m, t}, i, p, w, M.Va{xs, hl}))), X0), Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, dfs), hv)
+    case Fs.NFifo{m}:
+      Arr.C1.Bool.clash.ft(F6.XR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, Fs.NFifo{m}, i, p, w, M.Va{xs, hl}))), X0), Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, dfs), hv)
+    case Fs.NFree{}:
+      Arr.C1.Bool.clash.ft(F6.XR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, Fs.NFree{}, i, p, w, M.Va{xs, hl}))), X0), Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, dfs), hv)
+
+# a link to a device's path: that path is not the new entry's (the frame keeps n missing there)
+def LNEU.c(c: Bool, +tcs: List<&2, String>, +cs: List<&2, String>, +n: String, +NS: List<&2, Fs.Node>, +c0: Nat, +td: Nat, +tq: Nat, +r: List<&2, Fs.Kid>,
+    +hc: {M.seq(tcs, M.sapp(cs, [n])) == c : Bool},
+    +htr: {F16.tres(cs, NS, c0) == Some{td} : Maybe<&2, Nat>}, +htq: {F16.tres(M.sinit(tcs), NS, c0) == Some{tq} : Maybe<&2, Nat>},
+    +hfo: {Bool.or(Bool.not(Nat.is_eq(td, tq)), Bool.and(Bool.not(String.eq(n, M.slast(tcs))), M.kfresh(r, M.slast(tcs)))) == True{} : Bool})
+    -> {c == False{} : Bool}:
+  match c:
+    case False{}:
+      {==}
+    case True{}:
+      -L = List<&2, String>
+      -MN = Maybe<&2, Nat>
+      +cs2 = M.sapp(cs, [n])
+      +e = F30.SEQL(tcs, cs2, hc)
+      +e1 = Equal.trans(MN, F16.tres(cs, NS, c0), F16.tres(M.sinit(cs2), NS, c0), Some{tq},
+        Equal.cong(L, MN, z => F16.tres(z, NS, c0), cs, M.sinit(cs2), Equal.sym(L, M.sinit(cs2), cs, F7.SINIT_SNOC(cs, n))),
+        Equal.trans(MN, F16.tres(M.sinit(cs2), NS, c0), F16.tres(M.sinit(tcs), NS, c0), Some{tq},
+          Equal.cong(L, MN, z => F16.tres(M.sinit(z), NS, c0), cs2, tcs, Equal.sym(L, tcs, cs2, e)), htq))
+      +et = F16.SOME_INJ(td, tq, Equal.trans(MN, Some{td}, F16.tres(cs, NS, c0), Some{tq}, Equal.sym(MN, F16.tres(cs, NS, c0), Some{td}, htr), e1))
+      +en = Equal.trans(String, n, M.slast(cs2), M.slast(tcs), Equal.sym(String, M.slast(cs2), n, F7.SLAST_SNOC(cs, n)), Equal.cong(L, String, z => M.slast(z), cs2, tcs, Equal.sym(L, tcs, cs2, e)))
+      +Y = Bool.and(Bool.not(String.eq(n, M.slast(tcs))), M.kfresh(r, M.slast(tcs)))
+      +h1 = Equal.trans(Bool, Bool.or(Bool.not(Nat.is_eq(td, td)), Y), Bool.or(Bool.not(Nat.is_eq(td, tq)), Y), True{},
+        Equal.cong(Nat, Bool, z => Bool.or(Bool.not(Nat.is_eq(td, z)), Y), td, tq, et), hfo)
+      +hy = ONT(Nat.is_eq(td, td), Y, h1, F11.NEQ_R(td))
+      +hn = F1.nott(String.eq(n, M.slast(tcs)), F1.andl(Bool.not(String.eq(n, M.slast(tcs))), M.kfresh(r, M.slast(tcs)), hy))
+      Equal.trans(Bool, True{}, String.eq(n, n), False{}, Equal.sym(Bool, String.eq(n, n), True{}, F1.seq(n)),
+        Equal.trans(Bool, String.eq(n, n), String.eq(n, M.slast(tcs)), False{}, Equal.cong(String, Bool, z => String.eq(n, z), n, M.slast(tcs), en), hn))
+
+def STEP_LINKU_M(+o: Fs.Node, +w: Fs.World, +i: Nat, +q: String, +pre: String, +cs: List<&2, String>, +n: String,
+    +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +X0: M.Xs,
+    +NS: List<&2, Fs.Node>, +r: Nat, +c0: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +tn: U64.U64,
+    +dfs: List<&2, M.Df>, +td: Nat, +dm: Fs.Meta, +K: List<&2, Fs.Kid>, +tcs: List<&2, String>, +tq: Nat, +rk: List<&2, Fs.Kid>,
+    +hd: {M.is_dir(o) == False{} : Bool}, +hfr: {M.is_free(o) == False{} : Bool}, +hf: {M.hfind(hl, i) == Some{q} : Maybe<&2, String>},
+    +hvp: {F16.spst(pre, "", []) == F16.Sps{"", List.reverse(&2, String, cs)} : F16.Sps},
+    +hac: {F7.all_cn(cs) == True{} : Bool}, +hcn: {M.cname_ok(n) == True{} : Bool},
+    +htr: {F16.tres(cs, NS, c0) == Some{td} : Maybe<&2, Nat>}, +htd: {M.nget(NS, td) == Fs.NDir{dm, K} : Fs.Node},
+    +hk: {M.kfind(K, n) == None{} : Maybe<&2, Nat>},
+    +hto: {M.clean(q) == Some{tcs} : Maybe<&2, List<&2, String>>}, +htc: {M.cname_ok(M.slast(tcs)) == True{} : Bool},
+    +htq: {F16.tres(M.sinit(tcs), NS, c0) == Some{tq} : Maybe<&2, Nat>}, +hdq: {M.is_dir(M.nget(NS, tq)) == True{} : Bool},
+    +hkq: {M.kfind(M.kids_of(M.nget(NS, tq)), M.slast(tcs)) == None{} : Maybe<&2, Nat>},
+    +hfo: {Bool.or(Bool.not(Nat.is_eq(td, tq)), Bool.and(Bool.not(String.eq(n, M.slast(tcs))), M.kfresh(rk, M.slast(tcs)))) == True{} : Bool},
+    hs: F6.XR(M.x_all(List.reverse(&2, Fs.Xe, xs), X0), Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, dfs))
+    -> F6.XR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, o, i, String.append(pre, n), w, M.Va{xs, hl}))), X0),
+         Fs.World{NS, r, c0, us, gs, eu, eg, um, tn}, dfs):
+  +W = {Fs.World{NS, r, c0, us, gs, eu, eg, um, tn} : Fs.World}
+  +p = String.append(pre, n)
+  +cs2 = M.sapp(cs, [n])
+  +un = M.acct_name(Fs.users(w), M.m_uid(M.meta_of(o)))
+  +gn = M.acct_name(Fs.groups(w), M.m_gid(M.meta_of(o)))
+  +X = {Fs.Xe{Fs.Ent{p, Fs.ELink{q}}, un, gn} : Fs.Xe}
+  +x = M.x_all(List.reverse(&2, Fs.Xe, xs), X0)
+  +S = {M.Xs{M.Ps{W, M.ps_fds(F6.xps(x))}, dfs} : M.Xs}
+  +V = M.vemit(False{}, o, i, p, w, M.Va{xs, hl})
+  +V1 = M.v_nd(False{}, w, M.ekind(o), M.meta_of(o), i, p, M.Va{xs, hl})
+  +ea = Equal.cong(M.Va, M.Xs, z => M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(z)), X0), V, V1, F20.VEMIT_ND(False{}, o, i, p, w, M.Va{xs, hl}, hd, hfr))
+  +eb = Equal.cong(Maybe<&2, String>, M.Xs, z => M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.v_seen(z, False{}, w, M.ekind(o), M.meta_of(o), i, p, M.nlink(Fs.nodes(w), i), xs, hl))), X0), M.hfind(hl, i), Some{q}, hf)
+  +ev = Equal.trans(M.Xs, M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(V)), X0), M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(V1)), X0), M.x_ent(X, S), ea,
+    Equal.trans(M.Xs, M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(V1)), X0), M.x_all(List.reverse(&2, Fs.Xe, X <> xs), X0), M.x_ent(X, S), eb, F30.XR_SNOC(X, xs, X0, W, dfs, hs)))
+  +hne = LNEU.c(M.seq(tcs, cs2), tcs, cs, n, NS, c0, td, tq, rk, {==}, htr, htq, hfo)
+  hpt = F11.CPB_CP(M.sinit(tcs), NS, c0, tq, F16.TRES_CPB(M.sinit(tcs), NS, c0, tq, htq))
+  F6.XR_EQ(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(V)), X0), M.x_ent(X, S), W, dfs, ev,
+    F6.ENT_LINK_M(p, q, un, gn, W, M.ps_fds(F6.xps(x)), dfs, cs2, td, dm, K, tcs, tq, M.meta_of(M.nget(NS, tq)), M.kids_of(M.nget(NS, tq)),
+      F30.KCL(pre, cs, n, hvp, hac, hcn), F30.KCP(cs, n, NS, c0, td, htr), htd, F30.KSL_KF(cs, n, K, hk), F30.KSL_CN(cs, n, hcn), hto, hne, F30.DIRE(M.nget(NS, tq), hdq), hkq, htc, hpt))
+
+# Sorted name lists: byte order is transitive
+# -------------------------------------------
+
+def ULT_TR(+x: U32, +y: U32, +z: U32, +h1: {U32.is_lt(x, y) == True{} : Bool}, +h2: {U32.is_lt(y, z) == True{} : Bool}) -> {U32.is_lt(x, z) == True{} : Bool}:
+  +X = U32.to_nat(x)
+  +Y = U32.to_nat(y)
+  +Z = U32.to_nat(z)
+  Equal.trans(Bool, U32.is_lt(x, z), Nat.is_lt(X, Z), True{}, Arr.AR.u32.lt(x, z),
+    F3.LT_TR(X, Y, Z, Nt.u.lt(x, y, h1), S.LT_NLT(Y, Z, Nt.u.lt(y, z, h2))))
+
+def SLE_C(c1: Bool, c2: Bool, +x: U32, +y: U32, +z: U32, +t1: String, +t2: String, +t3: String,
+    +hc1: {U32.is_lt(x, y) == c1 : Bool}, +hc2: {U32.is_lt(y, z) == c2 : Bool},
+    +h1: {Bool.or(c1, Bool.and(U32.is_eq(x, y), M.sle(t1, t2))) == True{} : Bool},
+    +h2: {Bool.or(c2, Bool.and(U32.is_eq(y, z), M.sle(t2, t3))) == True{} : Bool},
+    ih: @+e1: {M.sle(t1, t2) == True{} : Bool} -> @+e2: {M.sle(t2, t3) == True{} : Bool} -> {M.sle(t1, t3) == True{} : Bool})
+    -> {Bool.or(U32.is_lt(x, z), Bool.and(U32.is_eq(x, z), M.sle(t1, t3))) == True{} : Bool}:
+  match c1, c2:
+    case True{}, True{}:
+      F18.ORT(U32.is_lt(x, z), Bool.and(U32.is_eq(x, z), M.sle(t1, t3)), ULT_TR(x, y, z, hc1, hc2))
+    case True{}, False{}:
+      +ez = Nt.ueq(y, z, F1.andl(U32.is_eq(y, z), M.sle(t2, t3), h2))
+      F18.ORT(U32.is_lt(x, z), Bool.and(U32.is_eq(x, z), M.sle(t1, t3)), Equal.trans(Bool, U32.is_lt(x, z), U32.is_lt(x, y), True{}, Equal.cong(U32, Bool, v => U32.is_lt(x, v), z, y, Equal.sym(U32, y, z, ez)), hc1))
+    case False{}, True{}:
+      +ex = Nt.ueq(x, y, F1.andl(U32.is_eq(x, y), M.sle(t1, t2), h1))
+      F18.ORT(U32.is_lt(x, z), Bool.and(U32.is_eq(x, z), M.sle(t1, t3)), Equal.trans(Bool, U32.is_lt(x, z), U32.is_lt(y, z), True{}, Equal.cong(U32, Bool, v => U32.is_lt(v, z), x, y, ex), hc2))
+    case False{}, False{}:
+      +ex = Nt.ueq(x, y, F1.andl(U32.is_eq(x, y), M.sle(t1, t2), h1))
+      +ez = Nt.ueq(y, z, F1.andl(U32.is_eq(y, z), M.sle(t2, t3), h2))
+      +exz = Equal.trans(U32, x, y, z, ex, ez)
+      F18.ORT2(U32.is_lt(x, z), Bool.and(U32.is_eq(x, z), M.sle(t1, t3)), F11.ANDT(U32.is_eq(x, z), M.sle(t1, t3),
+        Equal.trans(Bool, U32.is_eq(x, z), U32.is_eq(z, z), True{}, Equal.cong(U32, Bool, v => U32.is_eq(v, z), x, z, exz), Nt.ueqr(z)),
+        ih(F1.andr(U32.is_eq(x, y), M.sle(t1, t2), h1), F1.andr(U32.is_eq(y, z), M.sle(t2, t3), h2))))
+
+def SLE_TR(a: String, b: String, c: String, +h1: {M.sle(a, b) == True{} : Bool}, +h2: {M.sle(b, c) == True{} : Bool}) -> {M.sle(a, c) == True{} : Bool}:
+  match a, b, c:
+    case SNil{}, b, c:
+      {==}
+    case SCon{h, t}, SNil{}, c:
+      Arr.C1.Bool.clash.ft({M.sle(SCon{h, t}, c) == True{} : Bool}, h1)
+    case SCon{h, t}, SCon{k, t2}, SNil{}:
+      Arr.C1.Bool.clash.ft({M.sle(SCon{h, t}, SNil{}) == True{} : Bool}, h2)
+    case SCon{Chr{+x}, +t1}, SCon{Chr{+y}, +t2}, SCon{Chr{+z}, +t3}:
+      SLE_C(U32.is_lt(x, y), U32.is_lt(y, z), x, y, z, t1, t2, t3, {==}, {==}, h1, h2, +e1 => +e2 => SLE_TR(t1, t2, t3, e1, e2))
+
+# x is below every name of xs
+def lb(xs: List<&2, String>, +x: String) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{+y, t}:
+      Bool.and(M.sle(x, y), lb(t, x))
+
+def srt(xs: List<&2, String>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{+h, +t}:
+      Bool.and(lb(t, h), srt(t))
+
+def LB_TR(xs: List<&2, String>, +a: String, +b: String, +h: {lb(xs, a) == True{} : Bool}, +hb: {M.sle(b, a) == True{} : Bool}) -> {lb(xs, b) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+y, +t}:
+      F11.ANDT(M.sle(b, y), lb(t, b), SLE_TR(b, a, y, hb, F1.andl(M.sle(a, y), lb(t, a), h)), LB_TR(t, a, b, F1.andr(M.sle(a, y), lb(t, a), h), hb))
+
+def SN_LB(t: List<&2, String>, +h: String, +hs: {F24.sn_hd(t, h) == True{} : Bool}) -> {lb(t, h) == True{} : Bool}:
+  match t:
+    case Nil{}:
+      {==}
+    case Con{+a, +r}:
+      +e = F1.andl(M.sle(h, a), F24.sn_hd(r, a), hs)
+      F11.ANDT(M.sle(h, a), lb(r, h), e, LB_TR(r, a, h, SN_LB(r, a, F1.andr(M.sle(h, a), F24.sn_hd(r, a), hs)), e))
+
+def SS_TL(t: List<&2, String>, +h: String, +hs: {F24.sn_hd(t, h) == True{} : Bool}) -> {F24.ssorted(t) == True{} : Bool}:
+  match t:
+    case Nil{}:
+      {==}
+    case Con{+a, +r}:
+      F1.andr(M.sle(h, a), F24.sn_hd(r, a), hs)
+
+def SRT_OF(xs: List<&2, String>, +h: {F24.ssorted(xs) == True{} : Bool}) -> {srt(xs) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+x, +t}:
+      F11.ANDT(lb(t, x), srt(t), SN_LB(t, x, h), SRT_OF(t, SS_TL(t, x, h)))
+
+def SRT_SN(t: List<&2, String>, +h: String, +hl: {lb(t, h) == True{} : Bool}, +hs: {srt(t) == True{} : Bool}) -> {F24.sn_hd(t, h) == True{} : Bool}:
+  match t:
+    case Nil{}:
+      {==}
+    case Con{+a, +r}:
+      F11.ANDT(M.sle(h, a), F24.sn_hd(r, a), F1.andl(M.sle(h, a), lb(r, h), hl),
+        SRT_SN(r, a, F1.andl(lb(r, a), srt(r), hs), F1.andr(lb(r, a), srt(r), hs)))
+
+def SRT_SS(xs: List<&2, String>, +h: {srt(xs) == True{} : Bool}) -> {F24.ssorted(xs) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+x, +t}:
+      SRT_SN(t, x, F1.andl(lb(t, x), srt(t), h), F1.andr(lb(t, x), srt(t), h))

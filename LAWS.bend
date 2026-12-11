@@ -48,7 +48,7 @@ law tar_entries:
   for gz: Bool
   for level: U32
   for threads: U32
-  for ok: {Wo.fs_ok(w) == True{} : Bool}
+  for ok: {Wo.rt_ok(w, roots) == True{} : Bool}
   for alive: {Tar.create_died(w, roots, gz, level, threads) == False{} : Bool}
   {Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz) == Wo.entries(w, roots) : List<&2, Fs.Xe>}
 

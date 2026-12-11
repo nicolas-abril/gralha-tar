@@ -2418,18 +2418,25 @@ def x_lmeta(+mc: Mc, +x: Xs, +setmode: U32) -> Fx:
 def x_nod_skip(+mc: Mc, +x: Xs) -> Fx:
   FxQ{QSay{"tar: " ++ mc_raw(mc) ++ ": Cannot mknod: Operation not permitted"}, XoSkip{}, mc, xs_bad(x)}
 
-def x_nod_go(ok: Bool, +k: U32, +mode: U32, +maj: U32, +min: U32, +mc: Mc, +x: Xs) -> Fx:
-  match ok:
+# as non-root only a FIFO is asked for
+def x_nod_u(fifo: Bool, +mode: U32, +maj: U32, +min: U32, +mc: Mc, +x: Xs) -> Fx:
+  match fifo:
+    case True{}:
+      FxQ{QMknodAt{xs_top(x), mc_last(mc), 4, mode, maj, min}, XoFinal{}, mc, x}
+    case False{}:
+      x_nod_skip(mc, x)
+
+def x_nod_r(root: Bool, +k: U32, +mode: U32, +maj: U32, +min: U32, +mc: Mc, +x: Xs) -> Fx:
+  match root:
     case True{}:
       FxQ{QMknodAt{xs_top(x), mc_last(mc), pick(U32.is_eq(k, 54), 4, pick(U32.is_eq(k, 51), 5, 6)), mode, maj, min}, XoFinal{}, mc, x}
     case False{}:
-      x_nod_skip(mc, x)
+      x_nod_u(U32.is_eq(k, 54), mode, maj, min, mc, x)
 
 def x_nod(+m: Hd.Mh, +mc: Mc, +x: Xs) -> Fx:
   match m:
     case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
-      +k = kind
-      x_nod_go(U32.is_eq(k, 54) || xs_root(x), k, mode, maj, min, mc, x)
+      x_nod_r(xs_root(x), kind, mode, maj, min, mc, x)
 
 # a hard link's target: its parents opened from the current directory (no
 # directory made), never through a symlink

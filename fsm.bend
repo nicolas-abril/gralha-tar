@@ -1321,11 +1321,20 @@ def unpriv_ents(es: List<&2, Fs.Ent>, +u: U32, +g: U32, +dropped: List<&2, Strin
     case Con{Fs.Ent{+p, +k}, t}:
       eapp(Bool.pick(List<&2, Fs.Ent>, k_keep(k, dropped), [Fs.Ent{p, k_own(k, u, g)}], []), unpriv_ents(t, u, g, k_drop(k, p, dropped)))
 
+# kx applied to each entry with the given owner names
+def ekx(es: List<&2, Fs.Ent>, +un: String, +gn: String) -> List<&2, Fs.Ent>:
+  match es:
+    case Nil{}:
+      []
+    case Con{Fs.Ent{+p, k}, t}:
+      Fs.Ent{p, kx(k, p, un, gn)} <> ekx(t, un, gn)
+
 # what tar x gives back of the roots' trees: the view itself as root;
-# else owned by the runner, without devices or links to them
+# else owned by the runner, without devices or links to them, with the
+# nanosecond rule re-applied for the runner's names (what its view shows)
 def expect(+w: Fs.World, roots: List<&2, String>) -> List<&2, Fs.Ent>:
   +v = view(w, roots)
-  Bool.pick(List<&2, Fs.Ent>, is_root(w), v, unpriv_ents(v, Fs.euid(w), Fs.egid(w), []))
+  Bool.pick(List<&2, Fs.Ent>, is_root(w), v, ekx(unpriv_ents(v, Fs.euid(w), Fs.egid(w), []), acct_name(Fs.users(w), Fs.euid(w)), acct_name(Fs.groups(w), Fs.egid(w))))
 
 def is_prefix(xs: List<&2, U32>, ys: List<&2, U32>) -> Bool:
   match xs, ys:

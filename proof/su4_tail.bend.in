@@ -1,0 +1,320 @@
+
+# wrap: walk_next's Go, its state kept for the answer (a fine state stays
+# fine: SXa -> SX, SXEnt -> SXEntW, SWalk/SXSay -> SOIn, SXPut -> die)
+def WRAP(-g0: Tar.Go, c: S2.GP(g0), src: Tar.Src, f: Nat, +o: U64.U64) -> S2.GP(Tar.wrap(g0, src, f, o)):
+  match c:
+    case (g, p):
+      match p:
+        case (e, h):
+          %Equal.sym(Tar.Go, g0, g, e) : S2.GP(Tar.wrap(_, src, f, o))
+          WRAP.b(g, src, f, o, h)
+
+# A pax or GNU header's read (WMeta)
+# ----------------------------------
+
+def MMB(+m: Tar.Mx, h: Ustar.Hdr, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.mt_member(m, h, n, src, f, o, x, v)):
+  match m:
+    case Tar.Mx{+md, +left, +pad, +rl, +dg, +key, +path, +pl, +hp, +msize, +hs, +err, +kv}:
+      match h:
+        case Ustar.Hdr{a, +name, +size, +kind, +off, end}:
+          S3.AGO(Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{a, Ustar.pick_s(hp, Ustar.srev(path, ""), name), Bool.pick(U64.U64, hs, msize, size), kind, off, False{}}, n, Tar.xs_set_kv(x, kv), v), src, f, o), WRAP(Tar.walk_next(1n, Ustar.Hdr{a, Ustar.pick_s(hp, Ustar.srev(path, ""), name), Bool.pick(U64.U64, hs, msize, size), kind, off, False{}}, n, Tar.xs_set_kv(x, kv), v), WN(1n, Ustar.Hdr{a, Ustar.pick_s(hp, Ustar.srev(path, ""), name), Bool.pick(U64.U64, hs, msize, size), kind, off, False{}}, n, Tar.xs_set_kv(x, kv), v, S3.XSK(x, kv, hx)), src, f, o))
+
+def MKD(xh: Bool, sk: Bool, lh: Bool, kh: Bool, +m: Tar.Mx, h: Ustar.Hdr, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.mt_kind(xh, sk, lh, kh, m, h, n, src, f, o, x, v)):
+  match xh, sk, lh, kh, m, h:
+    case True{}, s, l, k, Tar.Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}:
+      (Tar.mt_kind(True{}, s, l, k, Tar.Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}, n, src, f, o, x, v), ({==}, {==}))
+    case False{}, True{}, l, k, Tar.Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}:
+      (Tar.mt_kind(False{}, True{}, l, k, Tar.Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}, n, src, f, o, x, v), ({==}, {==}))
+    case False{}, False{}, True{}, k, Tar.Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}:
+      (Tar.mt_kind(False{}, False{}, True{}, k, Tar.Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}, n, src, f, o, x, v), ({==}, {==}))
+    case False{}, False{}, False{}, True{}, Tar.Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}:
+      (Tar.mt_kind(False{}, False{}, False{}, True{}, Tar.Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}, n, src, f, o, x, v), ({==}, {==}))
+    case False{}, False{}, False{}, False{}, r, hd:
+      MMB(r, hd, n, src, f, o, x, v, hx)
+
+def MHR(+m: Tar.Mx, h: Ustar.Hdr, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.mt_hdr(m, h, n, src, f, o, x, v)):
+  match h:
+    case Ustar.Hdr{a, name, size, +kind, off, end}:
+      match end:
+        case True{}:
+          (Tar.mt_hdr(m, Ustar.Hdr{a, name, size, kind, off, True{}}, n, src, f, o, x, v), ({==}, {==}))
+        case False{}:
+          MKD(U32.is_eq(kind, 120), U32.is_eq(kind, 103), U32.is_eq(kind, 76), U32.is_eq(kind, 75), m, Ustar.Hdr{a, name, size, kind, off, False{}}, n, src, f, o, x, v, hx)
+
+# a pax or GNU header without 32 KiB past it: read when the source holds
+# back damage and the window holds it, else the window refilled
+def MHG(h: Bool, fits: Bool, +m: Tar.Mx, a: Array<U32>, src: Tar.Src, +t: U32, +n: U32, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.mt_held_go(h, fits, m, a, src, t, n, f, o, x, v)):
+  match h, fits:
+    case True{}, True{}:
+      MHR(m, Ustar.header_at(a, t, n), n, src, f, o, x, v, hx)
+    case True{}, False{}:
+      S3.REFILL(f, o, Tar.WMeta{m, t}, t, a, src, x, v, hx)
+    case False{}, k:
+      S3.REFILL(f, o, Tar.WMeta{m, t}, t, a, src, x, v, hx)
+
+def MHL(r: Tar.Src & Bool, fits: Bool, +m: Tar.Mx, a: Array<U32>, +t: U32, +n: U32, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.mt_held(r, fits, m, a, t, n, f, o, x, v)):
+  match r:
+    case (src, h):
+      MHG(h, fits, m, a, src, t, n, f, o, x, v, hx)
+
+def MHD(far: Bool, eof: Bool, fits: Bool, +m: Tar.Mx, a: Array<U32>, src: Tar.Src, +t: U32, +n: U32, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.mt_head(far, eof, fits, m, a, src, t, n, f, o, x, v)):
+  match far, eof, fits:
+    case True{}, e, k:
+      MHR(m, Ustar.header_at(a, t, n), n, src, f, o, x, v, hx)
+    case False{}, True{}, True{}:
+      MHR(m, Ustar.header_at(a, t, n), n, src, f, o, x, v, hx)
+    case False{}, True{}, False{}:
+      S3.AGO(Tar.x_fin(x, "tar: unexpected end of archive"), S3.XFIN(x, "tar: unexpected end of archive", hx))
+    case False{}, False{}, k:
+      MHL(Tar.src_held(src), k, m, a, t, n, f, o, x, v, hx)
+
+def MER(e1: Bool, e2: Bool, md: Tar.Md, +m: Tar.Mx, a: Array<U32>, src: Tar.Src, +t: U32, +n: U32, +room: U32, +eof: Bool, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.mt_err(e1, e2, md, m, a, src, t, n, room, eof, f, o, x, v)):
+  match e1, e2, md:
+    case True{}, k, d:
+      S3.AGO(Tar.x_fin(x, "tar: a name longer than 65536 bytes"), S3.XFIN(x, "tar: a name longer than 65536 bytes", hx))
+    case False{}, True{}, d:
+      S3.AGO(Tar.x_fin(x, "tar: bad pax size record"), S3.XFIN(x, "tar: bad pax size record", hx))
+    case False{}, False{}, Tar.MHead{}:
+      MHD(U32.is_lt(32768, n) && U32.is_le(t, (n - 32768 : U32)), eof, U32.is_lt(t, n) && U32.is_le(512, room), m, a, src, t, n, f, o, x, v, hx)
+    case False{}, False{}, Tar.MSkip{}:
+      S3.MTD(U64.is_zero(Tar.mx_left(m)), U32.is_eq(room, 0), eof, m, a, src, t, room, f, o, x, v, hx)
+    case False{}, False{}, Tar.MLen{}:
+      S3.MTD(U64.is_zero(Tar.mx_left(m)), U32.is_eq(room, 0), eof, m, a, src, t, room, f, o, x, v, hx)
+    case False{}, False{}, Tar.MKey{}:
+      S3.MTD(U64.is_zero(Tar.mx_left(m)), U32.is_eq(room, 0), eof, m, a, src, t, room, f, o, x, v, hx)
+    case False{}, False{}, Tar.MPath{}:
+      S3.MTD(U64.is_zero(Tar.mx_left(m)), U32.is_eq(room, 0), eof, m, a, src, t, room, f, o, x, v, hx)
+    case False{}, False{}, Tar.MSize{}:
+      S3.MTD(U64.is_zero(Tar.mx_left(m)), U32.is_eq(room, 0), eof, m, a, src, t, room, f, o, x, v, hx)
+    case False{}, False{}, Tar.MVal{}:
+      S3.MTD(U64.is_zero(Tar.mx_left(m)), U32.is_eq(room, 0), eof, m, a, src, t, room, f, o, x, v, hx)
+    case False{}, False{}, Tar.MName{}:
+      S3.MTD(U64.is_zero(Tar.mx_left(m)), U32.is_eq(room, 0), eof, m, a, src, t, room, f, o, x, v, hx)
+    case False{}, False{}, Tar.MKeep{}:
+      S3.MTD(U64.is_zero(Tar.mx_left(m)), U32.is_eq(room, 0), eof, m, a, src, t, room, f, o, x, v, hx)
+    case False{}, False{}, Tar.MLink{}:
+      S3.MTD(U64.is_zero(Tar.mx_left(m)), U32.is_eq(room, 0), eof, m, a, src, t, room, f, o, x, v, hx)
+
+def MG(+m: Tar.Mx, a: Array<U32>, src: Tar.Src, +t: U32, +n: U32, +eof: Bool, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.mt_go(m, a, src, t, n, eof, f, o, x, v)):
+  MER(U32.is_eq(Tar.mx_err(m), 1), U32.is_eq(Tar.mx_err(m), 2), Tar.mx_md_of(m), m, a, src, t, n, Tar.room_at(t, n), eof, f, o, x, v, hx)
+
+# A header in the window
+# ----------------------
+
+def HN(long: Bool, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.hd_name(long, a, name, size, kind, off, n, src, f, o, x, v)):
+  match long:
+    case True{}:
+      S3.AGO(Tar.x_fin(x, "tar: a name longer than 65536 bytes"), S3.XFIN(x, "tar: a name longer than 65536 bytes", hx))
+    case False{}:
+      S3.AGO(Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{a, name, size, kind, off, False{}}, n, x, v), src, f, o), WRAP(Tar.walk_next(1n, Ustar.Hdr{a, name, size, kind, off, False{}}, n, x, v), WN(1n, Ustar.Hdr{a, name, size, kind, off, False{}}, n, x, v, hx), src, f, o))
+
+def HK(meta: Bool, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.hd_kind(meta, a, name, size, kind, off, n, src, f, o, x, v)):
+  match meta:
+    case True{}:
+      (Tar.hd_kind(True{}, a, name, size, kind, off, n, src, f, o, x, v), ({==}, {==}))
+    case False{}:
+      HN(U32.is_lt(65536, Ustar.slen(name, 0)), a, name, size, kind, off, n, src, f, o, x, v, hx)
+
+def HL(h: Ustar.Hdr, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.hd_live(h, n, src, f, o, x, v)):
+  match h:
+    case Ustar.Hdr{a, +name, +size, +kind, +off, end}:
+      match end:
+        case True{}:
+          (Tar.hd_live(Ustar.Hdr{a, name, size, kind, off, True{}}, n, src, f, o, x, v), ({==}, {==}))
+        case False{}:
+          HK(Tar.meta_kind(kind), a, name, size, kind, off, n, src, f, o, x, v, hx)
+
+def HIN(fits: Bool, far: Bool, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, +off: U32, end: Bool, +t: U32, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.hd_in(fits, far, a, name, size, kind, off, end, t, n, src, f, o, x, v)):
+  match fits, far:
+    case True{}, k:
+      HL(Ustar.Hdr{a, name, size, kind, off, end}, n, src, f, o, Tar.xs_set_at(x, t), v, S3.XSA(x, t, hx))
+    case False{}, True{}:
+      S3.REFILL(f, o, Tar.WHead{t}, t, a, src, x, v, hx)
+    case False{}, False{}:
+      S3.AGO(Tar.x_fin(x, "tar: a header larger than the window"), S3.XFIN(x, "tar: a header larger than the window", hx))
+
+def HF(h: Ustar.Hdr, +t: U32, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.hd_fit(h, t, n, src, f, o, x, v)):
+  match h:
+    case Ustar.Hdr{a, +name, +size, +kind, +off, +end}:
+      HIN(end || (U32.is_lt(off, 4294966784) && U32.is_le((off + 512 : U32), n)), U32.is_le(32768, t), a, name, size, kind, off, end, t, n, src, f, o, x, v, hx)
+
+# a header without 32 KiB past it: read as at the input's end when the
+# source holds back damage, else the window refilled
+def HHG(h: Bool, a: Array<U32>, +t: U32, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.hd_held_go(h, a, t, n, src, f, o, x, v)):
+  match h:
+    case True{}:
+      HL(Ustar.header_at_x(a, t, n), n, src, f, o, Tar.xs_set_at(x, t), v, S3.XSA(x, t, hx))
+    case False{}:
+      S3.REFILL(f, o, Tar.WHead{t}, t, a, src, x, v, hx)
+
+def HHL(r: Tar.Src & Bool, a: Array<U32>, +t: U32, +n: U32, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.hd_held(r, a, t, n, f, o, x, v)):
+  match r:
+    case (src, h):
+      HHG(h, a, t, n, src, f, o, x, v, hx)
+
+def HG(eof: Bool, room: Bool, a: Array<U32>, +t: U32, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.hd_go(eof, room, a, t, n, src, f, o, x, v)):
+  match eof, room:
+    case True{}, k:
+      HL(Ustar.header_at_x(a, t, n), n, src, f, o, Tar.xs_set_at(x, t), v, S3.XSA(x, t, hx))
+    case False{}, True{}:
+      HF(Ustar.header_at_x(a, t, n), t, n, src, f, o, x, v, hx)
+    case False{}, False{}:
+      HHL(Tar.src_held(src), a, t, n, f, o, x, v, hx)
+
+# The window and the walk's loop
+# ------------------------------
+
+def WW(w: Tar.Want, a: Array<U32>, src: Tar.Src, +n: U32, +eof: Bool, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.win_want(w, a, src, n, eof, f, o, x, v)):
+  match w:
+    case Tar.WHead{+t}:
+      HG(eof, U32.is_lt(32768, n) && U32.is_le(t, (n - 32768 : U32)), a, t, n, src, f, o, x, v, hx)
+    case Tar.WData{+fd, +mh, +left, +t, +pad}:
+      DTG(U64.is_zero(left), U32.is_eq(U64.clamp(left, Tar.room_at(t, n)), 0), eof, fd, mh, left, U64.clamp(left, Tar.room_at(t, n)), t, pad, a, src, f, o, x, v, hx)
+    case Tar.WSkip{+left, +t, +pad}:
+      S3.SKG(U64.is_zero(left), U32.is_eq(U64.clamp(left, Tar.room_at(t, n)), 0), eof, left, U64.clamp(left, Tar.room_at(t, n)), t, pad, a, src, f, o, x, v, hx)
+    case Tar.WEnd{}:
+      S3.ENDG(eof, a, src, f, o, x, v, hx)
+    case Tar.WMeta{+m, +t}:
+      MG(m, a, src, t, n, eof, f, o, x, v, hx)
+
+def WIN(src: Tar.Src, w: Tar.Want, a: Array<U32>, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.win_go(Tar.src_win(src), w, a, f, o, x, v)):
+  match src:
+    case Tar.CFile{+n, +base, +size, path}:
+      WW(w, a, Tar.CFile{n, base, size, path}, n, U64.le(U64.sub(size, base), U64.from_u32(n)), f, o, x, v, hx)
+    case Tar.CIn{+n, base, +eof, path}:
+      WW(w, a, Tar.CIn{n, base, eof, path}, n, eof, f, o, x, v, hx)
+    case Tar.CGz{s, +n, +eof, path}:
+      WW(w, a, Tar.CGz{s, n, eof, path}, n, eof, f, o, x, v, hx)
+
+# the walk until its next request, from act0 (given as its value and fact)
+def PL(+F: Nat, +o: U64.U64, -act0: Tar.Act, r: S3.AP(act0), +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.pl_go(F, o, act0, x, v)):
+  match F:
+    case 0n:
+      match r:
+        case (y, q):
+          match y:
+            case Tar.AcGo{g}:
+              match q:
+                case (e, hy):
+                  %Equal.sym(Tar.Act, act0, Tar.AcGo{g}, e) : S2.GP(Tar.pl_go(0n, o, _, x, v))
+                  (g, ({==}, hy))
+            case Tar.AcWin{w, a, src}:
+              match q:
+                case (e, hy):
+                  %Equal.sym(Tar.Act, act0, Tar.AcWin{w, a, src}, e) : S2.GP(Tar.pl_go(0n, o, _, x, v))
+                  S3.PKW(U64.is_zero(o), o, w, a, src, x, v, hx)
+            case Tar.AcRd{w, b, path}:
+              match q:
+                case (e, hy):
+                  %Equal.sym(Tar.Act, act0, Tar.AcRd{w, b, path}, e) : S2.GP(Tar.pl_go(0n, o, _, x, v))
+                  S3.PKR(U64.is_zero(o), o, w, b, path, x, v, hx)
+    case 1n+(+p):
+      match r:
+        case (y, q):
+          match y:
+            case Tar.AcGo{g}:
+              match q:
+                case (e, hy):
+                  %Equal.sym(Tar.Act, act0, Tar.AcGo{g}, e) : S2.GP(Tar.pl_go(1n+p, o, _, x, v))
+                  (g, ({==}, hy))
+            case Tar.AcWin{w, a, src}:
+              match q:
+                case (e, hy):
+                  %Equal.sym(Tar.Act, act0, Tar.AcWin{w, a, src}, e) : S2.GP(Tar.pl_go(1n+p, o, _, x, v))
+                  PL(p, o, Tar.win_go(Tar.src_win(src), w, a, p, o, x, v), WIN(src, w, a, p, o, x, v, hx), x, v, hx)
+            case Tar.AcRd{w, b, path}:
+              match q:
+                case (e, hy):
+                  %Equal.sym(Tar.Act, act0, Tar.AcRd{w, b, path}, e) : S2.GP(Tar.pl_go(1n+p, o, _, x, v))
+                  PL(p, o, Tar.rd_step(p, o, w, b, path, x, v), S3.RDS(p, o, w, b, path, x, v, hx), x, v, hx)
+
+def PLW(+F: Nat, +o: U64.U64, w: Tar.Want, a: Array<U32>, src: Tar.Src, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.pl_go(F, o, Tar.AcWin{w, a, src}, x, v)):
+  PL(F, o, Tar.AcWin{w, a, src}, (Tar.AcWin{w, a, src}, ({==}, {==})), x, v, hx)
+
+def PLR(+F: Nat, +o: U64.U64, w: Tar.Want, b: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.pl_go(F, o, Tar.AcRd{w, b, path}, x, v)):
+  PL(F, o, Tar.AcRd{w, b, path}, (Tar.AcRd{w, b, path}, ({==}, {==})), x, v, hx)
+
+# The fs layer's move taken, a write answered
+# -------------------------------------------
+
+def XOUT.c(-q: Tar.Req, xo: Tar.Xo, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, c: S3.QSP(q, S1.xok(x))) -> S2.GP(Tar.Go{q, Tar.SX{mc, xo, x, k}}):
+  match c:
+    case (y, p):
+      match p:
+        case (e, h):
+          match h:
+            case (hq, hx):
+              %Equal.sym(Tar.Req, q, y, e) : S2.GP(Tar.Go{_, Tar.SX{mc, xo, x, k}})
+              (Tar.Go{y, Tar.SX{mc, xo, x, k}}, ({==}, (hq, hx)))
+
+def XOUT.b(-q: Tar.Req, xo: Tar.Xo, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, c: S3.QSP(q, S1.xok(x))) -> S2.GP(Tar.x_out(Tar.FxQ{q, xo, mc, x}, k)):
+  match k:
+    case Tar.CxWalk{a, src, f, o, v, off, size, n}:
+      XOUT.c(q, xo, mc, x, Tar.CxWalk{a, src, f, o, v, off, size, n}, c)
+    case Tar.CxFin{rest, code, line}:
+      XOUT.c(q, xo, mc, x, Tar.CxFin{rest, code, line}, c)
+
+def XOUT(r: Tar.Fx, k: Tar.Cx, +h: {S1.fok(r) == True{} : Bool}) -> S2.GP(Tar.x_out(r, k)):
+  match r:
+    case Tar.FxQ{q, xo, +mc, +x}:
+      XOUT.b(q, xo, mc, x, k, S3.QS(q, S1.xok(x), h))
+    case Tar.FxSkip{+x}:
+      match k:
+        case Tar.CxWalk{a, src, f, +o, +v, +off, +size, n}:
+          PLW(f, o, Tar.WSkip{size, (off + 512 : U32), Ustar.padding(size)}, a, src, x, v, h)
+        case Tar.CxFin{rest, code, +line}:
+          S3.XFN(rest, x, line, h)
+    case Tar.FxData{+x, +fd, +m}:
+      match k:
+        case Tar.CxWalk{a, src, f, +o, +v, +off, +size, +n}:
+          (Tar.x_out(Tar.FxData{x, fd, m}, Tar.CxWalk{a, src, f, o, v, off, size, n}), ({==}, ({==}, h)))
+        case Tar.CxFin{rest, code, line}:
+          S3.DIE("tar: internal: data at the end")
+
+def XW(ok: Bool, +err: U32, w: Tar.Want, a: Array<U32>, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_wrote(ok, err, w, a, src, f, o, x, v)):
+  match ok:
+    case True{}:
+      PLW(f, o, w, a, src, x, v, hx)
+    case False{}:
+      S3.XSTOP(w, x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")", hx)
+
+# The input's start
+# -----------------
+
+def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_gz(z, a, x, v, path, size, k)):
+  match z:
+    case True{}:
+      PLR(Tar.xinner(size), size, Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path, x, v, hx)
+    case False{}:
+      PLW(Tar.xinner(size), size, Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, path}, x, v, hx)
+
+def XFST(r: Array<U32> & Bool, gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_first(r, gz, x, v, path, size, k)):
+  match r:
+    case (a, magic):
+      XGZ(gz || magic, a, x, v, path, size, k, hx)
+
+def XSZ(gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_size(gz, x, v, path, size)):
+  (Tar.x_size(gz, x, v, path, size), ({==}, ({==}, hx)))
+
+def XSTART(gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_start(gz, x, v, path)):
+  (Tar.x_start(gz, x, v, path), ({==}, ({==}, hx)))
+
+def XDASH(dash: Bool, gz: Bool, +x: Tar.Xs, +v: Bool, +file: String, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_dash(dash, gz, x, v, file)):
+  match dash:
+    case True{}:
+      (Tar.x_dash(True{}, gz, x, v, file), ({==}, ({==}, hx)))
+    case False{}:
+      XSTART(gz, x, v, file, hx)
+
+def XIN(gz: Bool, +x: Tar.Xs, +v: Bool, +file: String, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_in(gz, x, v, file)):
+  XDASH(String.eq(file, "-"), gz, x, v, file, hx)
+
+def INM(r: Array<U32> & U32, w: Tar.Want, +base: U64.U64, +keep: U32, +want: U32, +path: String, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.in_more(r, w, base, keep, want, path, f, o, x, v)):
+  match r:
+    case (a, +got):
+      PLW(f, o, w, a, Tar.CIn{(keep + got : U32), base, U32.is_lt(got, want), path}, x, v, hx)
+
+def FDI(r: Array<U32> & U32, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +path: String, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.fed_in(r, w, s, off, start, k, path, f, o, x, v)):
+  match r:
+    case (a, +got):
+      PLR(f, o, w, Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), path, x, v, hx)

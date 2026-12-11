@@ -1,0 +1,37 @@
+# The run
+# -------
+
+def RUN.b(+p: Nat, -T: Tar.Mt, c: S2.MP(Tar.m_run(p, T)), k: @y: Tar.Mt -> S2.ui(y) -> S2.MP(Tar.m_run(p, y))) -> S2.MP(Tar.m_run(p, Tar.m_run(p, T))):
+  match c:
+    case (y, q):
+      match q:
+        case (e, hy):
+          %Equal.sym(Tar.Mt, Tar.m_run(p, T), y, e) : S2.MP(Tar.m_run(p, _))
+          k(y, hy)
+
+# a fine run stays fine for 2^d steps
+def RUN(+d: Nat, t: Tar.Mt, h: S2.ui(t)) -> S2.MP(Tar.m_run(d, t)):
+  match d, t:
+    case 0n, Tar.Mt{st, Tar.Mr{ans, mw, True{}}}:
+      (Tar.Mt{st, Tar.Mr{ans, mw, True{}}}, ({==}, h))
+    case 0n, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}:
+      match h:
+        case (hs, ht):
+          S2.TG(Tar.step(st, ans), STEP(st, ans, hs), mw, ht)
+    case 1n+p, Tar.Mt{st, Tar.Mr{ans, mw, True{}}}:
+      (Tar.Mt{st, Tar.Mr{ans, mw, True{}}}, ({==}, h))
+    case 1n+(+p), Tar.Mt{st, Tar.Mr{ans, mw, False{}}}:
+      RUN.b(p, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}, RUN(p, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}, h), y => hy => RUN(p, y, hy))
+
+def UN.b(-t: Tar.Mt, c: S2.MP(t)) -> {Ft.unpriv(Tar.mt_tr(t)) == True{} : Bool}:
+  match c:
+    case (y, q):
+      match q:
+        case (e, hy):
+          %Equal.sym(Tar.Mt, t, y, e) : {Ft.unpriv(Tar.mt_tr(_)) == True{} : Bool}
+          S2.FIN(y, hy)
+
+# Laws.tar_unprivileged: tar x run by the model from a world whose euid
+# is not 0 asks no chown and no device mknod
+def UNPRIV(+bytes: List<&2, U32>, +gz: Bool, +w: Fs.World, +nr: {U32.is_eq(Fs.euid(w), 0) == False{} : Bool}) -> {Wo.unpriv(Tar.x_trace_w(bytes, gz, w)) == True{} : Bool}:
+  UN.b(Tar.m_run(Tar.xdepth(), Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1))), RUN(Tar.xdepth(), Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1)), S2.START(bytes, gz, w, nr)))

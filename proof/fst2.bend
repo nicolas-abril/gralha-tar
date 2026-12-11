@@ -409,3 +409,191 @@ def EFILE(e: Fs.EKind, +cs: List<&2, String>, +k: T.Kst, +ps: M.Ps, +d: M.Dir, +
         Equal.cong(Maybe<&2, List<&2, String>>, Maybe<&2, M.Ps>, z => Some{M.x_link_t(z, cs, ps, d, c)}, T.tclean(to), M.clean(to), SCL(to, hl)))
     case Fs.EDir{m}:
       h
+
+# Directories, entries, the run
+# -----------------------------
+
+def EDM2(p: M.Pr, +tr: List<&2, T.Ev>, +df: M.Df, +dfs: List<&2, M.Df>) -> {ktx(T.tdir_mk2(kan_p(p, tr), df, dfs)) == Some{M.x_dir_mk2(p, df, dfs)} : Maybe<&2, M.Xs>}:
+  match p:
+    case M.Pr{ps, r}:
+      match r:
+        case M.ROk{v}:
+          {==}
+        case M.RErr{e}:
+          {==}
+
+def EDEX(p: M.Pr, +tr: List<&2, T.Ev>, +d: M.Dir, +c: String, +df: M.Df, +dfs: List<&2, M.Df>) -> {ktx(T.tdir_ex(kan_p(p, tr), d, c, df, dfs)) == Some{M.x_dir_ex(p, d, c, df, dfs)} : Maybe<&2, M.Xs>}:
+  match p:
+    case M.Pr{+ps, r}:
+      match r:
+        case M.ROk{+fd}:
+          +C = M.close(ps, fd)
+          Equal.cong(M.Ps, Maybe<&2, M.Xs>, z => Some{M.Xs{z, df <> dfs}}, T.ma_ps(T.ma_pr(C)), M.pr_ps(C), MPS(C))
+        case M.RErr{e}:
+          +k = {T.Kst{T.OM{ps}, tr} : T.Kst}
+          +u = T.tunlink_first(k, d, c)
+          +pu = M.unlink_first(ps, d, c)
+          +q = {T.QMkdir{d, c, 448} : T.Rq}
+          Equal.trans(Maybe<&2, M.Xs>, ktx(T.tdir_mk2(T.ask(u, q), df, dfs)), ktx(T.tdir_mk2(kan_m(pu, q, T.k_tr(u)), df, dfs)), Some{M.x_dir_mk2(M.mkdirat(pu, d, c, 448), df, dfs)},
+            Equal.cong(T.Kan, Maybe<&2, M.Xs>, z => ktx(T.tdir_mk2(z, df, dfs)), T.ask(u, q), kan_m(pu, q, T.k_tr(u)), ASKE(u, pu, q, KUNF(k, ps, d, c, {==}))),
+            EDM2(M.mkdirat(pu, d, c, 448), ev_tr(pu, q, T.k_tr(u)), df, dfs))
+
+def EDMK(p: M.Pr, +tr: List<&2, T.Ev>, +d: M.Dir, +c: String, +df: M.Df, +dfs: List<&2, M.Df>) -> {ktx(T.tdir_mk(kan_p(p, tr), d, c, df, dfs)) == Some{M.x_dir_mk(p, d, c, df, dfs)} : Maybe<&2, M.Xs>}:
+  match p:
+    case M.Pr{+ps, r}:
+      match r:
+        case M.ROk{v}:
+          {==}
+        case M.RErr{e}:
+          match e:
+            case M.EExist{}:
+              EDEX(M.openat(ps, d, c, M.fl_dir(), 0), ev_tr(ps, T.QOpen{d, c, M.fl_dir(), 0}, tr), d, c, df, dfs)
+            case M.ENoEnt{}:
+              {==}
+            case M.ENotDir{}:
+              {==}
+            case M.ENotEmpty{}:
+              {==}
+            case M.EIsDir{}:
+              {==}
+            case M.EOther{}:
+              {==}
+
+def ELAST(e: Fs.EKind, +cs: List<&2, String>, +k: T.Kst, +ps: M.Ps, +d: M.Dir, +un: String, +gn: String, +dfs: List<&2, M.Df>, +h: {kps(k) == Some{ps} : Maybe<&2, M.Ps>}, +hl: {k_ok(e) == True{} : Bool}) -> {ktx(T.tlast(e, cs, k, d, un, gn, dfs)) == Some{M.x_last(e, cs, ps, d, un, gn, dfs)} : Maybe<&2, M.Xs>}:
+  match e:
+    case Fs.EDir{+m}:
+      +c = M.slast(cs)
+      +q = {T.QMkdir{d, c, 448} : T.Rq}
+      +df = {M.Df{cs, m, un, gn} : M.Df}
+      Equal.trans(Maybe<&2, M.Xs>, ktx(T.tdir_mk(T.ask(k, q), d, c, df, dfs)), ktx(T.tdir_mk(kan_m(ps, q, T.k_tr(k)), d, c, df, dfs)), Some{M.x_dir_mk(M.mkdirat(ps, d, c, 448), d, c, df, dfs)},
+        Equal.cong(T.Kan, Maybe<&2, M.Xs>, z => ktx(T.tdir_mk(z, d, c, df, dfs)), T.ask(k, q), kan_m(ps, q, T.k_tr(k)), ASKE(k, ps, q, h)),
+        EDMK(M.mkdirat(ps, d, c, 448), ev_tr(ps, q, T.k_tr(k)), d, c, df, dfs))
+    case Fs.EReg{+m, +data}:
+      Equal.cong(Maybe<&2, M.Ps>, Maybe<&2, M.Xs>, z => xsm(z, dfs), kps(T.tfile(Fs.EReg{m, data}, cs, k, d, M.slast(cs), un, gn)), Some{M.x_file(Fs.EReg{m, data}, cs, ps, d, M.slast(cs), un, gn)}, EFILE(Fs.EReg{m, data}, cs, k, ps, d, M.slast(cs), un, gn, h, hl))
+    case Fs.ESym{+m, +t}:
+      Equal.cong(Maybe<&2, M.Ps>, Maybe<&2, M.Xs>, z => xsm(z, dfs), kps(T.tfile(Fs.ESym{m, t}, cs, k, d, M.slast(cs), un, gn)), Some{M.x_file(Fs.ESym{m, t}, cs, ps, d, M.slast(cs), un, gn)}, EFILE(Fs.ESym{m, t}, cs, k, ps, d, M.slast(cs), un, gn, h, hl))
+    case Fs.EFifo{+m}:
+      Equal.cong(Maybe<&2, M.Ps>, Maybe<&2, M.Xs>, z => xsm(z, dfs), kps(T.tfile(Fs.EFifo{m}, cs, k, d, M.slast(cs), un, gn)), Some{M.x_file(Fs.EFifo{m}, cs, ps, d, M.slast(cs), un, gn)}, EFILE(Fs.EFifo{m}, cs, k, ps, d, M.slast(cs), un, gn, h, hl))
+    case Fs.EDev{+m, +b, +x, +y}:
+      Equal.cong(Maybe<&2, M.Ps>, Maybe<&2, M.Xs>, z => xsm(z, dfs), kps(T.tfile(Fs.EDev{m, b, x, y}, cs, k, d, M.slast(cs), un, gn)), Some{M.x_file(Fs.EDev{m, b, x, y}, cs, ps, d, M.slast(cs), un, gn)}, EFILE(Fs.EDev{m, b, x, y}, cs, k, ps, d, M.slast(cs), un, gn, h, hl))
+    case Fs.ELink{+to}:
+      Equal.cong(Maybe<&2, M.Ps>, Maybe<&2, M.Xs>, z => xsm(z, dfs), kps(T.tfile(Fs.ELink{to}, cs, k, d, M.slast(cs), un, gn)), Some{M.x_file(Fs.ELink{to}, cs, ps, d, M.slast(cs), un, gn)}, EFILE(Fs.ELink{to}, cs, k, ps, d, M.slast(cs), un, gn, h, hl))
+
+def EXCLOSE(x: T.Tx, +xm: M.Xs, +d: M.Dir, +h: {ktx(x) == Some{xm} : Maybe<&2, M.Xs>}) -> {ktx(T.tx_close(x, d)) == Some{M.x_close(xm, d)} : Maybe<&2, M.Xs>}:
+  match x:
+    case T.Tx{T.Kst{T.OA{as}, tr}, dfs}:
+      NOS({ktx(T.tx_close(T.Tx{T.Kst{T.OA{as}, tr}, dfs}, d)) == Some{M.x_close(xm, d)} : Maybe<&2, M.Xs>}, M.Xs, xm, h)
+    case T.Tx{T.Kst{T.OM{+ps}, +tr}, +dfs}:
+      Equal.trans(Maybe<&2, M.Xs>, ktx(T.tx_close(T.Tx{T.Kst{T.OM{ps}, tr}, dfs}, d)), Some{M.x_close(M.Xs{ps, dfs}, d)}, Some{M.x_close(xm, d)},
+        Equal.cong(Maybe<&2, M.Ps>, Maybe<&2, M.Xs>, z => xsm(z, dfs), kps(T.kclose_dir(T.Kst{T.OM{ps}, tr}, d)), Some{M.close_dir(ps, d)}, KCLOSE(T.Kst{T.OM{ps}, tr}, ps, d, {==})),
+        Equal.cong(M.Xs, Maybe<&2, M.Xs>, z => Some{M.x_close(z, d)}, M.Xs{ps, dfs}, xm, SI(M.Xs, M.Xs{ps, dfs}, xm, h)))
+
+def EXCH(t: T.Tch, +ch: M.Ch, +e: Fs.EKind, +cs: List<&2, String>, +un: String, +gn: String, +dfs: List<&2, M.Df>, +h: {kch(t) == Some{ch} : Maybe<&2, M.Ch>}, +hl: {k_ok(e) == True{} : Bool}) -> {ktx(T.tx_ch(t, e, cs, un, gn, dfs)) == Some{M.x_ch(ch, e, cs, un, gn, dfs)} : Maybe<&2, M.Xs>}:
+  match t:
+    case T.TOk{T.Kst{T.OA{as}, tr}, d}:
+      NOS({ktx(T.tx_ch(T.TOk{T.Kst{T.OA{as}, tr}, d}, e, cs, un, gn, dfs)) == Some{M.x_ch(ch, e, cs, un, gn, dfs)} : Maybe<&2, M.Xs>}, M.Ch, ch, h)
+    case T.TOk{T.Kst{T.OM{+ps}, +tr}, +d}:
+      +k = {T.Kst{T.OM{ps}, tr} : T.Kst}
+      Equal.trans(Maybe<&2, M.Xs>, ktx(T.tx_close(T.tlast(e, cs, k, d, un, gn, dfs), d)), Some{M.x_ch(M.ChOk{ps, d}, e, cs, un, gn, dfs)}, Some{M.x_ch(ch, e, cs, un, gn, dfs)},
+        EXCLOSE(T.tlast(e, cs, k, d, un, gn, dfs), M.x_last(e, cs, ps, d, un, gn, dfs), d, ELAST(e, cs, k, ps, d, un, gn, dfs, {==}, hl)),
+        Equal.cong(M.Ch, Maybe<&2, M.Xs>, z => Some{M.x_ch(z, e, cs, un, gn, dfs)}, M.ChOk{ps, d}, ch, SI(M.Ch, M.ChOk{ps, d}, ch, h)))
+    case T.TBad{T.Kst{T.OA{as}, tr}}:
+      NOS({ktx(T.tx_ch(T.TBad{T.Kst{T.OA{as}, tr}}, e, cs, un, gn, dfs)) == Some{M.x_ch(ch, e, cs, un, gn, dfs)} : Maybe<&2, M.Xs>}, M.Ch, ch, h)
+    case T.TBad{T.Kst{T.OM{+ps}, tr}}:
+      Equal.cong(M.Ch, Maybe<&2, M.Xs>, z => Some{M.x_ch(z, e, cs, un, gn, dfs)}, M.ChBad{ps}, ch, SI(M.Ch, M.ChBad{ps}, ch, h))
+
+def EXCL(m: Maybe<&2, List<&2, String>>, +e: Fs.EKind, +un: String, +gn: String, +k: T.Kst, +ps: M.Ps, +dfs: List<&2, M.Df>, +h: {kps(k) == Some{ps} : Maybe<&2, M.Ps>}, +hl: {k_ok(e) == True{} : Bool}) -> {ktx(T.tx_clean(m, e, un, gn, k, dfs)) == Some{M.x_clean(m, e, un, gn, ps, dfs)} : Maybe<&2, M.Xs>}:
+  match m:
+    case None{}:
+      Equal.cong(Maybe<&2, M.Ps>, Maybe<&2, M.Xs>, z => xsm(z, dfs), kps(k), Some{ps}, h)
+    case Some{+cs}:
+      +t0 = {T.TOk{k, M.DCwd{}} : T.Tch}
+      +c0 = {M.ChOk{ps, M.DCwd{}} : M.Ch}
+      +h0 = Equal.cong(Maybe<&2, M.Ps>, Maybe<&2, M.Ch>, z => chok(z, M.DCwd{}), kps(k), Some{ps}, h)
+      EXCH(T.tchain(M.sinit(cs), t0, True{}), M.chain(M.sinit(cs), c0, True{}), e, cs, un, gn, dfs, ECHAIN(M.sinit(cs), t0, True{}, c0, h0), hl)
+
+def xpath(x: Fs.Xe) -> String:
+  match x:
+    case Fs.Xe{Fs.Ent{p, e}, un, gn}:
+      p
+
+def xkind(x: Fs.Xe) -> Fs.EKind:
+  match x:
+    case Fs.Xe{Fs.Ent{p, e}, un, gn}:
+      e
+
+def EXENT(x: Fs.Xe, st: T.Tx, +xm: M.Xs, +h: {ktx(st) == Some{xm} : Maybe<&2, M.Xs>}, +hl: {Bool.and(same_cl(xpath(x)), k_ok(xkind(x))) == True{} : Bool}) -> {ktx(T.tx_ent(x, st)) == Some{M.x_ent(x, xm)} : Maybe<&2, M.Xs>}:
+  match x, st:
+    case Fs.Xe{Fs.Ent{+p, +e}, +un, +gn}, T.Tx{T.Kst{T.OA{as}, tr}, dfs}:
+      NOS({ktx(T.tx_ent(Fs.Xe{Fs.Ent{p, e}, un, gn}, T.Tx{T.Kst{T.OA{as}, tr}, dfs})) == Some{M.x_ent(Fs.Xe{Fs.Ent{p, e}, un, gn}, xm)} : Maybe<&2, M.Xs>}, M.Xs, xm, h)
+    case Fs.Xe{Fs.Ent{+p, +e}, +un, +gn}, T.Tx{T.Kst{T.OM{+ps}, +tr}, +dfs}:
+      +k = {T.Kst{T.OM{ps}, tr} : T.Kst}
+      +x0 = {Fs.Xe{Fs.Ent{p, e}, un, gn} : Fs.Xe}
+      Equal.trans(Maybe<&2, M.Xs>, ktx(T.tx_clean(T.tclean(p), e, un, gn, k, dfs)), Some{M.x_clean(T.tclean(p), e, un, gn, ps, dfs)}, Some{M.x_ent(x0, xm)},
+        EXCL(T.tclean(p), e, un, gn, k, ps, dfs, {==}, F1.andr(same_cl(p), k_ok(e), hl)),
+        Equal.trans(Maybe<&2, M.Xs>, Some{M.x_clean(T.tclean(p), e, un, gn, ps, dfs)}, Some{M.x_ent(x0, M.Xs{ps, dfs})}, Some{M.x_ent(x0, xm)},
+          Equal.cong(Maybe<&2, List<&2, String>>, Maybe<&2, M.Xs>, z => Some{M.x_clean(z, e, un, gn, ps, dfs)}, T.tclean(p), M.clean(p), SCL(p, F1.andl(same_cl(p), k_ok(e), hl))),
+          Equal.cong(M.Xs, Maybe<&2, M.Xs>, z => Some{M.x_ent(x0, z)}, M.Xs{ps, dfs}, xm, SI(M.Xs, M.Xs{ps, dfs}, xm, h))))
+
+def EXALL(xs: List<&2, Fs.Xe>, +st: T.Tx, +xm: M.Xs, +h: {ktx(st) == Some{xm} : Maybe<&2, M.Xs>}, +hl: {ents_ok(xs) == True{} : Bool}) -> {ktx(T.tx_all(xs, st)) == Some{M.x_all(xs, xm)} : Maybe<&2, M.Xs>}:
+  match xs:
+    case Nil{}:
+      h
+    case Con{Fs.Xe{Fs.Ent{+p, +e}, +un, +gn}, +t}:
+      +x0 = {Fs.Xe{Fs.Ent{p, e}, un, gn} : Fs.Xe}
+      +a = Bool.and(same_cl(p), k_ok(e))
+      EXALL(t, T.tx_ent(x0, st), M.x_ent(x0, xm), EXENT(x0, st, xm, h, F1.andl(a, ents_ok(t), hl)), F1.andr(a, ents_ok(t), hl))
+
+def EFINO(p: M.Pr, +tr: List<&2, T.Ev>, +m: Fs.Meta, +un: String, +gn: String) -> {kps(T.tfin_open(kan_p(p, tr), m, un, gn)) == Some{M.fin_open(p, m, un, gn)} : Maybe<&2, M.Ps>}:
+  match p:
+    case M.Pr{+ps, r}:
+      match r:
+        case M.ROk{+fd}:
+          KFM(T.Kst{T.OM{ps}, tr}, ps, fd, m, un, gn, {==})
+        case M.RErr{e}:
+          {==}
+
+def EFINCH(t: T.Tch, +ch: M.Ch, +c: String, +m: Fs.Meta, +un: String, +gn: String, +h: {kch(t) == Some{ch} : Maybe<&2, M.Ch>}) -> {kps(T.tfin_ch(t, c, m, un, gn)) == Some{M.fin_ch(ch, c, m, un, gn)} : Maybe<&2, M.Ps>}:
+  match t:
+    case T.TOk{T.Kst{T.OA{as}, tr}, d}:
+      NOS({kps(T.tfin_ch(T.TOk{T.Kst{T.OA{as}, tr}, d}, c, m, un, gn)) == Some{M.fin_ch(ch, c, m, un, gn)} : Maybe<&2, M.Ps>}, M.Ch, ch, h)
+    case T.TOk{T.Kst{T.OM{+ps}, +tr}, +d}:
+      +q = {T.QOpen{d, c, M.fl_dir(), 0} : T.Rq}
+      +O = M.openat(ps, d, c, M.fl_dir(), 0)
+      +f = T.tfin_open(kan_p(O, ev_tr(ps, q, tr)), m, un, gn)
+      Equal.trans(Maybe<&2, M.Ps>, kps(T.kclose_dir(f, d)), Some{M.fin_ch(M.ChOk{ps, d}, c, m, un, gn)}, Some{M.fin_ch(ch, c, m, un, gn)},
+        KCLOSE(f, M.fin_open(O, m, un, gn), d, EFINO(O, ev_tr(ps, q, tr), m, un, gn)),
+        Equal.cong(M.Ch, Maybe<&2, M.Ps>, z => Some{M.fin_ch(z, c, m, un, gn)}, M.ChOk{ps, d}, ch, SI(M.Ch, M.ChOk{ps, d}, ch, h)))
+    case T.TBad{T.Kst{T.OA{as}, tr}}:
+      NOS({kps(T.tfin_ch(T.TBad{T.Kst{T.OA{as}, tr}}, c, m, un, gn)) == Some{M.fin_ch(ch, c, m, un, gn)} : Maybe<&2, M.Ps>}, M.Ch, ch, h)
+    case T.TBad{T.Kst{T.OM{+ps}, tr}}:
+      Equal.cong(M.Ch, Maybe<&2, M.Ps>, z => Some{M.fin_ch(z, c, m, un, gn)}, M.ChBad{ps}, ch, SI(M.Ch, M.ChBad{ps}, ch, h))
+
+def EXFIN(dfs: List<&2, M.Df>, +k: T.Kst, +ps: M.Ps, +h: {kps(k) == Some{ps} : Maybe<&2, M.Ps>}) -> {kps(T.tx_fin(dfs, k)) == Some{M.x_fin(dfs, ps)} : Maybe<&2, M.Ps>}:
+  match dfs:
+    case Nil{}:
+      h
+    case Con{M.Df{+cs, +m, +un, +gn}, +t}:
+      +t0 = {T.TOk{k, M.DCwd{}} : T.Tch}
+      +c0 = {M.ChOk{ps, M.DCwd{}} : M.Ch}
+      +h0 = Equal.cong(Maybe<&2, M.Ps>, Maybe<&2, M.Ch>, z => chok(z, M.DCwd{}), kps(k), Some{ps}, h)
+      +tc = T.tchain(M.sinit(cs), t0, False{})
+      +cc = M.chain(M.sinit(cs), c0, False{})
+      EXFIN(t, T.tfin_ch(tc, M.slast(cs), m, un, gn), M.fin_ch(cc, M.slast(cs), m, un, gn), EFINCH(tc, cc, M.slast(cs), m, un, gn, ECHAIN(M.sinit(cs), t0, False{}, c0, h0)))
+
+def EXSFIN(x: T.Tx, +xm: M.Xs, +h: {ktx(x) == Some{xm} : Maybe<&2, M.Xs>}) -> {kps(T.txs_fin(x)) == Some{M.xs_fin(xm)} : Maybe<&2, M.Ps>}:
+  match x:
+    case T.Tx{T.Kst{T.OA{as}, tr}, dfs}:
+      NOS({kps(T.txs_fin(T.Tx{T.Kst{T.OA{as}, tr}, dfs})) == Some{M.xs_fin(xm)} : Maybe<&2, M.Ps>}, M.Xs, xm, h)
+    case T.Tx{T.Kst{T.OM{+ps}, +tr}, +dfs}:
+      Equal.trans(Maybe<&2, M.Ps>, kps(T.tx_fin(dfs, T.Kst{T.OM{ps}, tr})), Some{M.xs_fin(M.Xs{ps, dfs})}, Some{M.xs_fin(xm)},
+        EXFIN(dfs, T.Kst{T.OM{ps}, tr}, ps, {==}),
+        Equal.cong(M.Xs, Maybe<&2, M.Ps>, z => Some{M.xs_fin(z)}, M.Xs{ps, dfs}, xm, SI(M.Xs, M.Xs{ps, dfs}, xm, h)))
+
+# answered by the model, the machine is fs_apply (names cleaning the same)
+def MODEL(+xs: List<&2, Fs.Xe>, +w: Fs.World, +hl: {ents_ok(xs) == True{} : Bool}) -> {T.fs_apply_m(xs, w) == M.fs_apply(xs, w) : Fs.World}:
+  +st = {T.Tx{T.Kst{T.OM{M.Ps{w, []}}, []}, []} : T.Tx}
+  +xm = {M.Xs{M.Ps{w, []}, []} : M.Xs}
+  +r = T.fs_run(xs, T.OM{M.Ps{w, []}})
+  +e = EXSFIN(T.tx_all(xs, st), M.x_all(xs, xm), EXALL(xs, st, xm, {==}, hl))
+  Equal.cong(M.Ps, Fs.World, z => M.ps_w(z), T.k_ps(r), M.xs_fin(M.x_all(xs, xm)), KPS(r, M.xs_fin(M.x_all(xs, xm)), e))

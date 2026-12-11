@@ -247,41 +247,6 @@ def tchain(cs: List<&2, String>, t: Tch, +mk: Bool) -> Tch:
     case Con{c, t}, TBad{k}:
       TBad{k}
 
-# a safe component: not empty, no '/' or NUL, not '.' or '..'
-def nslnul(s: String) -> Bool:
-  match s:
-    case SNil{}:
-      True{}
-    case SCon{Chr{+x}, t}:
-      Bool.and(Bool.not(Bool.or(U32.is_eq(x, 0), U32.is_eq(x, 47))), nslnul(t))
-
-def safe_c(+s: String) -> Bool:
-  Bool.and(Bool.and(Bool.not(String.is_empty(s)), nslnul(s)), Bool.not(Bool.or(M.is_dot(s), M.is_dotdot(s))))
-
-def all_safe(cs: List<&2, String>) -> Bool:
-  match cs:
-    case Nil{}:
-      True{}
-    case Con{+c, t}:
-      Bool.and(safe_c(c), all_safe(t))
-
-# components fit for a name: some, each safe
-def cs_ok(+cs: List<&2, String>) -> Bool:
-  Bool.and(Bool.not(List.is_empty(&2, String, cs)), all_safe(cs))
-
-def tclean_go(ok: Bool, +cs: List<&2, String>) -> Maybe<&2, List<&2, String>>:
-  match ok:
-    case True{}:
-      Some{cs}
-    case False{}:
-      None{}
-
-# a member's name as components ('.' and empty ones dropped), none if
-# nothing is left or a component is unsafe ('..', a NUL byte)
-def tclean(+path: String) -> Maybe<&2, List<&2, String>>:
-  +cs = M.no_dots(M.comps(path))
-  tclean_go(cs_ok(cs), cs)
-
 type Tx is Data:
   Tx{k: Kst, dfs: List<&2, M.Df>}
 
@@ -408,7 +373,7 @@ def tfile(e: Fs.EKind, +cs: List<&2, String>, +k: Kst, +d: M.Dir, +c: String, +u
     case Fs.EDev{+m, b, +x, +y}:
       tdev(ask(k, QWho{}), d, c, M.blk_nk(b), m, x, y, un, gn)
     case Fs.ELink{+to}:
-      tlink_t(tclean(to), cs, k, d, c)
+      tlink_t(M.clean(to), cs, k, d, c)
     case Fs.EDir{m}:
       k
 
@@ -481,7 +446,7 @@ def tx_clean(m: Maybe<&2, List<&2, String>>, +e: Fs.EKind, +un: String, +gn: Str
 def tx_ent(x: Fs.Xe, st: Tx) -> Tx:
   match x, st:
     case Fs.Xe{Fs.Ent{+p, +e}, +un, +gn}, Tx{+k, +dfs}:
-      tx_clean(tclean(p), e, un, gn, k, dfs)
+      tx_clean(M.clean(p), e, un, gn, k, dfs)
 
 def tx_all(xs: List<&2, Fs.Xe>, st: Tx) -> Tx:
   match xs:
@@ -584,7 +549,7 @@ def dok(d: M.Dir, +hs: List<&2, Hd>) -> Bool:
       hdir(hs, x)
 
 def at_ok(d: M.Dir, +n: String, +hs: List<&2, Hd>) -> Bool:
-  Bool.and(dok(d, hs), safe_c(n))
+  Bool.and(dok(d, hs), M.safe_c(n))
 
 def fl_nf(fl: M.Fl) -> Bool:
   match fl:
@@ -803,7 +768,7 @@ def dr_ino(r: M.Dr) -> Nat:
 # the change of name n at directory argument d (fol: the call follows a
 # last symlink)
 def xmut(+ps: M.Ps, +gs: List<&2, Gh>, +d: M.Dir, +n: String, +fol: Bool) -> Fs.Mut:
-  Fs.Mut{dr_ino(M.dres(ps, d)), n, ins(gpath(d, gs), ps, d), Bool.or(Bool.not(safe_c(n)), fol)}
+  Fs.Mut{dr_ino(M.dres(ps, d)), n, ins(gpath(d, gs), ps, d), Bool.or(Bool.not(M.safe_c(n)), fol)}
 
 def xlog(r: M.Rs, +m: Fs.Mut, +ms: List<&2, Fs.Mut>) -> List<&2, Fs.Mut>:
   match r:

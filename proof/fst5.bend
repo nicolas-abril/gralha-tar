@@ -24,21 +24,21 @@ def ORR(a: Bool, +b: Bool, +h: {Bool.or(a, b) == False{} : Bool}) -> {b == False
     case False{}:
       h
 
-def ns_sl(+x: U32, +t: String, +h: {T.nslnul(SCon{Chr{x}, t}) == True{} : Bool}) -> {U32.is_eq(x, 47) == False{} : Bool}:
+def ns_sl(+x: U32, +t: String, +h: {M.nslnul(SCon{Chr{x}, t}) == True{} : Bool}) -> {U32.is_eq(x, 47) == False{} : Bool}:
   +a = Bool.or(U32.is_eq(x, 0), U32.is_eq(x, 47))
-  ORR(U32.is_eq(x, 0), U32.is_eq(x, 47), G.NOTT(a, F1.andl(Bool.not(a), T.nslnul(t), h)))
+  ORR(U32.is_eq(x, 0), U32.is_eq(x, 47), G.NOTT(a, F1.andl(Bool.not(a), M.nslnul(t), h)))
 
-def ns_tl(+x: U32, +t: String, +h: {T.nslnul(SCon{Chr{x}, t}) == True{} : Bool}) -> {T.nslnul(t) == True{} : Bool}:
-  F1.andr(Bool.not(Bool.or(U32.is_eq(x, 0), U32.is_eq(x, 47))), T.nslnul(t), h)
+def ns_tl(+x: U32, +t: String, +h: {M.nslnul(SCon{Chr{x}, t}) == True{} : Bool}) -> {M.nslnul(t) == True{} : Bool}:
+  F1.andr(Bool.not(Bool.or(U32.is_eq(x, 0), U32.is_eq(x, 47))), M.nslnul(t), h)
 
-def sp1s(s: String, +cur: String, +acc: List<&2, String>, +h: {T.nslnul(s) == True{} : Bool}) -> {M.sp(s, cur, acc) == List.reverse(&2, String, M.push(M.srev(s, cur), acc)) : List<&2, String>}:
+def sp1s(s: String, +cur: String, +acc: List<&2, String>, +h: {M.nslnul(s) == True{} : Bool}) -> {M.sp(s, cur, acc) == List.reverse(&2, String, M.push(M.srev(s, cur), acc)) : List<&2, String>}:
   match s:
     case SNil{}:
       {==}
     case SCon{Chr{+x}, +t}:
       F1.sp_go(x, t, cur, acc, ns_sl(x, t, h), sp1s(t, SCon{Chr{x}, cur}, acc, ns_tl(x, t, h)))
 
-def comps1s(s: String, +h: {T.nslnul(s) == True{} : Bool}, +hn: {String.is_empty(s) == False{} : Bool}) -> {M.comps(s) == [s] : List<&2, String>}:
+def comps1s(s: String, +h: {M.nslnul(s) == True{} : Bool}, +hn: {String.is_empty(s) == False{} : Bool}) -> {M.comps(s) == [s] : List<&2, String>}:
   match s:
     case SNil{}:
       Arr.C1.Bool.clash.tf({M.comps(SNil{}) == [SNil{}] : List<&2, String>}, hn)
@@ -54,16 +54,16 @@ def comps1s(s: String, +h: {T.nslnul(s) == True{} : Bool}, +hn: {String.is_empty
           Equal.cong(L, L, z => List.reverse(&2, String, z), M.push(R, []), [M.srev(R, "")], e2),
           Equal.cong(String, L, z => [z], M.srev(R, ""), S, e3)))
 
-def sc_ne(+s: String, +h: {T.safe_c(s) == True{} : Bool}) -> {String.is_empty(s) == False{} : Bool}:
-  G.NOTT(String.is_empty(s), F1.andl(Bool.not(String.is_empty(s)), T.nslnul(s), F1.andl(Bool.and(Bool.not(String.is_empty(s)), T.nslnul(s)), Bool.not(Bool.or(M.is_dot(s), M.is_dotdot(s))), h)))
+def sc_ne(+s: String, +h: {M.safe_c(s) == True{} : Bool}) -> {String.is_empty(s) == False{} : Bool}:
+  G.NOTT(String.is_empty(s), F1.andl(Bool.not(String.is_empty(s)), M.nslnul(s), F1.andl(Bool.and(Bool.not(String.is_empty(s)), M.nslnul(s)), Bool.not(Bool.or(M.is_dot(s), M.is_dotdot(s))), h)))
 
-def sc_nl(+s: String, +h: {T.safe_c(s) == True{} : Bool}) -> {T.nslnul(s) == True{} : Bool}:
-  F1.andr(Bool.not(String.is_empty(s)), T.nslnul(s), F1.andl(Bool.and(Bool.not(String.is_empty(s)), T.nslnul(s)), Bool.not(Bool.or(M.is_dot(s), M.is_dotdot(s))), h))
+def sc_nl(+s: String, +h: {M.safe_c(s) == True{} : Bool}) -> {M.nslnul(s) == True{} : Bool}:
+  F1.andr(Bool.not(String.is_empty(s)), M.nslnul(s), F1.andl(Bool.and(Bool.not(String.is_empty(s)), M.nslnul(s)), Bool.not(Bool.or(M.is_dot(s), M.is_dotdot(s))), h))
 
-def sc_dots(+s: String, +h: {T.safe_c(s) == True{} : Bool}) -> {Bool.or(M.is_dot(s), M.is_dotdot(s)) == False{} : Bool}:
-  G.NOTT(Bool.or(M.is_dot(s), M.is_dotdot(s)), F1.andr(Bool.and(Bool.not(String.is_empty(s)), T.nslnul(s)), Bool.not(Bool.or(M.is_dot(s), M.is_dotdot(s))), h))
+def sc_dots(+s: String, +h: {M.safe_c(s) == True{} : Bool}) -> {Bool.or(M.is_dot(s), M.is_dotdot(s)) == False{} : Bool}:
+  G.NOTT(Bool.or(M.is_dot(s), M.is_dotdot(s)), F1.andr(Bool.and(Bool.not(String.is_empty(s)), M.nslnul(s)), Bool.not(Bool.or(M.is_dot(s), M.is_dotdot(s))), h))
 
-def RESs.c(+w: Fs.World, +d: Nat, +x: U32, +t: String, +h: {T.safe_c(SCon{Chr{x}, t}) == True{} : Bool}) -> {M.res(w, d, SCon{Chr{x}, t}, False{}) == F1.rv_lk(M.lk(Fs.nodes(w), Fs.root(w), d, SCon{Chr{x}, t}), d, SCon{Chr{x}, t}) : M.Rv}:
+def RESs.c(+w: Fs.World, +d: Nat, +x: U32, +t: String, +h: {M.safe_c(SCon{Chr{x}, t}) == True{} : Bool}) -> {M.res(w, d, SCon{Chr{x}, t}, False{}) == F1.rv_lk(M.lk(Fs.nodes(w), Fs.root(w), d, SCon{Chr{x}, t}), d, SCon{Chr{x}, t}) : M.Rv}:
   -V = M.Rv
   -L = List<&2, String>
   +S = {SCon{Chr{x}, t} : String}
@@ -79,7 +79,7 @@ def RESs.c(+w: Fs.World, +d: Nat, +x: U32, +t: String, +h: {T.safe_c(SCon{Chr{x}
     Equal.trans(V, M.resolve(F, M.comps(S), M.lk_head(ns, rt, d, M.comps(S)), ns, rt, d, ".", d, False{}), M.resolve(F, [S], M.lk(ns, rt, d, S), ns, rt, d, ".", d, False{}), F1.rv_lk(M.lk(ns, rt, d, S), d, S), e3,
       F1.RS1(M.lk(ns, rt, d, S), ns, rt, d, S)))
 
-def RESs(+w: Fs.World, +d: Nat, c: String, +h: {T.safe_c(c) == True{} : Bool}) -> {M.res(w, d, c, False{}) == F1.rv_lk(M.lk_find(M.kfind(M.kids_of(M.nget(Fs.nodes(w), d)), c), Fs.nodes(w)), d, c) : M.Rv}:
+def RESs(+w: Fs.World, +d: Nat, c: String, +h: {M.safe_c(c) == True{} : Bool}) -> {M.res(w, d, c, False{}) == F1.rv_lk(M.lk_find(M.kfind(M.kids_of(M.nget(Fs.nodes(w), d)), c), Fs.nodes(w)), d, c) : M.Rv}:
   match c:
     case SNil{}:
       Arr.C1.Bool.clash.ft({M.res(w, d, SNil{}, False{}) == F1.rv_lk(M.lk_find(M.kfind(M.kids_of(M.nget(Fs.nodes(w), d)), SNil{}), Fs.nodes(w)), d, SNil{}) : M.Rv}, h)
@@ -89,7 +89,7 @@ def RESs(+w: Fs.World, +d: Nat, c: String, +h: {T.safe_c(c) == True{} : Bool}) -
       Equal.trans(M.Rv, M.res(w, d, S, False{}), F1.rv_lk(M.lk(ns, Fs.root(w), d, S), d, S), F1.rv_lk(M.lk_find(M.kfind(M.kids_of(M.nget(ns, d)), S), ns), d, S), RESs.c(w, d, x, t, h),
         Equal.cong(M.Lk, M.Rv, l => F1.rv_lk(l, d, S), M.lk(ns, Fs.root(w), d, S), M.lk_find(M.kfind(M.kids_of(M.nget(ns, d)), S), ns), F1.LKN(M.is_dot(S), M.is_dotdot(S), ns, Fs.root(w), d, S, sc_dots(S, h))))
 
-def ATRs(+ps: M.Ps, +D: M.Dir, +d: Nat, +c: String, +hc: {T.safe_c(c) == True{} : Bool}, +hD: {M.dres(ps, D) == M.DOk{d} : M.Dr}) -> {M.at(ps, D, c, False{}) == F1.rv_lk(M.lk_find(M.kfind(M.kids_of(M.nget(Fs.nodes(M.ps_w(ps)), d)), c), Fs.nodes(M.ps_w(ps))), d, c) : M.Rv}:
+def ATRs(+ps: M.Ps, +D: M.Dir, +d: Nat, +c: String, +hc: {M.safe_c(c) == True{} : Bool}, +hD: {M.dres(ps, D) == M.DOk{d} : M.Dr}) -> {M.at(ps, D, c, False{}) == F1.rv_lk(M.lk_find(M.kfind(M.kids_of(M.nget(Fs.nodes(M.ps_w(ps)), d)), c), Fs.nodes(M.ps_w(ps))), d, c) : M.Rv}:
   Equal.trans(M.Rv, M.at(ps, D, c, False{}), M.res(M.ps_w(ps), d, c, False{}), F1.rv_lk(M.lk_find(M.kfind(M.kids_of(M.nget(Fs.nodes(M.ps_w(ps)), d)), c), Fs.nodes(M.ps_w(ps))), d, c),
     F2.AT(ps, D, d, c, False{}, hD), RESs(M.ps_w(ps), d, c, hc))
 
@@ -336,11 +336,11 @@ def U.node(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, 
       : {G.knil(M.kids_of(M.nget(Fs.nodes(w), i))) == True{} : Bool}}
       GW_RMK(w, fds, d, p, c, D, i, hD, hK, hk, h)
 
-def U.hit(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c: String, +D: Nat, +i: Nat, +rm: Bool, +hD: {M.dres(M.Ps{w, fds}, d) == M.DOk{D} : M.Dr}, +hc: {T.safe_c(c) == True{} : Bool}, +hK: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), D)), c) == Some{i} : Maybe<&2, Nat>}, +h: {T.gw(gpush(d, p, []), M.Ps{w, fds}) == True{} : Bool}) -> {T.gw(gpush(d, p, []), M.pr_ps(M.unl_rv(M.VHit{D, c, i}, rm, M.Ps{w, fds}))) == True{} : Bool}:
+def U.hit(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c: String, +D: Nat, +i: Nat, +rm: Bool, +hD: {M.dres(M.Ps{w, fds}, d) == M.DOk{D} : M.Dr}, +hc: {M.safe_c(c) == True{} : Bool}, +hK: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), D)), c) == Some{i} : Maybe<&2, Nat>}, +h: {T.gw(gpush(d, p, []), M.Ps{w, fds}) == True{} : Bool}) -> {T.gw(gpush(d, p, []), M.pr_ps(M.unl_rv(M.VHit{D, c, i}, rm, M.Ps{w, fds}))) == True{} : Bool}:
   %Equal.sym(Bool, Bool.or(M.is_dot(c), M.is_dotdot(c)), False{}, sc_dots(c, hc)) : {T.gw(gpush(d, p, []), M.pr_ps(M.unl_hit(_, rm, M.Ps{w, fds}, D, c, i))) == True{} : Bool}
   U.node(w, fds, d, p, c, D, i, M.nget(Fs.nodes(w), i), rm, {==}, hD, hK, h)
 
-def U.n(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c: String, +D: Nat, +i: Nat, +rm: Bool, n: Fs.Node, +hD: {M.dres(M.Ps{w, fds}, d) == M.DOk{D} : M.Dr}, +hc: {T.safe_c(c) == True{} : Bool}, +hK: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), D)), c) == Some{i} : Maybe<&2, Nat>}, +h: {T.gw(gpush(d, p, []), M.Ps{w, fds}) == True{} : Bool}) -> {T.gw(gpush(d, p, []), M.pr_ps(M.unl_rv(F1.rv_lk(M.lk_node(n, i), D, c), rm, M.Ps{w, fds}))) == True{} : Bool}:
+def U.n(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c: String, +D: Nat, +i: Nat, +rm: Bool, n: Fs.Node, +hD: {M.dres(M.Ps{w, fds}, d) == M.DOk{D} : M.Dr}, +hc: {M.safe_c(c) == True{} : Bool}, +hK: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), D)), c) == Some{i} : Maybe<&2, Nat>}, +h: {T.gw(gpush(d, p, []), M.Ps{w, fds}) == True{} : Bool}) -> {T.gw(gpush(d, p, []), M.pr_ps(M.unl_rv(F1.rv_lk(M.lk_node(n, i), D, c), rm, M.Ps{w, fds}))) == True{} : Bool}:
   match n:
     case Fs.NFree{}:
       h
@@ -355,7 +355,7 @@ def U.n(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c:
     case Fs.NDev{m, b, x, y}:
       U.hit(w, fds, d, p, c, D, i, rm, hD, hc, hK, h)
 
-def U.k(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c: String, +D: Nat, +rm: Bool, K: Maybe<&2, Nat>, +hK: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), D)), c) == K : Maybe<&2, Nat>}, +hD: {M.dres(M.Ps{w, fds}, d) == M.DOk{D} : M.Dr}, +hc: {T.safe_c(c) == True{} : Bool}, +h: {T.gw(gpush(d, p, []), M.Ps{w, fds}) == True{} : Bool}) -> {T.gw(gpush(d, p, []), M.pr_ps(M.unl_rv(F1.rv_lk(M.lk_find(K, Fs.nodes(w)), D, c), rm, M.Ps{w, fds}))) == True{} : Bool}:
+def U.k(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c: String, +D: Nat, +rm: Bool, K: Maybe<&2, Nat>, +hK: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), D)), c) == K : Maybe<&2, Nat>}, +hD: {M.dres(M.Ps{w, fds}, d) == M.DOk{D} : M.Dr}, +hc: {M.safe_c(c) == True{} : Bool}, +h: {T.gw(gpush(d, p, []), M.Ps{w, fds}) == True{} : Bool}) -> {T.gw(gpush(d, p, []), M.pr_ps(M.unl_rv(F1.rv_lk(M.lk_find(K, Fs.nodes(w)), D, c), rm, M.Ps{w, fds}))) == True{} : Bool}:
   match K:
     case None{}:
       h
@@ -363,7 +363,7 @@ def U.k(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c:
       U.n(w, fds, d, p, c, D, i, rm, M.nget(Fs.nodes(w), i), hD, hc, hK, h)
 
 # unlinkat of a safe name in the held directory (no other ghost handle)
-def P_UNL(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c: String, +rm: Bool, +D: Nat, +hD: {M.dres(M.Ps{w, fds}, d) == M.DOk{D} : M.Dr}, +hc: {T.safe_c(c) == True{} : Bool}, +h: {T.gw(gpush(d, p, []), M.Ps{w, fds}) == True{} : Bool}) -> {T.gw(gpush(d, p, []), M.pr_ps(M.unlinkat(M.Ps{w, fds}, d, c, rm))) == True{} : Bool}:
+def P_UNL(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c: String, +rm: Bool, +D: Nat, +hD: {M.dres(M.Ps{w, fds}, d) == M.DOk{D} : M.Dr}, +hc: {M.safe_c(c) == True{} : Bool}, +h: {T.gw(gpush(d, p, []), M.Ps{w, fds}) == True{} : Bool}) -> {T.gw(gpush(d, p, []), M.pr_ps(M.unlinkat(M.Ps{w, fds}, d, c, rm))) == True{} : Bool}:
   +ns = Fs.nodes(w)
   +K = M.kfind(M.kids_of(M.nget(ns, D)), c)
   %Equal.sym(M.Rv, M.at(M.Ps{w, fds}, d, c, False{}), F1.rv_lk(M.lk_find(K, ns), D, c), ATRs(M.Ps{w, fds}, d, D, c, hc, hD)) : {T.gw(gpush(d, p, []), M.pr_ps(M.unl_rv(_, rm, M.Ps{w, fds}))) == True{} : Bool}
@@ -441,7 +441,7 @@ def O.k(+w: Fs.World, +fds: List<&2, M.Fd>, +p: List<&2, String>, +c: String, +D
 
 # an O_DIRECTORY|O_NOFOLLOW open of a safe name in a directory p walks to:
 # on success the new descriptor's ghost path c <> p walks to what it opened
-def P_ODIR(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c: String, +D: Nat, +gs: List<&2, T.Gh>, +hD: {M.dres(M.Ps{w, fds}, d) == M.DOk{D} : M.Dr}, +hc: {T.safe_c(c) == True{} : Bool}, +hw: {T.walk(p, Fs.nodes(w), Fs.cwd(w)) == Some{D} : Maybe<&2, Nat>}, +h: {T.gw(gs, M.Ps{w, fds}) == True{} : Bool}) -> {og(M.openat(M.Ps{w, fds}, d, c, M.fl_dir(), 0), p, c, gs) == True{} : Bool}:
+def P_ODIR(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +p: List<&2, String>, +c: String, +D: Nat, +gs: List<&2, T.Gh>, +hD: {M.dres(M.Ps{w, fds}, d) == M.DOk{D} : M.Dr}, +hc: {M.safe_c(c) == True{} : Bool}, +hw: {T.walk(p, Fs.nodes(w), Fs.cwd(w)) == Some{D} : Maybe<&2, Nat>}, +h: {T.gw(gs, M.Ps{w, fds}) == True{} : Bool}) -> {og(M.openat(M.Ps{w, fds}, d, c, M.fl_dir(), 0), p, c, gs) == True{} : Bool}:
   +ns = Fs.nodes(w)
   +K = M.kfind(M.kids_of(M.nget(ns, D)), c)
   %Equal.sym(M.Rv, M.at(M.Ps{w, fds}, d, c, False{}), F1.rv_lk(M.lk_find(K, ns), D, c), ATRs(M.Ps{w, fds}, d, D, c, hc, hD)) : {og(M.op_rv(M.Ps{w, fds}, M.fl_dir(), _, 0), p, c, gs) == True{} : Bool}

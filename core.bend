@@ -605,6 +605,8 @@ type Xo is Type:
   XoTClose{tfds: List<&2, U32>, ok: Bool, err: U32}
   XoUid{}
   XoGid{}
+  XoDirSt{made: Bool}
+  XoDir2{}
 
 # the fs layer's next move: a request (and what its answer is for), the
 # member done (its data, if any, skipped), or a regular file open to take
@@ -1832,7 +1834,8 @@ def u8text(+s: String) -> String:
 # component is made fresh: a regular file with O_CREAT | O_EXCL |
 # O_NOFOLLOW (an old name is unlinked first and the create tried again,
 # so data only goes to a file this run made), a directory with mkdirat
-# (an existing directory is kept), a symlink, FIFO or device with
+# (an existing directory is kept; anything else there, a symlink too, is
+# unlinked first), a symlink, FIFO or device with
 # symlinkat or mknodat, a hard link with linkat from a target resolved the
 # same way (never through a symlink). Modes are restored exactly, mtimes
 # always, owners only as root; a directory's metadata waits for the end
@@ -2468,7 +2471,7 @@ def x_sym(nul: Bool, +mc: Mc, +x: Xs) -> Fx:
 def x_make(dir: Bool, sym: Bool, hl: Bool, nod: Bool, +mc: Mc, +x: Xs) -> Fx:
   match dir, sym, hl, nod:
     case True{}, s, h, n:
-      FxQ{QMkdirAt{xs_top(x), mc_last(mc), 448}, XoFinal{}, mc, x}
+      FxQ{QMkdirAt{xs_top(x), mc_last(mc), 448}, XoDir2{}, mc, x}
     case False{}, True{}, h, n:
       x_sym(has_nul(mh_link(mc_m(mc))), mc, x)
     case False{}, False{}, True{}, n:
@@ -2490,7 +2493,7 @@ def x_final(fin: Bool, dir: Bool, +mc: Mc, +x: Xs) -> Fx:
     case True{}, d:
       x_lmeta(mc, x, 1)
     case False{}, True{}:
-      x_create(mc, x)
+      FxQ{QMkdirAt{xs_top(x), mc_last(mc), 448}, XoFinal{}, mc, x}
     case False{}, False{}:
       FxQ{QUnlinkAt{xs_top(x), mc_last(mc), 0}, XoUnlink{False{}}, mc, x}
 
@@ -2640,7 +2643,7 @@ def x_open_p(ok: Bool, noent: Bool, again: Bool, +v: U32, +mc: Mc, +x: Xs) -> Fx
 def x_made(dir: Bool, sym: Bool, reg: Bool, +v: U32, +mc: Mc, +x: Xs) -> Fx:
   match dir, sym, reg:
     case True{}, s, r:
-      FxSkip{xs_defer(x, Dm{mc_comps(mc), mc_m(mc)})}
+      FxQ{QStatAt{xs_top(x), mc_last(mc), 0}, XoDirSt{True{}}, mc, x}
     case False{}, True{}, r:
       x_lmeta(mc, x, 0)
     case False{}, False{}, True{}:
@@ -2648,7 +2651,7 @@ def x_made(dir: Bool, sym: Bool, reg: Bool, +v: U32, +mc: Mc, +x: Xs) -> Fx:
     case False{}, False{}, False{}:
       x_lmeta(mc, x, 1)
 
-# the member made (a directory that exists already is kept)
+# the member made (a directory is looked at first: x_dir_st)
 def x_final_ans(ok: Bool, +v: U32, +mc: Mc, +x: Xs) -> Fx:
   match ok:
     case True{}:
@@ -2656,6 +2659,31 @@ def x_final_ans(ok: Bool, +v: U32, +mc: Mc, +x: Xs) -> Fx:
       x_made(U32.is_eq(kind, 53), U32.is_eq(kind, 50), U32.is_eq(kind, 48), v, mc, x)
     case False{}:
       x_fail(mc, x, "Cannot create", v)
+
+# a directory's mkdirat answered: made, or its name taken (ex: looked at
+# by x_dir_st), or failed
+def x_final_ex(ok: Bool, ex: Bool, +v: U32, +mc: Mc, +x: Xs) -> Fx:
+  match ok, ex:
+    case True{}, e:
+      x_final_ans(True{}, v, mc, x)
+    case False{}, True{}:
+      FxQ{QStatAt{xs_top(x), mc_last(mc), 0}, XoDirSt{False{}}, mc, x}
+    case False{}, False{}:
+      x_final_ans(False{}, v, mc, x)
+
+# a directory's name looked at (fstatat, not following a symlink): a
+# directory there (made, or there already: kept) has its metadata
+# deferred; anything else (a file, a symlink, as bsdtar) is unlinked and
+# the directory made again (XoDir2: a second failure skips it); a
+# directory just made that is not one now gets no metadata
+def x_dir_st(made: Bool, dir: Bool, +mc: Mc, +x: Xs) -> Fx:
+  match made, dir:
+    case m, True{}:
+      FxSkip{xs_defer(x, Dm{mc_comps(mc), mc_m(mc)})}
+    case True{}, False{}:
+      FxSkip{x}
+    case False{}, False{}:
+      FxQ{QUnlinkAt{xs_top(x), mc_last(mc), 0}, XoUnlink{False{}}, mc, x}
 
 # an old name unlinked (or none there); a directory there is removed if
 # empty
@@ -2716,7 +2744,7 @@ def x_ans(+mc: Mc, xo: Xo, +x: Xs, ans: Ans) -> Fx:
       x_mkdir_p(is_ok(kk) || U32.is_eq(kk, 2), v, mc, x)
     case XoFinal{}, AKv{k, v}:
       +kk = k
-      x_final_ans(is_ok(kk) || (U32.is_eq(mh_kind(mc_m(mc)), 53) && U32.is_eq(kk, 2)), v, mc, x)
+      x_final_ex(is_ok(kk), U32.is_eq(mh_kind(mc_m(mc)), 53) && U32.is_eq(kk, 2), v, mc, x)
     case XoUnlink{rmdir}, AKv{k, v}:
       +kk = k
       x_unlinked(is_ok(kk) || U32.is_eq(kk, 1), rmdir, mc, x)
@@ -2737,6 +2765,10 @@ def x_ans(+mc: Mc, xo: Xo, +x: Xs, ans: Ans) -> Fx:
       x_uid_ans(k, v, mc, x)
     case XoGid{}, AKv{k, v}:
       x_gid_ans(k, v, mc, x)
+    case XoDirSt{made}, AStat{k, v, ws}:
+      x_dir_st(made, is_ok(k) && U32.is_eq(stt_t(stt_of(ws)), 2), mc, x)
+    case XoDir2{}, AKv{k, v}:
+      x_final_ans(is_ok(k), v, mc, x)
     case o, a:
       FxQ{QSay{"tar: internal: an unexpected answer"}, XoSkip{}, mc, xs_bad(x)}
 

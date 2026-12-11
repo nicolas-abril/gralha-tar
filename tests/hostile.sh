@@ -100,6 +100,39 @@ if [ $(id -u) != 0 ]; then
 else
   [ -c $W/x.devs/c ] && [ -b $W/x.devs/b ] && ok "devices as root" || bad "devices as root"
 fi
+
+# Against bsdtar (3.5.3 here): the same tree after the same archive
+# (type, permission bits but a symlink's, mtime, data, link targets) and
+# both exit statuses zero or both not (bsdtar exits 1 where we exit 2)
+snap() {
+  (cd $1 && find . -mindepth 1 | LC_ALL=C sort | while IFS= read -r p; do
+    if [ -L "$p" ]; then echo "$p L $(stat -f '%m' "$p") -> $(readlink "$p")"
+    elif [ -f "$p" ]; then echo "$p $(stat -f '%HT %Lp %m' "$p") $(cksum < "$p")"
+    else echo "$p $(stat -f '%HT %Lp %m' "$p")"; fi
+  done)
+}
+vsb() { # case setup what
+  rm -rf $W/v.o.$1 $W/v.b.$1; mkdir $W/v.o.$1 $W/v.b.$1
+  (cd $W/v.o.$1 && eval "${2:-:}" && $T -xf $W/$1.tar 2> $W/err.$1); r1=$?
+  (cd $W/v.b.$1 && eval "${2:-:}" && bsdtar -xf $W/$1.tar 2> $W/berr.$1); r2=$?
+  if [ "$(snap $W/v.o.$1)" = "$(snap $W/v.b.$1)" ] && [ $((r1 == 0)) = $((r2 == 0)) ]; then ok "$3, as bsdtar (rc $r1, bsdtar $r2)"
+  else bad "$3: differs from bsdtar (rc $r1, bsdtar $r2)"; diff <(snap $W/v.o.$1) <(snap $W/v.b.$1); fi
+}
+if command -v bsdtar > /dev/null; then
+  # a directory member over an existing non-directory: the non-directory
+  # goes, the directory is made (an existing directory is kept)
+  mk dirover "i = tarfile.TarInfo('d'); i.type = tarfile.DIRTYPE; i.mode = 0o700; i.mtime = 1111111111; t.addfile(i)
+reg('d/f')"
+  vsb dirover "echo x > d" "directory member over an existing file"
+  vsb dirover "mkdir t && ln -s t d" "directory member over a symlink to a directory"
+  vsb dirover "ln -s nowhere d" "directory member over a dangling symlink"
+  mk dirkeep "i = tarfile.TarInfo('d'); i.type = tarfile.DIRTYPE; i.mode = 0o700; i.mtime = 1111111111; t.addfile(i)"
+  vsb dirkeep "mkdir d && chmod 700 d && touch -t 200001010000 d/k" "directory member over an existing directory (kept)"
+  mk filedir "reg('d'); i = tarfile.TarInfo('d'); i.type = tarfile.DIRTYPE; i.mode = 0o700; i.mtime = 1111111111; t.addfile(i)"
+  vsb filedir "" "a file member, then a directory member of its name"
+else
+  echo "SKIP bsdtar comparisons (no bsdtar)"
+fi
 untouched || bad "outside changed"
 for f in $W/err.*; do echo "--- ${f##*/}"; head -3 $f; done
 exit $fail

@@ -15,6 +15,7 @@ import ./proof/bh.bend as Bh
 import ./proof/tgz.bend as Tgz
 import ./proof/su5.bend as Su
 import ./proof/sx7.bend as Sa
+import ./proof/cr3.bend as Cr
 
 # A header whose checksum fails stops the walk there: proof/bh.bend. The
 # walk goes to the deferred directories' pass (x_fin), whose every move is
@@ -40,3 +41,13 @@ def Laws.tar_unprivileged(bytes, gz, w, nr):
 # trace is safe (FIN).
 def Laws.tar_safe_any(bytes, gz, answers):
   Sa.SAFEANY(bytes, gz, answers)
+
+# A dead tar c left a prefix of its stream: proof/cr1-cr3.bend. The run with
+# its limits checked and the run with them off (create_stream) move in
+# lockstep: the flag is read only by pm_check, every other create def hands
+# it on (cr1, one lemma per def), so each step from a create state gives
+# the same request, answered the same (cr2's STEP, TURN), until a check
+# kills the first run; from then on the second only appends to its output
+# (OUTG, MONO). The prefix holds for every run (RUN, FIN); dead is not used.
+def Laws.tar_dead_prefix(w, roots, gz, level, threads, dead):
+  Cr.DEADP(w, roots, gz, level, threads, dead)

@@ -4963,11 +4963,36 @@ type Mt is Type:
 def mw_go(a: Ans, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
   Mr{a, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
 
-# the model answers
+# the model answers, as an OS with a descriptor limit of 2^32 - 1: an open
+# the model answers with a descriptor the machine's word cannot hold
+# exactly (2^32 - 1 or more: it would wrap, or read as AT_FDCWD) fails
+# with EMFILE (kind 6, errno 24), the model's open not applied, and the
+# trace logs that failure
+def fd_fits(+v: Nat) -> Bool:
+  Bool.not(U32.is_eq(U32.from_nat(v), 4294967295)) && Nat.is_eq(U32.to_nat(U32.from_nat(v)), v)
+
+def rs_fits(r: M.Rs) -> Bool:
+  match r:
+    case M.ROk{v}:
+      fd_fits(v)
+    case M.RErr{e}:
+      True{}
+
+def m_fits(+r: Ft.Rq, +fa: Ft.Ans) -> Bool:
+  match r:
+    case Ft.QOpen{d, n, fl, md}:
+      rs_fits(Ft.a_rs(fa))
+    case _:
+      True{}
+
+def m_omf(+ok: Bool, +ps2: M.Ps, +fa: Ft.Ans, +r: Ft.Rq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  +fa2 = Bool.pick(Ft.Ans, ok, fa, Ft.ARs{M.RErr{M.EOther{}}})
+  Mr{Bool.pick(Ans, ok, m_ans(r, fa, M.ps_w(ps2)), AKv{6, 24}), Mw{OqM{}, Bool.pick(M.Ps, ok, ps2, ps), inp, out, th, Ft.Ev{r, fa2} <> tr, List.append(&2, Fs.Mut, mut_of(fa_ok(fa2), r, ps), ms), log_write(log, r)}, False{}}
+
 def m_om(mn: Ft.Man, +r: Ft.Rq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
   match mn:
     case Ft.Man{+ps2, +fa}:
-      Mr{m_ans(r, fa, M.ps_w(ps2)), Mw{OqM{}, ps2, inp, out, th, Ft.Ev{r, fa} <> tr, List.append(&2, Fs.Mut, mut_of(fa_ok(fa), r, ps), ms), log_write(log, r)}, False{}}
+      m_omf(m_fits(r, fa), ps2, fa, r, ps, inp, out, th, tr, ms, log)
 
 def m_omw(mn: Ft.Man, a: Array<U32>, +r: Ft.Rq, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
   match mn:

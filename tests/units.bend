@@ -18,7 +18,11 @@
 #   deferred directories' pass (the trace's open handles at the end are
 #   all read-only directories: none open for writing). Gzip'd, the bytes
 #   decoded before the damage are walked first (core.bend's gz_after),
-#   then the damage stops tar.
+#   then the damage stops tar;
+# - the model runs' descriptor limit (core.bend m_om): an open the model
+#   answers with a descriptor of 2^32 - 1 or more fails (EMFILE: kind 6,
+#   errno 24), the world and descriptors are left as they were and the
+#   trace logs the failure; 2^32 - 2 is answered as it is.
 # Prints one "ok"/"FAIL" line per check.
 # Usage: bend tests/units.bend
 import Base
@@ -29,6 +33,7 @@ import ../world.bend as Wo
 import ../../bend2-libs/gzip-frame/reader.bend as Rr
 import ../fs.bend as Fs
 import ../fst.bend as Ft
+import ../fsm.bend as M
 
 def mh(+uid: U32, +gid: U32, +un: String, +gn: String) -> Hd.Mh:
   Hd.Mh{"d/f", 48, 420, uid, gid, U64.zero(), U64.zero(), 0, un, gn, "", 0, 0}
@@ -333,9 +338,57 @@ def fuel() -> IO(Unit):
     Unit <- line(U32.is_eq(go_q(Tar.step(sx_fin(2n, U64.zero()), Tar.ANum{0})), 3), "fuel: an fs answer at f = 2 goes on")
     line(fin_fo(Tar.wrap(Tar.Go{Tar.QClose{3}, sx_fin(0n, U64.zero())}, cin(), 5n, U64.from_u32(7)), 5n, U64.from_u32(7)), "fuel: wrap gives a deferred pass the walk's (f, o)")
 
+def fl_ps() -> M.Ps:
+  M.Ps{Tar.w_empty(), []}
+
+def fl_r() -> Ft.Rq:
+  Ft.QOpen{M.DCwd{}, "d", Tar.m_fl(49), 0}
+
+def fl_mr(+v: Nat) -> Tar.Mr:
+  Tar.m_om(Ft.Man{M.Ps{Tar.w_empty(), [M.FdNone{}]}, Ft.ARs{M.ROk{v}}}, fl_r(), fl_ps(), [], [], 1, [], [], [])
+
+def fl_kv(a: Tar.Ans, +k: U32, +v: U32) -> Bool:
+  match a:
+    case Tar.AKv{k2, v2}:
+      U32.is_eq(k, k2) && U32.is_eq(v, v2)
+    case _:
+      False{}
+
+def no_muts(ms: List<&2, Fs.Mut>) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{h, t}:
+      False{}
+
+def fl_failed(r: Tar.Mr) -> Bool:
+  match r:
+    case Tar.Mr{a, Tar.Mw{os, ps, inp, out, th, tr, ms, log}, stop}:
+      match tr:
+        case Con{Ft.Ev{q, Ft.ARs{M.RErr{M.EOther{}}}}, Nil{}}:
+          fl_kv(a, 6, 24) && Nat.is_eq(M.flen(M.ps_fds(ps)), 0n) && no_muts(ms)
+        case _:
+          False{}
+
+def fl_ok(r: Tar.Mr, +v: U32) -> Bool:
+  match r:
+    case Tar.Mr{a, Tar.Mw{os, ps, inp, out, th, tr, ms, log}, stop}:
+      match tr:
+        case Con{Ft.Ev{q, Ft.ARs{M.ROk{x}}}, Nil{}}:
+          fl_kv(a, 0, v) && Nat.is_eq(M.flen(M.ps_fds(ps)), 1n)
+        case _:
+          False{}
+
+def fdlimit() -> IO(Unit):
+  do IO<Unit>:
+    Unit <- line(fl_ok(fl_mr(4294967294n), 4294967294), "fd limit: descriptor 2^32 - 2 answered as it is")
+    Unit <- line(fl_failed(fl_mr(4294967295n)), "fd limit: descriptor 2^32 - 1 (AT_FDCWD's word) fails EMFILE, world kept, failure traced")
+    line(fl_failed(fl_mr(Nat.add(4294967295n, 6n))), "fd limit: descriptor 2^32 + 5 (would wrap to 5) fails EMFILE, world kept, failure traced")
+
 def main() -> IO(Unit):
   do IO<Unit>:
     Unit <- fuel()
+    Unit <- fdlimit()
     Unit <- root_found()
     Unit <- root_missing()
     Unit <- nonroot()

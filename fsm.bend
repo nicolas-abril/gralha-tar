@@ -1109,10 +1109,11 @@ def data_ok(xs: List<&2, U32>) -> Bool:
     case Con{x, t}:
       Bool.and(U32.is_lt(x, 256), data_ok(t))
 
+# a mode of permission bits only (md & 07777 == md), nanoseconds below 10^9
 def meta_ok(m: Fs.Meta) -> Bool:
   match m:
-    case Fs.Meta{md, t, x, u, g}:
-      Bool.and(U32.is_lt(md, 4096), U32.is_lt(x, 1000000000))
+    case Fs.Meta{+md, t, x, u, g}:
+      Bool.and(U32.is_eq(U32.and(md, 4095), md), U32.is_lt(x, 1000000000))
 
 def kfresh(ks: List<&2, Fs.Kid>, +n: String) -> Bool:
   match ks:

@@ -681,3 +681,16 @@ def unpriv(tr: List<&2, Ev>) -> Bool:
       True{}
     case Con{Ev{q, a}, t}:
       Bool.and(Bool.not(q_priv(q)), unpriv(t))
+
+# Inside
+# ------
+
+# every change made in a directory reached from the current one through
+# real directories, no symlink followed (the log's producer, from the
+# model's run, decides inside and followed: see fssafety-state.md)
+def all_inside(ms: List<&2, Fs.Mut>) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Fs.Mut{d, n, ins, fol}, t}:
+      Bool.and(Bool.and(ins, Bool.not(fol)), all_inside(t))

@@ -1,0 +1,14 @@
+def R(+d: Nat, t: Tar.Mt, +B: Nat, hB: {{P}(t) == B : Nat}, h: {{I}(t) == True{} : Bool}) -> T1.RP({I}, {P}, d, B, Tar.m_run(d, t)):
+  match d, t:
+    case 0n, Tar.Mt{st, Tar.Mr{ans, mw, True{}}}:
+      (Tar.Mt{st, Tar.Mr{ans, mw, True{}}}, ({==}, Unit{}))
+    case 0n, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}:
+      STEP(st, ans, mw, B, hB, h)
+    case 1n+p, Tar.Mt{st, Tar.Mr{ans, mw, True{}}}:
+      (Tar.Mt{st, Tar.Mr{ans, mw, True{}}}, ({==}, Unit{}))
+    case 1n+(+p), Tar.Mt{st, Tar.Mr{ans, mw, False{}}}:
+      T1.R.b({I}, {P}, p, B, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}, R(p, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}, B, hB, h), y => q => T1.R.k({I}, {P}, p, B, y, q, t2 => B2 => hB2 => h2 => R(p, t2, B2, hB2, h2)))
+
+# a fine run whose potential B is below 2^d stops within m_run(d, ..)
+def STOPS(+d: Nat, t: Tar.Mt, +B: Nat, hB: {{P}(t) == B : Nat}, h: {{I}(t) == True{} : Bool}, +hb: {Nat.is_lt(B, T1.pw(d)) == True{} : Bool}) -> {Tar.mt_stop(Tar.m_run(d, t)) == True{} : Bool}:
+  T1.STOPS.c({I}, {P}, d, B, t, R(d, t, B, hB, h), hb)

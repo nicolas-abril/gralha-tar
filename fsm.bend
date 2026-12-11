@@ -1090,9 +1090,17 @@ def str_ok(s: String) -> Bool:
     case SCon{Chr{+x}, t}:
       Bool.and(Bool.and(U32.is_lt(0, x), U32.is_lt(x, 256)), str_ok(t))
 
-# a directory's name: bytes, not empty, no '/', not '.' or '..'
+# a name's bytes: none NUL or '/', all below 256
+def cbytes(s: String) -> Bool:
+  match s:
+    case SNil{}:
+      True{}
+    case SCon{Chr{+x}, t}:
+      Bool.and(Bool.and(Bool.and(U32.is_lt(0, x), U32.is_lt(x, 256)), Bool.not(U32.is_eq(x, 47))), cbytes(t))
+
+# a directory's name: not empty, bytes but '/', not '.' or '..'
 def cname_ok(+s: String) -> Bool:
-  Bool.and(Bool.and(Bool.not(String.is_empty(s)), str_ok(s)), Bool.and(Bool.not(String.contains(s, "/")), Bool.not(Bool.or(is_dot(s), is_dotdot(s)))))
+  Bool.and(Bool.and(Bool.not(String.is_empty(s)), cbytes(s)), Bool.not(Bool.or(is_dot(s), is_dotdot(s))))
 
 def data_ok(xs: List<&2, U32>) -> Bool:
   match xs:

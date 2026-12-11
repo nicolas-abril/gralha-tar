@@ -1,0 +1,86 @@
+def MQ(f: Tar.Fq, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hf: {fqok(f) == True{} : Bool}, +ht: {Ft.unpriv(tr) == True{} : Bool}) -> RP(Tar.m_q(f, os, ps, inp, out, th, tr, ms, log)):
+  match f, os:
+    case Tar.FqRq{+r}, Tar.OqM{}:
+      MOM(Ft.mans(ps, r), r, ps, inp, out, th, tr, ms, log, hf, ht)
+    case Tar.FqWrite{+r, a}, Tar.OqM{}:
+      MOMW(Ft.mans(ps, r), a, r, inp, out, th, tr, ms, log, hf, ht)
+    case Tar.FqRq{+r}, Tar.OqL{as}:
+      MOL(Tar.l_pop(as), r, ps, inp, out, th, tr, ms, log, hf, ht)
+    case Tar.FqWrite{+r, a}, Tar.OqL{as}:
+      MOL(Tar.l_pop(as), r, ps, inp, out, th, tr, ms, log, hf, ht)
+    case Tar.FqRq{+r}, Tar.OqY{+n}:
+      (Tar.m_q(Tar.FqRq{r}, Tar.OqY{n}, ps, inp, out, th, tr, ms, log), ({==}, ht))
+    case Tar.FqWrite{+r, a}, Tar.OqY{+n}:
+      (Tar.m_q(Tar.FqWrite{r, a}, Tar.OqY{n}, ps, inp, out, th, tr, ms, log), ({==}, ht))
+    case Tar.FqNo{q}, o:
+      MOTHER(q, o, ps, inp, out, th, tr, ms, log, ht)
+
+# an unprivileged request answered: the trace stays unprivileged
+def TQ.b(-q: Tar.Req, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, c: FP(Tar.fs_rq(q)), +ht: {Ft.unpriv(tr) == True{} : Bool}) -> RP(Tar.m_answer(q, Tar.Mw{os, ps, inp, out, th, tr, ms, log})):
+  match c:
+    case (f, p):
+      match p:
+        case (ef, hf):
+          %Equal.sym(Tar.Fq, Tar.fs_rq(q), f, ef) : RP(Tar.m_q(_, os, ps, inp, out, th, tr, ms, log))
+          MQ(f, os, ps, inp, out, th, tr, ms, log, hf, ht)
+
+def TQ(q: Tar.Req, mw: Tar.Mw, +hq: {S1.qok(q) == True{} : Bool}, +ht: {Ft.unpriv(mwtr(mw)) == True{} : Bool}) -> RP(Tar.m_answer(q, mw)):
+  match mw:
+    case Tar.Mw{os, +ps, +inp, +out, +th, +tr, +ms, +log}:
+      TQ.b(q, os, ps, inp, out, th, tr, ms, log, FQ(q, hq), ht)
+
+# The run
+# -------
+
+# a fine Go answered: a fine run
+def TURN.c(-st: Tar.St, -mr: Tar.Mr, r: Tar.Mr, c: SK(st, ansof(r)), +er: {mr == r : Tar.Mr}, +hr: {Ft.unpriv(trof(r)) == True{} : Bool}) -> MP(Tar.Mt{st, mr}):
+  match c:
+    case (y, p2):
+      match p2:
+        case (ey, hy):
+          %Equal.sym(Tar.Mr, mr, r, er) : MP(Tar.Mt{st, _})
+          %Equal.sym(Tar.St, st, y, ey) : MP(Tar.Mt{_, r})
+          (Tar.Mt{y, r}, ({==}, (hy, hr)))
+
+def TURN.b(st: Tar.St, -mr: Tar.Mr, c: RP(mr), +hs: {sok(st) == True{} : Bool}) -> MP(Tar.Mt{st, mr}):
+  match c:
+    case (r, p):
+      match p:
+        case (er, hr):
+          TURN.c(st, mr, r, STK(st, ansof(r), hs), er, hr)
+
+def TURN(g: Tar.Go, mw: Tar.Mw, h: gk(g), +ht: {Ft.unpriv(mwtr(mw)) == True{} : Bool}) -> MP(Tar.m_turn(g, mw)):
+  match g:
+    case Tar.Go{q, st}:
+      match h:
+        case (hq, hs):
+          TURN.b(st, Tar.m_answer(q, mw), TQ(q, mw, hq, ht), hs)
+
+# a fine step's Go, given as its value and fact, answered
+def TG(-g0: Tar.Go, c: GP(g0), mw: Tar.Mw, +ht: {Ft.unpriv(mwtr(mw)) == True{} : Bool}) -> MP(Tar.m_turn(g0, mw)):
+  match c:
+    case (g, p):
+      match p:
+        case (e, h):
+          %Equal.sym(Tar.Go, g0, g, e) : MP(Tar.m_turn(_, mw))
+          TURN(g, mw, h, ht)
+
+# the start: tar x's QWho answered by the model from a world whose euid
+# is not 0
+def START(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World, +nr: {U32.is_eq(Fs.euid(w), 0) == False{} : Bool}) -> ui(Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1))):
+  (Equal.cong(Bool, Bool, b => Bool.not(b), U32.is_eq(Fs.euid(w), 0), False{}, nr), {==})
+
+def FINR(-st: Tar.St, r: Tar.Mr, +ht: {Ft.unpriv(trof(r)) == True{} : Bool}) -> {Ft.unpriv(Tar.mt_tr(Tar.Mt{st, r})) == True{} : Bool}:
+  match r:
+    case Tar.Mr{a, mw, s}:
+      match mw:
+        case Tar.Mw{os, ps, inp, out, th, tr, ms, log}:
+          ht
+
+# a fine run's trace is unprivileged
+def FIN(t: Tar.Mt, h: ui(t)) -> {Ft.unpriv(Tar.mt_tr(t)) == True{} : Bool}:
+  match t:
+    case Tar.Mt{st, r}:
+      match h:
+        case (hs, ht):
+          FINR(st, r, ht)

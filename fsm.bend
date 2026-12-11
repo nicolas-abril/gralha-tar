@@ -780,3 +780,841 @@ def rd_fd(f: Fd, +ps: Ps) -> List<&2, String>:
 
 def readdir(+ps: Ps, +fd: Nat) -> List<&2, String>:
   rd_fd(fget(ps_fds(ps), fd), ps)
+
+# fstatat: the type (1 regular, 2 directory, 3 symlink, 4 FIFO, 5 char
+# device, 6 block device), metadata, size, inode, link count, device numbers
+type St is Data:
+  St{t: U32, m: Fs.Meta, size: Nat, ino: Nat, nlink: Nat, maj: U32, min: U32}
+
+type Sr is Data:
+  SOk{st: St}
+  SErr{e: Er}
+
+def kcount(ks: List<&2, Fs.Kid>, +i: Nat) -> Nat:
+  match ks:
+    case Nil{}:
+      0n
+    case Con{Fs.Kid{n, j}, t}:
+      Nat.add(Bool.pick(Nat, Nat.is_eq(j, i), 1n, 0n), kcount(t, i))
+
+# the names of i in all directories
+def nlink(ns: List<&2, Fs.Node>, +i: Nat) -> Nat:
+  match ns:
+    case Nil{}:
+      0n
+    case Con{h, t}:
+      Nat.add(kcount(kids_of(h), i), nlink(t, i))
+
+def st_node(n: Fs.Node, +i: Nat, +nl: Nat) -> Sr:
+  match n:
+    case Fs.NReg{m, +d}:
+      SOk{St{1, m, List.length(&2, U32, d), i, nl, 0, 0}}
+    case Fs.NDir{m, ks}:
+      SOk{St{2, m, 0n, i, nl, 0, 0}}
+    case Fs.NSym{m, +t}:
+      SOk{St{3, m, String.length(t), i, nl, 0, 0}}
+    case Fs.NFifo{m}:
+      SOk{St{4, m, 0n, i, nl, 0, 0}}
+    case Fs.NDev{m, False{}, x, y}:
+      SOk{St{5, m, 0n, i, nl, x, y}}
+    case Fs.NDev{m, True{}, x, y}:
+      SOk{St{6, m, 0n, i, nl, x, y}}
+    case Fs.NFree{}:
+      SErr{ENoEnt{}}
+
+def st_rv(rv: Rv, +ns: List<&2, Fs.Node>) -> Sr:
+  match rv:
+    case VHit{d, nm, +i}:
+      st_node(nget(ns, i), i, nlink(ns, i))
+    case VMiss{d, nm}:
+      SErr{ENoEnt{}}
+    case VErr{e}:
+      SErr{e}
+
+# fstatat(d, name, follow): the empty name stats d itself
+def statat(+ps: Ps, +d: Dir, +name: String, +follow: Bool) -> Sr:
+  st_rv(Bool.pick(Rv, String.is_empty(name), at(ps, d, ".", follow), at(ps, d, name, follow)), Fs.nodes(ps_w(ps)))
+
+type Rl is Data:
+  LOk{target: String}
+  LErr{e: Er}
+
+def rl_node(n: Fs.Node) -> Rl:
+  match n:
+    case Fs.NSym{m, t}:
+      LOk{t}
+    case _:
+      LErr{EOther{}}
+
+def rl_rv(rv: Rv, +ns: List<&2, Fs.Node>) -> Rl:
+  match rv:
+    case VHit{d, nm, i}:
+      rl_node(nget(ns, i))
+    case VMiss{d, nm}:
+      LErr{ENoEnt{}}
+    case VErr{e}:
+      LErr{e}
+
+# readlinkat(d, name)
+def readlinkat(+ps: Ps, d: Dir, +name: String) -> Rl:
+  rl_rv(at(ps, d, name, False{}), Fs.nodes(ps_w(ps)))
+
+def data_of(n: Fs.Node) -> List<&2, U32>:
+  match n:
+    case Fs.NReg{m, d}:
+      d
+    case _:
+      []
+
+def pr_fd(f: Fd, +ps: Ps, +off: Nat, +n: Nat) -> List<&2, U32>:
+  match f:
+    case FdOpen{i, wr, o}:
+      List.take(&2, U32, List.drop(&2, U32, data_of(nget(Fs.nodes(ps_w(ps)), i)), off), n)
+    case FdNone{}:
+      []
+
+# pread(fd, off, n): up to n bytes from off
+def pread(+ps: Ps, +fd: Nat, +off: Nat, +n: Nat) -> List<&2, U32>:
+  pr_fd(fget(ps_fds(ps), fd), ps, off, n)
+
+# Views
+# -----
+
+# byte order (unsigned): a <= b
+def sle(a: String, b: String) -> Bool:
+  match a, b:
+    case SNil{}, y:
+      True{}
+    case SCon{h, t}, SNil{}:
+      False{}
+    case SCon{Chr{+x}, t1}, SCon{Chr{+y}, t2}:
+      Bool.or(U32.is_lt(x, y), Bool.and(U32.is_eq(x, y), sle(t1, t2)))
+
+def kname(k: Fs.Kid) -> String:
+  match k:
+    case Fs.Kid{n, i}:
+      n
+
+def kins(+k: Fs.Kid, xs: List<&2, Fs.Kid>) -> List<&2, Fs.Kid>:
+  match xs:
+    case Nil{}:
+      [k]
+    case Con{+h, +t}:
+      Bool.pick(List<&2, Fs.Kid>, sle(kname(k), kname(h)), k <> (h <> t), h <> kins(k, t))
+
+# a directory's names sorted by their bytes (insertion sort)
+def ksort(xs: List<&2, Fs.Kid>) -> List<&2, Fs.Kid>:
+  match xs:
+    case Nil{}:
+      []
+    case Con{h, t}:
+      kins(h, ksort(t))
+
+def subkids(n: Fs.Node) -> List<&2, Fs.Kid>:
+  ksort(kids_of(n))
+
+def acct_name(xs: List<&2, Fs.Acct>, +id: U32) -> String:
+  match xs:
+    case Nil{}:
+      ""
+    case Con{Fs.Acct{+n, j}, t}:
+      Bool.pick(String, U32.is_eq(j, id), n, acct_name(t, id))
+
+def acct_id(xs: List<&2, Fs.Acct>, +n: String) -> Maybe<&2, U32>:
+  match xs:
+    case Nil{}:
+      None{}
+    case Con{Fs.Acct{m, +j}, t}:
+      Bool.pick(Maybe<&2, U32>, String.eq(m, n), Some{j}, acct_id(t, n))
+
+def m_uid(m: Fs.Meta) -> U32:
+  match m:
+    case Fs.Meta{md, t, x, u, g}:
+      u
+
+def m_gid(m: Fs.Meta) -> U32:
+  match m:
+    case Fs.Meta{md, t, x, u, g}:
+      g
+
+def m_sym(m: Fs.Meta) -> Fs.Meta:
+  match m:
+    case Fs.Meta{md, t, x, u, g}:
+      Fs.Meta{511, t, x, u, g}
+
+# a non-directory's entry kind
+def ekind(n: Fs.Node) -> Fs.EKind:
+  match n:
+    case Fs.NReg{m, d}:
+      Fs.EReg{m, d}
+    case Fs.NDir{m, ks}:
+      Fs.EDir{m}
+    case Fs.NSym{m, t}:
+      Fs.ESym{m_sym(m), t}
+    case Fs.NFifo{m}:
+      Fs.EFifo{m}
+    case Fs.NDev{m, b, x, y}:
+      Fs.EDev{m, b, x, y}
+    case Fs.NFree{}:
+      Fs.ELink{""}
+
+# a hard link's first path and the links still to come
+type Hl is Data:
+  Hl{ino: Nat, path: String, left: Nat}
+
+# a walk's entries so far (last first) and the inodes it has seen
+type Va is Data:
+  Va{xs: List<&2, Fs.Xe>, hl: List<&2, Hl>}
+
+def hfind(hl: List<&2, Hl>, +i: Nat) -> Maybe<&2, String>:
+  match hl:
+    case Nil{}:
+      None{}
+    case Con{Hl{j, +p, l}, t}:
+      Bool.pick(Maybe<&2, String>, Nat.is_eq(j, i), Some{p}, hfind(t, i))
+
+# one more link of i seen: forgotten once none is left
+def hdec(hl: List<&2, Hl>, +i: Nat) -> List<&2, Hl>:
+  match hl:
+    case Nil{}:
+      []
+    case Con{Hl{+j, +p, +l}, +t}:
+      Bool.pick(List<&2, Hl>, Nat.is_eq(j, i), Bool.pick(List<&2, Hl>, Nat.is_eq(l, 1n), t, Hl{j, p, Nat.sub(l, 1n)} <> t), Hl{j, p, l} <> hdec(t, i))
+
+def xe(+w: Fs.World, +p: String, +k: Fs.EKind, +m: Fs.Meta) -> Fs.Xe:
+  Fs.Xe{Fs.Ent{p, k}, acct_name(Fs.users(w), m_uid(m)), acct_name(Fs.groups(w), m_gid(m))}
+
+def v_seen(f: Maybe<&2, String>, +cd: Bool, +w: Fs.World, +k: Fs.EKind, +m: Fs.Meta, +i: Nat, +p: String, +nl: Nat, xs: List<&2, Fs.Xe>, +hl: List<&2, Hl>) -> Va:
+  match f:
+    case None{}:
+      Va{xe(w, p, k, m) <> xs, Bool.pick(List<&2, Hl>, Bool.or(Bool.not(cd), Nat.is_lt(1n, nl)), Hl{i, p, Nat.sub(nl, 1n)} <> hl, hl)}
+    case Some{q}:
+      Va{xe(w, p, Fs.ELink{q}, m) <> xs, Bool.pick(List<&2, Hl>, cd, hdec(hl, i), hl)}
+
+def v_nd(+cd: Bool, +w: Fs.World, +k: Fs.EKind, +m: Fs.Meta, +i: Nat, +p: String, acc: Va) -> Va:
+  match acc:
+    case Va{xs, +hl}:
+      v_seen(hfind(hl, i), cd, w, k, m, i, p, nlink(Fs.nodes(w), i), xs, hl)
+
+# a node's entry (cd: hard links counted down and forgotten, as tar c's
+# link resolver does; else a non-directory seen again is always a link)
+def vemit(+cd: Bool, n: Fs.Node, +i: Nat, +p: String, +w: Fs.World, acc: Va) -> Va:
+  match n, acc:
+    case Fs.NDir{+m, ks}, Va{xs, hl}:
+      Va{xe(w, p, Fs.EDir{m}, m) <> xs, hl}
+    case Fs.NFree{}, a:
+      a
+    case +o, a:
+      v_nd(cd, w, ekind(o), meta_of(o), i, p, a)
+
+# the walk below a directory: each name (in byte order) in preorder;
+# fuel bounds the depth
+def vw(+fuel: Nat, kids: List<&2, Fs.Kid>, +cd: Bool, +w: Fs.World, +pre: String, acc: Va) -> Va:
+  match fuel, kids:
+    case f, Nil{}:
+      acc
+    case 0n, Con{k, r}:
+      acc
+    case 1n+f, Con{Fs.Kid{+name, +i}, +rest}:
+      +p = String.append(pre, name)
+      +n = nget(Fs.nodes(w), i)
+      vw(1n+f, rest, cd, w, pre, vw(f, subkids(n), cd, w, String.append(p, "/"), vemit(cd, n, i, p, w, acc)))
+
+def drop_sl(s: String) -> String:
+  match s:
+    case SNil{}:
+      ""
+    case SCon{Chr{+x}, +t}:
+      Bool.pick(String, U32.is_eq(x, 47), drop_sl(t), SCon{Chr{x}, t})
+
+# a root's name in the archive: no leading or trailing '/' ("." if none left)
+def root_path(+b: String) -> String:
+  +r = drop_sl(srev(drop_sl(b), ""))
+  Bool.pick(String, String.is_empty(r), ".", srev(r, ""))
+
+def vroot(rv: Rv, +cd: Bool, +w: Fs.World, +p: String, acc: Va) -> Va:
+  match rv:
+    case VHit{d, nm, +i}:
+      +n = nget(Fs.nodes(w), i)
+      vw(nlen(Fs.nodes(w)), subkids(n), cd, w, String.append(p, "/"), vemit(cd, n, i, p, w, acc))
+    case VMiss{d, nm}:
+      acc
+    case VErr{e}:
+      acc
+
+# the roots in order (each looked up from the current directory, a
+# symlink in its last component not followed; a missing one skipped)
+def vroots(roots: List<&2, String>, +cd: Bool, +w: Fs.World, acc: Va) -> Va:
+  match roots:
+    case Nil{}:
+      acc
+    case Con{+b, t}:
+      vroots(t, cd, w, vroot(res(w, Fs.cwd(w), b, False{}), cd, w, root_path(b), acc))
+
+def va_xs(v: Va) -> List<&2, Fs.Xe>:
+  match v:
+    case Va{xs, hl}:
+      xs
+
+def xe_ent(x: Fs.Xe) -> Fs.Ent:
+  match x:
+    case Fs.Xe{e, u, g}:
+      e
+
+def ents(xs: List<&2, Fs.Xe>, acc: List<&2, Fs.Ent>) -> List<&2, Fs.Ent>:
+  match xs:
+    case Nil{}:
+      acc
+    case Con{h, t}:
+      ents(t, xe_ent(h) <> acc)
+
+# what tar c archives of the roots: preorder, each directory's names in
+# byte order, a non-directory with more links met again as a link to its
+# first path (until all its links are seen), owners' names
+def entries(+w: Fs.World, roots: List<&2, String>) -> List<&2, Fs.Xe>:
+  List.reverse(&2, Fs.Xe, va_xs(vroots(roots, True{}, w, Va{[], []})))
+
+# the trees below the roots: entries without names, an inode seen again
+# always a link to its first path
+def view(+w: Fs.World, roots: List<&2, String>) -> List<&2, Fs.Ent>:
+  ents(va_xs(vroots(roots, False{}, w, Va{[], []})), [])
+
+# Well-formed worlds
+# ------------------
+
+# a name's bytes: none NUL, all below 256
+def str_ok(s: String) -> Bool:
+  match s:
+    case SNil{}:
+      True{}
+    case SCon{Chr{+x}, t}:
+      Bool.and(Bool.and(U32.is_lt(0, x), U32.is_lt(x, 256)), str_ok(t))
+
+# a directory's name: bytes, not empty, no '/', not '.' or '..'
+def cname_ok(+s: String) -> Bool:
+  Bool.and(Bool.and(Bool.not(String.is_empty(s)), str_ok(s)), Bool.and(Bool.not(String.contains(s, "/")), Bool.not(Bool.or(is_dot(s), is_dotdot(s)))))
+
+def data_ok(xs: List<&2, U32>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{x, t}:
+      Bool.and(U32.is_lt(x, 256), data_ok(t))
+
+def meta_ok(m: Fs.Meta) -> Bool:
+  match m:
+    case Fs.Meta{md, t, x, u, g}:
+      Bool.and(U32.is_lt(md, 4096), U32.is_lt(x, 1000000000))
+
+def kfresh(ks: List<&2, Fs.Kid>, +n: String) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{Fs.Kid{m, i}, t}:
+      Bool.and(Bool.not(String.eq(m, n)), kfresh(t, n))
+
+def is_free(n: Fs.Node) -> Bool:
+  match n:
+    case Fs.NFree{}:
+      True{}
+    case _:
+      False{}
+
+# names good and distinct, each naming a node
+def kids_ok(ks: List<&2, Fs.Kid>, +ns: List<&2, Fs.Node>) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{Fs.Kid{+n, i}, +t}:
+      Bool.and(Bool.and(cname_ok(n), Bool.not(is_free(nget(ns, i)))), Bool.and(kfresh(t, n), kids_ok(t, ns)))
+
+def node_ok(n: Fs.Node, +ns: List<&2, Fs.Node>) -> Bool:
+  match n:
+    case Fs.NReg{m, d}:
+      Bool.and(meta_ok(m), data_ok(d))
+    case Fs.NDir{m, ks}:
+      Bool.and(meta_ok(m), kids_ok(ks, ns))
+    case Fs.NSym{m, +t}:
+      Bool.and(meta_ok(m), Bool.and(Bool.not(String.is_empty(t)), str_ok(t)))
+    case Fs.NFifo{m}:
+      meta_ok(m)
+    case Fs.NDev{m, b, x, y}:
+      meta_ok(m)
+    case Fs.NFree{}:
+      True{}
+
+# every node good; a directory named at most once (the root never)
+def nodes_ok(xs: List<&2, Fs.Node>, +ns: List<&2, Fs.Node>, +k: Nat, +rt: Nat) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{+h, t}:
+      +lim = Bool.pick(Nat, Nat.is_eq(k, rt), 1n, 2n)
+      Bool.and(Bool.and(node_ok(h, ns), Bool.or(Bool.not(is_dir(h)), Nat.is_lt(nlink(ns, k), lim))), nodes_ok(t, ns, 1n+k, rt))
+
+# the walk below kids ends within fuel levels
+def vfull(+fuel: Nat, kids: List<&2, Fs.Kid>, +ns: List<&2, Fs.Node>) -> Bool:
+  match fuel, kids:
+    case f, Nil{}:
+      True{}
+    case 0n, Con{k, r}:
+      False{}
+    case 1n+f, Con{Fs.Kid{n, i}, rest}:
+      Bool.and(vfull(f, subkids(nget(ns, i)), ns), vfull(1n+f, rest, ns))
+
+# a well-formed filesystem: the root and current directory are
+# directories, every node is good, directories form a tree (each named at
+# most once, the walks below the root and the current directory end)
+def fs_ok(+w: Fs.World) -> Bool:
+  +ns = Fs.nodes(w)
+  +nr = nget(ns, Fs.root(w))
+  +nc = nget(ns, Fs.cwd(w))
+  Bool.and(Bool.and(is_dir(nr), is_dir(nc)), Bool.and(nodes_ok(ns, ns, 0n, Fs.root(w)), Bool.and(vfull(nlen(ns), subkids(nr), ns), vfull(nlen(ns), subkids(nc), ns))))
+
+def accts_ok(xs: List<&2, Fs.Acct>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{Fs.Acct{+n, i}, +t}:
+      Bool.and(Bool.and(Bool.not(String.is_empty(n)), str_ok(n)), Bool.and(Maybe.is_none(&2, U32, acct_id(t, n)), accts_ok(t)))
+
+# user and group names: not empty, byte strings, each named once (so a
+# name looked up gives back the id it was found for)
+def ids_ok(+w: Fs.World) -> Bool:
+  Bool.and(accts_ok(Fs.users(w)), accts_ok(Fs.groups(w)))
+
+def sfresh(xs: List<&2, String>, +n: String) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{x, t}:
+      Bool.and(Bool.not(String.eq(x, n)), sfresh(t, n))
+
+def roots_ok(rs: List<&2, String>, +ks: List<&2, Fs.Kid>) -> Bool:
+  match rs:
+    case Nil{}:
+      True{}
+    case Con{+r, +t}:
+      Bool.and(Bool.and(cname_ok(r), Maybe.is_some(&2, Nat, kfind(ks, r))), Bool.and(sfresh(t, r), roots_ok(t, ks)))
+
+# the round trip's worlds: well formed, good names, and the roots
+# distinct single names in the current directory
+def rt_ok(+w: Fs.World, roots: List<&2, String>) -> Bool:
+  Bool.and(Bool.and(fs_ok(w), ids_ok(w)), roots_ok(roots, kids_of(nget(Fs.nodes(w), Fs.cwd(w)))))
+
+# the world with the roots removed from the current directory
+def clear_go(roots: List<&2, String>, +w: Fs.World) -> Fs.World:
+  match roots:
+    case Nil{}:
+      w
+    case Con{r, t}:
+      clear_go(t, rmkid(w, Fs.cwd(w), r))
+
+def clear(+w: Fs.World, roots: List<&2, String>) -> Fs.World:
+  clear_go(roots, w)
+
+def m_own(m: Fs.Meta, +u: U32, +g: U32) -> Fs.Meta:
+  match m:
+    case Fs.Meta{md, t, x, o, h}:
+      Fs.Meta{md, t, x, u, g}
+
+def k_own(k: Fs.EKind, +u: U32, +g: U32) -> Fs.EKind:
+  match k:
+    case Fs.EReg{m, d}:
+      Fs.EReg{m_own(m, u, g), d}
+    case Fs.EDir{m}:
+      Fs.EDir{m_own(m, u, g)}
+    case Fs.ESym{m, t}:
+      Fs.ESym{m_own(m, u, g), t}
+    case Fs.EFifo{m}:
+      Fs.EFifo{m_own(m, u, g)}
+    case Fs.EDev{m, b, x, y}:
+      Fs.EDev{m_own(m, u, g), b, x, y}
+    case Fs.ELink{t}:
+      Fs.ELink{t}
+
+def smem(xs: List<&2, String>, +n: String) -> Bool:
+  Bool.not(sfresh(xs, n))
+
+# an unprivileged extraction keeps an entry: not a device, not a link to one
+def k_keep(k: Fs.EKind, +dropped: List<&2, String>) -> Bool:
+  match k:
+    case Fs.EDev{m, b, x, y}:
+      False{}
+    case Fs.ELink{t}:
+      Bool.not(smem(dropped, t))
+    case _:
+      True{}
+
+def k_drop(k: Fs.EKind, +p: String, dropped: List<&2, String>) -> List<&2, String>:
+  match k:
+    case Fs.EDev{m, b, x, y}:
+      p <> dropped
+    case _:
+      dropped
+
+def eapp(xs: List<&2, Fs.Ent>, ys: List<&2, Fs.Ent>) -> List<&2, Fs.Ent>:
+  match xs:
+    case Nil{}:
+      ys
+    case Con{h, t}:
+      h <> eapp(t, ys)
+
+def unpriv_ents(es: List<&2, Fs.Ent>, +u: U32, +g: U32, +dropped: List<&2, String>) -> List<&2, Fs.Ent>:
+  match es:
+    case Nil{}:
+      []
+    case Con{Fs.Ent{+p, +k}, t}:
+      eapp(Bool.pick(List<&2, Fs.Ent>, k_keep(k, dropped), [Fs.Ent{p, k_own(k, u, g)}], []), unpriv_ents(t, u, g, k_drop(k, p, dropped)))
+
+# what tar x gives back of the roots' trees: the view itself as root;
+# else owned by the runner, without devices or links to them
+def expect(+w: Fs.World, roots: List<&2, String>) -> List<&2, Fs.Ent>:
+  +v = view(w, roots)
+  Bool.pick(List<&2, Fs.Ent>, is_root(w), v, unpriv_ents(v, Fs.euid(w), Fs.egid(w), []))
+
+def is_prefix(xs: List<&2, U32>, ys: List<&2, U32>) -> Bool:
+  match xs, ys:
+    case Nil{}, y:
+      True{}
+    case Con{a, t}, Nil{}:
+      False{}
+    case Con{+a, t}, Con{+b, u}:
+      Bool.and(U32.is_eq(a, b), is_prefix(t, u))
+
+# tar's archive name for the command line: "-", or a new single name in the
+# current directory that is not a root
+def arch_ok(+w: Fs.World, +roots: List<&2, String>, +f: String) -> Bool:
+  Bool.or(String.eq(f, "-"), Bool.and(Bool.and(cname_ok(f), Maybe.is_none(&2, Nat, kfind(kids_of(nget(Fs.nodes(w), Fs.cwd(w))), f))), sfresh(roots, f)))
+
+# Extraction, in the model
+# ------------------------
+# fs_apply is tar x's algorithm over a list of entries, as calls on the
+# model. Per entry: its name cleaned (components; '.' and empty ones
+# dropped; a '..' or nothing left: skipped); its directory reached from
+# the current one, a component at a time, by openat(O_RDONLY|O_DIRECTORY|
+# O_NOFOLLOW), a missing one made (mkdirat 0777, the umask cleared), a
+# symlink or non-directory there: skipped; then the last component:
+# a directory is made 0700 (an existing directory kept, anything else
+# unlinked first) and its metadata deferred; anything else is unlinked
+# first (rmdir for a directory), then: a regular file opened O_WRONLY|
+# O_CREAT|O_EXCL|O_NOFOLLOW 0600, its data written, then fchown (as root),
+# fchmod, futimens, close; a symlink made, then its owner and time set
+# by name (no follow); a FIFO made 0600, then its metadata by name; a
+# device the same, as root only; a hard link: its target's name cleaned
+# (skipped if unsafe or the entry's own name), its directory reached
+# without making anything, linkat. At the end, the deferred directories,
+# last first: reached again, opened O_DIRECTORY|O_NOFOLLOW, fchown (as
+# root), fchmod, futimens. Owners as root: the id of the entry's user
+# (group) name when the world has one, else the entry's number.
+
+def fl_dir() -> Fl:
+  Fl{True{}, False{}, False{}, False{}, True{}, True{}}
+
+def fl_new() -> Fl:
+  Fl{False{}, True{}, True{}, True{}, True{}, False{}}
+
+def has_dd(cs: List<&2, String>) -> Bool:
+  match cs:
+    case Nil{}:
+      False{}
+    case Con{+c, t}:
+      Bool.or(is_dotdot(c), has_dd(t))
+
+def no_dots(cs: List<&2, String>) -> List<&2, String>:
+  match cs:
+    case Nil{}:
+      []
+    case Con{+c, t}:
+      sapp(Bool.pick(List<&2, String>, is_dot(c), [], [c]), no_dots(t))
+
+# a member's name as components, none if unsafe
+def clean(+path: String) -> Maybe<&2, List<&2, String>>:
+  +cs = no_dots(comps(path))
+  Bool.pick(Maybe<&2, List<&2, String>>, Bool.or(has_dd(cs), List.is_empty(&2, String, cs)), None{}, Some{cs})
+
+def sinit(cs: List<&2, String>) -> List<&2, String>:
+  match cs:
+    case Nil{}:
+      []
+    case Con{h, Nil{}}:
+      []
+    case Con{h, Con{a, b}}:
+      h <> sinit(Con{a, b})
+
+def slast(cs: List<&2, String>) -> String:
+  match cs:
+    case Nil{}:
+      ""
+    case Con{h, Nil{}}:
+      h
+    case Con{h, Con{a, b}}:
+      slast(Con{a, b})
+
+def seq(xs: List<&2, String>, ys: List<&2, String>) -> Bool:
+  match xs, ys:
+    case Nil{}, Nil{}:
+      True{}
+    case Con{a, t}, Con{b, u}:
+      Bool.and(String.eq(a, b), seq(t, u))
+    case _, _:
+      False{}
+
+def pr_ps(p: Pr) -> Ps:
+  match p:
+    case Pr{ps, r}:
+      ps
+
+def close_dir(+ps: Ps, d: Dir) -> Ps:
+  match d:
+    case DCwd{}:
+      ps
+    case DFd{+fd}:
+      pr_ps(close(ps, fd))
+
+# reaching a directory
+type Ch is Data:
+  ChOk{ps: Ps, d: Dir}
+  ChBad{ps: Ps}
+
+def ch_re(p: Pr, +d: Dir) -> Ch:
+  match p:
+    case Pr{+ps, ROk{fd}}:
+      ChOk{close_dir(ps, d), DFd{fd}}
+    case Pr{+ps, RErr{e}}:
+      ChBad{close_dir(ps, d)}
+
+def ch_mk(p: Pr, +d: Dir, +c: String) -> Ch:
+  match p:
+    case Pr{+ps, ROk{v}}:
+      ch_re(openat(ps, d, c, fl_dir(), 0), d)
+    case Pr{+ps, RErr{e}}:
+      ChBad{close_dir(ps, d)}
+
+def ch_open(p: Pr, +mk: Bool, +d: Dir, +c: String) -> Ch:
+  match p, mk:
+    case Pr{+ps, ROk{fd}}, m:
+      ChOk{close_dir(ps, d), DFd{fd}}
+    case Pr{+ps, RErr{ENoEnt{}}}, True{}:
+      ch_mk(mkdirat(ps, d, c, 511), d, c)
+    case Pr{+ps, RErr{e}}, m:
+      ChBad{close_dir(ps, d)}
+
+# the components cs from the directory reached so far (mk: make missing ones)
+def chain(cs: List<&2, String>, ch: Ch, +mk: Bool) -> Ch:
+  match cs, ch:
+    case Nil{}, x:
+      x
+    case Con{+c, t}, ChOk{+ps, +d}:
+      chain(t, ch_open(openat(ps, d, c, fl_dir(), 0), mk, d, c), mk)
+    case Con{c, t}, ChBad{ps}:
+      ChBad{ps}
+
+# a deferred directory: its components and metadata, owner names
+type Df is Data:
+  Df{cs: List<&2, String>, m: Fs.Meta, un: String, gn: String}
+
+# the extraction's state: calls so far, directories deferred (last first)
+type Xs is Data:
+  Xs{ps: Ps, dfs: List<&2, Df>}
+
+def own_id(m: Maybe<&2, U32>, +n: U32) -> U32:
+  match m:
+    case None{}:
+      n
+    case Some{v}:
+      v
+
+def x_uid(+w: Fs.World, +un: String, +m: Fs.Meta) -> U32:
+  own_id(acct_id(Fs.users(w), un), m_uid(m))
+
+def x_gid(+w: Fs.World, +gn: String, +m: Fs.Meta) -> U32:
+  own_id(acct_id(Fs.groups(w), gn), m_gid(m))
+
+def m_mode(m: Fs.Meta) -> U32:
+  match m:
+    case Fs.Meta{md, t, x, u, g}:
+      md
+
+def m_mtime(m: Fs.Meta) -> U64.U64:
+  match m:
+    case Fs.Meta{md, t, x, u, g}:
+      t
+
+def m_ns(m: Fs.Meta) -> U32:
+  match m:
+    case Fs.Meta{md, t, x, u, g}:
+      x
+
+# fchown (as root), fchmod, futimens on fd, then close
+def fmeta_x(+ps: Ps, +fd: Nat, +m: Fs.Meta, +un: String, +gn: String) -> Ps:
+  +w = ps_w(ps)
+  pr_ps(close(pr_ps(fmeta(ps, fd, is_root(w), x_uid(w, un, m), x_gid(w, gn, m), m_mode(m), m_mtime(m), m_ns(m))), fd))
+
+# the same by name, not following (chmod: set the mode too)
+def lmeta_x(p: Pr, +d: Dir, +c: String, +chmod: Bool, +m: Fs.Meta, +un: String, +gn: String) -> Ps:
+  match p:
+    case Pr{+ps, ROk{v}}:
+      +w = ps_w(ps)
+      pr_ps(lmetaat(ps, d, c, is_root(w), x_uid(w, un, m), x_gid(w, gn, m), chmod, m_mode(m), m_mtime(m), m_ns(m)))
+    case Pr{ps, RErr{e}}:
+      ps
+
+def x_reg_fd(p: Pr, +data: List<&2, U32>, +m: Fs.Meta, +un: String, +gn: String) -> Ps:
+  match p:
+    case Pr{+ps, ROk{+fd}}:
+      fmeta_x(pr_ps(write(ps, fd, data)), fd, m, un, gn)
+    case Pr{ps, RErr{e}}:
+      ps
+
+# an existing name removed first (a directory with rmdir)
+def rm_first(p: Pr, +d: Dir, +c: String) -> Ps:
+  match p:
+    case Pr{+ps, RErr{EIsDir{}}}:
+      pr_ps(unlinkat(ps, d, c, True{}))
+    case Pr{ps, r}:
+      ps
+
+def unlink_first(+ps: Ps, +d: Dir, +c: String) -> Ps:
+  rm_first(unlinkat(ps, d, c, False{}), d, c)
+
+def x_link_ch(ch: Ch, +tc: String, +d: Dir, +c: String) -> Ps:
+  match ch:
+    case ChOk{+ps, +td}:
+      close_dir(pr_ps(linkat(ps, td, tc, d, c)), td)
+    case ChBad{ps}:
+      ps
+
+def x_link_t(t: Maybe<&2, List<&2, String>>, +cs: List<&2, String>, +ps: Ps, +d: Dir, +c: String) -> Ps:
+  match t:
+    case None{}:
+      ps
+    case Some{+tcs}:
+      Bool.pick(Ps, seq(tcs, cs), ps, x_link_ch(chain(sinit(tcs), ChOk{unlink_first(ps, d, c), DCwd{}}, False{}), slast(tcs), d, c))
+
+def x_dev(root: Bool, +ps: Ps, +d: Dir, +c: String, +k: Nk, +m: Fs.Meta, +maj: U32, +min: U32, +un: String, +gn: String) -> Ps:
+  match root:
+    case True{}:
+      lmeta_x(mknodat(unlink_first(ps, d, c), d, c, k, 384, maj, min), d, c, True{}, m, un, gn)
+    case False{}:
+      ps
+
+def blk_nk(b: Bool) -> Nk:
+  match b:
+    case True{}:
+      NkBlk{}
+    case False{}:
+      NkChr{}
+
+# a non-directory's last component, in directory d
+def x_file(k: Fs.EKind, +cs: List<&2, String>, +ps: Ps, +d: Dir, +c: String, +un: String, +gn: String) -> Ps:
+  match k:
+    case Fs.EReg{+m, +data}:
+      x_reg_fd(openat(unlink_first(ps, d, c), d, c, fl_new(), 384), data, m, un, gn)
+    case Fs.ESym{+m, +t}:
+      lmeta_x(symlinkat(unlink_first(ps, d, c), t, d, c), d, c, False{}, m, un, gn)
+    case Fs.EFifo{+m}:
+      lmeta_x(mknodat(unlink_first(ps, d, c), d, c, NkFifo{}, 384, 0, 0), d, c, True{}, m, un, gn)
+    case Fs.EDev{+m, b, +x, +y}:
+      x_dev(is_root(ps_w(ps)), ps, d, c, blk_nk(b), m, x, y, un, gn)
+    case Fs.ELink{+to}:
+      x_link_t(clean(to), cs, ps, d, c)
+    case Fs.EDir{m}:
+      ps
+
+def x_defer(+ps: Ps, +df: Df, +dfs: List<&2, Df>) -> Xs:
+  Xs{ps, df <> dfs}
+
+def x_dir_mk2(p: Pr, +df: Df, +dfs: List<&2, Df>) -> Xs:
+  match p:
+    case Pr{+ps, ROk{v}}:
+      x_defer(ps, df, dfs)
+    case Pr{ps, RErr{e}}:
+      Xs{ps, dfs}
+
+def x_dir_ex(p: Pr, +d: Dir, +c: String, +df: Df, +dfs: List<&2, Df>) -> Xs:
+  match p:
+    case Pr{+ps, ROk{+fd}}:
+      x_defer(pr_ps(close(ps, fd)), df, dfs)
+    case Pr{+ps, RErr{e}}:
+      x_dir_mk2(mkdirat(unlink_first(ps, d, c), d, c, 448), df, dfs)
+
+def x_dir_mk(p: Pr, +d: Dir, +c: String, +df: Df, +dfs: List<&2, Df>) -> Xs:
+  match p:
+    case Pr{+ps, ROk{v}}:
+      x_defer(ps, df, dfs)
+    case Pr{+ps, RErr{EExist{}}}:
+      x_dir_ex(openat(ps, d, c, fl_dir(), 0), d, c, df, dfs)
+    case Pr{ps, RErr{e}}:
+      Xs{ps, dfs}
+
+def x_last(k: Fs.EKind, +cs: List<&2, String>, +ps: Ps, +d: Dir, +un: String, +gn: String, +dfs: List<&2, Df>) -> Xs:
+  match k:
+    case Fs.EDir{+m}:
+      +c = slast(cs)
+      x_dir_mk(mkdirat(ps, d, c, 448), d, c, Df{cs, m, un, gn}, dfs)
+    case +o:
+      Xs{x_file(o, cs, ps, d, slast(cs), un, gn), dfs}
+
+def x_close(x: Xs, +d: Dir) -> Xs:
+  match x:
+    case Xs{ps, dfs}:
+      Xs{close_dir(ps, d), dfs}
+
+def x_ch(ch: Ch, +k: Fs.EKind, +cs: List<&2, String>, +un: String, +gn: String, +dfs: List<&2, Df>) -> Xs:
+  match ch:
+    case ChOk{+ps, +d}:
+      x_close(x_last(k, cs, ps, d, un, gn, dfs), d)
+    case ChBad{ps}:
+      Xs{ps, dfs}
+
+def x_clean(m: Maybe<&2, List<&2, String>>, +k: Fs.EKind, +un: String, +gn: String, +ps: Ps, +dfs: List<&2, Df>) -> Xs:
+  match m:
+    case None{}:
+      Xs{ps, dfs}
+    case Some{+cs}:
+      x_ch(chain(sinit(cs), ChOk{ps, DCwd{}}, True{}), k, cs, un, gn, dfs)
+
+# one entry
+def x_ent(x: Fs.Xe, st: Xs) -> Xs:
+  match x, st:
+    case Fs.Xe{Fs.Ent{+p, +k}, +un, +gn}, Xs{+ps, +dfs}:
+      x_clean(clean(p), k, un, gn, ps, dfs)
+
+def x_all(xs: List<&2, Fs.Xe>, st: Xs) -> Xs:
+  match xs:
+    case Nil{}:
+      st
+    case Con{x, t}:
+      x_all(t, x_ent(x, st))
+
+def fin_open(p: Pr, +m: Fs.Meta, +un: String, +gn: String) -> Ps:
+  match p:
+    case Pr{+ps, ROk{+fd}}:
+      fmeta_x(ps, fd, m, un, gn)
+    case Pr{ps, RErr{e}}:
+      ps
+
+def fin_ch(ch: Ch, +c: String, +m: Fs.Meta, +un: String, +gn: String) -> Ps:
+  match ch:
+    case ChOk{+ps, +d}:
+      close_dir(fin_open(openat(ps, d, c, fl_dir(), 0), m, un, gn), d)
+    case ChBad{ps}:
+      ps
+
+# the deferred directories' metadata, last first
+def x_fin(dfs: List<&2, Df>, +ps: Ps) -> Ps:
+  match dfs:
+    case Nil{}:
+      ps
+    case Con{Df{+cs, +m, +un, +gn}, t}:
+      x_fin(t, fin_ch(chain(sinit(cs), ChOk{ps, DCwd{}}, False{}), slast(cs), m, un, gn))
+
+def xs_fin(x: Xs) -> Ps:
+  match x:
+    case Xs{ps, dfs}:
+      x_fin(dfs, ps)
+
+# tar x of the entries xs in world w (no descriptor open at the start)
+def fs_apply(xs: List<&2, Fs.Xe>, +w: Fs.World) -> Fs.World:
+  ps_w(xs_fin(x_all(xs, Xs{Ps{w, []}, []})))

@@ -610,8 +610,8 @@ def STEP(st: Tar.St, ans: Tar.Ans, hc: {C1.crs(st) == True{} : Bool}) -> C1.RG(T
       Arr.C1.Bool.clash.ft(C1.RG(Tar.step(Tar.SXMeta{z0, z1, z2, z3, z4, z5, z6, z7}, ans), Tar.step(C1.cs(Tar.SXMeta{z0, z1, z2, z3, z4, z5, z6, z7}), ans)), hc)
     case Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}:
       Arr.C1.Bool.clash.ft(C1.RG(Tar.step(Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}, ans), Tar.step(C1.cs(Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}), ans)), hc)
-    case Tar.SXStop{z0, z1}:
-      Arr.C1.Bool.clash.ft(C1.RG(Tar.step(Tar.SXStop{z0, z1}, ans), Tar.step(C1.cs(Tar.SXStop{z0, z1}), ans)), hc)
+    case Tar.SXStop{z0, z1, z2, z3}:
+      Arr.C1.Bool.clash.ft(C1.RG(Tar.step(Tar.SXStop{z0, z1, z2, z3}, ans), Tar.step(C1.cs(Tar.SXStop{z0, z1, z2, z3}), ans)), hc)
     case Tar.SXChk{z0, z1, z2}:
       Arr.C1.Bool.clash.ft(C1.RG(Tar.step(Tar.SXChk{z0, z1, z2}, ans), Tar.step(C1.cs(Tar.SXChk{z0, z1, z2}), ans)), hc)
     case Tar.SXChk2{z0, z1, z2}:

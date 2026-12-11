@@ -45,7 +45,10 @@ def dpat(c, n):
 def per_ans(xo, good, A_of, q):
     rows = []
     for c, n in ANS:
-        if c == good[0]:
+        if c == good[0] and len(good) > 2:
+            # (ans, body, pattern, let line, x_ans's value under it)
+            rows.append((good[2], good[1], good[3], good[4]))
+        elif c == good[0]:
             rows.append((pat(c, n, True), good[1]))
         else:
             p, v = dpat(c, n)
@@ -67,9 +70,25 @@ per_ans("Tar.XoMkdirP{}", ("AKv",
 # XoFinal
 K48 = "U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48)"
 per_ans("Tar.XoFinal{}", ("AKv",
-    "FINAL_ANS(Tar.is_ok(a1) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(a1, 2)), a1, a2, mc, x, k, H, {==}, %s, ho, hk, %s)" % (
+    "FINAL_EX(Tar.is_ok(a1), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(a1, 2), a1, a2, mc, x, k, H, {==}, %s, ho, hk, %s)" % (
         andl(sub(ap("X.hreg(%s, Tar.VKv{a1, a2})" % K48, R)), MOK, "hs"), andr(sub(ap("X.hreg(%s, Tar.VKv{a1, a2})" % K48, R)), MOK, "hs"))),
     lambda a: "X.hreg(%s, %s)" % (K48, a), MOK)
+# XoDir2 (a directory's mkdir after its old file's unlink)
+per_ans("Tar.XoDir2{}", ("AKv",
+    "FINAL_ANS(Tar.is_ok(a1), a1, a2, mc, x, k, H, {==}, %s, ho, hk, %s)" % (
+        andl(sub(ap("X.hreg(%s, Tar.VKv{a1, a2})" % K48, R)), MOK, "hs"), andr(sub(ap("X.hreg(%s, Tar.VKv{a1, a2})" % K48, R)), MOK, "hs"))),
+    lambda a: "X.hreg(%s, %s)" % (K48, a), MOK)
+# XoDirSt / XoFinSt: a stat's words read once (st)
+DIRV = "Tar.x_dir_st(made, Tar.is_ok(a1) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x)"
+per_ans("Tar.XoDirSt{+made}", ("AStat",
+    "DIR_ST(made, Tar.is_ok(a1) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x, k, H, %s, hk, %s)" % (hr_of("[]", MOK), andr(sub(ap("[]", R)), MOK, "hs")),
+    "Tar.AStat{+a1, +a2, a3}", "+st = Tar.stt_of(a3)", DIRV),
+    lambda a: "[]", MOK)
+FINV = "Tar.x_fin_st(Tar.is_ok(a1) && Tar.mc_same(st, mc), mc, x)"
+per_ans("Tar.XoFinSt{}", ("AStat",
+    "FIN_ST(Tar.is_ok(a1) && Tar.mc_same(st, mc), mc, x, k, H, %s, hk, %s)" % (hr_of("[]", MOK), andr(sub(ap("[]", R)), MOK, "hs")),
+    "Tar.AStat{+a1, +a2, a3}", "+st = Tar.stt_of(a3)", FINV),
+    lambda a: "[]", MOK)
 # XoUnlink
 per_ans("Tar.XoUnlink{+rmdir}", ("AKv",
     "UNLINKED(Tar.is_ok(a1) || U32.is_eq(a1, 1), rmdir, mc, x, k, H, %s, hk, %s)" % (hr_of("[]", MOK), andr(sub(ap("[]", R)), MOK, "hs"))),
@@ -122,9 +141,11 @@ for xo, body in cases:
         o.append("      " + body)
     else:
         o.append("      match ans:")
-        for p, b in body:
-            o.append("        case %s:" % p)
-            o.append("          " + b)
+        for row in body:
+            o.append("        case %s:" % row[0])
+            if len(row) > 2:
+                o.append("          " + row[2])
+            o.append("          " + row[1])
 # XANSP: the same, the move handed on as a value with its equation (Fx
 # and Ans are not Data: a state's answer is used once)
 o.append("""
@@ -143,7 +164,12 @@ for xo, body in cases:
         o.append("      (Tar.x_ans(mc, %s, x, ans), ({==}, %s))" % (strip(xo), body))
     else:
         o.append("      match ans:")
-        for p, b in body:
+        for row in body:
+            p, b = row[0], row[1]
             o.append("        case %s:" % p)
-            o.append("          (Tar.x_ans(mc, %s, x, %s), ({==}, %s))" % (strip(xo), strip(p), b))
+            if len(row) > 2:
+                o.append("          " + row[2])
+                o.append("          (%s, ({==}, %s))" % (row[3], b))
+            else:
+                o.append("          (Tar.x_ans(mc, %s, x, %s), ({==}, %s))" % (strip(xo), strip(p), b))
 open(out, "w").write(open(head).read() + open(tail).read() + "\n".join(o) + "\n")

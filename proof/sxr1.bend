@@ -70,12 +70,12 @@ def KQ(-g0: Tar.Go, -x: Tar.Xs, +H: List<&2, T.Hd>, c: X.GQ(g0, H)) -> AK(Tar.Ac
 
 # the deferred pass, from any reading state
 def XFT() -> Type:
-  @+x: Tar.Xs -> @+line: String -> @+H: List<&2, T.Hd> -> @+h: {R.xr(x, H) == True{} : Bool} -> X.gok(Tar.x_fin(x, line), H)
+  @+x: Tar.Xs -> @+line: String -> @+f: Nat -> @+o: U64.U64 -> @+H: List<&2, T.Hd> -> @+h: {R.xr(x, H) == True{} : Bool} -> X.gok(Tar.x_fin(x, line, f, o), H)
 
 # a member's start, as x_begin plans it
 def XPT() -> Type:
   @+name: String -> @+m: Hd.Mh -> @+off: U32 -> @+v: Bool -> @+x: Tar.Xs -> @k: Tar.Cx -> @+H: List<&2, T.Hd> -> @+hr: {R.xr(x, H) == True{} : Bool} -> @+hk: {X.cxok(k) == True{} : Bool}
-    -> X.fxk(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(m, Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(x)), x), k, H)
+    -> X.fxk(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(m, Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(x), U64.zero(), U64.zero()), x), k, H)
 
 # Glue
 # ----
@@ -191,13 +191,17 @@ def WRAPG(g: Tar.Go, src: Tar.Src, f: Nat, +o: U64.U64, +H: List<&2, T.Hd>, h: X
         case Tar.SXEntW{z1, z2}:
           (Tar.wrap(Tar.Go{q, Tar.SXEntW{z1, z2}}, src, f, o), ({==}, h))
         case Tar.SX{z1, z2, z3, z4}:
-          (Tar.wrap(Tar.Go{q, Tar.SX{z1, z2, z3, z4}}, src, f, o), ({==}, h))
+          match z4:
+            case Tar.CxWalk{y1, y2, y3, y4, y5, y6, y7, y8}:
+              (Tar.wrap(Tar.Go{q, Tar.SX{z1, z2, z3, Tar.CxWalk{y1, y2, y3, y4, y5, y6, y7, y8}}}, src, f, o), ({==}, h))
+            case Tar.CxFin{y1, y2, y3, y4, y5}:
+              (Tar.wrap(Tar.Go{q, Tar.SX{z1, z2, z3, Tar.CxFin{y1, y2, y3, y4, y5}}}, src, f, o), ({==}, h))
         case Tar.SXMeta{z1, z2, z3, z4, z5, z6, z7, z8}:
           (Tar.wrap(Tar.Go{q, Tar.SXMeta{z1, z2, z3, z4, z5, z6, z7, z8}}, src, f, o), ({==}, h))
         case Tar.SXClose{z1, z2, z3, z4, z5, z6, z7}:
           (Tar.wrap(Tar.Go{q, Tar.SXClose{z1, z2, z3, z4, z5, z6, z7}}, src, f, o), ({==}, h))
-        case Tar.SXStop{z1, z2}:
-          (Tar.wrap(Tar.Go{q, Tar.SXStop{z1, z2}}, src, f, o), ({==}, h))
+        case Tar.SXStop{z1, z2, z3, z4}:
+          (Tar.wrap(Tar.Go{q, Tar.SXStop{z1, z2, z3, z4}}, src, f, o), ({==}, h))
         case Tar.SXChk{z1, z2, z3}:
           (Tar.wrap(Tar.Go{q, Tar.SXChk{z1, z2, z3}}, src, f, o), ({==}, h))
         case Tar.SXChk2{z1, z2, z3}:
@@ -257,8 +261,8 @@ def XBEGIN(r: Array<U32> & String, +g: U32, +x: Tar.Xs, +name: String, +size: U6
       +x2 = Tar.xs_globals(gs, (off - g : U32), x)
       +m = Tar.x_meta(gs, (off - g : U32), x2, name, size, kind)
       (Tar.wrap(Tar.x_begin((a, gs), g, x, name, size, kind, off, n, v), src, f, o), ({==},
-        +u => FXWC(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(m, Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(x2)), x2), anil(), snil(), a, src, f, o, v, off, size, n, H,
-          FXW(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(m, Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(x2)), x2), Tar.CxWalk{anil(), snil(), f, o, v, off, size, n}, H,
+        +u => FXWC(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(m, Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(x2), U64.zero(), U64.zero()), x2), anil(), snil(), a, src, f, o, v, off, size, n, H,
+          FXW(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(m, Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(x2), U64.zero(), U64.zero()), x2), Tar.CxWalk{anil(), snil(), f, o, v, off, size, n}, H,
             xp(name, m, off, v, x2, Tar.CxWalk{anil(), snil(), f, o, v, off, size, n}, H, XR_GL(x, gs, (off - g : U32), H, hr), {==})))))
 
 def WEMIT(x: Tar.Xs, +kind: U32, +v: Bool, +p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +off: U32, +n: U32, src: Tar.Src, +f: Nat, +o: U64.U64, +H: List<&2, T.Hd>,
@@ -277,7 +281,7 @@ def WSUM(bad: Bool, +x: Tar.Xs, +kind: U32, +v: Bool, +p: Nat, a: Array<U32>, +n
     +hr: {R.xr(x, H) == True{} : Bool}, xf: XFT(), xp: XPT()) -> X.GQ(Tar.wrap(Tar.walk_sum(bad, x, kind, v, p, a, name, size, off, n), src, f, o), H):
   match bad:
     case True{}:
-      WRAPQ(Tar.x_fin(x, "tar: header checksum error"), H, (Tar.x_fin(x, "tar: header checksum error"), ({==}, xf(x, "tar: header checksum error", H, hr))), src, f, o)
+      WRAPQ(Tar.x_fin(x, "tar: header checksum error", 0n, U64.zero()), H, (Tar.x_fin(x, "tar: header checksum error", 0n, U64.zero()), ({==}, xf(x, "tar: header checksum error", 0n, U64.zero(), H, hr))), src, f, o)
     case False{}:
       WEMIT(x, kind, v, p, a, name, size, off, n, src, f, o, H, hr, xp)
 
@@ -285,7 +289,7 @@ def WLIVE(end: Bool, +p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +kin
     +hr: {R.xr(x, H) == True{} : Bool}, xf: XFT(), xp: XPT()) -> X.GQ(Tar.wrap(Tar.walk_live(end, p, a, name, size, kind, off, n, x, v), src, f, o), H):
   match end:
     case True{}:
-      WRAPQ(Tar.x_fin(x, ""), H, (Tar.x_fin(x, ""), ({==}, xf(x, "", H, hr))), src, f, o)
+      WRAPQ(Tar.x_fin(x, "", 0n, U64.zero()), H, (Tar.x_fin(x, "", 0n, U64.zero()), ({==}, xf(x, "", 0n, U64.zero(), H, hr))), src, f, o)
     case False{}:
       WSUM(U32.is_eq(kind, Ustar.bad_kind()), x, kind, v, p, a, name, size, off, n, src, f, o, H, hr, xf, xp)
 
@@ -373,7 +377,7 @@ def HNAME(long: Bool, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, 
     +hr: {R.xr(x, H) == True{} : Bool}, xf: XFT(), xp: XPT()) -> AK(Tar.hd_name(long, a, name, size, kind, off, n, src, f, o, x, v), x0, H):
   match long:
     case True{}:
-      (KGo{}, (Tar.x_fin(x, "tar: a name longer than 65536 bytes"), ({==}, xf(x, "tar: a name longer than 65536 bytes", H, hr))))
+      (KGo{}, (Tar.x_fin(x, "tar: a name longer than 65536 bytes", f, o), ({==}, xf(x, "tar: a name longer than 65536 bytes", f, o, H, hr))))
     case False{}:
       KQ(Tar.wrap(Tar.walk_live(False{}, 0n, a, name, size, kind, off, n, x, v), src, f, o), x0, H, WLIVE(False{}, 0n, a, name, size, kind, off, n, x, v, src, f, o, H, hr, xf, xp))
 
@@ -406,7 +410,7 @@ def HIN(fits: Bool, far: Bool, a: Array<U32>, +name: String, +size: U64.U64, +ki
         case True{}:
           REFILL(f, o, Tar.WHead{t}, t, a, src, x, v, H, hr)
         case False{}:
-          (KGo{}, (Tar.x_fin(x, "tar: a header larger than the window"), ({==}, xf(x, "tar: a header larger than the window", H, hr))))
+          (KGo{}, (Tar.x_fin(x, "tar: a header larger than the window", f, o), ({==}, xf(x, "tar: a header larger than the window", f, o, H, hr))))
 
 def HFIT(h: Ustar.Hdr, +t: U32, +n: U32, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>,
     +hr: {R.xr(x, H) == True{} : Bool}, xf: XFT(), xp: XPT()) -> AK(Tar.hd_fit(h, t, n, src, f, o, x, v), x, H):
@@ -523,7 +527,7 @@ def MTHEAD(far: Bool, eof: Bool, fits: Bool, +m: Tar.Mx, a: Array<U32>, src: Tar
             case True{}:
               MTHDR(m, Ustar.header_at(a, t, n), n, src, f, o, x, v, H, hr, xf, xp)
             case False{}:
-              (KGo{}, (Tar.x_fin(x, "tar: unexpected end of archive"), ({==}, xf(x, "tar: unexpected end of archive", H, hr))))
+              (KGo{}, (Tar.x_fin(x, "tar: unexpected end of archive", f, o), ({==}, xf(x, "tar: unexpected end of archive", f, o, H, hr))))
         case False{}:
           MTHELD(Tar.src_held(src), fits, m, a, t, n, f, o, x, v, H, hr, xf, xp)
 
@@ -572,7 +576,7 @@ def MTDATA(done: Bool, none: Bool, eof: Bool, +m: Tar.Mx, a: Array<U32>, src: Ta
         case True{}:
           match eof:
             case True{}:
-              (KGo{}, (Tar.x_fin(x, "tar: unexpected end of archive"), ({==}, xf(x, "tar: unexpected end of archive", H, hr))))
+              (KGo{}, (Tar.x_fin(x, "tar: unexpected end of archive", f, o), ({==}, xf(x, "tar: unexpected end of archive", f, o, H, hr))))
             case False{}:
               REFILL(f, o, Tar.WMeta{m, t}, t, a, src, x, v, H, hr)
 
@@ -580,11 +584,11 @@ def MTERR(e1: Bool, e2: Bool, md: Tar.Md, +m: Tar.Mx, a: Array<U32>, src: Tar.Sr
     +hr: {R.xr(x, H) == True{} : Bool}, xf: XFT(), xp: XPT()) -> AK(Tar.mt_err(e1, e2, md, m, a, src, t, n, room, eof, f, o, x, v), x, H):
   match e1:
     case True{}:
-      (KGo{}, (Tar.x_fin(x, "tar: a name longer than 65536 bytes"), ({==}, xf(x, "tar: a name longer than 65536 bytes", H, hr))))
+      (KGo{}, (Tar.x_fin(x, "tar: a name longer than 65536 bytes", f, o), ({==}, xf(x, "tar: a name longer than 65536 bytes", f, o, H, hr))))
     case False{}:
       match e2:
         case True{}:
-          (KGo{}, (Tar.x_fin(x, "tar: bad pax size record"), ({==}, xf(x, "tar: bad pax size record", H, hr))))
+          (KGo{}, (Tar.x_fin(x, "tar: bad pax size record", f, o), ({==}, xf(x, "tar: bad pax size record", f, o, H, hr))))
         case False{}:
           match md:
             case Tar.MHead{}:

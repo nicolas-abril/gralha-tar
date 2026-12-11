@@ -20,6 +20,7 @@ import ./sx1.bend as S
 import ./sx2.bend as X
 import ./sx4.bend as XM
 import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/u64/u64.bend as U64
 
 # the innermost parent popped, its descriptor fd closed
 def XR_POP(x: Tar.Xs, +fd: U32, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +e: {Tar.xs_top(x) == fd : U32})
@@ -47,15 +48,15 @@ def CLOSE(+x: Tar.Xs, +fd: U32, +mc: Tar.Mc, k: Tar.Cx, +H: List<&2, T.Hd>, +hr:
 def XGO(mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
     -> X.fxk(Tar.x_go(mc, x), k, H):
   match mc:
-    case Tar.Mc{+m, todo, +last, +comps, pops, +off, +fin, +raw}:
+    case Tar.Mc{+m, todo, +last, +comps, pops, +off, +fin, +raw, +dev, +ino}:
       match todo, pops:
         case td, 1n+p:
-          CLOSE(x, Tar.xs_top(x), Tar.Mc{m, td, last, comps, p, off, fin, raw}, k, H, hr, hk, hm, {==})
+          CLOSE(x, Tar.xs_top(x), Tar.Mc{m, td, last, comps, p, off, fin, raw, dev, ino}, k, H, hr, hk, hm, {==})
         case Con{+c, +t}, 0n:
           +hs = F1.andl(M.all_safe(Con{c, t}), Bool.and(M.safe_c(last), M.cs_ok(comps)), hm)
-          +v => XM.NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49))), T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}, Tar.XoOpenP{False{}}, x, X.cxok(k), v,
+          +v => XM.NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49))), T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw, dev, ino}, Tar.XoOpenP{False{}}, x, X.cxok(k), v,
             G.AND(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49)), S1.ATOK(Tar.m_dir(Tar.xs_top(x)), c, H, XM.DTOP(x, H, XM.XRS(x, H, hr)), F1.andl(M.safe_c(c), M.all_safe(t), hs)), {==}),
-            XM.AND4(S.sub(T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), List.append(&2, T.Hd, X.hk(True{}, v), X.hx(x))), Bool.and(X.mok(Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}), M.safe_c(c)), X.xok(x), X.cxok(k),
-              XM.HO49(v, H, X.hx(x), XM.XRS(x, H, hr)), G.AND(X.mok(Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}), M.safe_c(c), hm, F1.andl(M.safe_c(c), M.all_safe(t), hs)), XM.XRO(x, H, hr), hk))
+            XM.AND4(S.sub(T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), List.append(&2, T.Hd, X.hk(True{}, v), X.hx(x))), Bool.and(X.mok(Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw, dev, ino}), M.safe_c(c)), X.xok(x), X.cxok(k),
+              XM.HO49(v, H, X.hx(x), XM.XRS(x, H, hr)), G.AND(X.mok(Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw, dev, ino}), M.safe_c(c), hm, F1.andl(M.safe_c(c), M.all_safe(t), hs)), XM.XRO(x, H, hr), hk))
         case Nil{}, 0n:
-          XM.XFINAL(fin, U32.is_eq(Tar.mh_kind(m), 53), Tar.Mc{m, [], last, comps, 0n, off, fin, raw}, x, k, H, hr, hk, hm)
+          XM.XFINAL(fin, U32.is_eq(Tar.mh_kind(m), 53), Tar.Mc{m, [], last, comps, 0n, off, fin, raw, dev, ino}, x, k, H, hr, hk, hm, {==})

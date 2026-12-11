@@ -63,7 +63,7 @@ def DTG(done: Bool, none: Bool, eof: Bool, +fd: U32, +mh: Hd.Mh, +left: U64.U64,
         case True{}:
           match eof:
             case True{}:
-              (R1.KGo{}, (Tar.Go{Tar.QClose{fd}, Tar.SXStop{x, "tar: unexpected end of archive"}}, ({==}, X6.XSTOPG(fd, x, "tar: unexpected end of archive", H, F1.andl(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> X.hx(x)), X.xok(x), h), F1.andr(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> X.hx(x)), X.xok(x), h)))))
+              (R1.KGo{}, (Tar.Go{Tar.QClose{fd}, Tar.SXStop{x, "tar: unexpected end of archive", f, o}}, ({==}, X6.XSTOPG(fd, x, "tar: unexpected end of archive", f, o, H, F1.andl(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> X.hx(x)), X.xok(x), h), F1.andr(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> X.hx(x)), X.xok(x), h)))))
             case False{}:
               R1.REFILL(f, o, Tar.WData{fd, mh, left, t, pad}, t, a, src, x, v, H, h)
 
@@ -79,7 +79,7 @@ def SKG(done: Bool, none: Bool, eof: Bool, +left: U64.U64, +take: U32, +t: U32, 
         case True{}:
           match eof:
             case True{}:
-              (R1.KGo{}, (Tar.x_fin(x, "tar: unexpected end of archive"), ({==}, xf(x, "tar: unexpected end of archive", H, hr))))
+              (R1.KGo{}, (Tar.x_fin(x, "tar: unexpected end of archive", f, o), ({==}, xf(x, "tar: unexpected end of archive", f, o, H, hr))))
             case False{}:
               R1.REFILL(f, o, Tar.WSkip{left, t, pad}, t, a, src, x, v, H, hr)
 
@@ -89,15 +89,15 @@ def ENDS(a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool
     case Tar.CGz{s, +n, eof, path}:
       R1.REFILL(f, o, Tar.WEnd{}, n, a, Tar.CGz{s, n, eof, path}, x, v, H, hr)
     case Tar.CFile{n, base, size, path}:
-      (R1.KGo{}, (Tar.x_fin(x, ""), ({==}, xf(x, "", H, hr))))
+      (R1.KGo{}, (Tar.x_fin(x, "", f, o), ({==}, xf(x, "", f, o, H, hr))))
     case Tar.CIn{n, base, eof, path}:
-      (R1.KGo{}, (Tar.x_fin(x, ""), ({==}, xf(x, "", H, hr))))
+      (R1.KGo{}, (Tar.x_fin(x, "", f, o), ({==}, xf(x, "", f, o, H, hr))))
 
 def ENDG(eof: Bool, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +hr: {R.xr(x, H) == True{} : Bool}, xf: R1.XFT())
     -> R1.AK(Tar.end_go(eof, a, src, f, o, x, v), x, H):
   match eof:
     case True{}:
-      (R1.KGo{}, (Tar.x_fin(x, ""), ({==}, xf(x, "", H, hr))))
+      (R1.KGo{}, (Tar.x_fin(x, "", f, o), ({==}, xf(x, "", f, o, H, hr))))
     case False{}:
       ENDS(a, src, f, o, x, v, H, hr, xf)
 
@@ -122,7 +122,7 @@ def RDS(+f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, 
     case Rr.GYield{s}:
       (R1.KGo{}, (Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, path, f, o, x, v}}, ({==}, +u => h)))
     case Rr.GBad{st}:
-      R1.KQ(Tar.x_stop(w, x, Tar.gz_msg(st)), x, H, X6.XSTOPQ(w, x, Tar.gz_msg(st), H, h))
+      R1.KQ(Tar.x_stop(w, x, Tar.gz_msg(st), f, o), x, H, X6.XSTOPQ(w, x, Tar.gz_msg(st), f, o, H, h))
 
 # A look at the window
 # --------------------
@@ -261,7 +261,7 @@ def SUP(f: Nat) -> XFS(f):
     case 0n:
       Unit{}
     case 1n+p:
-      (+x => +line => +H => +h => X6.XFIN(x, line, H, h), (+name => +m => +off => +v => +x => k => +H => +hr => +hk => X6.XPICK(name, m, off, v, x, k, H, hr, hk), SUP(p)))
+      (+x => +line => +f => +o => +H => +h => X6.XFIN(x, line, f, o, H, h), (+name => +m => +off => +v => +x => k => +H => +hr => +hk => X6.XPICK(name, m, off, v, x, k, H, hr, hk), SUP(p)))
 
 # After a step's answer
 # ---------------------
@@ -273,7 +273,7 @@ def XWROTE(ok: Bool, +err: U32, w: Tar.Want, a: Array<U32>, src: Tar.Src, +f: Na
     case True{}:
       PLG(f, o, Tar.AcWin{w, a, src}, x, v, H, (R1.KWin{}, (w, (a, (src, ({==}, h))))), sup)
     case False{}:
-      X6.XSTOPQ(w, x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")", H, h)
+      X6.XSTOPQ(w, x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")", f, o, H, h)
 
 # x_out of a member done in the walk: its data skipped
 def XOUTS(+x: Tar.Xs, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +v: Bool, +off: U32, +size: U64.U64, +n: U32, +H: List<&2, T.Hd>,

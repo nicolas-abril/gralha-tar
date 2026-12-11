@@ -143,8 +143,8 @@ def SPL3(+mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, ans: Tar.Ans, +c: Bool, +H: List<&
 # The steps of SX (a member's walk, or the deferred pass) and SXEntW
 # ------------------------------------------------------------------
 
-def XOUTWQ(r: Tar.Fx, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +vb: Bool, +off: U32, +size: U64.U64, +n: U32, +H: List<&2, T.Hd>,
-    h: X.fxk(r, Tar.CxWalk{R1.anil(), R1.snil(), f, o, vb, off, size, n}, H)) -> X.GQ(Tar.x_out(r, Tar.CxWalk{a, src, f, o, vb, off, size, n}), H):
+def XOUTWQ(r: Tar.Fx, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +vb: Bool, +off: U32, +size: U64.U64, +n: U32, -f0: Nat, -o0: U64.U64, +H: List<&2, T.Hd>,
+    h: X.fxk(r, Tar.CxWalk{R1.anil(), R1.snil(), f0, o0, vb, off, size, n}, H)) -> X.GQ(Tar.x_out(r, Tar.CxWalk{a, src, f, o, vb, off, size, n}), H):
   match r:
     case Tar.FxQ{q, xo, mc, x}:
       (Tar.Go{q, Tar.SX{mc, xo, x, Tar.CxWalk{a, src, f, o, vb, off, size, n}}}, ({==}, +u => h(u)))
@@ -160,14 +160,42 @@ def XOUTWPQ(-r0: Tar.Fx, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +vb:
       match p:
         case (e, h):
           %Equal.sym(Tar.Fx, r0, r, e) : X.GQ(Tar.x_out(_, Tar.CxWalk{a, src, f, o, vb, off, size, n}), H)
-          XOUTWQ(r, a, src, f, o, vb, off, size, n, H, h)
+          XOUTWQ(r, a, src, f, o, vb, off, size, n, f, o, H, h)
+
+# an answer spends a unit of walk fuel (x_spend): fxk does not look at the
+# continuation's fuel (h's f0, o0)
+def XPARKWQ(z: Bool, r: Tar.Fx, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +vb: Bool, +off: U32, +size: U64.U64, +n: U32, -f0: Nat, -o0: U64.U64, +H: List<&2, T.Hd>,
+    h: X.fxk(r, Tar.CxWalk{R1.anil(), R1.snil(), f0, o0, vb, off, size, n}, H)) -> X.GQ(Tar.x_park(z, r, Tar.CxWalk{a, src, f, o, vb, off, size, n}), H):
+  match z:
+    case True{}:
+      (Tar.die("tar: step limit"), ({==}, +u => {==}))
+    case False{}:
+      XOUTWQ(r, a, src, f, o, vb, off, size, n, f0, o0, H, h)
+
+def XSPWQ(f: Nat, +o: U64.U64, r: Tar.Fx, a: Array<U32>, src: Tar.Src, +vb: Bool, +off: U32, +size: U64.U64, +n: U32, +H: List<&2, T.Hd>,
+    -f0: Nat, h: X.fxk(r, Tar.CxWalk{R1.anil(), R1.snil(), f0, o, vb, off, size, n}, H)) -> X.GQ(Tar.x_spend_w(f, o, r, a, src, vb, off, size, n), H):
+  match f:
+    case 0n:
+      +o2 = U64.sub_u32(o, 1)
+      XPARKWQ(U64.is_zero(o), r, a, src, Tar.xinner(o2), o2, vb, off, size, n, f0, o, H, h)
+    case 1n+p:
+      XOUTWQ(r, a, src, p, o, vb, off, size, n, f0, o, H, h)
+
+def XSPENDWPQ(-r0: Tar.Fx, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +vb: Bool, +off: U32, +size: U64.U64, +n: U32, +H: List<&2, T.Hd>,
+    c: X5.FXP(r0, Tar.CxWalk{R1.anil(), R1.snil(), f, o, vb, off, size, n}, H)) -> X.GQ(Tar.x_spend(r0, Tar.CxWalk{a, src, f, o, vb, off, size, n}), H):
+  match c:
+    case (r, p):
+      match p:
+        case (e, h):
+          %Equal.sym(Tar.Fx, r0, r, e) : X.GQ(Tar.x_spend(_, Tar.CxWalk{a, src, f, o, vb, off, size, n}), H)
+          XSPWQ(f, o, r, a, src, vb, off, size, n, H, f, h)
 
 # (x_ans's move is taken with stand-ins for the continuation's window and
 # source: its proof sees k only through cxok)
 def STEP_SXWQ(+mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +vb: Bool, +off: U32, +size: U64.U64, +n: U32, ans: Tar.Ans, +H: List<&2, T.Hd>,
     +hs: {X.sbx(xo, mc, X.view(ans), X.hx(x), H) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool})
     -> X.GQ(Tar.step(Tar.SX{mc, xo, x, Tar.CxWalk{a, src, f, o, vb, off, size, n}}, ans), H):
-  XOUTWPQ(Tar.x_ans(mc, xo, x, ans), a, src, f, o, vb, off, size, n, H,
+  XSPENDWPQ(Tar.x_ans(mc, xo, x, ans), a, src, f, o, vb, off, size, n, H,
     X5.XANSP(mc, xo, x, ans, Tar.CxWalk{R1.anil(), R1.snil(), f, o, vb, off, size, n}, H, hs, ho, {==}))
 
 def SXW.b(+mc: Tar.Mc, -xo: Tar.Xo, +x: Tar.Xs, -ans: Tar.Ans, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +vb: Bool, +off: U32, +size: U64.U64, +n: U32, +H: List<&2, T.Hd>,
@@ -188,8 +216,8 @@ def SXW.b(+mc: Tar.Mc, -xo: Tar.Xo, +x: Tar.Xs, -ans: Tar.Ans, a: Array<U32>, sr
                           %Equal.sym(Tar.Ans, ans, b, e2) : X.GQ(Tar.step(Tar.SX{mc, y, x, Tar.CxWalk{a, src, f, o, vb, off, size, n}}, _), H)
                           STEP_SXWQ(mc, y, x, a, src, f, o, vb, off, size, n, b, H, hs, ho)
 
-def SXF.b(+mc: Tar.Mc, -xo: Tar.Xo, +x: Tar.Xs, -ans: Tar.Ans, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, +H: List<&2, T.Hd>,
-    r: R3(xo, ans, mc, x, X.dms_ok(rest), H)) -> X.GQ(Tar.step(Tar.SX{mc, xo, x, Tar.CxFin{rest, code, line}}, ans), H):
+def SXF.b(+mc: Tar.Mc, -xo: Tar.Xo, +x: Tar.Xs, -ans: Tar.Ans, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, +f: Nat, +o: U64.U64, +H: List<&2, T.Hd>,
+    r: R3(xo, ans, mc, x, X.dms_ok(rest), H)) -> X.GQ(Tar.step(Tar.SX{mc, xo, x, Tar.CxFin{rest, code, line, f, o}}, ans), H):
   match r:
     case (y, p1):
       match p1:
@@ -202,9 +230,9 @@ def SXF.b(+mc: Tar.Mc, -xo: Tar.Xo, +x: Tar.Xs, -ans: Tar.Ans, +rest: List<&2, T
                     case (hs, p5):
                       match p5:
                         case (ho, hc):
-                          %Equal.sym(Tar.Xo, xo, y, e1) : X.GQ(Tar.step(Tar.SX{mc, _, x, Tar.CxFin{rest, code, line}}, ans), H)
-                          %Equal.sym(Tar.Ans, ans, b, e2) : X.GQ(Tar.step(Tar.SX{mc, y, x, Tar.CxFin{rest, code, line}}, _), H)
-                          X6.STEP_SXFQ(mc, y, x, rest, code, line, b, H, hs, ho, hc)
+                          %Equal.sym(Tar.Xo, xo, y, e1) : X.GQ(Tar.step(Tar.SX{mc, _, x, Tar.CxFin{rest, code, line, f, o}}, ans), H)
+                          %Equal.sym(Tar.Ans, ans, b, e2) : X.GQ(Tar.step(Tar.SX{mc, y, x, Tar.CxFin{rest, code, line, f, o}}, _), H)
+                          X6.STEP_SXFQ(mc, y, x, rest, code, line, f, o, b, H, hs, ho, hc)
 
 def XQQ(r: Tar.Fx, k: Tar.Cx, +H: List<&2, T.Hd>, h: X.fxw(r, k, H)) -> X.GQ(Tar.x_q(r, k), H):
   match r:
@@ -256,15 +284,15 @@ for c, fs in ST:
         out.append('        case Tar.CxWalk{a, src, +f, +o, +vb, +off, +size, +nn}:')
         out += mm('          ', 'Tar.SX{mc, xo, x, %s}' % K,
                   ['SXW.b(mc, xo, x, ans, a, src, f, o, vb, off, size, nn, H, SPL3(mc, xo, x, ans, True{}, H, h))'])
-        out.append('        case Tar.CxFin{+rest, +code, +line}:')
-        out += mm('          ', 'Tar.SX{mc, xo, x, Tar.CxFin{rest, code, line}}',
-                  ['SXF.b(mc, xo, x, ans, rest, code, line, H, SPL3(mc, xo, x, ans, X.dms_ok(rest), H, h))'])
+        out.append('        case Tar.CxFin{+rest, +code, +line, +f, +o}:')
+        out += mm('          ', 'Tar.SX{mc, xo, x, Tar.CxFin{rest, code, line, f, o}}',
+                  ['SXF.b(mc, xo, x, ans, rest, code, line, f, o, H, SPL3(mc, xo, x, ans, X.dms_ok(rest), H, h))'])
         continue
     out.append('    case %s:' % P)
     if c in READ:
         out += mm('      ', P, ['R4.STEP_%s(%s, ans, H, h)' % (READ[c], ', '.join('z%d' % k for k in range(1, n + 1)))])
     elif c == 'SXStop':
-        out += mm('      ', P, ['X6.STEP_STOPQ(z1, z2, ans, H, h)'])
+        out += mm('      ', P, ['X6.STEP_STOPQ(z1, z2, z3, z4, ans, H, h)'])
     elif c == 'SXEntW':
         out += mm('      ', P, ['match ans:', '  case Tar.AGo{}:', '    XQQ(z1, z2, H, h)'] + deaths(P, ('AGo',))[1:])
     elif c in ('SEnd', 'SDie'):

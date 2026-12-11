@@ -99,7 +99,7 @@ def dms_ok(ds: List<&2, Tar.Dm>) -> Bool:
   match ds:
     case Nil{}:
       True{}
-    case Con{Tar.Dm{cs, m}, t}:
+    case Con{Tar.Dm{cs, m, dev, ino}, t}:
       Bool.and(M.cs_ok(cs), dms_ok(t))
 
 def xok(x: Tar.Xs) -> Bool:
@@ -109,14 +109,14 @@ def xok(x: Tar.Xs) -> Bool:
 
 def mok(mc: Tar.Mc) -> Bool:
   match mc:
-    case Tar.Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Tar.Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       Bool.and(M.all_safe(todo), Bool.and(M.safe_c(last), M.cs_ok(comps)))
 
 def cxok(k: Tar.Cx) -> Bool:
   match k:
     case Tar.CxWalk{a, src, f, o, v, off, size, n}:
       True{}
-    case Tar.CxFin{rest, code, line}:
+    case Tar.CxFin{rest, code, line, f, o}:
       dms_ok(rest)
 
 # an fs-layer move's state: the handles its answer leaves open above
@@ -134,6 +134,12 @@ def sbx(xo: Tar.Xo, +mc: Tar.Mc, v: Tar.Av, +R: List<&2, T.Hd>, +H: List<&2, T.H
       Bool.and(S.sub(H, List.append(&2, T.Hd, [], R)), Bool.and(mok(mc), M.safe_c(Tar.mc_head(mc))))
     case Tar.XoFinal{}:
       Bool.and(S.sub(H, List.append(&2, T.Hd, hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), v), R)), mok(mc))
+    case Tar.XoDirSt{made}:
+      Bool.and(S.sub(H, List.append(&2, T.Hd, [], R)), mok(mc))
+    case Tar.XoDir2{}:
+      Bool.and(S.sub(H, List.append(&2, T.Hd, hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), v), R)), mok(mc))
+    case Tar.XoFinSt{}:
+      Bool.and(S.sub(H, List.append(&2, T.Hd, [], R)), mok(mc))
     case Tar.XoUnlink{rmdir}:
       Bool.and(S.sub(H, List.append(&2, T.Hd, [], R)), mok(mc))
     case Tar.XoMeta{}:
@@ -182,7 +188,7 @@ def sb(st: Tar.St, v: Tar.Av, +H: List<&2, T.Hd>) -> Bool:
       Bool.and(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> List.append(&2, T.Hd, hw(w), hx(x))), xok(x))
     case Tar.SXClose{w, y, src, f, o, +x, vb}:
       rd(w, x, H)
-    case Tar.SXStop{+x, line}:
+    case Tar.SXStop{+x, line, f, o}:
       rd(Tar.WEnd{}, x, H)
     case Tar.SXIn{gz, +x, vb}:
       rd(Tar.WEnd{}, x, H)
@@ -290,14 +296,14 @@ def fxs(+x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:
   match k:
     case Tar.CxWalk{y, src, f, o, v, off, size, n}:
       {rd(Tar.WEnd{}, x, H) == True{} : Bool}
-    case Tar.CxFin{rest, code, line}:
+    case Tar.CxFin{rest, code, line, f, o}:
       {Bool.and(rd(Tar.WEnd{}, x, H), dms_ok(rest)) == True{} : Bool}
 
 def fxd(+x: Tar.Xs, +fd: U32, +m: Hd.Mh, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:
   match k:
     case Tar.CxWalk{y, src, f, o, v, off, size, n}:
       {rd(Tar.WData{fd, m, U64.zero(), 0, 0}, x, H) == True{} : Bool}
-    case Tar.CxFin{rest, code, line}:
+    case Tar.CxFin{rest, code, line, f, o}:
       Unit
 
 def fxk(r: Tar.Fx, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:

@@ -4,7 +4,7 @@
 
 def MOK_NEXT(mc: Tar.Mc, +hm: {X.mok(mc) == True{} : Bool}) -> {X.mok(Tar.mc_next(mc)) == True{} : Bool}:
   match mc:
-    case Tar.Mc{m, todo, +last, +comps, pops, off, fin, raw}:
+    case Tar.Mc{m, todo, +last, +comps, pops, off, fin, raw, dev, ino}:
       match todo:
         case Nil{}:
           hm
@@ -14,13 +14,13 @@ def MOK_NEXT(mc: Tar.Mc, +hm: {X.mok(mc) == True{} : Bool}) -> {X.mok(Tar.mc_nex
 
 def MOK_OWN(+u: Bool, +c: Tar.Ic, mc: Tar.Mc, +hm: {X.mok(mc) == True{} : Bool}) -> {X.mok(Tar.mc_own(u, c, mc)) == True{} : Bool}:
   match mc:
-    case Tar.Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Tar.Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       hm
 
 # a directory made: its deferred entry has safe components
-def MCS(mc: Tar.Mc, +hm: {X.mok(mc) == True{} : Bool}) -> {X.dms_ok([Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc)}]) == True{} : Bool}:
+def MCS(mc: Tar.Mc, +dv: U64.U64, +in: U64.U64, +hm: {X.mok(mc) == True{} : Bool}) -> {X.dms_ok([Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc), dv, in}]) == True{} : Bool}:
   match mc:
-    case Tar.Mc{m, todo, +last, +comps, pops, off, fin, raw}:
+    case Tar.Mc{m, todo, +last, +comps, pops, off, fin, raw, dev, ino}:
       G.AND(M.cs_ok(comps), True{}, F1.andr(M.safe_c(last), M.cs_ok(comps), F1.andr(M.all_safe(todo), Bool.and(M.safe_c(last), M.cs_ok(comps)), hm)), {==})
 
 def XRA(+x: Tar.Xs, +H: List<&2, T.Hd>, +A: List<&2, T.Hd>, +hs: {S.sub(H, List.append(&2, T.Hd, A, X.hx(x))) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}) -> {XM.xr(x, H) == True{} : Bool}:
@@ -73,34 +73,27 @@ def REG(z: Bool, +v: U32, +m: Hd.Mh, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, 
       match k:
         case Tar.CxWalk{y, src, f, o, vb, off, size, n}:
           G.AND(S.sub(H, T.Hd{U32.to_nat(v), False{}, True{}} <> X.hx(x)), X.xok(x), hs, ho)
-        case Tar.CxFin{rest, code, line}:
+        case Tar.CxFin{rest, code, line, f, o}:
           Unit{}
     case False{}:
       Arr.C1.Bool.clash.ft(X.fxd(x, v, m, k, H), hz)
 
-def ORF(+a: Bool, +h: {(a || False{}) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def MADE(d: Bool, s: Bool, r: Bool, +kk: U32, +v: U32, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>,
-    +hok: {(U32.is_eq(kk, 0) || (d && U32.is_eq(kk, 2))) == True{} : Bool},
+    +hok: {U32.is_eq(kk, 0) == True{} : Bool},
     +hs: {S.sub(H, List.append(&2, T.Hd, X.hreg(r, Tar.VKv{kk, v}), X.hx(x))) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
     -> X.fxk(Tar.x_made(d, s, r, v, mc, x), k, H):
   match d, s, r:
     case True{}, s1, r1:
-      XM.FXSKIP(Tar.xs_defer(x, Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc)}), k, H, XM.XR_DEFER(x, Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc)}, H, XRA(x, H, X.hreg(r1, Tar.VKv{kk, v}), hs, ho), MCS(mc, hm)), hk)
+      +v2 => XM.SBP(x, H, X.mok(mc), X.cxok(k), XRA(x, H, X.hreg(r1, Tar.VKv{kk, v}), hs, ho), hm, hk)
     case False{}, True{}, r1:
       XM.XLMETA(mc, x, 0, k, H, XRA(x, H, X.hreg(r1, Tar.VKv{kk, v}), hs, ho), hk, hm)
     case False{}, False{}, True{}:
-      REG(U32.is_eq(kk, 0), v, Tar.mc_m(mc), x, k, H, ORF(U32.is_eq(kk, 0), hok), hs, ho)
+      REG(U32.is_eq(kk, 0), v, Tar.mc_m(mc), x, k, H, hok, hs, ho)
     case False{}, False{}, False{}:
       XM.XLMETA(mc, x, 1, k, H, XRA(x, H, [], hs, ho), hk, hm)
 
 def FINAL_ANS(ok: Bool, +kk: U32, +v: U32, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>,
-    +hok: {(U32.is_eq(kk, 0) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(kk, 2))) == ok : Bool},
+    +hok: {U32.is_eq(kk, 0) == ok : Bool},
     +hs: {S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{kk, v}), X.hx(x))) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
     -> X.fxk(Tar.x_final_ans(ok, v, mc, x), k, H):
   match ok:
@@ -109,6 +102,41 @@ def FINAL_ANS(ok: Bool, +kk: U32, +v: U32, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +
       MADE(U32.is_eq(kd, 53), U32.is_eq(kd, 50), U32.is_eq(kd, 48), kk, v, mc, x, k, H, hok, hs, ho, hk, hm)
     case False{}:
       XM.XFAIL(mc, x, "Cannot create", v, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{kk, v}), hs, ho), hk)
+
+# a directory's mkdir failed: EEXIST stats the name (x_final_ex)
+def FINAL_EX(ok: Bool, ex: Bool, +kk: U32, +v: U32, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>,
+    +hok: {U32.is_eq(kk, 0) == ok : Bool},
+    +hs: {S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{kk, v}), X.hx(x))) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
+    -> X.fxk(Tar.x_final_ex(ok, ex, v, mc, x), k, H):
+  match ok, ex:
+    case True{}, e:
+      FINAL_ANS(True{}, kk, v, mc, x, k, H, hok, hs, ho, hk, hm)
+    case False{}, True{}:
+      +v2 => XM.SBP(x, H, X.mok(mc), X.cxok(k), XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{kk, v}), hs, ho), hm, hk)
+    case False{}, False{}:
+      FINAL_ANS(False{}, kk, v, mc, x, k, H, hok, hs, ho, hk, hm)
+
+# the name's stat after a directory's mkdir (x_dir_st): a directory is
+# deferred with its dev/ino; else skipped, or its old file unlinked
+def DIR_ST(made: Bool, dir: Bool, +st: Tar.Stt, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
+    -> X.fxk(Tar.x_dir_st(made, dir, st, mc, x), k, H):
+  match made, dir:
+    case m, True{}:
+      XM.FXSKIP(Tar.xs_defer(x, Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc), Tar.stt_dev(st), Tar.stt_ino(st)}), k, H,
+        XM.XR_DEFER(x, Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc), Tar.stt_dev(st), Tar.stt_ino(st)}, H, hr, MCS(mc, Tar.stt_dev(st), Tar.stt_ino(st), hm)), hk)
+    case True{}, False{}:
+      XM.FXSKIP(x, k, H, hr, hk)
+    case False{}, False{}:
+      +v => XM.NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, mc, Tar.XoUnlink{False{}}, x, X.cxok(k), v, XM.ATX(x, mc, H, hr, hm), XM.SBP(x, H, X.mok(mc), X.cxok(k), hr, hm, hk))
+
+# the end pass's stat: the same directory gets its metadata (x_fin_st)
+def FIN_ST(same: Bool, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
+    -> X.fxk(Tar.x_fin_st(same, mc, x), k, H):
+  match same:
+    case True{}:
+      XM.XLMETA(mc, x, 1, k, H, hr, hk, hm)
+    case False{}:
+      XM.FXSKIP(x, k, H, hr, hk)
 
 def UNLINKED(gone: Bool, rmdir: Bool, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
     -> X.fxk(Tar.x_unlinked(gone, rmdir, mc, x), k, H):

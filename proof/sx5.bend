@@ -20,6 +20,7 @@ import ./sx1.bend as S
 import ./sx2.bend as X
 import ./sx4.bend as XM
 import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/u64/u64.bend as U64
 
 # the innermost parent popped, its descriptor fd closed
 def XR_POP(x: Tar.Xs, +fd: U32, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +e: {Tar.xs_top(x) == fd : U32})
@@ -47,25 +48,25 @@ def CLOSE(+x: Tar.Xs, +fd: U32, +mc: Tar.Mc, k: Tar.Cx, +H: List<&2, T.Hd>, +hr:
 def XGO(mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
     -> X.fxk(Tar.x_go(mc, x), k, H):
   match mc:
-    case Tar.Mc{+m, todo, +last, +comps, pops, +off, +fin, +raw}:
+    case Tar.Mc{+m, todo, +last, +comps, pops, +off, +fin, +raw, +dev, +ino}:
       match todo, pops:
         case td, 1n+p:
-          CLOSE(x, Tar.xs_top(x), Tar.Mc{m, td, last, comps, p, off, fin, raw}, k, H, hr, hk, hm, {==})
+          CLOSE(x, Tar.xs_top(x), Tar.Mc{m, td, last, comps, p, off, fin, raw, dev, ino}, k, H, hr, hk, hm, {==})
         case Con{+c, +t}, 0n:
           +hs = F1.andl(M.all_safe(Con{c, t}), Bool.and(M.safe_c(last), M.cs_ok(comps)), hm)
-          +v => XM.NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49))), T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}, Tar.XoOpenP{False{}}, x, X.cxok(k), v,
+          +v => XM.NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49))), T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw, dev, ino}, Tar.XoOpenP{False{}}, x, X.cxok(k), v,
             G.AND(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49)), S1.ATOK(Tar.m_dir(Tar.xs_top(x)), c, H, XM.DTOP(x, H, XM.XRS(x, H, hr)), F1.andl(M.safe_c(c), M.all_safe(t), hs)), {==}),
-            XM.AND4(S.sub(T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), List.append(&2, T.Hd, X.hk(True{}, v), X.hx(x))), Bool.and(X.mok(Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}), M.safe_c(c)), X.xok(x), X.cxok(k),
-              XM.HO49(v, H, X.hx(x), XM.XRS(x, H, hr)), G.AND(X.mok(Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}), M.safe_c(c), hm, F1.andl(M.safe_c(c), M.all_safe(t), hs)), XM.XRO(x, H, hr), hk))
+            XM.AND4(S.sub(T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), List.append(&2, T.Hd, X.hk(True{}, v), X.hx(x))), Bool.and(X.mok(Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw, dev, ino}), M.safe_c(c)), X.xok(x), X.cxok(k),
+              XM.HO49(v, H, X.hx(x), XM.XRS(x, H, hr)), G.AND(X.mok(Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw, dev, ino}), M.safe_c(c), hm, F1.andl(M.safe_c(c), M.all_safe(t), hs)), XM.XRO(x, H, hr), hk))
         case Nil{}, 0n:
-          XM.XFINAL(fin, U32.is_eq(Tar.mh_kind(m), 53), Tar.Mc{m, [], last, comps, 0n, off, fin, raw}, x, k, H, hr, hk, hm)
+          XM.XFINAL(fin, U32.is_eq(Tar.mh_kind(m), 53), Tar.Mc{m, [], last, comps, 0n, off, fin, raw, dev, ino}, x, k, H, hr, hk, hm, {==})
 
 # Answer moves
 # ------------
 
 def MOK_NEXT(mc: Tar.Mc, +hm: {X.mok(mc) == True{} : Bool}) -> {X.mok(Tar.mc_next(mc)) == True{} : Bool}:
   match mc:
-    case Tar.Mc{m, todo, +last, +comps, pops, off, fin, raw}:
+    case Tar.Mc{m, todo, +last, +comps, pops, off, fin, raw, dev, ino}:
       match todo:
         case Nil{}:
           hm
@@ -75,13 +76,13 @@ def MOK_NEXT(mc: Tar.Mc, +hm: {X.mok(mc) == True{} : Bool}) -> {X.mok(Tar.mc_nex
 
 def MOK_OWN(+u: Bool, +c: Tar.Ic, mc: Tar.Mc, +hm: {X.mok(mc) == True{} : Bool}) -> {X.mok(Tar.mc_own(u, c, mc)) == True{} : Bool}:
   match mc:
-    case Tar.Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Tar.Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       hm
 
 # a directory made: its deferred entry has safe components
-def MCS(mc: Tar.Mc, +hm: {X.mok(mc) == True{} : Bool}) -> {X.dms_ok([Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc)}]) == True{} : Bool}:
+def MCS(mc: Tar.Mc, +dv: U64.U64, +in: U64.U64, +hm: {X.mok(mc) == True{} : Bool}) -> {X.dms_ok([Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc), dv, in}]) == True{} : Bool}:
   match mc:
-    case Tar.Mc{m, todo, +last, +comps, pops, off, fin, raw}:
+    case Tar.Mc{m, todo, +last, +comps, pops, off, fin, raw, dev, ino}:
       G.AND(M.cs_ok(comps), True{}, F1.andr(M.safe_c(last), M.cs_ok(comps), F1.andr(M.all_safe(todo), Bool.and(M.safe_c(last), M.cs_ok(comps)), hm)), {==})
 
 def XRA(+x: Tar.Xs, +H: List<&2, T.Hd>, +A: List<&2, T.Hd>, +hs: {S.sub(H, List.append(&2, T.Hd, A, X.hx(x))) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}) -> {XM.xr(x, H) == True{} : Bool}:
@@ -134,34 +135,27 @@ def REG(z: Bool, +v: U32, +m: Hd.Mh, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, 
       match k:
         case Tar.CxWalk{y, src, f, o, vb, off, size, n}:
           G.AND(S.sub(H, T.Hd{U32.to_nat(v), False{}, True{}} <> X.hx(x)), X.xok(x), hs, ho)
-        case Tar.CxFin{rest, code, line}:
+        case Tar.CxFin{rest, code, line, f, o}:
           Unit{}
     case False{}:
       Arr.C1.Bool.clash.ft(X.fxd(x, v, m, k, H), hz)
 
-def ORF(+a: Bool, +h: {(a || False{}) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def MADE(d: Bool, s: Bool, r: Bool, +kk: U32, +v: U32, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>,
-    +hok: {(U32.is_eq(kk, 0) || (d && U32.is_eq(kk, 2))) == True{} : Bool},
+    +hok: {U32.is_eq(kk, 0) == True{} : Bool},
     +hs: {S.sub(H, List.append(&2, T.Hd, X.hreg(r, Tar.VKv{kk, v}), X.hx(x))) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
     -> X.fxk(Tar.x_made(d, s, r, v, mc, x), k, H):
   match d, s, r:
     case True{}, s1, r1:
-      XM.FXSKIP(Tar.xs_defer(x, Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc)}), k, H, XM.XR_DEFER(x, Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc)}, H, XRA(x, H, X.hreg(r1, Tar.VKv{kk, v}), hs, ho), MCS(mc, hm)), hk)
+      +v2 => XM.SBP(x, H, X.mok(mc), X.cxok(k), XRA(x, H, X.hreg(r1, Tar.VKv{kk, v}), hs, ho), hm, hk)
     case False{}, True{}, r1:
       XM.XLMETA(mc, x, 0, k, H, XRA(x, H, X.hreg(r1, Tar.VKv{kk, v}), hs, ho), hk, hm)
     case False{}, False{}, True{}:
-      REG(U32.is_eq(kk, 0), v, Tar.mc_m(mc), x, k, H, ORF(U32.is_eq(kk, 0), hok), hs, ho)
+      REG(U32.is_eq(kk, 0), v, Tar.mc_m(mc), x, k, H, hok, hs, ho)
     case False{}, False{}, False{}:
       XM.XLMETA(mc, x, 1, k, H, XRA(x, H, [], hs, ho), hk, hm)
 
 def FINAL_ANS(ok: Bool, +kk: U32, +v: U32, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>,
-    +hok: {(U32.is_eq(kk, 0) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(kk, 2))) == ok : Bool},
+    +hok: {U32.is_eq(kk, 0) == ok : Bool},
     +hs: {S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{kk, v}), X.hx(x))) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
     -> X.fxk(Tar.x_final_ans(ok, v, mc, x), k, H):
   match ok:
@@ -170,6 +164,41 @@ def FINAL_ANS(ok: Bool, +kk: U32, +v: U32, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +
       MADE(U32.is_eq(kd, 53), U32.is_eq(kd, 50), U32.is_eq(kd, 48), kk, v, mc, x, k, H, hok, hs, ho, hk, hm)
     case False{}:
       XM.XFAIL(mc, x, "Cannot create", v, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{kk, v}), hs, ho), hk)
+
+# a directory's mkdir failed: EEXIST stats the name (x_final_ex)
+def FINAL_EX(ok: Bool, ex: Bool, +kk: U32, +v: U32, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>,
+    +hok: {U32.is_eq(kk, 0) == ok : Bool},
+    +hs: {S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{kk, v}), X.hx(x))) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
+    -> X.fxk(Tar.x_final_ex(ok, ex, v, mc, x), k, H):
+  match ok, ex:
+    case True{}, e:
+      FINAL_ANS(True{}, kk, v, mc, x, k, H, hok, hs, ho, hk, hm)
+    case False{}, True{}:
+      +v2 => XM.SBP(x, H, X.mok(mc), X.cxok(k), XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{kk, v}), hs, ho), hm, hk)
+    case False{}, False{}:
+      FINAL_ANS(False{}, kk, v, mc, x, k, H, hok, hs, ho, hk, hm)
+
+# the name's stat after a directory's mkdir (x_dir_st): a directory is
+# deferred with its dev/ino; else skipped, or its old file unlinked
+def DIR_ST(made: Bool, dir: Bool, +st: Tar.Stt, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
+    -> X.fxk(Tar.x_dir_st(made, dir, st, mc, x), k, H):
+  match made, dir:
+    case m, True{}:
+      XM.FXSKIP(Tar.xs_defer(x, Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc), Tar.stt_dev(st), Tar.stt_ino(st)}), k, H,
+        XM.XR_DEFER(x, Tar.Dm{Tar.mc_comps(mc), Tar.mc_m(mc), Tar.stt_dev(st), Tar.stt_ino(st)}, H, hr, MCS(mc, Tar.stt_dev(st), Tar.stt_ino(st), hm)), hk)
+    case True{}, False{}:
+      XM.FXSKIP(x, k, H, hr, hk)
+    case False{}, False{}:
+      +v => XM.NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, mc, Tar.XoUnlink{False{}}, x, X.cxok(k), v, XM.ATX(x, mc, H, hr, hm), XM.SBP(x, H, X.mok(mc), X.cxok(k), hr, hm, hk))
+
+# the end pass's stat: the same directory gets its metadata (x_fin_st)
+def FIN_ST(same: Bool, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
+    -> X.fxk(Tar.x_fin_st(same, mc, x), k, H):
+  match same:
+    case True{}:
+      XM.XLMETA(mc, x, 1, k, H, hr, hk, hm)
+    case False{}:
+      XM.FXSKIP(x, k, H, hr, hk)
 
 def UNLINKED(gone: Bool, rmdir: Bool, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
     -> X.fxk(Tar.x_unlinked(gone, rmdir, mc, x), k, H):
@@ -359,7 +388,7 @@ def XANS(+mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, ans: Tar.Ans, k: Tar.Cx, +H: List<
         case Tar.AArr{a1}:
           DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
         case Tar.AKv{+a1, +a2}:
-          FINAL_ANS(Tar.is_ok(a1) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(a1, 2)), a1, a2, mc, x, k, H, {==}, F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs), ho, hk, F1.andr(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs))
+          FINAL_EX(Tar.is_ok(a1), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(a1, 2), a1, a2, mc, x, k, H, {==}, F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs), ho, hk, F1.andr(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs))
         case Tar.AStat{a1, a2, a3}:
           DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
         case Tar.ANames{a1, a2}:
@@ -374,6 +403,104 @@ def XANS(+mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, ans: Tar.Ans, k: Tar.Cx, +H: List<
           DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWho{a1}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWho{a1}), X.hx(x))), X.mok(mc), hs), ho), hk)
         case Tar.AWords{a1}:
           DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+    case Tar.XoDir2{}:
+      match ans:
+        case Tar.AGo{}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AArgs{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AEnv{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.ANum{+a1}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNum{a1}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNum{a1}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.ASize{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AData{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AArr{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AKv{+a1, +a2}:
+          FINAL_ANS(Tar.is_ok(a1), a1, a2, mc, x, k, H, {==}, F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs), ho, hk, F1.andr(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs))
+        case Tar.AStat{a1, a2, a3}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.ANames{a1, a2}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AStr{a1, a2}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.ARead{a1, a2, a3}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AWr{a1, +a2}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWr{a2}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWr{a2}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AWho{+a1, a2, a3}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWho{a1}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWho{a1}), X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AWords{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)
+    case Tar.XoDirSt{+made}:
+      match ans:
+        case Tar.AGo{}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AArgs{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AEnv{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.ANum{+a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.ASize{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AData{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AArr{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AKv{a1, a2}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AStat{+a1, +a2, a3}:
+          +st = Tar.stt_of(a3)
+          DIR_ST(made, Tar.is_ok(a1) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk, F1.andr(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs))
+        case Tar.ANames{a1, a2}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AStr{a1, a2}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.ARead{a1, a2, a3}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AWr{a1, +a2}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AWho{+a1, a2, a3}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AWords{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+    case Tar.XoFinSt{}:
+      match ans:
+        case Tar.AGo{}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AArgs{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AEnv{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.ANum{+a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.ASize{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AData{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AArr{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AKv{a1, a2}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AStat{+a1, +a2, a3}:
+          +st = Tar.stt_of(a3)
+          FIN_ST(Tar.is_ok(a1) && Tar.mc_same(st, mc), mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk, F1.andr(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs))
+        case Tar.ANames{a1, a2}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AStr{a1, a2}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.ARead{a1, a2, a3}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AWr{a1, +a2}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AWho{+a1, a2, a3}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
+        case Tar.AWords{a1}:
+          DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)
     case Tar.XoUnlink{+rmdir}:
       match ans:
         case Tar.AGo{}:
@@ -695,7 +822,7 @@ def XANSP(+mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, ans: Tar.Ans, k: Tar.Cx, +H: List
         case Tar.AArr{a1}:
           (Tar.x_ans(mc, Tar.XoFinal{}, x, Tar.AArr{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
         case Tar.AKv{+a1, +a2}:
-          (Tar.x_ans(mc, Tar.XoFinal{}, x, Tar.AKv{a1, a2}), ({==}, FINAL_ANS(Tar.is_ok(a1) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(a1, 2)), a1, a2, mc, x, k, H, {==}, F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs), ho, hk, F1.andr(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs))))
+          (Tar.x_ans(mc, Tar.XoFinal{}, x, Tar.AKv{a1, a2}), ({==}, FINAL_EX(Tar.is_ok(a1), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(a1, 2), a1, a2, mc, x, k, H, {==}, F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs), ho, hk, F1.andr(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs))))
         case Tar.AStat{a1, a2, a3}:
           (Tar.x_ans(mc, Tar.XoFinal{}, x, Tar.AStat{a1, a2, a3}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
         case Tar.ANames{a1, a2}:
@@ -710,6 +837,104 @@ def XANSP(+mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, ans: Tar.Ans, k: Tar.Cx, +H: List
           (Tar.x_ans(mc, Tar.XoFinal{}, x, Tar.AWho{a1, a2, a3}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWho{a1}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWho{a1}), X.hx(x))), X.mok(mc), hs), ho), hk)))
         case Tar.AWords{a1}:
           (Tar.x_ans(mc, Tar.XoFinal{}, x, Tar.AWords{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+    case Tar.XoDir2{}:
+      match ans:
+        case Tar.AGo{}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AGo{}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AArgs{a1}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AArgs{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AEnv{a1}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AEnv{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.ANum{+a1}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.ANum{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNum{a1}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNum{a1}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.ASize{a1}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.ASize{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AData{a1}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AData{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AArr{a1}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AArr{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AKv{+a1, +a2}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AKv{a1, a2}), ({==}, FINAL_ANS(Tar.is_ok(a1), a1, a2, mc, x, k, H, {==}, F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs), ho, hk, F1.andr(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VKv{a1, a2}), X.hx(x))), X.mok(mc), hs))))
+        case Tar.AStat{a1, a2, a3}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AStat{a1, a2, a3}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.ANames{a1, a2}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.ANames{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AStr{a1, a2}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AStr{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.ARead{a1, a2, a3}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.ARead{a1, a2, a3}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AWr{a1, +a2}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AWr{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWr{a2}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWr{a2}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AWho{+a1, a2, a3}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AWho{a1, a2, a3}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWho{a1}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VWho{a1}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AWords{a1}:
+          (Tar.x_ans(mc, Tar.XoDir2{}, x, Tar.AWords{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), F1.andl(S.sub(H, List.append(&2, T.Hd, X.hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), Tar.VNo{}), X.hx(x))), X.mok(mc), hs), ho), hk)))
+    case Tar.XoDirSt{+made}:
+      match ans:
+        case Tar.AGo{}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.AGo{}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AArgs{a1}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.AArgs{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AEnv{a1}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.AEnv{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.ANum{+a1}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.ANum{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.ASize{a1}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.ASize{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AData{a1}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.AData{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AArr{a1}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.AArr{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AKv{a1, a2}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.AKv{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AStat{+a1, +a2, a3}:
+          +st = Tar.stt_of(a3)
+          (Tar.x_dir_st(made, Tar.is_ok(a1) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x), ({==}, DIR_ST(made, Tar.is_ok(a1) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk, F1.andr(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs))))
+        case Tar.ANames{a1, a2}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.ANames{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AStr{a1, a2}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.AStr{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.ARead{a1, a2, a3}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.ARead{a1, a2, a3}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AWr{a1, +a2}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.AWr{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AWho{+a1, a2, a3}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.AWho{a1, a2, a3}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AWords{a1}:
+          (Tar.x_ans(mc, Tar.XoDirSt{made}, x, Tar.AWords{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+    case Tar.XoFinSt{}:
+      match ans:
+        case Tar.AGo{}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.AGo{}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AArgs{a1}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.AArgs{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AEnv{a1}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.AEnv{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.ANum{+a1}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.ANum{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.ASize{a1}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.ASize{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AData{a1}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.AData{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AArr{a1}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.AArr{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AKv{a1, a2}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.AKv{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AStat{+a1, +a2, a3}:
+          +st = Tar.stt_of(a3)
+          (Tar.x_fin_st(Tar.is_ok(a1) && Tar.mc_same(st, mc), mc, x), ({==}, FIN_ST(Tar.is_ok(a1) && Tar.mc_same(st, mc), mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk, F1.andr(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs))))
+        case Tar.ANames{a1, a2}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.ANames{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AStr{a1, a2}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.AStr{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.ARead{a1, a2, a3}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.ARead{a1, a2, a3}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AWr{a1, +a2}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.AWr{a1, a2}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AWho{+a1, a2, a3}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.AWho{a1, a2, a3}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
+        case Tar.AWords{a1}:
+          (Tar.x_ans(mc, Tar.XoFinSt{}, x, Tar.AWords{a1}), ({==}, DFLT(mc, x, k, H, XRA(x, H, [], F1.andl(S.sub(H, List.append(&2, T.Hd, [], X.hx(x))), X.mok(mc), hs), ho), hk)))
     case Tar.XoUnlink{+rmdir}:
       match ans:
         case Tar.AGo{}:

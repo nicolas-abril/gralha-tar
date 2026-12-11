@@ -8,12 +8,13 @@
 # world and the old runners Wt/Xt) are kept in proof/ for reuse but no longer
 # check; the laws they proved are still to be proved here: tar_real,
 # tar_entries, tar_dies, tar_check, tar_dead_prefix, tar_total, tar_safe,
-# tar_safe_any, tar_gz_bad, tar_cli.
+# tar_gz_bad, tar_cli.
 import Base
 import ./LAWS.bend as Laws
 import ./proof/bh.bend as Bh
 import ./proof/tgz.bend as Tgz
 import ./proof/su5.bend as Su
+import ./proof/sx7.bend as Sa
 
 # A header whose checksum fails stops the walk there: proof/bh.bend. The
 # walk goes to the deferred directories' pass (x_fin), whose every move is
@@ -29,3 +30,13 @@ def Laws.tar_bad_header(fuel, f, a, name, size, off, n, extract, verbose, files)
 # the run at any depth (RUN), and a fine run's trace is unprivileged (FIN).
 def Laws.tar_unprivileged(bytes, gz, w, nr):
   Su.UNPRIV(bytes, gz, w, nr)
+
+# Safe extraction whatever the filesystem answers: proof/sx1-sx7.bend and
+# sxr1-sxr4.bend. Each state of tar x tracks the handles it will hold
+# (sx2's invariant: a subsequence of the trace's), the fs layer's moves keep
+# it (sx4-sx6), so do the walk and the input's start (sxr1-sxr4); each step
+# hands on its Go with that invariant (STEP), any answer from the list keeps
+# the run fine (TURN), so does the run at any depth (RUN), and a fine run's
+# trace is safe (FIN).
+def Laws.tar_safe_any(bytes, gz, answers):
+  Sa.SAFEANY(bytes, gz, answers)

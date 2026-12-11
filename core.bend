@@ -4160,11 +4160,17 @@ def boot() -> Go:
 def depth() -> Nat:
   64n
 
-# tar x and tar t: their fuel ((size + 1) 2^20 looks, size < 2^64) spends
-# a unit per look at the window, each followed by at most 2 requests, and
-# a yield every 2^20 looks, so 2^88 bounds them
+# The model's tar x and tar t runs (tar.bend drives the real one at
+# depth()): their walk fuel ((size + 1) 2^20 looks, size < 2^64: under
+# 2^84) spends a unit per look at the window. Between two looks a run makes
+# at most 2^20 requests: a yield, the reader's 2, and the fs layer's calls,
+# which spend no walk fuel (a member's names, up to 65536 bytes, cost
+# under 2^18 calls with its hard-link target, and the deferred pass after
+# the walk under 2^18 per deferred directory, at most one per member). So
+# a run stops within 2^84 * 2^20 + 2^84 * 2^18 < 2^105 steps, and depth
+# 112 (2^112 steps) bounds them with room to spare
 def xdepth() -> Nat:
-  88n
+  112n
 
 # a size as the effect answers it: (hi, lo)
 def ans_size(r: U32 & U32) -> Ans:

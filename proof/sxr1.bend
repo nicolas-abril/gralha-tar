@@ -301,7 +301,7 @@ def REFILL(+f: Nat, +o: U64.U64, w: Tar.Want, +s: U32, a: Array<U32>, src: Tar.S
     case Tar.CIn{+n, base, eof, path}:
       (KGo{}, ({==}, +u => RDSH(w, (Tar.umin(s, n) .&. 4294967292 : U32), x, H, h)))
     case Tar.CGz{gs, +n, eof, path}:
-      RFGZ(Tar.w_shift(w, Rr.drop_for(n, s)), Rr.gs_next(a, gs, Rr.drop_for(n, s)), path, x, H, SHIFT(w, Rr.drop_for(n, s), x, H, h))
+      RFGZ(Tar.w_shift(w, Rr.drop_for(n, s)), Tar.gz_next(a, gs, Rr.drop_for(n, s)), path, x, H, SHIFT(w, Rr.drop_for(n, s), x, H, h))
 
 # Headers in the window (hd_*)
 # ----------------------------
@@ -351,6 +351,18 @@ def HFIT(h: Ustar.Hdr, +t: U32, +n: U32, src: Tar.Src, +f: Nat, +o: U64.U64, +x:
     case Ustar.Hdr{a, +name, +size, +kind, +off, +end}:
       HIN(end || (U32.is_lt(off, 4294966784) && U32.is_le((off + 512 : U32), n)), U32.is_le(32768, t), a, name, size, kind, off, end, t, n, src, f, o, x, v, H, hr, xf, xp)
 
+# a header near the window's end with damage held back (src_held: the
+# source is the same either way, only the flag is looked at)
+def HHELD(r: Tar.Src & Bool, a: Array<U32>, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>,
+    +hr: {R.xr(x, H) == True{} : Bool}, xf: XFT(), xp: XPT()) -> AK(Tar.hd_held(r, a, t, n, f, o, x, v), x, H):
+  match r:
+    case (src, h):
+      match h:
+        case True{}:
+          HLIVE(Ustar.header_at_x(a, t, n), n, src, f, o, Tar.xs_set_at(x, t), v, x, H, XR_AT(x, t, H, hr), hr, xf, xp)
+        case False{}:
+          REFILL(f, o, Tar.WHead{t}, t, a, src, x, v, H, hr)
+
 def HGO(eof: Bool, room: Bool, a: Array<U32>, +t: U32, +n: U32, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>,
     +hr: {R.xr(x, H) == True{} : Bool}, xf: XFT(), xp: XPT()) -> AK(Tar.hd_go(eof, room, a, t, n, src, f, o, x, v), x, H):
   match eof:
@@ -361,7 +373,7 @@ def HGO(eof: Bool, room: Bool, a: Array<U32>, +t: U32, +n: U32, src: Tar.Src, +f
         case True{}:
           HFIT(Ustar.header_at_x(a, t, n), t, n, src, f, o, x, v, H, hr, xf, xp)
         case False{}:
-          REFILL(f, o, Tar.WHead{t}, t, a, src, x, v, H, hr)
+          HHELD(Tar.src_held(src), a, t, n, f, o, x, v, H, hr, xf, xp)
 
 # Pax and GNU headers read as a stream (mt_*)
 # -------------------------------------------
@@ -421,6 +433,20 @@ def MTHDR(+m: Tar.Mx, h: Ustar.Hdr, +n: U32, src: Tar.Src, +f: Nat, +o: U64.U64,
         case False{}:
           MTKIND(U32.is_eq(kind, 120), U32.is_eq(kind, 103), U32.is_eq(kind, 76), U32.is_eq(kind, 75), m, Ustar.Hdr{a, name, size, kind, off, False{}}, n, src, f, o, x, v, H, hr, xf, xp)
 
+def MTHELD(r: Tar.Src & Bool, fits: Bool, +m: Tar.Mx, a: Array<U32>, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>,
+    +hr: {R.xr(x, H) == True{} : Bool}, xf: XFT(), xp: XPT()) -> AK(Tar.mt_held(r, fits, m, a, t, n, f, o, x, v), x, H):
+  match r:
+    case (src, h):
+      match h:
+        case True{}:
+          match fits:
+            case True{}:
+              MTHDR(m, Ustar.header_at(a, t, n), n, src, f, o, x, v, H, hr, xf, xp)
+            case False{}:
+              REFILL(f, o, Tar.WMeta{m, t}, t, a, src, x, v, H, hr)
+        case False{}:
+          REFILL(f, o, Tar.WMeta{m, t}, t, a, src, x, v, H, hr)
+
 def MTHEAD(far: Bool, eof: Bool, fits: Bool, +m: Tar.Mx, a: Array<U32>, src: Tar.Src, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>,
     +hr: {R.xr(x, H) == True{} : Bool}, xf: XFT(), xp: XPT()) -> AK(Tar.mt_head(far, eof, fits, m, a, src, t, n, f, o, x, v), x, H):
   match far:
@@ -435,7 +461,7 @@ def MTHEAD(far: Bool, eof: Bool, fits: Bool, +m: Tar.Mx, a: Array<U32>, src: Tar
             case False{}:
               (KGo{}, ({==}, xf(x, "tar: unexpected end of archive", H, hr)))
         case False{}:
-          REFILL(f, o, Tar.WMeta{m, t}, t, a, src, x, v, H, hr)
+          MTHELD(Tar.src_held(src), fits, m, a, t, n, f, o, x, v, H, hr, xf, xp)
 
 def MTSCAN(r: Tar.Ms & U32, src: Tar.Src, +x: Tar.Xs, +H: List<&2, T.Hd>, +hr: {R.xr(x, H) == True{} : Bool}) -> AK(Tar.mx_scanned(r, src), x, H):
   match r:

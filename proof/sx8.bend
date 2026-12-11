@@ -272,3 +272,138 @@ def STK_UNL(+w: Fs.World, +fds: List<&2, M.Fd>, +d: M.Dir, +c: String, +rm: Bool
         HKTOP(stk, Fs.nodes(w), D, c, i2, hK2)
       : {hkid(hdr(stk, M.Ps{w, fds}), Fs.nodes(w), c) == True{} : Bool}}, hkn2, h),
     h)
+
+# A change at the top is inside
+# -----------------------------
+
+# the top's descriptor word (none: AT_FDCWD), as Tar.xs_top
+def stop(stk: List<&2, Tar.Pd>) -> U32:
+  match stk:
+    case Nil{}:
+      4294967295
+    case Con{Tar.Pd{n, fd}, t}:
+      fd
+
+# the replay's ghost for the top's descriptor is the stack's
+def ghd(stk: List<&2, Tar.Pd>, +gs: List<&2, T.Gh>) -> Type:
+  match stk:
+    case Nil{}:
+      Unit
+    case Con{Tar.Pd{+n, +fd}, +t}:
+      {T.gfind(gs, U32.to_nat(fd)) == Some{n <> spath(t)} : Maybe<&2, List<&2, String>>}
+
+# the top's word is not AT_FDCWD
+def stw(stk: List<&2, Tar.Pd>) -> Type:
+  match stk:
+    case Nil{}:
+      Unit
+    case Con{Tar.Pd{n, +fd}, t}:
+      {U32.is_eq(fd, 4294967295) == False{} : Bool}
+
+# xmut's inside flag for a request at the top's word
+def INS_TOP(stk: List<&2, Tar.Pd>, +w: Fs.World, +fds: List<&2, M.Fd>, +gs: List<&2, T.Gh>, hne: stw(stk), hgin: ghd(stk, gs), +hg: {T.gw(sg(stk), M.Ps{w, fds}) == True{} : Bool}) -> {T.ins(T.gpath(Tar.m_dir(stop(stk)), gs), M.Ps{w, fds}, Tar.m_dir(stop(stk))) == True{} : Bool}:
+  match stk:
+    case Nil{}:
+      Pk.eq.refl(Fs.cwd(w))
+    case Con{Tar.Pd{+n, +fd}, +t}:
+      +x = U32.to_nat(fd)
+      +p = {n <> spath(t) : List<&2, String>}
+      +dr = M.dfd(M.fget(fds, x), Fs.nodes(w))
+      +a = T.gok(p, w, dr)
+      +b = T.gnot(sg(t), x)
+      +cc = T.gw(sg(t), M.Ps{w, fds})
+      +ha = F1.andl(a, b, F1.andl(Bool.and(a, b), cc, hg))
+      %Equal.sym(Bool, U32.is_eq(fd, 4294967295), False{}, hne) : {T.ins(T.gpath(Bool.pick(M.Dir, _, M.DCwd{}, M.DFd{x}), gs), M.Ps{w, fds}, Bool.pick(M.Dir, _, M.DCwd{}, M.DFd{x})) == True{} : Bool}
+      %Equal.sym(Maybe<&2, List<&2, String>>, T.gfind(gs, x), Some{p}, hgin) : {T.ins(_, M.Ps{w, fds}, M.DFd{x}) == True{} : Bool}
+      ha
+
+# a safe name changed at the top, not followed: the log stays inside
+def MUT_TOP(+stk: List<&2, Tar.Pd>, +w: Fs.World, +fds: List<&2, M.Fd>, +gs: List<&2, T.Gh>, +n: String, +fol: Bool, +ms: List<&2, Fs.Mut>, hne: stw(stk), hgin: ghd(stk, gs), +hg: {T.gw(sg(stk), M.Ps{w, fds}) == True{} : Bool}, +hc: {M.safe_c(n) == True{} : Bool}, +hf: {fol == False{} : Bool}, +hm: {T.all_inside(ms) == True{} : Bool}) -> {T.all_inside(T.xmut(M.Ps{w, fds}, gs, Tar.m_dir(stop(stk)), n, fol) <> ms) == True{} : Bool}:
+  +d = Tar.m_dir(stop(stk))
+  +hi = INS_TOP(stk, w, fds, gs, hne, hgin, hg)
+  %Equal.sym(Bool, T.ins(T.gpath(d, gs), M.Ps{w, fds}, d), True{}, hi) : {Bool.and(Bool.and(_, Bool.not(Bool.or(Bool.not(M.safe_c(n)), fol))), T.all_inside(ms)) == True{} : Bool}
+  %Equal.sym(Bool, M.safe_c(n), True{}, hc) : {Bool.and(Bool.and(True{}, Bool.not(Bool.or(Bool.not(_), fol))), T.all_inside(ms)) == True{} : Bool}
+  %Equal.sym(Bool, fol, False{}, hf) : {Bool.and(Bool.and(True{}, Bool.not(Bool.or(False{}, _))), T.all_inside(ms)) == True{} : Bool}
+  hm
+
+# a change logged only when the call succeeded
+def XLOG(r: M.Rs, +m: Fs.Mut, +ms: List<&2, Fs.Mut>, +h1: {T.all_inside(m <> ms) == True{} : Bool}, +hm: {T.all_inside(ms) == True{} : Bool}) -> {T.all_inside(T.xlog(r, m, ms)) == True{} : Bool}:
+  match r:
+    case M.ROk{v}:
+      h1
+    case M.RErr{e}:
+      hm
+
+# The replay's ghosts for the stack
+# ---------------------------------
+
+# every stack entry's descriptor has the stack's path as its (newest)
+# ghost in the replay
+def gin(stk: List<&2, Tar.Pd>, +gs: List<&2, T.Gh>) -> Type:
+  match stk:
+    case Nil{}:
+      Unit
+    case Con{Tar.Pd{+n, +fd}, +t}:
+      Sigma<&1, &1, {T.gfind(gs, U32.to_nat(fd)) == Some{n <> spath(t)} : Maybe<&2, List<&2, String>>}, e => gin(t, gs)>
+
+def GFR.c(b: Bool, +g: Nat, +p: List<&2, String>, +t: List<&2, T.Gh>, +x: Nat, +f: Nat, +hb: {Nat.is_eq(g, x) == b : Bool}, +hne: {Nat.is_eq(f, x) == False{} : Bool}, +ih: {T.gfind(T.grm(t, x), f) == T.gfind(t, f) : Maybe<&2, List<&2, String>>}) -> {T.gfind(Bool.pick(List<&2, T.Gh>, b, t, T.Gh{g, p} <> T.grm(t, x)), f) == Bool.pick(Maybe<&2, List<&2, String>>, Nat.is_eq(g, f), Some{p}, T.gfind(t, f)) : Maybe<&2, List<&2, String>>}:
+  match b:
+    case True{}:
+      +gx = Pk.eq.true(g, x, hb)
+      %Equal.sym(Nat, g, x, gx) : {T.gfind(t, f) == Bool.pick(Maybe<&2, List<&2, String>>, Nat.is_eq(_, f), Some{p}, T.gfind(t, f)) : Maybe<&2, List<&2, String>>}
+      %Equal.sym(Bool, Nat.is_eq(x, f), False{}, G.NEQ_SYM(f, x, hne)) : {T.gfind(t, f) == Bool.pick(Maybe<&2, List<&2, String>>, _, Some{p}, T.gfind(t, f)) : Maybe<&2, List<&2, String>>}
+      {==}
+    case False{}:
+      %Equal.sym(Maybe<&2, List<&2, String>>, T.gfind(T.grm(t, x), f), T.gfind(t, f), ih) : {Bool.pick(Maybe<&2, List<&2, String>>, Nat.is_eq(g, f), Some{p}, _) == Bool.pick(Maybe<&2, List<&2, String>>, Nat.is_eq(g, f), Some{p}, T.gfind(t, f)) : Maybe<&2, List<&2, String>>}
+      {==}
+
+# closing another descriptor leaves a ghost's lookup
+def GFR(gs: List<&2, T.Gh>, +x: Nat, +f: Nat, +hne: {Nat.is_eq(f, x) == False{} : Bool}) -> {T.gfind(T.grm(gs, x), f) == T.gfind(gs, f) : Maybe<&2, List<&2, String>>}:
+  match gs:
+    case Nil{}:
+      {==}
+    case Con{T.Gh{+g, +p}, +t}:
+      GFR.c(Nat.is_eq(g, x), g, p, t, x, f, {==}, hne, GFR(t, x, f, hne))
+
+# a new ghost for a descriptor that is no stack entry's
+def GIN_PUSH(stk: List<&2, Tar.Pd>, +v: Nat, +q: List<&2, String>, +gs: List<&2, T.Gh>, +hn: {T.gnot(sg(stk), v) == True{} : Bool}, h: gin(stk, gs)) -> gin(stk, T.Gh{v, q} <> gs):
+  match stk, h:
+    case Nil{}, u:
+      Unit{}
+    case Con{Tar.Pd{+n, +fd}, +t}, (e, r):
+      +x = U32.to_nat(fd)
+      +a = Bool.not(Nat.is_eq(x, v))
+      +b = T.gnot(sg(t), v)
+      +hx = G.NEQ_SYM(x, v, G.NOTT(Nat.is_eq(x, v), F1.andl(a, b, hn)))
+      ({
+        %Equal.sym(Bool, Nat.is_eq(v, x), False{}, hx) : {Bool.pick(Maybe<&2, List<&2, String>>, _, Some{q}, T.gfind(gs, x)) == Some{n <> spath(t)} : Maybe<&2, List<&2, String>>}
+        e
+      : {T.gfind(T.Gh{v, q} <> gs, x) == Some{n <> spath(t)} : Maybe<&2, List<&2, String>>}}, GIN_PUSH(t, v, q, gs, F1.andr(a, b, hn), r))
+
+# a closed descriptor that is no stack entry's
+def GIN_RM(stk: List<&2, Tar.Pd>, +gs: List<&2, T.Gh>, +v: Nat, +hn: {T.gnot(sg(stk), v) == True{} : Bool}, h: gin(stk, gs)) -> gin(stk, T.grm(gs, v)):
+  match stk, h:
+    case Nil{}, u:
+      Unit{}
+    case Con{Tar.Pd{+n, +fd}, +t}, (e, r):
+      +x = U32.to_nat(fd)
+      +a = Bool.not(Nat.is_eq(x, v))
+      +b = T.gnot(sg(t), v)
+      +hx = G.NOTT(Nat.is_eq(x, v), F1.andl(a, b, hn))
+      (Equal.trans(Maybe<&2, List<&2, String>>, T.gfind(T.grm(gs, v), x), T.gfind(gs, x), Some{n <> spath(t)}, GFR(gs, v, x, hx), e), GIN_RM(t, gs, v, F1.andr(a, b, hn), r))
+
+# a parent opened at the top: its ghost (the replay's newest) is the new
+# top's (hv: the machine's word reads back as the model's descriptor)
+def GIN_TOP(+stk: List<&2, Tar.Pd>, +h: String, +fd: U32, +v: Nat, +gs: List<&2, T.Gh>, +hv: {U32.to_nat(fd) == v : Nat}, +hn: {T.gnot(sg(stk), v) == True{} : Bool}, hg: gin(stk, gs)) -> gin(Tar.Pd{h, fd} <> stk, T.Gh{v, h <> spath(stk)} <> gs):
+  +q = {h <> spath(stk) : List<&2, String>}
+  ({
+    %Equal.sym(Nat, U32.to_nat(fd), v, hv) : {T.gfind(T.Gh{v, q} <> gs, _) == Some{q} : Maybe<&2, List<&2, String>>}
+    %Equal.sym(Bool, Nat.is_eq(v, v), True{}, Pk.eq.refl(v)) : {Bool.pick(Maybe<&2, List<&2, String>>, _, Some{q}, T.gfind(gs, v)) == Some{q} : Maybe<&2, List<&2, String>>}
+    {==}
+  : {T.gfind(T.Gh{v, q} <> gs, U32.to_nat(fd)) == Some{q} : Maybe<&2, List<&2, String>>}}, GIN_PUSH(stk, v, q, gs, hn, hg))
+
+# the top closed (popped)
+def GIN_POP(+n: String, +fd: U32, +t: List<&2, Tar.Pd>, +gs: List<&2, T.Gh>, +hn: {T.gnot(sg(t), U32.to_nat(fd)) == True{} : Bool}, h: gin(Tar.Pd{n, fd} <> t, gs)) -> gin(t, T.grm(gs, U32.to_nat(fd))):
+  match h:
+    case (e, r):
+      GIN_RM(t, gs, U32.to_nat(fd), hn, r)

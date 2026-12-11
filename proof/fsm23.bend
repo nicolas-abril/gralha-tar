@@ -10,13 +10,8 @@ import ../fsm.bend as M
 import ./fsm1.bend as F1
 import ./fsm7.bend as F7
 import ./fsm8.bend as F8
-import ./fsm9.bend as F9
 import ./fsm11.bend as F11
-import ./fsm13.bend as F13
 import ./fsm16.bend as F16
-import ./fsm17.bend as F17
-import ./fsm18.bend as F18
-import ./fsm20.bend as F20
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
 def rk_c(m: Maybe<&2, Nat>, +b: String, +rest: List<&2, Fs.Kid>) -> List<&2, Fs.Kid>:
@@ -196,92 +191,3 @@ def VF_RK(roots: List<&2, String>, +ns: List<&2, Fs.Node>, +cw: Nat, +hd: {M.is_
     Equal.trans(Bool, M.vfull(1n+g, M.ksort(ks), ns), M.vfull(M.nlen(ns), M.ksort(ks), ns), True{}, Equal.cong(Nat, Bool, z => M.vfull(z, M.ksort(ks), ns), 1n+g, M.nlen(ns), Equal.sym(Nat, M.nlen(ns), 1n+g, e)), hv))
   Equal.trans(Bool, M.vfull(M.nlen(ns), rk(roots, ks), ns), M.vfull(1n+g, rk(roots, ks), ns), True{},
     Equal.cong(Nat, Bool, z => M.vfull(z, rk(roots, ks), ns), M.nlen(ns), 1n+g, e), VF_RK0(g, roots, ks, ns, hv1))
-
-# A target walk is complete
-# -------------------------
-
-def isl(k: Fs.EKind) -> Bool:
-  match k:
-    case Fs.ELink{t}:
-      True{}
-    case _:
-      False{}
-
-def EK_NL(n: Fs.Node, +hd: {M.is_dir(n) == False{} : Bool}, +hf: {M.is_free(n) == False{} : Bool}) -> {isl(M.ekind(n)) == False{} : Bool}:
-  match n:
-    case Fs.NDir{m, ks}:
-      Arr.C1.Bool.clash.tf({isl(M.ekind(Fs.NDir{m, ks})) == False{} : Bool}, hd)
-    case Fs.NFree{}:
-      Arr.C1.Bool.clash.tf({isl(M.ekind(Fs.NFree{})) == False{} : Bool}, hf)
-    case Fs.NReg{m, d}:
-      {==}
-    case Fs.NSym{m, t}:
-      {==}
-    case Fs.NFifo{m}:
-      {==}
-    case Fs.NDev{m, b, x, y}:
-      {==}
-
-# a node whose kind (directories blanked) is a non-directory's is no directory
-def ND_EK(x: Fs.Node, +n: Fs.Node, +he: {M.ekind(F17.nd(x)) == M.ekind(n) : Fs.EKind}, +hd: {M.is_dir(n) == False{} : Bool}, +hf: {M.is_free(n) == False{} : Bool})
-    -> {M.is_dir(x) == False{} : Bool}:
-  match x:
-    case Fs.NDir{m, ks}:
-      Arr.C1.Bool.clash.tf({M.is_dir(Fs.NDir{m, ks}) == False{} : Bool},
-        Equal.trans(Bool, True{}, isl(M.ekind(n)), False{}, Equal.cong(Fs.EKind, Bool, z => isl(z), M.ekind(Fs.NFree{}), M.ekind(n), he), EK_NL(n, hd, hf)))
-    case Fs.NReg{m, d}:
-      {==}
-    case Fs.NSym{m, t}:
-      {==}
-    case Fs.NFifo{m}:
-      {==}
-    case Fs.NDev{m, b, y, z}:
-      {==}
-    case Fs.NFree{}:
-      {==}
-
-def KV.k(D: Bool, +h: Nat, +i: Nat, +j: Nat, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +im: List<&2, F13.Ip>, +dp: List<&2, F13.Ip>, +A: Nat, +B: Nat,
-    +hD: {M.is_dir(M.nget(ns, i)) == D : Bool}, +he: {F20.imk(im, NS) == F20.imks(im, ns) : List<&2, Fs.EKind>},
-    +hP: {Bool.pick(Bool, D, Bool.and(F18.kd0(j, NS, A, B, dp, i), F18.krel(1n+h, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), ns, NS, im, dp, A, B)), F18.knd(i, j, ns, im)) == True{} : Bool},
-    ih: @+hk2: {F18.krel(1n+h, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), ns, NS, im, dp, A, B) == True{} : Bool} -> {M.vfull(1n+h, M.kids_of(M.nget(NS, j)), NS) == True{} : Bool})
-    -> {M.vfull(1n+h, M.subkids(M.nget(NS, j)), NS) == True{} : Bool}:
-  match D:
-    case True{}:
-      +K = M.kids_of(M.nget(NS, j))
-      +h0 = F1.andl(F18.kd0(j, NS, A, B, dp, i), F18.krel(1n+h, M.subkids(M.nget(ns, i)), K, ns, NS, im, dp, A, B), hP)
-      +hs = F1.andr(F18.pmem(dp, i, j), F9.ksorted(K), F1.andr(Bool.and(M.is_dir(M.nget(NS, j)), F18.inr(j, A, B)), Bool.and(F18.pmem(dp, i, j), F9.ksorted(K)), h0))
-      Equal.trans(Bool, M.vfull(1n+h, M.ksort(K), NS), M.vfull(1n+h, K, NS), True{},
-        Equal.cong(List<&2, Fs.Kid>, Bool, z => M.vfull(1n+h, z, NS), M.ksort(K), K, F9.KSORT_ID(K, hs)),
-        ih(F1.andr(F18.kd0(j, NS, A, B, dp, i), F18.krel(1n+h, M.subkids(M.nget(ns, i)), K, ns, NS, im, dp, A, B), hP)))
-    case False{}:
-      +n = M.nget(ns, i)
-      +hf = F1.nott(M.is_free(n), F1.andl(Bool.not(M.is_free(n)), F13.meq(F17.ilook(im, i), j), hP))
-      +hm = F13.MEQ_S(F17.ilook(im, i), j, F1.andr(Bool.not(M.is_free(n)), F13.meq(F17.ilook(im, i), j), hP))
-      +hdj = ND_EK(M.nget(NS, j), n, F20.IMK_EQ(im, NS, ns, i, j, he, hm), hD, hf)
-      Equal.cong(List<&2, Fs.Kid>, Bool, z => M.vfull(1n+h, z, NS), M.subkids(M.nget(NS, j)), [], F20.KO_ND(M.nget(NS, j), hdj))
-
-# KREL_VFULL: a certificate one level deeper than a complete source walk
-# gives a complete target walk
-def KREL_VFULL(g: Nat, ks: List<&2, Fs.Kid>, kt: List<&2, Fs.Kid>, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +im: List<&2, F13.Ip>, +dp: List<&2, F13.Ip>, +A: Nat, +B: Nat,
-    +hk: {F18.krel(1n+g, ks, kt, ns, NS, im, dp, A, B) == True{} : Bool}, +hv: {M.vfull(g, ks, ns) == True{} : Bool},
-    +he: {F20.imk(im, NS) == F20.imks(im, ns) : List<&2, Fs.EKind>}) -> {M.vfull(1n+g, kt, NS) == True{} : Bool}:
-  match g, ks, kt:
-    case g, Nil{}, Nil{}:
-      {==}
-    case g, Nil{}, Con{y, r2}:
-      Arr.C1.Bool.clash.ft({M.vfull(1n+g, Con{y, r2}, NS) == True{} : Bool}, hk)
-    case g, Con{x, r}, Nil{}:
-      {==}
-    case 0n, Con{x, r}, Con{y, r2}:
-      Arr.C1.Bool.clash.ft({M.vfull(1n, Con{y, r2}, NS) == True{} : Bool}, hv)
-    case 1n+(+h), Con{Fs.Kid{+n, +i}, +r}, Con{Fs.Kid{+n2, +j}, +r2}:
-      +S = M.subkids(M.nget(ns, i))
-      +P = Bool.pick(Bool, M.is_dir(M.nget(ns, i)), Bool.and(F18.kd0(j, NS, A, B, dp, i), F18.krel(1n+h, S, M.kids_of(M.nget(NS, j)), ns, NS, im, dp, A, B)), F18.knd(i, j, ns, im))
-      +ha = F1.andl(Bool.and(String.eq(n, n2), P), F18.krel(2n+h, r, r2, ns, NS, im, dp, A, B), hk)
-      +hb = F1.andr(Bool.and(String.eq(n, n2), P), F18.krel(2n+h, r, r2, ns, NS, im, dp, A, B), hk)
-      +hv1 = F1.andl(M.vfull(h, S, ns), M.vfull(1n+h, r, ns), hv)
-      +hv2 = F1.andr(M.vfull(h, S, ns), M.vfull(1n+h, r, ns), hv)
-      F11.ANDT(M.vfull(1n+h, M.subkids(M.nget(NS, j)), NS), M.vfull(2n+h, r2, NS),
-        KV.k(M.is_dir(M.nget(ns, i)), h, i, j, ns, NS, im, dp, A, B, {==}, he, F1.andr(String.eq(n, n2), P, ha),
-          +hk2 => KREL_VFULL(h, S, M.kids_of(M.nget(NS, j)), ns, NS, im, dp, A, B, hk2, hv1, he)),
-        KREL_VFULL(1n+h, r, r2, ns, NS, im, dp, A, B, hb, hv2, he))

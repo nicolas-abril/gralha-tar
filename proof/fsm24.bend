@@ -11,7 +11,6 @@ import ../fsm.bend as M
 import ./fsm1.bend as F1
 import ./fsm3.bend as F3
 import ./fsm4.bend as F4
-import ./fsm6.bend as F6
 import ./fsm9.bend as F9
 import ./fsm11.bend as F11
 import ./fsm13.bend as F13
@@ -350,9 +349,3 @@ def KREL_NAMES(+g: Nat, ks: List<&2, Fs.Kid>, kt: List<&2, Fs.Kid>, +ns: List<&2
       Equal.trans(L, n2 <> knm(r2), n <> knm(r2), n <> knm(r),
         Equal.cong(String, L, z => z <> knm(r2), n2, n, Equal.sym(String, n, n2, en)),
         Equal.cong(L, L, z => n <> z, knm(r2), knm(r), KREL_NAMES(g, r, r2, ns, NS, im, dp, A, B, F1.andr(Bool.and(String.eq(n, n2), P), F18.krel(1n+g, r, r2, ns, NS, im, dp, A, B), h))))
-
-# kids with a sorted list's names are sorted
-def KS_NAMES(+ks: List<&2, Fs.Kid>, +kt: List<&2, Fs.Kid>, +e: {knm(kt) == knm(ks) : List<&2, String>}, +h: {F9.ksorted(ks) == True{} : Bool}) -> {F9.ksorted(kt) == True{} : Bool}:
-  Equal.trans(Bool, F9.ksorted(kt), ssorted(knm(kt)), True{}, KSN(kt),
-    Equal.trans(Bool, ssorted(knm(kt)), ssorted(knm(ks)), True{}, Equal.cong(List<&2, String>, Bool, z => ssorted(z), knm(kt), knm(ks), e),
-      Equal.trans(Bool, ssorted(knm(ks)), F9.ksorted(ks), True{}, Equal.sym(Bool, F9.ksorted(ks), ssorted(knm(ks)), KSN(ks)), h)))

@@ -8,10 +8,6 @@ import ../fsm.bend as M
 import ./fsm1.bend as F1
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
-# a directory argument that reaches d
-def DCWD(+w: Fs.World, +fds: List<&2, M.Fd>) -> {M.dres(M.Ps{w, fds}, M.DCwd{}) == M.DOk{Fs.cwd(w)} : M.Dr}:
-  {==}
-
 def DFD.n(n: Fs.Node, +d: Nat, +h: {M.is_dir(n) == True{} : Bool}) -> {Bool.pick(M.Dr, M.is_dir(n), M.DOk{d}, M.DBad{M.ENotDir{}}) == M.DOk{d} : M.Dr}:
   Equal.cong(Bool, M.Dr, b => Bool.pick(M.Dr, b, M.DOk{d}, M.DBad{M.ENotDir{}}), M.is_dir(n), True{}, h)
 

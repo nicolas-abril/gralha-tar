@@ -17,6 +17,7 @@
 import Base
 import ./fs.bend as Fs
 import ../bend2-libs/u64/u64.bend as U64
+import ./hdr.bend as Hd
 
 # Lists and strings
 # -----------------
@@ -981,8 +982,52 @@ def hdec(hl: List<&2, Hl>, +i: Nat) -> List<&2, Hl>:
     case Con{Hl{+j, +p, +l}, +t}:
       Bool.pick(List<&2, Hl>, Nat.is_eq(j, i), Bool.pick(List<&2, Hl>, Nat.is_eq(l, 1n), t, Hl{j, p, Nat.sub(l, 1n)} <> t), Hl{j, p, l} <> hdec(t, i))
 
+# Nanoseconds: like bsdtar, tar c keeps an mtime's nanoseconds only in a
+# member that gets a pax header anyway (the writer's condition, ustar's
+# hdr.bend recs_v `need`: path, link, owner ids or names, device numbers or
+# mtime out of the ustar fields; a big size alone adds none); otherwise
+# whole seconds. needm is recs_v's `need`, restated over the library's own
+# predicates (recs_v keeps it local): the bridge proves them equal.
+def needm(+m: Hd.Mh) -> Bool:
+  match m:
+    case Hd.Mh{+path, +kind, +mode, +uid, +gid, +size, +mtime, +ns, +uname, +gname, +link, +maj, +min}:
+      +dv = Hd.is_dev(kind)
+      Hd.path_pax(path) || Hd.link_pax(link) || U32.is_le(262144, gid) || Hd.name_pax(gname) || U32.is_le(262144, uid) || Hd.name_pax(uname) || (dv && U32.is_le(262144, maj)) || (dv && U32.is_le(262144, min)) || Hd.mt_out(mtime)
+
+# whether an entry's header keeps its nanoseconds (a directory's path ends
+# in '/' in its header)
+def ns_keep(+path: String, +kind: U32, +m: Fs.Meta, +un: String, +gn: String, +link: String, +maj: U32, +min: U32) -> Bool:
+  match m:
+    case Fs.Meta{md, +t, +x, +u, +g}:
+      needm(Hd.Mh{path, kind, md, u, g, U64.zero(), t, x, un, gn, link, maj, min})
+
+def zns(m: Fs.Meta, keep: Bool) -> Fs.Meta:
+  match m, keep:
+    case m2, True{}:
+      m2
+    case Fs.Meta{md, t, x, u, g}, False{}:
+      Fs.Meta{md, t, 0, u, g}
+
+# an entry's kind as tar c writes it: nanoseconds dropped unless kept
+def kx(k: Fs.EKind, +p: String, +un: String, +gn: String) -> Fs.EKind:
+  match k:
+    case Fs.EReg{+m, d}:
+      Fs.EReg{zns(m, ns_keep(p, 48, m, un, gn, "", 0, 0)), d}
+    case Fs.EDir{+m}:
+      Fs.EDir{zns(m, ns_keep(String.append(p, "/"), 53, m, un, gn, "", 0, 0))}
+    case Fs.ESym{+m, +t}:
+      Fs.ESym{zns(m, ns_keep(p, 50, m, un, gn, t, 0, 0)), t}
+    case Fs.EFifo{+m}:
+      Fs.EFifo{zns(m, ns_keep(p, 54, m, un, gn, "", 0, 0))}
+    case Fs.EDev{+m, +b, +x, +y}:
+      Fs.EDev{zns(m, ns_keep(p, Bool.pick(U32, b, 52, 51), m, un, gn, "", x, y)), b, x, y}
+    case Fs.ELink{t}:
+      Fs.ELink{t}
+
 def xe(+w: Fs.World, +p: String, +k: Fs.EKind, +m: Fs.Meta) -> Fs.Xe:
-  Fs.Xe{Fs.Ent{p, k}, acct_name(Fs.users(w), m_uid(m)), acct_name(Fs.groups(w), m_gid(m))}
+  +un = acct_name(Fs.users(w), m_uid(m))
+  +gn = acct_name(Fs.groups(w), m_gid(m))
+  Fs.Xe{Fs.Ent{p, kx(k, p, un, gn)}, un, gn}
 
 def v_seen(f: Maybe<&2, String>, +cd: Bool, +w: Fs.World, +k: Fs.EKind, +m: Fs.Meta, +i: Nat, +p: String, +nl: Nat, xs: List<&2, Fs.Xe>, +hl: List<&2, Hl>) -> Va:
   match f:
@@ -1276,11 +1321,20 @@ def unpriv_ents(es: List<&2, Fs.Ent>, +u: U32, +g: U32, +dropped: List<&2, Strin
     case Con{Fs.Ent{+p, +k}, t}:
       eapp(Bool.pick(List<&2, Fs.Ent>, k_keep(k, dropped), [Fs.Ent{p, k_own(k, u, g)}], []), unpriv_ents(t, u, g, k_drop(k, p, dropped)))
 
+# kx applied to each entry with the given owner names
+def ekx(es: List<&2, Fs.Ent>, +un: String, +gn: String) -> List<&2, Fs.Ent>:
+  match es:
+    case Nil{}:
+      []
+    case Con{Fs.Ent{+p, k}, t}:
+      Fs.Ent{p, kx(k, p, un, gn)} <> ekx(t, un, gn)
+
 # what tar x gives back of the roots' trees: the view itself as root;
-# else owned by the runner, without devices or links to them
+# else owned by the runner, without devices or links to them, with the
+# nanosecond rule re-applied for the runner's names (what its view shows)
 def expect(+w: Fs.World, roots: List<&2, String>) -> List<&2, Fs.Ent>:
   +v = view(w, roots)
-  Bool.pick(List<&2, Fs.Ent>, is_root(w), v, unpriv_ents(v, Fs.euid(w), Fs.egid(w), []))
+  Bool.pick(List<&2, Fs.Ent>, is_root(w), v, ekx(unpriv_ents(v, Fs.euid(w), Fs.egid(w), []), acct_name(Fs.users(w), Fs.euid(w)), acct_name(Fs.groups(w), Fs.egid(w))))
 
 def is_prefix(xs: List<&2, U32>, ys: List<&2, U32>) -> Bool:
   match xs, ys:

@@ -79,3 +79,14 @@ def NUL_MID() -> {M.clean(String.append("d/a", SCon{Chr{0}, "b"})) == None{} : M
 
 def CLEAN_OK() -> {M.clean("./d//a/") == Some{["d", "a"]} : Maybe<&2, List<&2, String>>}:
   {==}
+
+# nanoseconds: dropped from a member without a pax header, kept in one
+# that has one (here for a uid past the ustar field)
+def T.nsz() -> {M.kx(Fs.EReg{T.m(420, 1, 0, 0), []}, "a", "root", "wheel") == Fs.EReg{Fs.Meta{420, T.t(1), 0, 0, 0}, []} : Fs.EKind}:
+  {==}
+
+def T.nsk() -> {M.kx(Fs.EReg{T.m(420, 1, 300000, 0), []}, "a", "", "wheel") == Fs.EReg{T.m(420, 1, 300000, 0), []} : Fs.EKind}:
+  {==}
+
+def T.nsd() -> {M.kx(Fs.EDir{T.m(493, 1, 0, 0)}, "d", "root", "wheel") == Fs.EDir{Fs.Meta{493, T.t(1), 0, 0, 0}} : Fs.EKind}:
+  {==}

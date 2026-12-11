@@ -124,10 +124,10 @@ def reg(t, name, data=b'g\n', **kw):
     t.addfile(i, io.BytesIO(data))
 t = tarfile.open('glob.tar', 'w', format=tarfile.PAX_FORMAT, pax_headers={'mtime': '1234567890.5', 'uname': 'gu', 'gname': 'gg', 'uid': '4242', 'gid': '4343'})
 reg(t, 'g/a'); reg(t, 'g/b', pax_headers={'mtime': '1300000000'})
+end = t.offset
 t.close()
-# a second global header between members: append it by hand
-g2 = tarfile.TarInfo('g2'); g2.type = tarfile.XGLTYPE; g2.pax_headers = {'mtime': '1400000000'}
-raw = open('glob.tar', 'rb').read().rstrip(b'\0')
+# a second global header between members: appended by hand at the end
+raw = open('glob.tar', 'rb').read()[:end]
 raw += g2._create_pax_generic_header({'mtime': '1400000000'}, tarfile.XGLTYPE, 'utf-8')
 i = tarfile.TarInfo('g/c'); i.size = 2; i.mode = 0o644; i.mtime = 1000
 raw += i.tobuf(tarfile.USTAR_FORMAT) + b'g\n'.ljust(512, b'\0') + b'\0' * 1024

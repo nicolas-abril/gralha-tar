@@ -18,6 +18,8 @@
 #       the world's names (nmok); sc.tot is ents_fit's bound after va's
 #       entries (rtot) and all passed (rfit); the output's device is 0.
 #   BH: with no error reported, every root taken was found.
+# CM takes B (the frames' bound) and va's parts (xs, hl) apart: while a
+# member is pending its emission, the table is already the one after it.
 # U = 2^32, B40, B64 stay parameters. EF turns Wo.ents_fit of the entries
 # (kept newest first) into rfit/rtot; FIN_OK: at the end create_ok holds;
 # NMF: a name found in a cache is the world's; FR_ADD / FR_CLOSE: FR over
@@ -274,32 +276,31 @@ def CW(+w: Fs.World, +roots0: List<&2, String>, +B40: Nat, +roots: List<&2, Stri
   Sigma<&1, &1, {M.vroots(roots, True{}, w, C4.vks(mfs, w, va)) == M.vroots(roots0, True{}, w, M.Va{[], []}) : M.Va}, _ =>
   {Bool.and(C4.mfull(mfs, Fs.nodes(w)), Bool.and(kbs(mfs, Fs.nodes(w), B40), Sm.kb_roots(roots, w, B40))) == True{} : Bool}>
 
-# the machine's part against the model frames mfs and the walk so far va
-def CM(+w: Fs.World, +U: Nat, +B64: Nat, sc: Tar.Sc, +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, va: M.Va) -> Type:
+# the machine's part against the model frames mfs, the entries so far xs
+# (newest first) and the hard-link table hl, frames' descriptors below B
+def CM(+w: Fs.World, +U: Nat, +B64: Nat, sc: Tar.Sc, +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat) -> Type:
   match sc:
     case Tar.Sc{roots, frames, +open, links, users, groups, warned, odev, oino, +tot}:
-      match va:
-        case M.Va{+xs, +hl}:
-          Sigma<&1, &1, Nat, B =>
-          Sigma<&1, &1, {Nat.is_lt(B, 1n+M.flen(fds)) == True{} : Bool}, _ =>
-          Sigma<&1, &1, FR(frames, mfs, w, fds, B, U), _ =>
-          Sigma<&1, &1, OP(open, B, fds, U), _ =>
-          Sigma<&1, &1, {links == R2.hmap(hl) : List<&2, Tar.Hl>}, _ =>
-          Sigma<&1, &1, {R2.hl_ok(hl, B64, U) == True{} : Bool}, _ =>
-          Sigma<&1, &1, nmok(users, Fs.users(w)), _ =>
-          Sigma<&1, &1, nmok(groups, Fs.groups(w)), _ =>
-          Sigma<&1, &1, {tot == rtot(xs) : U64.U64}, _ =>
-          Sigma<&1, &1, {rfit(xs) == True{} : Bool}, _ =>
-          {odev == U64.zero() : U64.U64}>>>>>>>>>>
+      Sigma<&1, &1, {Nat.is_lt(B, 1n+M.flen(fds)) == True{} : Bool}, _ =>
+      Sigma<&1, &1, FR(frames, mfs, w, fds, B, U), _ =>
+      Sigma<&1, &1, OP(open, B, fds, U), _ =>
+      Sigma<&1, &1, {links == R2.hmap(hl) : List<&2, Tar.Hl>}, _ =>
+      Sigma<&1, &1, {R2.hl_ok(hl, B64, U) == True{} : Bool}, _ =>
+      Sigma<&1, &1, nmok(users, Fs.users(w)), _ =>
+      Sigma<&1, &1, nmok(groups, Fs.groups(w)), _ =>
+      Sigma<&1, &1, {tot == rtot(xs) : U64.U64}, _ =>
+      Sigma<&1, &1, {rfit(xs) == True{} : Bool}, _ =>
+      {odev == U64.zero() : U64.U64}>>>>>>>>>
 
 # a scan point: the walk's part, the machine's, and the error flag's
-def CI(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bad: Bool, +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, +va: M.Va) -> Type:
-  Sigma<&1, &1, CW(w, roots0, B40, Tar.sc_roots_of(sc), mfs, va), _ =>
-  Sigma<&1, &1, CM(w, U, B64, sc, fds, mfs, va), _ =>
-  BH(bad, Wo.roots_hit(w, roots0), Wo.roots_hit(w, Tar.sc_roots_of(sc)))>>
+def CI(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bad: Bool, +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>) -> Type:
+  Sigma<&1, &1, CW(w, roots0, B40, Tar.sc_roots_of(sc), mfs, M.Va{xs, hl}), _ =>
+  Sigma<&1, &1, Nat, B =>
+  Sigma<&1, &1, CM(w, U, B64, sc, fds, mfs, xs, hl, B), _ =>
+  BH(bad, Wo.roots_hit(w, roots0), Wo.roots_hit(w, Tar.sc_roots_of(sc)))>>>
 
 # the start: tar c to stdout, nothing taken
 def INIT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +hk: {Sm.kb_roots(roots0, w, B40) == True{} : Bool})
-    -> CI(w, roots0, U, B40, B64, Tar.sc_new(roots0, U64.zero(), U64.zero()), False{}, [], [], M.Va{[], []}):
+    -> CI(w, roots0, U, B40, B64, Tar.sc_new(roots0, U64.zero(), U64.zero()), False{}, [], [], [], []):
   +hw = Equal.cong(Bool, Bool, z => Bool.and(True{}, Bool.and(True{}, z)), Sm.kb_roots(roots0, w, B40), True{}, hk)
-  (({==}, hw), ((0n, ({==}, (Unit{}, (Inl{{==}}, ({==}, ({==}, (Unit{}, (Unit{}, ({==}, ({==}, {==})))))))))), {==}))
+  (({==}, hw), (0n, (({==}, (Unit{}, (Inl{{==}}, ({==}, ({==}, (Unit{}, (Unit{}, ({==}, ({==}, {==}))))))))), {==})))

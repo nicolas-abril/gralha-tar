@@ -292,7 +292,9 @@ def recs(+m: Mh) -> String:
       +dv = is_dev(kind)
       +dmaj = dv && U32.is_le(262144, maj)
       +dmin = dv && U32.is_le(262144, min)
-      +need = pp || lp || size_big(size) || U32.is_le(262144, gid) || name_pax(gname) || U32.is_le(262144, uid) || name_pax(uname) || dmaj || dmin || mt_out(mtime)
+      # (a size record alone adds no mtime record: bsdtar 3.5.3 decides the
+      # mtime record before the size one)
+      +need = pp || lp || U32.is_le(262144, gid) || name_pax(gname) || U32.is_le(262144, uid) || name_pax(uname) || dmaj || dmin || mt_out(mtime)
       pick_s(pp, rec("path", path), "") ++ pick_s(lp, rec("linkpath", link), "") ++ pick_s(U32.is_le(262144, gid), rec("gid", Ustar.dec(gid, "")), "") ++ pick_s(name_pax(gname), rec("gname", gname), "") ++ pick_s(U32.is_le(262144, uid), rec("uid", Ustar.dec(uid, "")), "") ++ pick_s(name_pax(uname), rec("uname", uname), "") ++ pick_s(dmaj, rec("SCHILY.devmajor", Ustar.dec(maj, "")), "") ++ pick_s(dmin, rec("SCHILY.devminor", Ustar.dec(min, "")), "") ++ pick_s(need && (mt_out(mtime) || Bool.not(U32.is_eq(ns, 0))), rec("mtime", dec_s(mtime) ++ frac(ns)), "") ++ pick_s(size_big(size), rec("size", Ustar.dec64(size)), "")
 
 # Headers

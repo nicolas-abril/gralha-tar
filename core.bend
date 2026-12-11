@@ -5098,10 +5098,6 @@ def extract_done(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Bool:
 def extract_died(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Bool:
   mt_dead(extract_run(bytes, gz, w))
 
-# the names it changed
-def extract_muts(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> List<&2, Fs.Mut>:
-  mt_ms(extract_run(bytes, gz, w))
-
 # its fs requests and their answers (last first), from its QWho on (the
 # probe before it, a read-only open of "." closed at once, is not in the
 # trace), answered by the list (x_trace) or by the model (x_trace_w).
@@ -5120,6 +5116,12 @@ def x_trace(+bytes: List<&2, U32>, gz: Bool, answers: List<&1, Ans>) -> List<&2,
 
 def x_trace_w(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> List<&2, Ft.Ev>:
   mt_tr(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqM{}, w, bytes, 1))))
+
+# the names it changed: the changes its trace's requests make, replayed on
+# the model from w (fst.bend's extract_muts, each with whether it stayed
+# inside the directory it was asked under)
+def extract_muts(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> List<&2, Fs.Mut>:
+  Ft.extract_muts(x_trace_w(bytes, gz, w), w)
 
 # A run whose calls all succeed, logging the entries it makes (each
 # member's header with its pax values, and a regular file's data as

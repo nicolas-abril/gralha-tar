@@ -92,23 +92,53 @@ def NODOTS(cs: List<&2, String>, +h: {all_cn(cs) == True{} : Bool}) -> {M.no_dot
       Equal.trans(List<&2, String>, M.no_dots(c <> t), c <> M.no_dots(t), c <> t, ND_C(c, t, hd),
         Equal.cong(List<&2, String>, List<&2, String>, z => c <> z, M.no_dots(t), t, NODOTS(t, F1.andr(M.cname_ok(c), all_cn(t), h))))
 
-def HASDD(cs: List<&2, String>, +h: {all_cn(cs) == True{} : Bool}) -> {M.has_dd(cs) == False{} : Bool}:
-  match cs:
-    case Nil{}:
-      {==}
-    case Con{+c, +t}:
-      +hc = F1.andl(M.cname_ok(c), all_cn(t), h)
-      +hd = Nt.ORR(M.is_dot(c), M.is_dotdot(c), F1.cn_dots(c, hc))
-      Equal.trans(Bool, Bool.or(M.is_dotdot(c), M.has_dd(t)), Bool.or(False{}, M.has_dd(t)), False{},
-        Equal.cong(Bool, Bool, b => Bool.or(b, M.has_dd(t)), M.is_dotdot(c), False{}, hd),
-        HASDD(t, F1.andr(M.cname_ok(c), all_cn(t), h)))
-
 def SNOC_NE(cs: List<&2, String>, +n: String) -> {List.is_empty(&2, String, M.sapp(cs, [n])) == False{} : Bool}:
   match cs:
     case Nil{}:
       {==}
     case Con{h, t}:
       {==}
+
+# a good name is a safe component (no NUL: cbytes keeps bytes above 0)
+def U0(b: Bool, +x: U32, +hb: {U32.is_eq(x, 0) == b : Bool}, +h: {U32.is_lt(0, x) == True{} : Bool}) -> {U32.is_eq(x, 0) == False{} : Bool}:
+  match b:
+    case True{}:
+      +e = Nt.ueq(x, 0, hb)
+      Arr.C1.Bool.clash.ft({U32.is_eq(x, 0) == False{} : Bool}, Equal.trans(Bool, False{}, U32.is_lt(0, x), True{}, Equal.cong(U32, Bool, z => U32.is_lt(0, z), 0, x, Equal.sym(U32, x, 0, e)), h))
+    case False{}:
+      hb
+
+def ANDT(+a: Bool, +b: Bool, +ha: {a == True{} : Bool}, +hb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
+  Equal.trans(Bool, Bool.and(a, b), Bool.and(True{}, b), True{}, Equal.cong(Bool, Bool, z => Bool.and(z, b), a, True{}, ha), hb)
+
+def CB_NS(s: String, +h: {M.cbytes(s) == True{} : Bool}) -> {M.nslnul(s) == True{} : Bool}:
+  match s:
+    case SNil{}:
+      {==}
+    case SCon{Chr{+x}, +t}:
+      +A = Bool.and(Bool.and(U32.is_lt(0, x), U32.is_lt(x, 256)), Bool.not(U32.is_eq(x, 47)))
+      +h1 = F1.andl(A, M.cbytes(t), h)
+      +ht = F1.andr(A, M.cbytes(t), h)
+      +h0 = F1.andl(Bool.and(U32.is_lt(0, x), U32.is_lt(x, 256)), Bool.not(U32.is_eq(x, 47)), h1)
+      +hz = F1.andl(U32.is_lt(0, x), U32.is_lt(x, 256), h0)
+      +hs = F1.nott(U32.is_eq(x, 47), F1.andr(Bool.and(U32.is_lt(0, x), U32.is_lt(x, 256)), Bool.not(U32.is_eq(x, 47)), h1))
+      +ea = Equal.cong(Bool, Bool, b => Bool.and(Bool.not(Bool.or(b, U32.is_eq(x, 47))), M.nslnul(t)), U32.is_eq(x, 0), False{}, U0(U32.is_eq(x, 0), x, {==}, hz))
+      +eb = Equal.cong(Bool, Bool, b => Bool.and(Bool.not(Bool.or(False{}, b)), M.nslnul(t)), U32.is_eq(x, 47), False{}, hs)
+      Equal.trans(Bool, Bool.and(Bool.not(Bool.or(U32.is_eq(x, 0), U32.is_eq(x, 47))), M.nslnul(t)), Bool.and(Bool.not(Bool.or(False{}, U32.is_eq(x, 47))), M.nslnul(t)), True{}, ea,
+        Equal.trans(Bool, Bool.and(Bool.not(Bool.or(False{}, U32.is_eq(x, 47))), M.nslnul(t)), Bool.and(Bool.not(Bool.or(False{}, False{})), M.nslnul(t)), True{}, eb, CB_NS(t, ht)))
+
+def CN_SAFE(+s: String, +h: {M.cname_ok(s) == True{} : Bool}) -> {M.safe_c(s) == True{} : Bool}:
+  +NE = Bool.not(String.is_empty(s))
+  +ND = Bool.not(Bool.or(M.is_dot(s), M.is_dotdot(s)))
+  +ha = F1.andl(Bool.and(NE, M.cbytes(s)), ND, h)
+  ANDT(Bool.and(NE, M.nslnul(s)), ND, ANDT(NE, M.nslnul(s), F1.andl(NE, M.cbytes(s), ha), CB_NS(s, F1.andr(NE, M.cbytes(s), ha))), F1.andr(Bool.and(NE, M.cbytes(s)), ND, h))
+
+def ALLS(cs: List<&2, String>, +h: {all_cn(cs) == True{} : Bool}) -> {M.all_safe(cs) == True{} : Bool}:
+  match cs:
+    case Nil{}:
+      {==}
+    case Con{+c, +t}:
+      ANDT(M.safe_c(c), M.all_safe(t), CN_SAFE(c, F1.andl(M.cname_ok(c), all_cn(t), h)), ALLS(t, F1.andr(M.cname_ok(c), all_cn(t), h)))
 
 # CLEAN_P: a path whose components are good names cs ++ [n]: cleaned, the same
 def CLEAN_P(+p: String, +cs: List<&2, String>, +n: String, +hp: {M.comps(p) == M.sapp(cs, [n]) : List<&2, String>}, +h: {all_cn(cs) == True{} : Bool}, +hn: {M.cname_ok(n) == True{} : Bool})
@@ -117,13 +147,13 @@ def CLEAN_P(+p: String, +cs: List<&2, String>, +n: String, +hp: {M.comps(p) == M
   -L = List<&2, String>
   +X = M.sapp(cs, [n])
   +ha = ALLC_SNOC(cs, n, h, hn)
-  +e1 = Equal.cong(L, R, z => Bool.pick(R, Bool.or(M.has_dd(M.no_dots(z)), List.is_empty(&2, String, M.no_dots(z))), None{}, Some{M.no_dots(z)}), M.comps(p), X, hp)
-  +e2 = Equal.cong(L, R, z => Bool.pick(R, Bool.or(M.has_dd(z), List.is_empty(&2, String, z)), None{}, Some{z}), M.no_dots(X), X, NODOTS(X, ha))
-  +e3 = Equal.cong(Bool, R, b => Bool.pick(R, Bool.or(b, List.is_empty(&2, String, X)), None{}, Some{X}), M.has_dd(X), False{}, HASDD(X, ha))
-  +e4 = Equal.cong(Bool, R, b => Bool.pick(R, b, None{}, Some{X}), List.is_empty(&2, String, X), False{}, SNOC_NE(cs, n))
-  Equal.trans(R, M.clean(p), Bool.pick(R, Bool.or(M.has_dd(M.no_dots(X)), List.is_empty(&2, String, M.no_dots(X))), None{}, Some{M.no_dots(X)}), Some{X}, e1,
-  Equal.trans(R, Bool.pick(R, Bool.or(M.has_dd(M.no_dots(X)), List.is_empty(&2, String, M.no_dots(X))), None{}, Some{M.no_dots(X)}), Bool.pick(R, Bool.or(M.has_dd(X), List.is_empty(&2, String, X)), None{}, Some{X}), Some{X}, e2,
-  Equal.trans(R, Bool.pick(R, Bool.or(M.has_dd(X), List.is_empty(&2, String, X)), None{}, Some{X}), Bool.pick(R, List.is_empty(&2, String, X), None{}, Some{X}), Some{X}, e3, e4)))
+  +hne = Equal.cong(Bool, Bool, b => Bool.not(b), List.is_empty(&2, String, X), False{}, SNOC_NE(cs, n))
+  +hok = ANDT(Bool.not(List.is_empty(&2, String, X)), M.all_safe(X), hne, ALLS(X, ha))
+  +e1 = Equal.cong(L, R, z => M.clean_go(M.cs_ok(M.no_dots(z)), M.no_dots(z)), M.comps(p), X, hp)
+  +e2 = Equal.cong(L, R, z => M.clean_go(M.cs_ok(z), z), M.no_dots(X), X, NODOTS(X, ha))
+  +e3 = Equal.cong(Bool, R, b => M.clean_go(b, X), M.cs_ok(X), True{}, hok)
+  Equal.trans(R, M.clean(p), M.clean_go(M.cs_ok(M.no_dots(X)), M.no_dots(X)), Some{X}, e1,
+  Equal.trans(R, M.clean_go(M.cs_ok(M.no_dots(X)), M.no_dots(X)), M.clean_go(M.cs_ok(X), X), Some{X}, e2, e3))
 
 # Splitting the view's paths
 # --------------------------

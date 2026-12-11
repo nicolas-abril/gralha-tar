@@ -69,3 +69,13 @@ def T.qw2() -> Fs.World:
 
 def T.safe() -> {M.fs_apply(T.bad(), T.qw2()) == T.qw2() : Fs.World}:
   {==}
+
+# a NUL byte in a component makes the name unsafe (C would end it there)
+def NUL_DD() -> {M.clean(String.append("d/..", SCon{Chr{0}, "x"})) == None{} : Maybe<&2, List<&2, String>>}:
+  {==}
+
+def NUL_MID() -> {M.clean(String.append("d/a", SCon{Chr{0}, "b"})) == None{} : Maybe<&2, List<&2, String>>}:
+  {==}
+
+def CLEAN_OK() -> {M.clean("./d//a/") == Some{["d", "a"]} : Maybe<&2, List<&2, String>>}:
+  {==}

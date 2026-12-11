@@ -1299,7 +1299,7 @@ def arch_ok(+w: Fs.World, +roots: List<&2, String>, +f: String) -> Bool:
 # ------------------------
 # fs_apply is tar x's algorithm over a list of entries, as calls on the
 # model. Per entry: its name cleaned (components; '.' and empty ones
-# dropped; a '..' or nothing left: skipped); its directory reached from
+# dropped; a '..' or a NUL byte in one, or nothing left: skipped); its directory reached from
 # the current one, a component at a time, by openat(O_RDONLY|O_DIRECTORY|
 # O_NOFOLLOW), a missing one made (mkdirat 0777, the umask cleared), a
 # symlink or non-directory there: skipped; then the last component:
@@ -1322,13 +1322,6 @@ def fl_dir() -> Fl:
 def fl_new() -> Fl:
   Fl{False{}, True{}, True{}, True{}, True{}, False{}}
 
-def has_dd(cs: List<&2, String>) -> Bool:
-  match cs:
-    case Nil{}:
-      False{}
-    case Con{+c, t}:
-      Bool.or(is_dotdot(c), has_dd(t))
-
 def no_dots(cs: List<&2, String>) -> List<&2, String>:
   match cs:
     case Nil{}:
@@ -1336,10 +1329,41 @@ def no_dots(cs: List<&2, String>) -> List<&2, String>:
     case Con{+c, t}:
       sapp(Bool.pick(List<&2, String>, is_dot(c), [], [c]), no_dots(t))
 
-# a member's name as components, none if unsafe
+# a safe component: not empty, no '/' or NUL (C ends a name at NUL), not
+# '.' or '..'
+def nslnul(s: String) -> Bool:
+  match s:
+    case SNil{}:
+      True{}
+    case SCon{Chr{+x}, t}:
+      Bool.and(Bool.not(Bool.or(U32.is_eq(x, 0), U32.is_eq(x, 47))), nslnul(t))
+
+def safe_c(+s: String) -> Bool:
+  Bool.and(Bool.and(Bool.not(String.is_empty(s)), nslnul(s)), Bool.not(Bool.or(is_dot(s), is_dotdot(s))))
+
+def all_safe(cs: List<&2, String>) -> Bool:
+  match cs:
+    case Nil{}:
+      True{}
+    case Con{+c, t}:
+      Bool.and(safe_c(c), all_safe(t))
+
+# components fit for a name: some, each safe
+def cs_ok(+cs: List<&2, String>) -> Bool:
+  Bool.and(Bool.not(List.is_empty(&2, String, cs)), all_safe(cs))
+
+def clean_go(ok: Bool, +cs: List<&2, String>) -> Maybe<&2, List<&2, String>>:
+  match ok:
+    case True{}:
+      Some{cs}
+    case False{}:
+      None{}
+
+# a member's name as components ('.' and empty ones dropped), none if
+# nothing is left or a component is unsafe ('..', a NUL byte)
 def clean(+path: String) -> Maybe<&2, List<&2, String>>:
   +cs = no_dots(comps(path))
-  Bool.pick(Maybe<&2, List<&2, String>>, Bool.or(has_dd(cs), List.is_empty(&2, String, cs)), None{}, Some{cs})
+  clean_go(cs_ok(cs), cs)
 
 def sinit(cs: List<&2, String>) -> List<&2, String>:
   match cs:

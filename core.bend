@@ -37,6 +37,7 @@ import ../bend2-libs/gzip-frame/gzip.bend as Gzip
 import ../bend2-libs/gzip-frame/reader.bend as Rr
 import ../bend2-libs/ustar/ustar.bend as Ustar
 import ../bend2-libs/u64/u64.bend as U64
+import ./hdr.bend as Hd
 
 def pick(c: Bool, a: U32, b: U32) -> U32:
   match c:
@@ -315,6 +316,27 @@ type Req is Type:
   QPrint{line: String}
   QDie{line: String}
   QDone{}
+  QOpenAt{d: U32, name: String, fl: U32, mode: U32}
+  QStatAt{d: U32, name: String, follow: U32}
+  QReadDir{fd: U32}
+  QReadLinkAt{d: U32, name: String}
+  QPread{fd: U32, off: U64.U64, a: Array<U32>, start: U32, n: U32}
+  QWrite{fd: U32, a: Array<U32>, start: U32, n: U32}
+  QClose{fd: U32}
+  QMkdirAt{d: U32, name: String, mode: U32}
+  QUnlinkAt{d: U32, name: String, rmdir: U32}
+  QSymlinkAt{target: String, d: U32, name: String}
+  QLinkAt{od: U32, oname: String, d: U32, name: String}
+  QMknodAt{d: U32, name: String, t: U32, mode: U32, maj: U32, min: U32}
+  QFMeta{fd: U32, own: U32, uid: U32, gid: U32, mode: U32, mtime: U64.U64, ns: U32}
+  QLMetaAt{d: U32, name: String, own: U32, uid: U32, gid: U32, setmode: U32, mode: U32, mtime: U64.U64, ns: U32}
+  QWho{}
+  QUserName{id: U32}
+  QGroupName{id: U32}
+  QUserId{name: String}
+  QGroupId{name: String}
+  QErrText{err: U32}
+  QExit{code: U32, line: String}
 
 type Ans is Type:
   AGo{}
@@ -324,6 +346,13 @@ type Ans is Type:
   ASize{n: U64.U64}
   AData{r: Array<U32> & U32}
   AArr{a: Array<U32>}
+  AKv{k: U32, v: U32}
+  AStat{k: U32, v: U32, ws: List<U32>}
+  ANames{err: U32, names: List<String>}
+  AStr{err: U32, s: String}
+  ARead{a: Array<U32>, err: U32, got: U32}
+  AWr{a: Array<U32>, err: U32}
+  AWho{euid: U32, egid: U32, umask: U32}
 
 # a create's settings: out is the archive's path, payload a batch's bytes
 type Cfg is Data:
@@ -422,6 +451,81 @@ type Src is Type:
 # and total its size (mod 2^32, as gzip's ISIZE); fuel bounds a batch's
 # fill (as Ustar's fill); a walk's fuel is f (looks until its next
 # yield) and o (yields left).
+# Create's scan (see "Create, streaming" below)
+# ---------------
+
+# an lstat or fstat: type (1 regular, 2 directory, 3 symlink, 4 FIFO, 5
+# char device, 6 block device, 7 socket), the 12 mode bits, ids, size,
+# mtime (int64 seconds) and its nanoseconds, device and inode, link count,
+# and the device numbers of a device
+type Stt is Data:
+  Stt{t: U32, mode: U32, uid: U32, gid: U32, size: U64.U64, mtime: U64.U64, ns: U32, dev: U64.U64, ino: U64.U64, nlink: U32, maj: U32, min: U32}
+
+# a directory being archived: its descriptor, its members' prefix (its
+# path and '/'), and the names left, sorted
+type Fr is Data:
+  Fr{fd: U32, pre: String, names: List<&2, String>}
+
+# a file archived with more than one link: the next names of it are hard
+# links to path
+type Hl is Data:
+  Hl{dev: U64.U64, ino: U64.U64, path: String, left: U32}
+
+# a user's or group's name, cached
+type Nm is Data:
+  Nm{id: U32, name: String}
+
+# The scan: the roots left (as given), the directories open (innermost
+# first), the descriptor of the member last archived (closed before the
+# next; 2^32 - 1 none), the hard links seen, the name caches, whether the
+# leading-'/' warning was given, and the output file's device and inode
+# (not archived into itself)
+type Sc is Data:
+  Sc{roots: List<&2, String>, frames: List<&2, Fr>, open: U32, links: List<&2, Hl>, users: List<&2, Nm>, groups: List<&2, Nm>, warned: Bool, odev: U64.U64, oino: U64.U64}
+
+# A batch's context: the dictionary bytes at its head, the payload's CRC
+# and size so far (mod 2^32), the stream's bytes before the batch, whether
+# an error was reported (exit 2 at the end), the settings
+type Bx is Data:
+  Bx{dict: U32, crc: U32, total: U32, base: U64.U64, bad: Bool, cfg: Cfg}
+
+# Where the archive stream stands: the next member is the scan's (CsNext);
+# a member's head (its bytes h, len of them), its data from descriptor fd
+# (size bytes; path for messages); data from at; padding; the end's zero
+# blocks; done
+type Cs is Type:
+  CsNext{}
+  CsHead{h: String, len: U32, fd: U32, size: U64.U64, path: String}
+  CsData{fd: U32, size: U64.U64, at: U64.U64, path: String}
+  CsPad{left: U32}
+  CsZero{left: U32}
+  CsDone{}
+
+# a member waiting for its owner's names: its stat, path (a directory's
+# ends in '/'), link, type byte and data descriptor
+type Pm is Data:
+  Pm{st: Stt, path: String, link: String, kind: U32, fd: U32}
+
+# what a scan request's answer is for
+type Sk is Type:
+  KGo{}
+  KStat{d: U32, name: String, path: String}
+  KOpenF{path: String}
+  KFstat{fd: U32, path: String}
+  KOpenD{st: Stt, path: String}
+  KReadD{st: Stt, fd: U32, path: String}
+  KLink{st: Stt, path: String}
+  KErr{line: String}
+  KUser{pm: Pm}
+  KGroup{pm: Pm, uname: String}
+  KEmit{h: String, fd: U32, size: U64.U64, path: String}
+
+# after a gzip batch's parts: the trailer, or the next batch from src with
+# the carried dictionary
+type Ka is Type:
+  KaTrailer{}
+  KaNext{src: Cs, dict: Array<U32>}
+
 type St is Type:
   SArgs{}
   SEnv{}
@@ -451,6 +555,15 @@ type St is Type:
   SOYield{w: Want, s: Rr.Gs, path: String, f: Nat, o: U64.U64, extract: Bool, verbose: Bool}
   SOWin{w: Want, a: Array<U32>, src: Src, o: U64.U64, extract: Bool, verbose: Bool}
   SORd{w: Want, q: Rr.Gq, path: String, o: U64.U64, extract: Bool, verbose: Bool}
+  SCrOut{rs: List<&2, String>, cfg: Cfg}
+  SCrId{rs: List<&2, String>, cfg: Cfg}
+  SCrHead{sc: Sc, bx: Bx}
+  SScan{k: Sk, sc: Sc, fuel: Nat, ob: Words.Sink, bx: Bx}
+  SCRead{fuel: Nat, more: Bool, src: Cs, cap: U32, pos: U32, n: U32, path: String, sc: Sc, bx: Bx}
+  SCRd{fuel: Nat, more: Bool, src: Cs, a: Array<U32>, cap: U32, pos: U32, sc: Sc, bx: Bx}
+  SCPlain{src: Cs, done: Bool, sc: Sc, bx: Bx}
+  SCParts{parts: List<&1, Words.Sink>, k: Ka, sc: Sc, bx: Bx}
+  SCTrail{bx: Bx}
   SEnd{}
   SDie{}
 
@@ -801,6 +914,718 @@ def create_cfg(names: List<&2, String>, gz: Bool, verbose: Bool, +out: String, +
 # tar c into out (a path; "/dev/stdout" for the standard output)
 def create_start(names: List<&2, String>, gz: Bool, verbose: Bool, +out: String, +level: U32) -> Go:
   Go{QThreads{}, SThreads{names, gz, verbose, out, level}}
+
+# Create, streaming
+# -----------------
+# tar c walks its roots in order, each a whole tree in preorder, one
+# directory at a time: a directory is opened (O_DIRECTORY | O_NOFOLLOW),
+# its names read and sorted by their bytes, and its members archived one
+# by one before the next name is looked at (no pre-scan: memory follows
+# the depth and the widest directory, not the tree). Each name is
+# lstat'ed (fstatat, no follow): symlinks are archived as such, never
+# followed; regular files are opened O_NOFOLLOW and fstat'ed, and their
+# data read from that descriptor; a non-directory with more than one link
+# is a hard link to the first name archived for its (dev, ino); sockets
+# are skipped with a message. Headers are bsdtar's (hdr.bend). The stream
+# goes through the same bounded batches as before: a batch that meets
+# CsNext pauses (CfScan) while the scan finds the next member.
+
+def no_fd() -> U32:
+  4294967295
+
+def stt_zero() -> Stt:
+  Stt{0, 0, 0, 0, U64.zero(), U64.zero(), 0, U64.zero(), U64.zero(), 0, 0, 0}
+
+def stt_of(ws: List<U32>) -> Stt:
+  match ws:
+    case Con{t, Con{m, Con{u, Con{g, Con{sh, Con{sl, Con{mh, Con{ml, Con{ns, Con{dh, Con{dl, Con{ih, Con{il, Con{nl, Con{ma, Con{mi, r}}}}}}}}}}}}}}}}:
+      Stt{t, m, u, g, U64.U64{sh, sl}, U64.U64{mh, ml}, ns, U64.U64{dh, dl}, U64.U64{ih, il}, nl, ma, mi}
+    case _:
+      stt_zero()
+
+# A batch's fill: the stream into ob up to limit bytes. It stops at a
+# member's data (CfNeed: a pread, then the rest of the fill), at the next
+# member (CfScan: the scan, then the rest of the fill), or when the batch
+# is full or the stream done (CfFull). A head goes in whole when it fits
+# before limit, else the batch ends before it.
+type Cf is Type:
+  CfNeed{fuel: Nat, more: Bool, src: Cs, fd: U32, at: U64.U64, a: Array<U32>, start: U32, n: U32, cap: U32, pos: U32, path: String}
+  CfScan{fuel: Nat, ob: Words.Sink}
+  CfFull{src: Cs, ob: Words.Sink, done: Bool}
+
+def cs_after(fits: Bool, +h: String, +len: U32, +fd: U32, +size: U64.U64, +path: String) -> Cs:
+  match fits:
+    case False{}:
+      CsHead{h, len, fd, size, path}
+    case True{}:
+      Bool.pick(Cs, U64.is_zero(size), CsNext{}, CsData{fd, size, U64.zero(), path})
+
+def cs_put(fits: Bool, +h: String, ob: Words.Sink) -> Words.Sink:
+  match fits:
+    case True{}:
+      Words.put_str(h, ob)
+    case False{}:
+      ob
+
+def cf_go(fuel: Nat, more: Bool, src: Cs, ob: Words.Sink, +limit: U32) -> Cf:
+  match fuel, more, src, ob:
+    case f, m, CsDone{}, out:
+      CfFull{CsDone{}, out, True{}}
+    case f, False{}, s, out:
+      CfFull{s, out, False{}}
+    case 0n, True{}, s, out:
+      CfFull{s, out, False{}}
+    case 1n+p, True{}, CsNext{}, out:
+      CfScan{p, out}
+    case 1n+p, True{}, CsHead{h, len, fd, size, path}, Words.Sink{a, cap, pos}:
+      +hh = h
+      +ll = len
+      +pp = pos
+      +next = (pp + ll : U32)
+      +fits = U32.is_le(next, limit)
+      cf_go(p, Bool.and(fits, U32.is_lt(next, limit)), cs_after(fits, hh, ll, fd, size, path), cs_put(fits, hh, Words.Sink{a, cap, pp}), limit)
+    case 1n+p, True{}, CsData{fd, size, at, path}, Words.Sink{a, cap, pos}:
+      +sz = size
+      +aa = at
+      +pp = pos
+      +ff = fd
+      +ph = path
+      +take = U64.clamp(U64.sub(sz, aa), (limit - pp : U32))
+      +next_at = U64.add_u32(aa, take)
+      +next_pos = (pp + take : U32)
+      CfNeed{p, U32.is_lt(next_pos, limit), Bool.pick(Cs, U64.eq(next_at, sz), CsPad{Ustar.padding(sz)}, CsData{ff, sz, next_at, ph}), ff, aa, a, pp, take, cap, next_pos, ph}
+    case 1n+p, True{}, CsPad{left}, Words.Sink{a, cap, pos}:
+      +ll = left
+      +pp = pos
+      +take = pick(U32.is_lt(ll, (limit - pp : U32)), ll, (limit - pp : U32))
+      +next_left = (ll - take : U32)
+      +next_pos = (pp + take : U32)
+      cf_go(p, U32.is_lt(next_pos, limit), Bool.pick(Cs, U32.is_eq(next_left, 0), CsNext{}, CsPad{next_left}), Words.Sink{a, cap, next_pos}, limit)
+    case 1n+p, True{}, CsZero{left}, Words.Sink{a, cap, pos}:
+      +ll = left
+      +pp = pos
+      +take = pick(U32.is_lt(ll, (limit - pp : U32)), ll, (limit - pp : U32))
+      +next_left = (ll - take : U32)
+      +next_pos = (pp + take : U32)
+      cf_go(p, U32.is_lt(next_pos, limit), Bool.pick(Cs, U32.is_eq(next_left, 0), CsDone{}, CsZero{next_left}), Words.Sink{a, cap, next_pos}, limit)
+
+# the fill's limit for a batch with dict bytes of dictionary
+def bx_limit(+bx: Bx) -> U32:
+  match bx:
+    case Bx{dict, crc, total, base, bad, cfg}:
+      (dict + cfg_payload(cfg) : U32)
+
+def bx_cfg(+bx: Bx) -> Cfg:
+  match bx:
+    case Bx{dict, crc, total, base, bad, cfg}:
+      cfg
+
+def bx_bad(+bx: Bx) -> Bx:
+  match bx:
+    case Bx{dict, crc, total, base, bad, cfg}:
+      Bx{dict, crc, total, base, True{}, cfg}
+
+# the end's zero blocks: two, and to the standard output (plain) as many
+# more as make the stream a multiple of 10240 bytes (bsdtar's blocking;
+# a file is not padded, as bsdtar does)
+def zeros(+bx: Bx, +pos: U32) -> U32:
+  match bx:
+    case Bx{dict, crc, total, base, bad, cfg}:
+      +tot = U64.add_u32(U64.add_u32(base, (pos - dict : U32)), 1024)
+      +r = Ustar.divr(tot, 10240)
+      (1024 + pick(String.eq(cfg_out(cfg), "/dev/stdout") && Bool.not(cfg_gz(cfg)) && Bool.not(U32.is_eq(r, 0)), (10240 - r : U32), 0) : U32)
+
+def fr_nil(xs: List<&2, Fr>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{h, t}:
+      False{}
+
+def s_nil(xs: List<&2, String>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{h, t}:
+      False{}
+
+def sc_done(+sc: Sc) -> Bool:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      U32.is_eq(open, no_fd()) && fr_nil(frames) && s_nil(roots)
+
+def sc_open(+sc: Sc) -> U32:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      open
+
+def sc_frames_of(+sc: Sc) -> List<&2, Fr>:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      frames
+
+def sc_roots_of(+sc: Sc) -> List<&2, String>:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      roots
+
+def sc_warned(+sc: Sc) -> Bool:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      warned
+
+def sc_set_open(+sc: Sc, +fd: U32) -> Sc:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      Sc{roots, frames, fd, links, users, groups, warned, odev, oino}
+
+def sc_set_frames(+sc: Sc, fs: List<&2, Fr>) -> Sc:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      Sc{roots, fs, open, links, users, groups, warned, odev, oino}
+
+def sc_set_roots(+sc: Sc, rs: List<&2, String>) -> Sc:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      Sc{rs, frames, open, links, users, groups, warned, odev, oino}
+
+def sc_set_warned(+sc: Sc) -> Sc:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      Sc{roots, frames, open, links, users, groups, True{}, odev, oino}
+
+# a root's path in the archive: leading '/'s dropped (bsdtar warns), a
+# trailing '/' dropped ("d/" archives as "d/" and "d/f")
+def drop_lead(s: String, slash: Bool) -> String:
+  match s, slash:
+    case SCon{h, t}, True{}:
+      +t2 = t
+      drop_lead(t2, Ustar.head_is(t2, 47))
+    case rest, False{}:
+      rest
+    case SNil{}, True{}:
+      SNil{}
+
+def root_path(+b: String) -> String:
+  +p = drop_lead(b, Ustar.head_is(b, 47))
+  +r = drop_lead(Ustar.srev(p, ""), Ustar.head_is(Ustar.srev(p, ""), 47))
+  Bool.pick(String, String.eq(r, ""), ".", Ustar.srev(r, ""))
+
+# the scan's next request: close the last member's descriptor; a finished
+# directory's; lstat the next name of the innermost directory, or the next
+# root (its bytes; warning once about a leading '/')
+def sc_root(warn: Bool, +b: String, rt: List<&2, String>, +sc: Sc, fuel: Nat, ob: Words.Sink, bx: Bx) -> Go:
+  match warn:
+    case True{}:
+      Go{QSay{"tar: Removing leading '/' from member names"}, SScan{KGo{}, sc_set_warned(sc), fuel, ob, bx}}
+    case False{}:
+      Go{QStatAt{4294967295, b, 0}, SScan{KStat{4294967295, b, root_path(b)}, sc_set_roots(sc, rt), fuel, ob, bx}}
+
+def sc_roots(rs: List<&2, String>, +sc: Sc, fuel: Nat, ob: Words.Sink, bx: Bx) -> Go:
+  match rs:
+    case Nil{}:
+      die("tar: internal: the scan is done")
+    case Con{r, rt}:
+      +b = r
+      sc_root(Bool.and(Ustar.head_is(b, 47), Bool.not(sc_warned(sc))), b, rt, sc, fuel, ob, bx)
+
+def sc_names(ns: List<&2, String>, +fd: U32, +pre: String, rest: List<&2, Fr>, +sc: Sc, fuel: Nat, ob: Words.Sink, bx: Bx) -> Go:
+  match ns:
+    case Nil{}:
+      Go{QClose{fd}, SScan{KGo{}, sc_set_frames(sc, rest), fuel, ob, bx}}
+    case Con{n, nt}:
+      +nm = n
+      Go{QStatAt{fd, nm, 0}, SScan{KStat{fd, nm, pre ++ nm}, sc_set_frames(sc, Fr{fd, pre, nt} <> rest), fuel, ob, bx}}
+
+def sc_frames(frames: List<&2, Fr>, +sc: Sc, fuel: Nat, ob: Words.Sink, bx: Bx) -> Go:
+  match frames:
+    case Con{Fr{fd, pre, ns}, rest}:
+      sc_names(ns, fd, pre, rest, sc, fuel, ob, bx)
+    case Nil{}:
+      sc_roots(sc_roots_of(sc), sc, fuel, ob, bx)
+
+def sc_next_go(closed: Bool, +sc: Sc, fuel: Nat, ob: Words.Sink, bx: Bx) -> Go:
+  match closed:
+    case False{}:
+      Go{QClose{sc_open(sc)}, SScan{KGo{}, sc_set_open(sc, no_fd()), fuel, ob, bx}}
+    case True{}:
+      sc_frames(sc_frames_of(sc), sc, fuel, ob, bx)
+
+def sc_next(+sc: Sc, fuel: Nat, ob: Words.Sink, bx: Bx) -> Go:
+  sc_next_go(U32.is_eq(sc_open(sc), no_fd()), sc, fuel, ob, bx)
+
+def bx_dict(+bx: Bx) -> U32:
+  match bx:
+    case Bx{dict, crc, total, base, bad, cfg}:
+      dict
+
+def bx_crc(+bx: Bx) -> U32:
+  match bx:
+    case Bx{dict, crc, total, base, bad, cfg}:
+      crc
+
+def bx_total(+bx: Bx) -> U32:
+  match bx:
+    case Bx{dict, crc, total, base, bad, cfg}:
+      total
+
+def bx_is_bad(+bx: Bx) -> Bool:
+  match bx:
+    case Bx{dict, crc, total, base, bad, cfg}:
+      bad
+
+# the batch's nn payload bytes out: CRC and totals updated
+def bx_after(+bx: Bx, +c: U32, +nn: U32) -> Bx:
+  match bx:
+    case Bx{dict, crc, total, base, bad, cfg}:
+      Bx{dict, c, (total + nn : U32), U64.add_u32(base, nn), bad, cfg}
+
+def bx_set_dict(+bx: Bx, +d: U32) -> Bx:
+  match bx:
+    case Bx{dict, crc, total, base, bad, cfg}:
+      Bx{d, crc, total, base, bad, cfg}
+
+def cr_out(+bx: Bx) -> String:
+  cfg_out(bx_cfg(bx))
+
+# a gzip batch's parts, the first (an empty write if there is none)
+def cb_first(parts: List<&1, Words.Sink>, k: Ka, sc: Sc, +bx: Bx) -> Go:
+  match parts:
+    case Nil{}:
+      Go{QAppend{cr_out(bx), Array.new(U32, 2n, 0), 0, 0}, SCParts{[], k, sc, bx}}
+    case Con{Words.Sink{a, cap, pos}, t}:
+      Go{QAppend{cr_out(bx), a, 0, pos}, SCParts{t, k, sc, bx}}
+
+def cb_carry(g: Gc, src: Cs, +dd: U32, +nn: U32, sc: Sc, +bx: Bx) -> Go:
+  match g:
+    case Gc{a, dw}:
+      cb_first(Deflate.parts_list(Deflate.compress(a, dd, nn, cfg_level(bx_cfg(bx)), False{}), []), KaNext{src, dw}, sc, bx)
+
+# the last batch compresses as final; another first carries its last
+# 32 KiB, then compresses
+def cb_fin(done: Bool, a: Array<U32>, src: Cs, +dd: U32, +nn: U32, +pp: U32, sc: Sc, +bx: Bx) -> Go:
+  match done:
+    case True{}:
+      cb_first(Deflate.parts_list(Deflate.compress(a, dd, nn, cfg_level(bx_cfg(bx)), True{}), []), KaTrailer{}, sc, bx)
+    case False{}:
+      cb_carry(carry_copy(a, (pp - 32768 : U32), Array.new(U32, 13n, 0)), src, dd, nn, sc, bx)
+
+def cb_gz(r: Array<U32> & U32, src: Cs, done: Bool, +dd: U32, +nn: U32, +pp: U32, sc: Sc, +bx: Bx) -> Go:
+  (a, crc) = r
+  cb_fin(done, a, src, dd, nn, pp, sc, bx_after(bx, crc, nn))
+
+# a full batch out: plain, as it is; gzip'd, its payload checked and
+# compressed
+def cb_mode(gz: Bool, src: Cs, ob: Words.Sink, done: Bool, sc: Sc, +bx: Bx) -> Go:
+  match gz, ob:
+    case False{}, Words.Sink{a, cap, pos}:
+      +pp = pos
+      Go{QAppend{cr_out(bx), a, 0, pp}, SCPlain{src, done, sc, bx_after(bx, bx_crc(bx), pp)}}
+    case True{}, Words.Sink{a, cap, pos}:
+      +pp = pos
+      +dd = bx_dict(bx)
+      +nn = (pp - dd : U32)
+      cb_gz(Crc32.fast(a, dd, nn, bx_crc(bx)), src, done, dd, nn, pp, sc, bx)
+
+# the end's zero blocks into the batch
+def cf_zero(fuel: Nat, ob: Words.Sink, +bx: Bx) -> Cf:
+  match ob:
+    case Words.Sink{a, cap, pos}:
+      +pp = pos
+      cf_go(fuel, True{}, CsZero{zeros(bx, pp)}, Words.Sink{a, cap, pp}, bx_limit(bx))
+
+# the end's fill: it fills the zero blocks (or what fits) and ends the batch
+def cf_end(cf: Cf, sc: Sc, +bx: Bx) -> Go:
+  match cf:
+    case CfFull{src, ob, fin}:
+      cb_mode(cfg_gz(bx_cfg(bx)), src, ob, fin, sc, bx)
+    case _:
+      die("tar: internal: the end's zero blocks")
+
+# the fill's request: a member's data read, the scan, or the batch out (at
+# the scan's end, the zero blocks go in first)
+def cf_next(cf: Cf, +sc: Sc, +bx: Bx, done: Bool) -> Go:
+  match cf, done:
+    case CfNeed{fuel, more, src, fd, at, a, start, +n, cap, pos, path}, d:
+      Go{QPread{fd, at, a, start, n}, SCRead{fuel, more, src, cap, pos, n, path, sc, bx}}
+    case CfScan{fuel, ob}, False{}:
+      sc_next(sc, fuel, ob, bx)
+    case CfScan{fuel, ob}, True{}:
+      cf_end(cf_zero(fuel, ob, bx), sc, bx)
+    case CfFull{src, ob, fin}, d:
+      cb_mode(cfg_gz(bx_cfg(bx)), src, ob, fin, sc, bx)
+
+# the fill resumed (fuel renewed: the scan between is bounded on its own)
+def cr_resume(src: Cs, ob: Words.Sink, +sc: Sc, +bx: Bx) -> Go:
+  cf_next(cf_go(16384n, True{}, src, ob, bx_limit(bx)), sc, bx, sc_done(sc))
+
+# the end: exit 2 if an error was reported (as GNU tar), else 0
+def cr_finish(+bx: Bx) -> Go:
+  Bool.pick(Go, bx_is_bad(bx), Go{QExit{2, "tar: Exiting with failure status due to previous errors"}, SDie{}}, finish())
+
+def cr_plain_next(done: Bool, src: Cs, +sc: Sc, +bx: Bx) -> Go:
+  match done:
+    case True{}:
+      cr_finish(bx)
+    case False{}:
+      +c = bx_cfg(bx)
+      cr_resume(src, batch_new(cfg_depth(c), cfg_cap(c)), sc, bx)
+
+def cr_seed(r: Array<U32> & Array<U32>, src: Cs, +sc: Sc, +bx: Bx) -> Go:
+  (dw, dst) = r
+  cr_resume(src, Words.Sink{dst, cfg_cap(bx_cfg(bx)), 32768}, sc, bx_set_dict(bx, 32768))
+
+def cr_trailer(ob: Words.Sink, +bx: Bx) -> Go:
+  match ob:
+    case Words.Sink{a, cap, pos}:
+      Go{QAppend{cr_out(bx), a, 0, pos}, SCTrail{bx}}
+
+def cr_parts_next(parts: List<&1, Words.Sink>, k: Ka, +sc: Sc, +bx: Bx) -> Go:
+  match parts, k:
+    case Con{Words.Sink{a, cap, pos}, t}, kk:
+      Go{QAppend{cr_out(bx), a, 0, pos}, SCParts{t, kk, sc, bx}}
+    case Nil{}, KaTrailer{}:
+      cr_trailer(Gzip.trailer(Words.sink_new(), bx_crc(bx), bx_total(bx)), bx)
+    case Nil{}, KaNext{src, dw}:
+      cr_seed(gc_pair(carry_copy(dw, 0, Array.new(U32, U32.to_nat(cfg_depth(bx_cfg(bx))), 0))), src, sc, bx)
+
+# a pread answered: short (the file shrank) or failed, a warning, the
+# bytes missing left zero
+def cr_read(ok: Bool, fuel: Nat, more: Bool, src: Cs, a: Array<U32>, +cap: U32, +pos: U32, +path: String, +sc: Sc, +bx: Bx) -> Go:
+  match ok:
+    case True{}:
+      cf_next(cf_go(fuel, more, src, Words.Sink{a, cap, pos}, bx_limit(bx)), sc, bx, sc_done(sc))
+    case False{}:
+      Go{QSay{"tar: " ++ path ++ ": file shrank or could not be read; padding with zeros"}, SCRd{fuel, more, src, a, cap, pos, sc, bx_bad(bx)}}
+
+# The members
+# -----------
+
+def sc_cont(+sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  cf_next(CfScan{fuel, ob}, sc, bx, sc_done(sc))
+
+# an error on path: reported with errno's text; the member skipped, the
+# exit status set
+def sc_err(+path: String, +what: String, +err: U32, sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  Go{QErrText{err}, SScan{KErr{"tar: " ++ path ++ ": " ++ what ++ ": "}, sc, fuel, ob, bx_bad(bx)}}
+
+# the type byte of a stat's type
+def pm_kind(+t: U32) -> U32:
+  pick(U32.is_eq(t, 1), 48, pick(U32.is_eq(t, 2), 53, pick(U32.is_eq(t, 3), 50, pick(U32.is_eq(t, 4), 54, pick(U32.is_eq(t, 5), 51, 52)))))
+
+type Fnd is Data:
+  Fnd{found: Bool, name: String}
+
+def nm_head_is(xs: List<&2, Nm>, +id: U32) -> Bool:
+  match xs:
+    case Nil{}:
+      False{}
+    case Con{Nm{i, n}, t}:
+      U32.is_eq(i, id)
+
+def nm_look(xs: List<&2, Nm>, +id: U32, hit: Bool) -> Fnd:
+  match xs, hit:
+    case Con{Nm{i, n}, t}, True{}:
+      Fnd{True{}, n}
+    case Nil{}, h:
+      Fnd{False{}, ""}
+    case Con{h, t}, False{}:
+      +t2 = t
+      nm_look(t2, id, nm_head_is(t2, id))
+
+def nm_find(+xs: List<&2, Nm>, +id: U32) -> Fnd:
+  nm_look(xs, id, nm_head_is(xs, id))
+
+def hl_head_is(xs: List<&2, Hl>, +dev: U64.U64, +ino: U64.U64) -> Bool:
+  match xs:
+    case Nil{}:
+      False{}
+    case Con{Hl{d, i, p, l}, t}:
+      U64.eq(d, dev) && U64.eq(i, ino)
+
+def hl_look(xs: List<&2, Hl>, +dev: U64.U64, +ino: U64.U64, hit: Bool) -> Fnd:
+  match xs, hit:
+    case Con{Hl{d, i, p, l}, t}, True{}:
+      Fnd{True{}, p}
+    case Nil{}, h:
+      Fnd{False{}, ""}
+    case Con{h, t}, False{}:
+      +t2 = t
+      hl_look(t2, dev, ino, hl_head_is(t2, dev, ino))
+
+def sc_users(+sc: Sc) -> List<&2, Nm>:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      users
+
+def sc_groups(+sc: Sc) -> List<&2, Nm>:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      groups
+
+def sc_links(+sc: Sc) -> List<&2, Hl>:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      links
+
+def sc_add_user(+sc: Sc, +id: U32, +n: String) -> Sc:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      Sc{roots, frames, open, links, Nm{id, n} <> users, groups, warned, odev, oino}
+
+def sc_add_group(+sc: Sc, +id: U32, +n: String) -> Sc:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      Sc{roots, frames, open, links, users, Nm{id, n} <> groups, warned, odev, oino}
+
+def sc_add_link(+sc: Sc, +dev: U64.U64, +ino: U64.U64, +p: String, +left: U32) -> Sc:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      Sc{roots, frames, open, Hl{dev, ino, p, left} <> links, users, groups, warned, odev, oino}
+
+# a recorded link used once more: its count of links still to come drops,
+# and at zero it is forgotten (libarchive's tar link resolver: a name
+# seen again after all links is archived afresh)
+def hl_use(xs: List<&2, Hl>, +dev: U64.U64, +ino: U64.U64, hit: Bool) -> List<&2, Hl>:
+  match xs, hit:
+    case Con{Hl{d, i, p, l}, t}, True{}:
+      +l2 = l
+      +t2 = t
+      Bool.pick(List<&2, Hl>, U32.is_le(l2, 1), t2, Hl{d, i, p, (l2 - 1 : U32)} <> t2)
+    case Nil{}, h:
+      []
+    case Con{h, t}, False{}:
+      +t2 = t
+      h <> hl_use(t2, dev, ino, hl_head_is(t2, dev, ino))
+
+def sc_use_link(+sc: Sc, +dev: U64.U64, +ino: U64.U64) -> Sc:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      Sc{roots, frames, open, hl_use(links, dev, ino, hl_head_is(links, dev, ino)), users, groups, warned, odev, oino}
+
+def sc_push(+sc: Sc, +f: Fr) -> Sc:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+      Sc{roots, f <> frames, open, links, users, groups, warned, odev, oino}
+
+def sc_self(+sc: Sc, +st: Stt) -> Bool:
+  match sc, st:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}, Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+      U64.eq(dev, odev) && U64.eq(ino, oino)
+
+def pm_uid(+pm: Pm) -> U32:
+  match pm:
+    case Pm{st, path, link, kind, fd}:
+      match st:
+        case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+          uid
+
+def pm_gid(+pm: Pm) -> U32:
+  match pm:
+    case Pm{st, path, link, kind, fd}:
+      match st:
+        case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+          gid
+
+# the member's header, and its data (a regular file's) into the stream
+def cr_emit(+h: String, +fd: U32, +size: U64.U64, +path: String, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  cf_next(cf_go(16384n, True{}, CsHead{h, Hd.slen(h), fd, size, path}, ob, bx_limit(bx)), sc, bx, sc_done(sc))
+
+def pm_out(v: Bool, +h: String, +fd: U32, +size: U64.U64, +path: String, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match v:
+    case True{}:
+      Go{QSay{"a " ++ path}, SScan{KEmit{h, fd, size, path}, sc, fuel, ob, bx}}
+    case False{}:
+      cr_emit(h, fd, size, path, sc, fuel, ob, bx)
+
+def pm_emit(pm: Pm, +un: String, +gn: String, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match pm:
+    case Pm{st, path, link, kind, fd}:
+      match st:
+        case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+          +k = kind
+          +sz = Bool.pick(U64.U64, U32.is_eq(k, 48), size, U64.zero())
+          +ph = path
+          +ff = fd
+          pm_out(cfg_verbose(bx_cfg(bx)), Hd.head(Hd.Mh{ph, k, mode, uid, gid, sz, mtime, ns, un, gn, link, maj, min}), ff, sz, ph, sc_set_open(sc, ff), fuel, ob, bx)
+
+# the owner's names, from the caches or asked
+def pm_ids(fu: Fnd, fg: Fnd, +pm: Pm, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match fu, fg:
+    case Fnd{False{}, a}, g:
+      Go{QUserName{pm_uid(pm)}, SScan{KUser{pm}, sc, fuel, ob, bx}}
+    case Fnd{True{}, un}, Fnd{False{}, b}:
+      Go{QGroupName{pm_gid(pm)}, SScan{KGroup{pm, un}, sc, fuel, ob, bx}}
+    case Fnd{True{}, un}, Fnd{True{}, gn}:
+      pm_emit(pm, un, gn, sc, fuel, ob, bx)
+
+def pm_go(+pm: Pm, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  pm_ids(nm_find(sc_users(sc), pm_uid(pm)), nm_find(sc_groups(sc), pm_gid(pm)), pm, sc, fuel, ob, bx)
+
+# a hard link: a non-directory with more than one link whose (dev, ino)
+# was archived before becomes a link to that name; the first is recorded
+def pm_hl(f: Fnd, many: Bool, +st: Stt, +path: String, +link: String, +kind: U32, +fd: U32, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match f, many:
+    case Fnd{True{}, p}, m:
+      match st:
+        case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+          pm_go(Pm{Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, p, 49, fd}, sc_use_link(sc, dev, ino), fuel, ob, bx)
+    case Fnd{False{}, p}, True{}:
+      match st:
+        case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+          pm_go(Pm{Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, link, kind, fd}, sc_add_link(sc, dev, ino, path, (nlink - 1 : U32)), fuel, ob, bx)
+    case Fnd{False{}, p}, False{}:
+      pm_go(Pm{st, path, link, kind, fd}, sc, fuel, ob, bx)
+
+def pm_link(+st: Stt, +path: String, +link: String, +kind: U32, +fd: U32, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match st:
+    case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+      +many = Bool.not(U32.is_eq(kind, 53)) && U32.is_lt(1, nlink)
+      pm_hl(Bool.pick(Fnd, many, hl_look(sc_links(sc), dev, ino, hl_head_is(sc_links(sc), dev, ino)), Fnd{False{}, ""}), many, st, path, link, kind, fd, sc, fuel, ob, bx)
+
+# a name lstat'ed: by its type, opened (a file, a directory), read (a
+# symlink), skipped (a socket), or archived
+def sk_type_go(r: Bool, dr: Bool, sy: Bool, so: Bool, +t: U32, +st: Stt, +d: U32, +name: String, +path: String, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match r, dr, sy, so:
+    case True{}, b, c, e:
+      Go{QOpenAt{d, name, 81, 0}, SScan{KOpenF{path}, sc, fuel, ob, bx}}
+    case False{}, True{}, c, e:
+      Go{QOpenAt{d, name, 49, 0}, SScan{KOpenD{st, path}, sc, fuel, ob, bx}}
+    case False{}, False{}, True{}, e:
+      Go{QReadLinkAt{d, name}, SScan{KLink{st, path}, sc, fuel, ob, bx}}
+    case False{}, False{}, False{}, True{}:
+      Go{QSay{"tar: " ++ path ++ ": socket ignored"}, SScan{KGo{}, sc, fuel, ob, bx}}
+    case False{}, False{}, False{}, False{}:
+      pm_link(st, path, "", pm_kind(t), no_fd(), sc, fuel, ob, bx)
+
+def sk_type(+t: U32, +st: Stt, +d: U32, +name: String, +path: String, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  sk_type_go(U32.is_eq(t, 1), U32.is_eq(t, 2), U32.is_eq(t, 3), U32.is_eq(t, 7), t, st, d, name, path, sc, fuel, ob, bx)
+
+def stt_t(+st: Stt) -> U32:
+  match st:
+    case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+      t
+
+def sk_stat(ok: Bool, +d: U32, +name: String, +path: String, +v: U32, ws: List<U32>, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match ok:
+    case False{}:
+      sc_err(path, "Cannot stat", v, sc, fuel, ob, bx)
+    case True{}:
+      +st = stt_of(ws)
+      sk_type(stt_t(st), st, d, name, path, sc, fuel, ob, bx)
+
+def sk_fstat(ok: Bool, self: Bool, +fd: U32, +path: String, +v: U32, +st: Stt, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match ok, self:
+    case False{}, s:
+      sc_err(path, "Cannot stat", v, sc_set_open(sc, fd), fuel, ob, bx)
+    case True{}, True{}:
+      Go{QSay{"tar: " ++ path ++ ": Can't add archive to itself"}, SScan{KGo{}, sc_set_open(sc, fd), fuel, ob, bx}}
+    case True{}, False{}:
+      pm_link(st, path, "", 48, fd, sc, fuel, ob, bx)
+
+def sk_openf(ok: Bool, +v: U32, +path: String, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match ok:
+    case True{}:
+      Go{QStatAt{v, "", 0}, SScan{KFstat{v, path}, sc, fuel, ob, bx}}
+    case False{}:
+      sc_err(path, "Cannot open", v, sc, fuel, ob, bx)
+
+def sk_opend(ok: Bool, st: Stt, +v: U32, +path: String, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match ok:
+    case True{}:
+      Go{QReadDir{v}, SScan{KReadD{st, v, path}, sc, fuel, ob, bx}}
+    case False{}:
+      sc_err(path, "Cannot open directory", v, sc, fuel, ob, bx)
+
+def sk_link(ok: Bool, +st: Stt, +path: String, +s: String, +e: U32, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match ok:
+    case True{}:
+      pm_link(st, path, s, 50, no_fd(), sc, fuel, ob, bx)
+    case False{}:
+      sc_err(path, "Cannot readlink", e, sc, fuel, ob, bx)
+
+# a scan request's answer
+def sk_step(k: Sk, ans: Ans, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match k, ans:
+    case KGo{}, a:
+      sc_cont(sc, fuel, ob, bx)
+    case KStat{d, name, path}, AStat{k2, v, ws}:
+      sk_stat(U32.is_eq(k2, 0), d, name, path, v, ws, sc, fuel, ob, bx)
+    case KOpenF{path}, AKv{k2, v}:
+      sk_openf(U32.is_eq(k2, 0), v, path, sc, fuel, ob, bx)
+    case KFstat{fd, path}, AStat{k2, v, ws}:
+      +st = stt_of(ws)
+      sk_fstat(U32.is_eq(k2, 0), sc_self(sc, st), fd, path, v, st, sc, fuel, ob, bx)
+    case KOpenD{st, path}, AKv{k2, v}:
+      sk_opend(U32.is_eq(k2, 0), st, v, path, sc, fuel, ob, bx)
+    case KReadD{st, fd, path}, ANames{err, names}:
+      +ph = path
+      +dp = ph ++ "/"
+      pm_link(st, dp, "", 53, no_fd(), sc_push(sc, Fr{fd, dp, Hd.sort(names)}), fuel, ob, bx)
+    case KLink{st, path}, AStr{err, s}:
+      +e = err
+      sk_link(U32.is_eq(e, 0), st, path, s, e, sc, fuel, ob, bx)
+    case KErr{line}, AStr{err, s}:
+      Go{QSay{line ++ s}, SScan{KGo{}, sc, fuel, ob, bx}}
+    case KUser{pm}, AStr{err, s}:
+      +p = pm
+      pm_go(p, sc_add_user(sc, pm_uid(p), s), fuel, ob, bx)
+    case KGroup{pm, un}, AStr{err, +s}:
+      +p = pm
+      pm_emit(p, un, s, sc_add_group(sc, pm_gid(p), s), fuel, ob, bx)
+    case KEmit{h, fd, size, path}, AGo{}:
+      cr_emit(h, fd, size, path, sc, fuel, ob, bx)
+    case k2, a:
+      die("tar: internal: a scan answer the machine did not ask for")
+
+# The start: the output made (a file: emptied, then its device and inode
+# taken, so it is not archived into itself), the gzip header, the first
+# batch
+def cr_gzhead(ob: Words.Sink, sc: Sc, +bx: Bx) -> Go:
+  match ob:
+    case Words.Sink{a, cap, pos}:
+      Go{QAppend{cr_out(bx), a, 0, pos}, SCrHead{sc, bx}}
+
+def cr_body(gz: Bool, +sc: Sc, +cfg: Cfg) -> Go:
+  match gz:
+    case True{}:
+      cr_gzhead(Gzip.header(Words.sink_new(), cfg_level(cfg)), sc, Bx{0, 0, 0, U64.zero(), False{}, cfg})
+    case False{}:
+      cr_resume(CsNext{}, batch_new(cfg_depth(cfg), cfg_cap(cfg)), sc, Bx{0, 0, 0, U64.zero(), False{}, cfg})
+
+def sc_new(rs: List<&2, String>, +dev: U64.U64, +ino: U64.U64) -> Sc:
+  Sc{rs, [], no_fd(), [], [], [], False{}, dev, ino}
+
+def roots_bytes(xs: List<&2, String>) -> List<&2, String>:
+  match xs:
+    case Nil{}:
+      []
+    case Con{h, t}:
+      Hd.utf8(h) <> roots_bytes(t)
+
+def cr_begin(stdout: Bool, rs: List<&2, String>, +cfg: Cfg) -> Go:
+  match stdout:
+    case True{}:
+      cr_body(cfg_gz(cfg), sc_new(rs, U64.zero(), U64.zero()), cfg)
+    case False{}:
+      Go{QPut{cfg_out(cfg), Array.new(U32, 2n, 0), 0, 0}, SCrOut{rs, cfg}}
+
+def cr_cfg(names: List<&2, String>, gz: Bool, verbose: Bool, +out: String, +level: U32, +threads: U32) -> Go:
+  +chunks = batch_chunk_budget(threads)
+  +depth = batch_depth(chunks)
+  cr_begin(String.eq(out, "/dev/stdout"), roots_bytes(names), Cfg{gz, verbose, out, level, depth, batch_cap(depth), (chunks * 253952 : U32)})
+
+def cr_out_st(st: Stt, rs: List<&2, String>, +cfg: Cfg) -> Go:
+  match st:
+    case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+      cr_body(cfg_gz(cfg), sc_new(rs, dev, ino), cfg)
+
+def cr_out_id(ok: Bool, rs: List<&2, String>, ws: List<U32>, +cfg: Cfg) -> Go:
+  match ok:
+    case True{}:
+      cr_out_st(stt_of(ws), rs, cfg)
+    case False{}:
+      cr_body(cfg_gz(cfg), sc_new(rs, U64.zero(), U64.zero()), cfg)
 
 # Extract and list
 # ----------------
@@ -1814,6 +2639,41 @@ def ans_size(r: U32 & U32) -> Ans:
   (hi, lo) = r
   ASize{U64.U64{hi, lo}}
 
+# the posix-at effects' answers
+def ans_kv(r: U32 & U32) -> Ans:
+  (k, v) = r
+  AKv{k, v}
+
+def ans_stat(r: U32 & U32 & List<U32>) -> Ans:
+  (k, rest) = r
+  (v, ws) = rest
+  AStat{k, v, ws}
+
+def ans_names(r: U32 & List<String>) -> Ans:
+  (e, ns) = r
+  ANames{e, ns}
+
+def ans_str(r: U32 & String) -> Ans:
+  (e, s) = r
+  AStr{e, s}
+
+def ans_s(s: String) -> Ans:
+  AStr{0, s}
+
+def ans_read(r: Array<U32> & U32 & U32) -> Ans:
+  (a, rest) = r
+  (e, n) = rest
+  ARead{a, e, n}
+
+def ans_wr(r: Array<U32> & U32) -> Ans:
+  (a, e) = r
+  AWr{a, e}
+
+def ans_who(r: U32 & U32 & U32) -> Ans:
+  (u, rest) = r
+  (g, m) = rest
+  AWho{u, g, m}
+
 # The step
 # --------
 
@@ -1824,7 +2684,29 @@ def step(st: St, ans: Ans) -> Go:
     case SEnv{}, AEnv{r}:
       env_got(r)
     case SThreads{names, gz, verbose, out, level}, ANum{n}:
-      create_cfg(names, gz, verbose, out, level, n)
+      cr_cfg(names, gz, verbose, out, level, n)
+    case SCrOut{rs, cfg}, AArr{a}:
+      +c = cfg
+      Go{QStatAt{4294967295, Hd.utf8(cfg_out(c)), 1}, SCrId{rs, c}}
+    case SCrId{rs, cfg}, AStat{k, v, ws}:
+      cr_out_id(U32.is_eq(k, 0), rs, ws, cfg)
+    case SCrHead{sc, bx}, AArr{a}:
+      +b = bx
+      cr_resume(CsNext{}, batch_new(cfg_depth(bx_cfg(b)), cfg_cap(bx_cfg(b))), sc, b)
+    case SScan{k, sc, fuel, ob, bx}, a:
+      sk_step(k, a, sc, fuel, ob, bx)
+    case SCRead{fuel, more, src, cap, pos, n, path, sc, bx}, ARead{a, err, got}:
+      cr_read(U32.is_eq(err, 0) && U32.is_eq(got, n), fuel, more, src, a, cap, pos, path, sc, bx)
+    case SCRd{fuel, more, src, a, cap, pos, sc, bx}, AGo{}:
+      +b = bx
+      +c = sc
+      cf_next(cf_go(fuel, more, src, Words.Sink{a, cap, pos}, bx_limit(b)), c, b, sc_done(c))
+    case SCPlain{src, done, sc, bx}, AArr{a}:
+      cr_plain_next(done, src, sc, bx)
+    case SCParts{parts, k, sc, bx}, AArr{a}:
+      cr_parts_next(parts, k, sc, bx)
+    case SCTrail{bx}, AArr{a}:
+      cr_finish(bx)
     case SMan{name, rest, acc, +cfg}, ASize{size}:
       man_got(cfg_verbose(cfg), name, size, rest, acc, cfg)
     case SManSay{rest, acc, cfg}, AGo{}:

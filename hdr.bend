@@ -117,14 +117,17 @@ def comp_len(r: String, +n: U32, stop: Bool) -> U32:
 
 # libarchive's build_ustar_entry_name: a name of at most 255 bytes that
 # ustar holds (prefix, '/', name), from src's first len bytes, the
-# PaxHeader directory inserted before the file name if ins
+# PaxHeader directory inserted before the file name if ins. (The suffix
+# budget is 98 bytes, one less than libarchive 3.7.4's source says: that is
+# what this Mac's bsdtar 3.5.3 writes, checked on dir/, file and nested
+# cases.)
 def entry_name_go(+src: String, +len: U32, +ins: Bool, tr: Tr) -> String:
   match tr:
     case Tr{+r, +dropped, +ns}:
       +fe = (len - dropped : U32)
       +cl = comp_len(r, 0, Ustar.head_is(r, 47))
       +fn = (fe - cl : U32)
-      +sl0 = (pick(ns, 98, 99) - pick(ins, 11, 0) : U32)
+      +sl0 = (pick(ns, 97, 98) - pick(ins, 11, 0) : U32)
       +fe2 = pick(U32.is_lt((fn + sl0 : U32), fe), (fn + sl0 : U32), fe)
       +sl = (sl0 - (fe2 - fn) : U32)
       +k = pick(U32.is_lt(155, fn), 155, fn)

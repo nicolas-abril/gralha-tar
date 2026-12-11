@@ -20,6 +20,7 @@ import Base
 import ../bend2-libs/byte-words/io.bend as WIO
 import ./core.bend as Tar
 import ../bend2-libs/u64/u64.bend as U64
+import ../bend2-libs/posix-at/at.bend as At
 
 # one request q, performed, and its answer fed to the machine, whose next
 # request goes to k; a finished run (QDie, QDone) ends here
@@ -47,6 +48,48 @@ def one(q: Tar.Req, st: Tar.St, k: Tar.Go -> IO(Unit)) -> IO(Unit):
       IO.bind(Unit, Unit, IO.print(line), x => k(Tar.step(st, Tar.AGo{})))
     case Tar.QDie{line}:
       IO.die(Unit, 1, line)
+    case Tar.QExit{code, line}:
+      IO.die(Unit, code, line)
+    case Tar.QOpenAt{d, name, fl, mode}:
+      IO.bind(U32 & U32, Unit, At.open_raw(d, name, fl, mode), x => k(Tar.step(st, Tar.ans_kv(x))))
+    case Tar.QStatAt{d, name, follow}:
+      IO.bind(U32 & U32 & List<U32>, Unit, At.stat_raw(d, name, follow), x => k(Tar.step(st, Tar.ans_stat(x))))
+    case Tar.QReadDir{fd}:
+      IO.bind(U32 & List<String>, Unit, At.readdir_raw(fd), x => k(Tar.step(st, Tar.ans_names(x))))
+    case Tar.QReadLinkAt{d, name}:
+      IO.bind(U32 & String, Unit, At.readlink_raw(d, name), x => k(Tar.step(st, Tar.ans_str(x))))
+    case Tar.QPread{fd, +off, a, start, n}:
+      IO.bind(Array<U32> & U32 & U32, Unit, At.pread_raw(fd, U64.high(off), U64.low(off), a, start, n), x => k(Tar.step(st, Tar.ans_read(x))))
+    case Tar.QWrite{fd, a, start, n}:
+      IO.bind(Array<U32> & U32, Unit, At.write_raw(fd, a, start, n), x => k(Tar.step(st, Tar.ans_wr(x))))
+    case Tar.QClose{fd}:
+      IO.bind(U32, Unit, At.close_raw(fd), x => k(Tar.step(st, Tar.ANum{x})))
+    case Tar.QMkdirAt{d, name, mode}:
+      IO.bind(U32 & U32, Unit, At.mkdir_raw(d, name, mode), x => k(Tar.step(st, Tar.ans_kv(x))))
+    case Tar.QUnlinkAt{d, name, rmdir}:
+      IO.bind(U32 & U32, Unit, At.unlink_raw(d, name, rmdir), x => k(Tar.step(st, Tar.ans_kv(x))))
+    case Tar.QSymlinkAt{target, d, name}:
+      IO.bind(U32 & U32, Unit, At.symlink_raw(target, d, name), x => k(Tar.step(st, Tar.ans_kv(x))))
+    case Tar.QLinkAt{od, oname, d, name}:
+      IO.bind(U32 & U32, Unit, At.link_raw(od, oname, d, name), x => k(Tar.step(st, Tar.ans_kv(x))))
+    case Tar.QMknodAt{d, name, t, mode, maj, min}:
+      IO.bind(U32 & U32, Unit, At.mknod_raw(d, name, t, mode, maj, min), x => k(Tar.step(st, Tar.ans_kv(x))))
+    case Tar.QFMeta{fd, own, uid, gid, mode, +mtime, ns}:
+      IO.bind(U32, Unit, At.fmeta_raw(fd, own, uid, gid, mode, U64.high(mtime), U64.low(mtime), ns), x => k(Tar.step(st, Tar.ANum{x})))
+    case Tar.QLMetaAt{d, name, own, uid, gid, setmode, mode, +mtime, ns}:
+      IO.bind(U32, Unit, At.lmeta_raw(d, name, own, uid, gid, setmode, mode, U64.high(mtime), U64.low(mtime), ns), x => k(Tar.step(st, Tar.ANum{x})))
+    case Tar.QWho{}:
+      IO.bind(U32 & U32 & U32, Unit, At.who_raw(), x => k(Tar.step(st, Tar.ans_who(x))))
+    case Tar.QUserName{id}:
+      IO.bind(String, Unit, At.uname_raw(id), x => k(Tar.step(st, Tar.ans_s(x))))
+    case Tar.QGroupName{id}:
+      IO.bind(String, Unit, At.gname_raw(id), x => k(Tar.step(st, Tar.ans_s(x))))
+    case Tar.QUserId{name}:
+      IO.bind(U32 & U32, Unit, At.uid_raw(name), x => k(Tar.step(st, Tar.ans_kv(x))))
+    case Tar.QGroupId{name}:
+      IO.bind(U32 & U32, Unit, At.gid_raw(name), x => k(Tar.step(st, Tar.ans_kv(x))))
+    case Tar.QErrText{err}:
+      IO.bind(String, Unit, At.strerror_raw(err), x => k(Tar.step(st, Tar.ans_s(x))))
     case Tar.QDone{}:
       IO.pure(Unit, Unit{})
 

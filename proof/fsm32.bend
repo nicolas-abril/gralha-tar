@@ -461,7 +461,7 @@ def SO(+f: Nat, ks: List<&2, Fs.Kid>, +w: Fs.World, +pre: String, +As: M.Va, +X0
   Sigma<&1, &1, TS, T2 => Sigma<&1, &1, Fs.Meta, dm2 => Sigma<&1, &1, List<&2, Fs.Kid>, kt =>
     SOB(M.vw(f, ks, False{}, w, pre, As), X0, r, c0, us, gs, eu, eg, um, tn, T, T2, td, dm2, F26.kcat(K, kt),
       F18.krel(f, ks, kt, Fs.nodes(w), tN(T2), tI(T2), tP(T2), M.nlen(tN(T)), M.nlen(tN(T2))),
-      F21A.kdp(f, ks, kt, pre, Fs.nodes(w), tN(T2), tP(T2), tQ(T2)), F9.ksorted(kt), Fs.nodes(w))>>>
+      F21A.kdp(f, ks, kt, pre, Fs.nodes(w), tN(T2), tP(T2), tQ(T2)), Bool.or(Bool.not(F9.ksorted(ks)), F9.ksorted(kt)), Fs.nodes(w))>>>
 
 # one kid's result (its subtree included): its image j
 def KV(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +pre: String, +As: M.Va) -> M.Va:
@@ -479,7 +479,7 @@ def KO(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +pre: String, +As: M.Va, +X0:
 def SIH(+f: Nat, ks: List<&2, Fs.Kid>, +w: Fs.World, +pre: String, +cs: List<&2, String>, +X0: M.Xs,
     +r: Nat, +c0: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +tn: U64.U64) -> Type:
   @+As: M.Va -> @+T: TS -> @+td: Nat -> @+dm: Fs.Meta -> @+K: List<&2, Fs.Kid> ->
-  @+hks: {M.kids_ok(ks, Fs.nodes(w)) == True{} : Bool} -> @+hso: {F9.ksorted(ks) == True{} : Bool} ->
+  @+hks: {M.kids_ok(ks, Fs.nodes(w)) == True{} : Bool} ->
   @+hvp: {F16.spst(pre, "", []) == F16.Sps{"", List.reverse(&2, String, cs)} : F16.Sps} -> @+hac: {F7.all_cn(cs) == True{} : Bool} ->
   @+htr: {F16.tres(cs, tN(T), c0) == Some{td} : Maybe<&2, Nat>} -> @+htd: {M.nget(tN(T), td) == Fs.NDir{dm, K} : Fs.Node} ->
   @+hab: {F28.kabs(ks, K) == True{} : Bool} -> @+hgi: {gi(F21A.va_hl(As), T, Fs.nodes(w), c0) == True{} : Bool} ->
@@ -487,6 +487,20 @@ def SIH(+f: Nat, ks: List<&2, Fs.Kid>, +w: Fs.World, +pre: String, +cs: List<&2,
   @+hF: {F25.dfx(tD(T)) == F25.dfy(tP(T), tQ(T), Fs.nodes(w), us, gs) : List<&2, M.Df>} ->
   @hs: F6.XR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(As)), X0), Fs.World{tN(T), r, c0, us, gs, eu, eg, um, tn}, tD(T)) ->
   SO(f, ks, w, pre, As, X0, r, c0, us, gs, eu, eg, um, tn, T, td, K)
+
+def EXM(a: Bool) -> {Bool.or(Bool.not(a), a) == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def ORNT(a: Bool, +b: Bool, +h: {Bool.or(Bool.not(a), b) == True{} : Bool}, +ha: {a == True{} : Bool}) -> {b == True{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      Arr.C1.Bool.clash.ft({b == True{} : Bool}, ha)
 
 # Part C: the walk's base cases and a kid followed by the rest
 # -----------------------------------------------------------
@@ -504,10 +518,10 @@ def SO_B(+f: Nat, ks: List<&2, Fs.Kid>, +w: Fs.World, +pre: String, +As: M.Va, +
     -> Sigma<&1, &1, TS, T2 => Sigma<&1, &1, Fs.Meta, dm2 => Sigma<&1, &1, List<&2, Fs.Kid>, kt =>
     SOB(As, X0, r, c0, us, gs, eu, eg, um, tn, T, T2, td, dm2, F26.kcat(K, kt),
       F18.krel(f, ks, kt, Fs.nodes(w), tN(T2), tI(T2), tP(T2), M.nlen(tN(T)), M.nlen(tN(T2))),
-      F21A.kdp(f, ks, kt, pre, Fs.nodes(w), tN(T2), tP(T2), tQ(T2)), F9.ksorted(kt), Fs.nodes(w))>>>:
+      F21A.kdp(f, ks, kt, pre, Fs.nodes(w), tN(T2), tP(T2), tQ(T2)), Bool.or(Bool.not(F9.ksorted(ks)), F9.ksorted(kt)), Fs.nodes(w))>>>:
   +b = Equal.trans(Fs.Node, M.nget(tN(T), td), Fs.NDir{dm, K}, Fs.NDir{dm, F26.kcat(K, [])}, htd,
     Equal.cong(List<&2, Fs.Kid>, Fs.Node, z => Fs.NDir{dm, z}, K, F26.kcat(K, []), Equal.sym(List<&2, Fs.Kid>, F26.kcat(K, []), K, F26.KCAT_NIL(K))))
-  (T, (dm, ([], (hs, (b, (F27.FR_REFL(tN(T), td), (F11.GROWS_REFL(tN(T)), (NLT_R(M.nlen(tN(T))), (hk, (hd, ({==}, (MV_REFL(T), (hgi, (hE, hF))))))))))))))
+  (T, (dm, ([], (hs, (b, (F27.FR_REFL(tN(T), td), (F11.GROWS_REFL(tN(T)), (NLT_R(M.nlen(tN(T))), (hk, (hd, (F18.ORT2(Bool.not(F9.ksorted(ks)), True{}, {==}), (MV_REFL(T), (hgi, (hE, hF))))))))))))))
 
 def SC.c(+g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, +w: Fs.World, +pre: String, +As: M.Va, +X0: M.Xs,
     +rr: Nat, +c0: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +tn: U64.U64,
@@ -519,7 +533,6 @@ def SC.c(+g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, +w: Fs.World, +pre:
     +f1: {F18.krel(1n+g, [Fs.Kid{n, i}], [Fs.Kid{n, j}], Fs.nodes(w), tN(T2), tI(T2), tP(T2), M.nlen(tN(T)), M.nlen(tN(T2))) == True{} : Bool},
     +g1: {F21A.kdp(1n+g, [Fs.Kid{n, i}], [Fs.Kid{n, j}], pre, Fs.nodes(w), tN(T2), tP(T2), tQ(T2)) == True{} : Bool},
     +mv1: {mv(T, T2) == True{} : Bool},
-    +hso: {F9.ksorted(Fs.Kid{n, i} <> r) == True{} : Bool},
     so: SO(1n+g, r, w, pre, KV(g, n, i, w, pre, As), X0, rr, c0, us, gs, eu, eg, um, tn, T2, td, M.kapp(K, Fs.Kid{n, j})))
     -> SO(1n+g, Fs.Kid{n, i} <> r, w, pre, As, X0, rr, c0, us, gs, eu, eg, um, tn, T, td, K):
   match so:
@@ -549,10 +562,13 @@ def SC.c(+g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, +w: Fs.World, +pre:
       +Pd = Bool.pick(Bool, M.is_dir(nn), Bool.and(F21A.ppm(tP(T3), tQ(T3), i, j, p), F21A.kdp(g, M.subkids(nn), M.kids_of(M.nget(N3, j)), String.append(p, "/"), ns, N3, tP(T3), tQ(T3))), True{})
       +hpd = F1.andl(Pd, F21A.kdp(1n+g, [], [], pre, ns, N3, tP(T3), tQ(T3)), kd3)
       +en = F24.KREL_NAMES(g, r, kt, ns, N3, tI(T3), tP(T3), A2, A3, f3)
-      +hsrt = Equal.trans(Bool, F9.ksorted(y <> kt), F24.ssorted(F24.knm(y <> kt)), True{}, F24.KSN(y <> kt),
-        Equal.trans(Bool, F24.ssorted(F24.knm(y <> kt)), F24.ssorted(F24.knm(x <> r)), True{},
+      +KS = F9.ksorted(x <> r)
+      +hsrt0 = Equal.trans(Bool, F9.ksorted(y <> kt), F24.ssorted(F24.knm(y <> kt)), KS, F24.KSN(y <> kt),
+        Equal.trans(Bool, F24.ssorted(F24.knm(y <> kt)), F24.ssorted(F24.knm(x <> r)), KS,
           Equal.cong(List<&2, String>, Bool, z => F24.ssorted(n <> z), F24.knm(kt), F24.knm(r), en),
-          Equal.trans(Bool, F24.ssorted(F24.knm(x <> r)), F9.ksorted(x <> r), True{}, Equal.sym(Bool, F9.ksorted(x <> r), F24.ssorted(F24.knm(x <> r)), F24.KSN(x <> r)), hso)))
+          Equal.sym(Bool, KS, F24.ssorted(F24.knm(x <> r)), F24.KSN(x <> r))))
+      +hsrt = Equal.trans(Bool, Bool.or(Bool.not(KS), F9.ksorted(y <> kt)), Bool.or(Bool.not(KS), KS), True{},
+        Equal.cong(Bool, Bool, z => Bool.or(Bool.not(KS), z), F9.ksorted(y <> kt), KS, hsrt0), EXM(KS))
       (T3, (dm3, (y <> kt, (a3, (b, (F27.FR_TR(N, N2, N3, td, e1, c1, c3), (F11.GROWS_TR(N, N2, N3, d1, d3), (NLT_TR(A, A2, A3, e1, e3),
         (F11.ANDT(X, F18.krel(1n+g, r, kt, ns, N3, tI(T3), tP(T3), A, A3), hx, rr3),
         (F11.ANDT(Pd, F21A.kdp(1n+g, r, kt, pre, ns, N3, tP(T3), tQ(T3)), hpd, g3),
@@ -561,7 +577,7 @@ def SC.c(+g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, +w: Fs.World, +pre:
 def SIM_CONS(+g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, +w: Fs.World, +pre: String, +cs: List<&2, String>, +As: M.Va, +X0: M.Xs,
     +rr: Nat, +c0: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +tn: U64.U64,
     +T: TS, +td: Nat, +K: List<&2, Fs.Kid>,
-    +hksr: {M.kids_ok(r, Fs.nodes(w)) == True{} : Bool}, +hso: {F9.ksorted(Fs.Kid{n, i} <> r) == True{} : Bool},
+    +hksr: {M.kids_ok(r, Fs.nodes(w)) == True{} : Bool},
     +hfr: {M.kfresh(r, n) == True{} : Bool}, +habr: {F28.kabs(r, K) == True{} : Bool},
     +hvp: {F16.spst(pre, "", []) == F16.Sps{"", List.reverse(&2, String, cs)} : F16.Sps}, +hac: {F7.all_cn(cs) == True{} : Bool},
     +htr: {F16.tres(cs, tN(T), c0) == Some{td} : Maybe<&2, Nat>}, +hlt: {Nat.is_lt(td, M.nlen(tN(T))) == True{} : Bool},
@@ -570,8 +586,8 @@ def SIM_CONS(+g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, +w: Fs.World, +
     -> SO(1n+g, Fs.Kid{n, i} <> r, w, pre, As, X0, rr, c0, us, gs, eu, eg, um, tn, T, td, K):
   match ko:
     case (+T2, (+dm2, (+j, (a, (+b, (+c, (+d, (+e, (+f, (+gg, (+h, (+mv1, (+hgi, (+hE, +hF)))))))))))))):
-      SC.c(g, n, i, r, w, pre, As, X0, rr, c0, us, gs, eu, eg, um, tn, T, T2, td, K, j, hlt, c, d, e, f, gg, mv1, hso,
-        ih(KV(g, n, i, w, pre, As), T2, td, dm2, M.kapp(K, Fs.Kid{n, j}), hksr, KS_TL(r, Fs.Kid{n, i}, hso), hvp, hac,
+      SC.c(g, n, i, r, w, pre, As, X0, rr, c0, us, gs, eu, eg, um, tn, T, T2, td, K, j, hlt, c, d, e, f, gg, mv1,
+        ih(KV(g, n, i, w, pre, As), T2, td, dm2, M.kapp(K, Fs.Kid{n, j}), hksr, hvp, hac,
           F16.TRES_GROW(cs, tN(T), tN(T2), c0, td, d, htr), b, F28.KABS_APP(r, K, n, j, hfr, habr), hgi, hE, hF, a))
 
 # Part D: one kid
@@ -878,7 +894,7 @@ def DIR.fin(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +pre: String, +xs: List<
         F11.ANDT(M.is_dir(M.nget(N2, L)), F18.inr(L, L, A2), DT(N2, L, dm2, ktc, b2),
           F11.ANDT(Bool.not(Nat.is_lt(L, L)), Nat.is_lt(L, A2), F14.NOTF(Nat.is_lt(L, L), NLT_R(L)), F3.LT_TR(L, A1, A2, hLT, e2))),
         F11.ANDT(F18.pmem(tP(T2), i, L), F9.ksorted(M.kids_of(M.nget(N2, L))), F21B.PPM_PMEM(tP(T2), tQ(T2), i, L, p, hppm),
-          Equal.trans(Bool, F9.ksorted(M.kids_of(M.nget(N2, L))), F9.ksorted(ktc), True{}, Equal.cong(LK, Bool, z => F9.ksorted(z), M.kids_of(M.nget(N2, L)), ktc, ek), h2)))
+          Equal.trans(Bool, F9.ksorted(M.kids_of(M.nget(N2, L))), F9.ksorted(ktc), True{}, Equal.cong(LK, Bool, z => F9.ksorted(z), M.kids_of(M.nget(N2, L)), ktc, ek), ORNT(F9.ksorted(M.subkids(nn)), F9.ksorted(ktc), h2, F9.SORTED_KSORT(M.kids_of(nn))))))
       +S = M.subkids(nn)
       +hkr = Equal.trans(Bool, F18.krel(g, S, M.kids_of(M.nget(N2, L)), ns, N2, tI(T2), tP(T2), L, A2), F18.krel(g, S, ktc, ns, N2, tI(T2), tP(T2), L, A2), True{},
         Equal.cong(LK, Bool, z => F18.krel(g, S, z, ns, N2, tI(T2), tP(T2), L, A2), M.kids_of(M.nget(N2, L)), ktc, ek),
@@ -977,7 +993,7 @@ def DIR.go(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +rt: Nat, +pre: String, +
       Equal.cong(LA, LD, z => M.Df{[], F21A.dkx(m, p, us, z), M.acct_name(us, M.m_uid(m)), M.acct_name(z, M.m_gid(m))} <> F25.dfx(dfs), Fs.groups(w), gs, hG),
       Equal.cong(LD, LD, z => D2 <> z, F25.dfx(dfs), F25.dfy(dp, dpp, ns, us, gs), hF)))
   DIR.fin(g, n, i, w, pre, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, T1, hd, hlt, hLT, {==}, {==}, {==}, b1, c1, d1,
-    ih(E, T1, L, M.new_meta(W, 448), [], F28.KOK_KSORT(sks, ns, hkok), F9.SORTED_KSORT(sks), F16.VPDS(pre, cs, n, hcn, hvp), F7.ALLC_SNOC(cs, n, hac, hcn),
+    ih(E, T1, L, M.new_meta(W, 448), [], F28.KOK_KSORT(sks, ns, hkok), F16.VPDS(pre, cs, n, hcn, hvp), F7.ALLC_SNOC(cs, n, hac, hcn),
       H1.TRES_SNOC(cs, NS1, c0, td, n, L, htr1, hkf1, hcn, hdL), hNL, KABS_NIL(M.subkids(nn)), hgi1, hE1, hF1, s1))
 
 # a non-directory kid: first visit or a link
@@ -1042,7 +1058,7 @@ def SIM.a(As: M.Va, T: TS, +g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, +
     +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, rt) == True{} : Bool},
     +hU: {Fs.users(w) == us : List<&2, Fs.Acct>}, +hG: {Fs.groups(w) == gs : List<&2, Fs.Acct>},
     +hr: {U32.is_eq(eu, 0) == True{} : Bool}, +hus: {M.accts_ok(us) == True{} : Bool}, +hgs: {M.accts_ok(gs) == True{} : Bool},
-    +hks: {M.kids_ok(Fs.Kid{n, i} <> r, Fs.nodes(w)) == True{} : Bool}, +hso: {F9.ksorted(Fs.Kid{n, i} <> r) == True{} : Bool},
+    +hks: {M.kids_ok(Fs.Kid{n, i} <> r, Fs.nodes(w)) == True{} : Bool},
     +hvp: {F16.spst(pre, "", []) == F16.Sps{"", List.reverse(&2, String, cs)} : F16.Sps}, +hac: {F7.all_cn(cs) == True{} : Bool},
     +htr: {F16.tres(cs, tN(T), c0) == Some{td} : Maybe<&2, Nat>}, +htd: {M.nget(tN(T), td) == Fs.NDir{dm, K} : Fs.Node},
     +hab: {F28.kabs(Fs.Kid{n, i} <> r, K) == True{} : Bool}, +hgi: {gi(F21A.va_hl(As), T, Fs.nodes(w), c0) == True{} : Bool},
@@ -1065,7 +1081,7 @@ def SIM.a(As: M.Va, T: TS, +g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, +
         hno, hU, hG, hr, hus, hgs, {==}, F1.nott(M.is_free(M.nget(ns, i)), F1.andr(M.cname_ok(n), Bool.not(M.is_free(M.nget(ns, i))), a1)),
         F1.andl(M.cname_ok(n), Bool.not(M.is_free(M.nget(ns, i))), a1), hvp, hac, htr, htd, hk, hgi, hE, hF, hs, ihc)
       SIM_CONS(g, n, i, r, w, pre, cs, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, TS{NS, dfs, ans, dp, dpp, im}, td, K,
-        F1.andr(M.kfresh(r, n), M.kids_ok(r, ns), a2), hso, F1.andl(M.kfresh(r, n), M.kids_ok(r, ns), a2), F1.andr(Maybe.is_none(&2, Nat, M.kfind(K, n)), F28.kabs(r, K), hab),
+        F1.andr(M.kfresh(r, n), M.kids_ok(r, ns), a2), F1.andl(M.kfresh(r, n), M.kids_ok(r, ns), a2), F1.andr(Maybe.is_none(&2, Nat, M.kfind(K, n)), F28.kabs(r, K), hab),
         hvp, hac, htr, hlt, ko, ihr)
 
 # SIM: the extraction of the walk's entries below a directory (source
@@ -1078,7 +1094,7 @@ def SIM(+f: Nat, ks: List<&2, Fs.Kid>, +w: Fs.World, +rt: Nat, +pre: String, +cs
     +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, rt) == True{} : Bool},
     +hU: {Fs.users(w) == us : List<&2, Fs.Acct>}, +hG: {Fs.groups(w) == gs : List<&2, Fs.Acct>},
     +hr: {U32.is_eq(eu, 0) == True{} : Bool}, +hus: {M.accts_ok(us) == True{} : Bool}, +hgs: {M.accts_ok(gs) == True{} : Bool},
-    +hks: {M.kids_ok(ks, Fs.nodes(w)) == True{} : Bool}, +hso: {F9.ksorted(ks) == True{} : Bool},
+    +hks: {M.kids_ok(ks, Fs.nodes(w)) == True{} : Bool},
     +hvp: {F16.spst(pre, "", []) == F16.Sps{"", List.reverse(&2, String, cs)} : F16.Sps}, +hac: {F7.all_cn(cs) == True{} : Bool},
     +htr: {F16.tres(cs, tN(T), c0) == Some{td} : Maybe<&2, Nat>}, +htd: {M.nget(tN(T), td) == Fs.NDir{dm, K} : Fs.Node},
     +hab: {F28.kabs(ks, K) == True{} : Bool}, +hgi: {gi(F21A.va_hl(As), T, Fs.nodes(w), c0) == True{} : Bool},
@@ -1094,10 +1110,10 @@ def SIM(+f: Nat, ks: List<&2, Fs.Kid>, +w: Fs.World, +rt: Nat, +pre: String, +cs
     case 1n+g, Nil{}:
       SO_B(1n+g, Nil{}, w, pre, As, X0, rr, c0, us, gs, eu, eg, um, tn, T, td, dm, K, {==}, {==}, htd, hgi, hE, hF, hs)
     case 1n+g, Con{Fs.Kid{+n, +i}, +r}:
-      SIM.a(As, T, g, n, i, r, w, rt, pre, cs, X0, rr, c0, us, gs, eu, eg, um, tn, td, dm, K, hno, hU, hG, hr, hus, hgs, hks, hso, hvp, hac, htr, htd, hab, hgi, hE, hF, hs,
-        +As2 => +T2 => +td2 => +dm2 => +K2 => +h1 => +h2 => +h3 => +h4 => +h5 => +h6 => +h7 => +h8 => +h9 => +h10 => hs2 =>
+      SIM.a(As, T, g, n, i, r, w, rt, pre, cs, X0, rr, c0, us, gs, eu, eg, um, tn, td, dm, K, hno, hU, hG, hr, hus, hgs, hks, hvp, hac, htr, htd, hab, hgi, hE, hF, hs,
+        +As2 => +T2 => +td2 => +dm2 => +K2 => +h1 => +h2 => +h3 => +h4 => +h5 => +h6 => +h7 => +h8 => +h9 => hs2 =>
           SIM(g, M.subkids(M.nget(Fs.nodes(w), i)), w, rt, String.append(String.append(pre, n), "/"), M.sapp(cs, [n]), As2, X0, rr, c0, us, gs, eu, eg, um, tn, T2, td2, dm2, K2,
-            hno, hU, hG, hr, hus, hgs, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, hs2),
-        +As2 => +T2 => +td2 => +dm2 => +K2 => +h1 => +h2 => +h3 => +h4 => +h5 => +h6 => +h7 => +h8 => +h9 => +h10 => hs2 =>
+            hno, hU, hG, hr, hus, hgs, h1, h2, h3, h4, h5, h6, h7, h8, h9, hs2),
+        +As2 => +T2 => +td2 => +dm2 => +K2 => +h1 => +h2 => +h3 => +h4 => +h5 => +h6 => +h7 => +h8 => +h9 => hs2 =>
           SIM(1n+g, r, w, rt, pre, cs, As2, X0, rr, c0, us, gs, eu, eg, um, tn, T2, td2, dm2, K2,
-            hno, hU, hG, hr, hus, hgs, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, hs2))
+            hno, hU, hG, hr, hus, hgs, h1, h2, h3, h4, h5, h6, h7, h8, h9, hs2))

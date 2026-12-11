@@ -779,7 +779,7 @@ def JFILE(e: Fs.EKind, +cs: List<&2, String>, +k: T.Kst, +d: M.Dir, +c: String, 
     case Fs.EDev{+m, +b, +x, +y}:
       JTDEV(T.ask(k, T.QWho{}), d, c, M.blk_nk(b), m, x, y, un, gn, u, JASK(k, T.QWho{}, u, h, {==}), JWHO(k, u, h, hu))
     case Fs.ELink{+to}:
-      JLINK_T(T.tclean(to), cs, k, d, c, u, h)
+      JLINK_T(M.clean(to), cs, k, d, c, u, h)
     case Fs.EDir{m}:
       h
 
@@ -869,7 +869,7 @@ def JXCL(m: Maybe<&2, List<&2, String>>, +e: Fs.EKind, +un: String, +gn: String,
 def JXENT(x: Fs.Xe, st: T.Tx, +u: U32, +h: {jst(txk(st)) == Ju{u, True{}} : Ju}, +hu: {U32.is_eq(u, 0) == False{} : Bool}) -> {jst(txk(T.tx_ent(x, st))) == Ju{u, True{}} : Ju}:
   match x, st:
     case Fs.Xe{Fs.Ent{+p, +e}, +un, +gn}, T.Tx{+k, +dfs}:
-      JXCL(T.tclean(p), e, un, gn, k, dfs, u, h, hu)
+      JXCL(M.clean(p), e, un, gn, k, dfs, u, h, hu)
 
 def JXALL(xs: List<&2, Fs.Xe>, +st: T.Tx, +u: U32, +h: {jst(txk(st)) == Ju{u, True{}} : Ju}, +hu: {U32.is_eq(u, 0) == False{} : Bool}) -> {jst(txk(T.tx_all(xs, st))) == Ju{u, True{}} : Ju}:
   match xs:

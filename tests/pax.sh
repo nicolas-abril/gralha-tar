@@ -113,4 +113,27 @@ rm -rf o; mkdir o; (cd o && $T -xf ../n2.tar)
 if [ "$(python3 -I $H/walk.py o/n --ns)" = "$want" ]; then ok "negative mtime: bsdtar->ours"; else bad "negative mtime: bsdtar->ours"; python3 -I $H/walk.py o/n --ns; fi
 rm -rf o; mkdir o; (cd o && bsdtar -xf ../n1.tar)
 if [ "$(python3 -I $H/walk.py o/n --ns)" = "$want" ]; then ok "negative mtime: ours->bsdtar"; else bad "negative mtime: ours->bsdtar"; python3 -I $H/walk.py o/n --ns; fi
+# global 'g' records apply to every later member (GNU tar's reading):
+# mtime and uid/gid/uname/gname from a 'g' header; a member's own 'x'
+# record wins; a second 'g' header replaces the first's values
+python3 -I - <<'PY'
+import tarfile, io
+def reg(t, name, data=b'g\n', **kw):
+    i = tarfile.TarInfo(name); i.size = len(data); i.mode = 0o644; i.mtime = 1000
+    for k, v in kw.items(): setattr(i, k, v)
+    t.addfile(i, io.BytesIO(data))
+t = tarfile.open('glob.tar', 'w', format=tarfile.PAX_FORMAT, pax_headers={'mtime': '1234567890.5', 'uname': 'gu', 'gname': 'gg', 'uid': '4242', 'gid': '4343'})
+reg(t, 'g/a'); reg(t, 'g/b', pax_headers={'mtime': '1300000000'})
+t.close()
+# a second global header between members: append it by hand
+g2 = tarfile.TarInfo('g2'); g2.type = tarfile.XGLTYPE; g2.pax_headers = {'mtime': '1400000000'}
+raw = open('glob.tar', 'rb').read().rstrip(b'\0')
+raw += g2._create_pax_generic_header({'mtime': '1400000000'}, tarfile.XGLTYPE, 'utf-8')
+i = tarfile.TarInfo('g/c'); i.size = 2; i.mode = 0o644; i.mtime = 1000
+raw += i.tobuf(tarfile.USTAR_FORMAT) + b'g\n'.ljust(512, b'\0') + b'\0' * 1024
+open('glob.tar', 'wb').write(raw)
+PY
+rm -rf o1 o2; mkdir o1 o2; (cd o1 && $T -xf ../glob.tar) && (cd o2 && $GT -xf ../glob.tar)
+if [ "$(python3 -I $H/walk.py o1/g --ns)" = "$(python3 -I $H/walk.py o2/g --ns)" ]; then ok "global 'g' mtime as gtar (x wins, a later g replaces)"; else bad "global 'g' records"; python3 -I $H/walk.py o1/g --ns; python3 -I $H/walk.py o2/g --ns; fi
+if [ "$($T -tvf glob.tar | awk '{print $3, $4}' | sort -u)" = "gu gg" ]; then ok "global 'g' uname/gname in tv"; else bad "global 'g' tv"; $T -tvf glob.tar; fi
 exit $fail

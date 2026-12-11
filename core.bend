@@ -570,9 +570,10 @@ type Ic is Data:
 # header; 2^32 - 1: the group was read as a stream, its values in kv); kv:
 # the values a streamed group set; cu, cg: the last user and group names
 # looked up; uw, gw: tar tv's column widths (owner; group and size), as
-# bsdtar widens them
+# bsdtar widens them; gk: the global ('g') pax values read so far, latest
+# first, applied to every later member before its own
 type Xs is Data:
-  Xs{on: Bool, stk: List<&2, Pd>, defer: List<&2, Dm>, root: Bool, bad: Bool, slash: Bool, at: U32, kv: List<&2, Kv>, cu: Ic, cg: Ic, uw: U32, gw: U32}
+  Xs{on: Bool, stk: List<&2, Pd>, defer: List<&2, Dm>, root: Bool, bad: Bool, slash: Bool, at: U32, kv: List<&2, Kv>, cu: Ic, cg: Ic, uw: U32, gw: U32, gk: List<&2, Kv>}
 
 # a member being extracted: its header data; the parents still to open
 # (outermost first); its last component; all its components; the parents
@@ -1841,24 +1842,24 @@ def ic0() -> Ic:
   Ic{"", False{}, 0}
 
 def xs_list() -> Xs:
-  Xs{False{}, [], [], False{}, False{}, False{}, 0, [], ic0(), ic0(), 6, 13}
+  Xs{False{}, [], [], False{}, False{}, False{}, 0, [], ic0(), ic0(), 6, 13, []}
 
 def xs_new(+root: Bool) -> Xs:
-  Xs{True{}, [], [], root, False{}, False{}, 0, [], ic0(), ic0(), 6, 13}
+  Xs{True{}, [], [], root, False{}, False{}, 0, [], ic0(), ic0(), 6, 13, []}
 
 def xs_on(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       on
 
 def xs_bad(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
-      Xs{on, stk, defer, root, True{}, slash, at, kv, cu, cg, uw, gw}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, stk, defer, root, True{}, slash, at, kv, cu, cg, uw, gw, gk}
 
 def xs_top(+x: Xs) -> U32:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       match stk:
         case Nil{}:
           4294967295
@@ -1867,103 +1868,103 @@ def xs_top(+x: Xs) -> U32:
 
 def xs_pop(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       match stk:
         case Nil{}:
-          Xs{on, [], defer, root, bad, slash, at, kv, cu, cg, uw, gw}
+          Xs{on, [], defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}
         case Con{p, t}:
-          Xs{on, t, defer, root, bad, slash, at, kv, cu, cg, uw, gw}
+          Xs{on, t, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}
 
 def xs_push(+x: Xs, +n: String, +fd: U32) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
-      Xs{on, Pd{n, fd} <> stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, Pd{n, fd} <> stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}
 
 def xs_defer(+x: Xs, +d: Dm) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
-      Xs{on, stk, d <> defer, root, bad, slash, at, kv, cu, cg, uw, gw}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, stk, d <> defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}
 
 def xs_at(+x: Xs) -> U32:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       at
 
 def xs_set_at(+x: Xs, +g: U32) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
-      Xs{on, stk, defer, root, bad, slash, g, [], cu, cg, uw, gw}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, stk, defer, root, bad, slash, g, [], cu, cg, uw, gw, gk}
 
 def xs_root(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       root
 
 def xs_slash(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       slash
 
 def xs_set_slash(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
-      Xs{on, stk, defer, root, bad, True{}, at, kv, cu, cg, uw, gw}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, stk, defer, root, bad, True{}, at, kv, cu, cg, uw, gw, gk}
 
 def xs_is_bad(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       bad
 
 def xs_take_defer(+x: Xs) -> List<&2, Dm>:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       defer
 
 def xs_no_defer(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
-      Xs{on, stk, [], root, bad, slash, at, kv, cu, cg, uw, gw}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, stk, [], root, bad, slash, at, kv, cu, cg, uw, gw, gk}
 
 def xs_stk(+x: Xs) -> List<&2, Pd>:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       stk
 
 def xs_kv(+x: Xs) -> List<&2, Kv>:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       kv
 
 # a member whose header group was read as a stream, with its values
 def xs_set_kv(+x: Xs, +k: List<&2, Kv>) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
-      Xs{on, stk, defer, root, bad, slash, 4294967295, k, cu, cg, uw, gw}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, stk, defer, root, bad, slash, 4294967295, k, cu, cg, uw, gw, gk}
 
 def xs_cu(+x: Xs) -> Ic:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       cu
 
 def xs_cg(+x: Xs) -> Ic:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       cg
 
 def xs_set_cu(+x: Xs, +c: Ic) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
-      Xs{on, stk, defer, root, bad, slash, at, kv, c, cg, uw, gw}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, stk, defer, root, bad, slash, at, kv, c, cg, uw, gw, gk}
 
 def xs_set_cg(+x: Xs, +c: Ic) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
-      Xs{on, stk, defer, root, bad, slash, at, kv, cu, c, uw, gw}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, stk, defer, root, bad, slash, at, kv, cu, c, uw, gw, gk}
 
 def xs_set_widths(+x: Xs, +u: U32, +g: U32) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
-      Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, u, g}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, u, g, gk}
 
 # Names
 # -----
@@ -2295,10 +2296,67 @@ def kv_apply(xs: List<&2, Kv>, +m: Hd.Mh) -> Hd.Mh:
         case Kv{w, s}:
           px_set(kv_key(w), Ustar.srev(s, ""), kv_apply(t, m))
 
-# the member's header data: its header (at d in gs), under its group's
-# records (in the window, from gs on) or its streamed values (x's kv)
+# a kept key's code (k reversed): 1 linkpath, 2 uname, 3 gname, 4 mtime,
+# 5 uid, 6 gid, 7 SCHILY.devmajor, 8 SCHILY.devminor, 0 another
+def key_code(+k: String) -> U32:
+  pick(String.eq(k, "htapknil"), 1, pick(String.eq(k, "emanu"), 2, pick(String.eq(k, "emang"), 3, pick(String.eq(k, "emitm"), 4, pick(String.eq(k, "diu"), 5, pick(String.eq(k, "dig"), 6, pick(String.eq(k, "rojamved.YLIHCS"), 7, pick(String.eq(k, "ronimved.YLIHCS"), 8, 0))))))))
+
+# Global ('g') records: kept for every later member (applied before its
+# own 'x' records, after its ustar fields), as GNU tar does. Kept: uname,
+# gname, uid, gid, mtime, SCHILY.devmajor, SCHILY.devminor (a global
+# path, size or linkpath would name or size every member alike: not
+# kept); an empty value keeps nothing. Read from in-window groups (a
+# 'g' header streamed past the window is skipped, as before).
+def g_rec(r: String & String, +acc: List<&2, Kv>) -> List<&2, Kv>:
+  (k, v) = r
+  +v1 = v
+  +vv = Ustar.stake(U32.to_nat((Ustar.slen(v1, 0) - 1 : U32)), v1)
+  +w = key_code(Ustar.srev(k, ""))
+  Bool.pick(List<&2, Kv>, U32.is_lt(w, 2) || String.eq(vv, ""), acc, Kv{w, Ustar.srev(vv, "")} <> acc)
+
+def g_go(fuel: Nat, +s: String, +acc: List<&2, Kv>) -> List<&2, Kv>:
+  match fuel:
+    case 0n:
+      acc
+    case 1n+p:
+      +len = U32.to_nat(pdec(s))
+      +body = Ustar.sdrop(1n, Ustar.sdrop_digits(Ustar.stake(len, s), Ustar.head_digit_dec(s)))
+      g_go(p, Ustar.sdrop(len, s), g_rec(key_go(body, "", Ustar.head_is(body, 61)), acc))
+
+def g_recs(isg: Bool, +s: String, +sz: U32, +acc: List<&2, Kv>) -> List<&2, Kv>:
+  match isg:
+    case True{}:
+      g_go(U32.to_nat(((sz >> 3n : U32) + 1 : U32)), hb(s, 512n, U32.to_nat(sz)), acc)
+    case False{}:
+      acc
+
+# the group's 'g' headers' records (left bytes of s), onto acc
+def g_apply(fuel: Nat, go: Bool, +s: String, +left: U32, +acc: List<&2, Kv>) -> List<&2, Kv>:
+  match fuel, go:
+    case 1n+p, True{}:
+      +sz = U64.low(num(hb(s, 124n, 12n)))
+      +skip = (512 + sz + Ustar.pad32(sz) : U32)
+      +a2 = g_recs(U32.is_eq(Ustar.sat(s, 156n), 103), s, sz, acc)
+      g_apply(p, U32.is_lt(skip, left), Ustar.sdrop(U32.to_nat(skip), s), (left - skip : U32), a2)
+    case _, _:
+      acc
+
+def xs_gk(+x: Xs) -> List<&2, Kv>:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      gk
+
+# x with its globals after the group at d in gs
+def xs_globals(+gs: String, +d: U32, +x: Xs) -> Xs:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, g_apply(U32.to_nat((d >> 9n : U32)), U32.is_lt(0, d), gs, d, gk)}
+
+# the member's header data: its header (at d in gs), under the globals,
+# then its group's records (in the window, from gs on) or its streamed
+# values (x's kv)
 def x_meta(+gs: String, +d: U32, +x: Xs, +name: String, +size: U64.U64, +kind: U32) -> Hd.Mh:
-  kv_apply(xs_kv(x), pax_apply(U32.to_nat((d >> 9n : U32)), U32.is_lt(0, d), gs, d, x_mh(Ustar.sdrop(U32.to_nat(d), gs), name, size, kind)))
+  kv_apply(xs_kv(x), pax_apply(U32.to_nat((d >> 9n : U32)), U32.is_lt(0, d), gs, d, kv_apply(xs_gk(x), x_mh(Ustar.sdrop(U32.to_nat(d), gs), name, size, kind))))
 
 # The fs layer's moves
 # --------------------
@@ -2712,9 +2770,10 @@ def x_begin(r: Array<U32> & String, +g: U32, +x: Xs, +name: String, +size: U64.U
   (a, gs0) = r
   +gs = gs0
   +d = (off - g : U32)
-  +m = x_meta(gs, d, x, name, size, kind)
+  +x2 = xs_globals(gs, d, x)
+  +m = x_meta(gs, d, x2, name, size, kind)
   +cs = comps(name)
-  Go{QEntry{m}, SXEnt{x_pick(lnil(cs), has_dd(cs), v, mc_plan(m, cs, ini(cs), lst(cs), off, False{}, name, xs_stk(x)), x), a, off, size, n, v}}
+  Go{QEntry{m}, SXEnt{x_pick(lnil(cs), has_dd(cs), v, mc_plan(m, cs, ini(cs), lst(cs), off, False{}, name, xs_stk(x2)), x2), a, off, size, n, v}}
 
 # a regular file's data written: its metadata, then closed
 def x_fmeta(+fd: U32, +m: Hd.Mh, w: Want, a: Array<U32>, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Go:
@@ -2800,14 +2859,15 @@ def lv_go(r: Lv, +t: U64.U64, +p: Nat, a: Array<U32>, +off: U32, +size: U64.U64,
 
 def lv_wd(+x: Xs, +m: Hd.Mh, +name: String) -> Lv:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
       lv_parts(m, name, uw, gw)
 
 def lv_begin(r: Array<U32> & String, +g: U32, +x: Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +p: Nat, +v: Bool) -> Go:
   (a, gs0) = r
   +gs = gs0
-  +m = x_meta(gs, (off - g : U32), x, name, size, kind)
-  lv_go(lv_wd(x, m, name), mh_mtime(m), p, a, off, size, n, x, v)
+  +x2 = xs_globals(gs, (off - g : U32), x)
+  +m = x_meta(gs, (off - g : U32), x2, name, size, kind)
+  lv_go(lv_wd(x2, m, name), mh_mtime(m), p, a, off, size, n, x2, v)
 
 # the date from the local time words [ok, year, month, day, hour, minute,
 # now (hi, lo)]: within half a year (15768000 s) of now, the time, else
@@ -3200,8 +3260,6 @@ def kv_cons(xs: List<&2, Kv>, +c: U32) -> List<&2, Kv>:
 
 # a pax key's code in Kv (its bytes reversed), 0 for a key tar does not
 # keep
-def key_code(+k: String) -> U32:
-  pick(String.eq(k, "htapknil"), 1, pick(String.eq(k, "emanu"), 2, pick(String.eq(k, "emang"), 3, pick(String.eq(k, "emitm"), 4, pick(String.eq(k, "diu"), 5, pick(String.eq(k, "dig"), 6, pick(String.eq(k, "rojamved.YLIHCS"), 7, pick(String.eq(k, "ronimved.YLIHCS"), 8, 0))))))))
 
 def mx_fail(+m: Mx, +e: U32) -> Mx:
   match m:

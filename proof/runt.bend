@@ -1,11 +1,6 @@
-# The model runners (core.bend's "The model's runs") on a concrete world,
-# by evaluation: tar c then tar t gives entries; tar c then tar x into the
-# world with the roots removed gives the view back (as root and as a
-# user, plain and gzip'd); the traces are safe, unprivileged as a user,
-# every change inside; the command line round trip (to a file and to the
-# standard output); tar c of a missing root dies, leaving a prefix of
-# its stream; a hostile archive ('..', a NUL byte, a symlink then a file
-# through it) changes nothing outside and exits 2.
+# tar c's limits (world.bend's create_ok) and the model's tar c on a
+# concrete world, by evaluation (each whole run costs about 80 s here:
+# tests/model.sh runs the rest, compiled).
 import Base
 import ../fs.bend as Fs
 import ../fsm.bend as M
@@ -38,119 +33,11 @@ def R.w(+u: U32, +g: U32) -> Fs.World:
 def R.roots() -> List<&2, String>:
   ["d", "p", "x"]
 
-def R.arch(+u: U32, +g: U32, gz: Bool) -> List<&2, U32>:
-  Tar.run_create(R.w(u, g), R.roots(), gz, 6, 1)
-
-# tar c
-def R.alive() -> {Tar.create_died(R.w(0, 0), R.roots(), False{}, 6, 1) == False{} : Bool}:
-  {==}
-
 def R.cok() -> {Wo.create_ok(R.w(0, 0), R.roots()) == True{} : Bool}:
   {==}
 
-# tar_entries
-def R.ents() -> {Tar.run_list(R.arch(0, 0, False{}), False{}) == Wo.entries(R.w(0, 0), R.roots()) : List<&2, Fs.Xe>}:
+def R.nok() -> {Wo.create_ok(R.w(0, 0), ["d", "nope"]) == False{} : Bool}:
   {==}
 
-# tar_real, root and user
-def R.real0() -> {Wo.view(Tar.run_extract(R.arch(0, 0, False{}), False{}, Wo.clear(R.w(0, 0), R.roots())), R.roots()) == Wo.expect(R.w(0, 0), R.roots()) : List<&2, Fs.Ent>}:
-  {==}
-
-def R.real1() -> {Wo.view(Tar.run_extract(R.arch(1000, 100, False{}), False{}, Wo.clear(R.w(1000, 100), R.roots())), R.roots()) == Wo.expect(R.w(1000, 100), R.roots()) : List<&2, Fs.Ent>}:
-  {==}
-
-# tar x of tar c's archive is fsm's fs_apply of its entries
-def R.apply0() -> {Wo.view(Tar.run_extract(R.arch(0, 0, False{}), False{}, Wo.clear(R.w(0, 0), R.roots())), R.roots()) == Wo.view(M.fs_apply(Wo.entries(R.w(0, 0), R.roots()), Wo.clear(R.w(0, 0), R.roots())), R.roots()) : List<&2, Fs.Ent>}:
-  {==}
-
-# the extraction's run: done, not dead, safe, inside, unprivileged as a user
-def R.done() -> {Tar.extract_done(R.arch(0, 0, False{}), False{}, Wo.clear(R.w(0, 0), R.roots())) == True{} : Bool}:
-  {==}
-
-def R.live() -> {Tar.extract_died(R.arch(0, 0, False{}), False{}, Wo.clear(R.w(0, 0), R.roots())) == False{} : Bool}:
-  {==}
-
-def R.inside() -> {Wo.all_inside(Tar.extract_muts(R.arch(0, 0, False{}), False{}, Wo.clear(R.w(0, 0), R.roots()))) == True{} : Bool}:
-  {==}
-
-def R.safe_w() -> {Wo.trace_ok(Tar.x_trace_w(R.arch(0, 0, False{}), False{}, Wo.clear(R.w(0, 0), R.roots()))) == True{} : Bool}:
-  {==}
-
-def R.unpriv() -> {Wo.unpriv(Tar.x_trace_w(R.arch(1000, 100, False{}), False{}, Wo.clear(R.w(1000, 100), R.roots()))) == True{} : Bool}:
-  {==}
-
-# any answers: none (every call fails), and descriptors handed out
-def R.safe_a0() -> {Wo.trace_ok(Tar.x_trace(R.arch(0, 0, False{}), False{}, [])) == True{} : Bool}:
-  {==}
-
-def R.as1() -> List<&1, Tar.Ans>:
-  [Tar.AWho{0, 0, 18}, Tar.AKv{0, 7}, Tar.AKv{0, 0}, Tar.AKv{0, 9}, Tar.AKv{0, 9}, Tar.ANum{0}, Tar.AKv{1, 3}, Tar.AKv{0, 4}, Tar.AKv{2, 17}, Tar.AKv{0, 7}]
-
-def R.safe_a1() -> {Wo.trace_ok(Tar.x_trace(R.arch(0, 0, False{}), False{}, R.as1())) == True{} : Bool}:
-  {==}
-
-# a missing root: tar c dies, its output a prefix of the stream
-def R.miss() -> List<&2, String>:
-  ["d", "nope"]
-
-def R.died() -> {Tar.create_died(R.w(0, 0), R.miss(), False{}, 6, 1) == True{} : Bool}:
-  {==}
-
-def R.nok() -> {Wo.create_ok(R.w(0, 0), R.miss()) == False{} : Bool}:
-  {==}
-
-def R.prefix() -> {Wo.is_prefix(Tar.run_create(R.w(0, 0), R.miss(), False{}, 6, 1), Tar.create_stream(R.w(0, 0), R.miss(), False{}, 6, 1)) == True{} : Bool}:
-  {==}
-
-# the command line: -cf a.tar then -xf a.tar; -cf - then -xf -
-def R.cr(+f: String) -> Tar.Cr:
-  Tar.cli_create(R.w(0, 0), Wo.c_args(False{}, False{}, 10n, f, R.roots()), 1)
-
-def R.cli_f() -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(R.cr("a.tar")), R.roots()), Tar.cli_out(R.cr("a.tar")), Wo.x_args(False{}, False{}, "a.tar")), R.roots()) == Wo.expect(R.w(0, 0), R.roots()) : List<&2, Fs.Ent>}:
-  {==}
-
-def R.cli_d() -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(R.cr("-")), R.roots()), Tar.cli_out(R.cr("-")), Wo.x_args(False{}, True{}, "-")), R.roots()) == Wo.expect(R.w(0, 0), R.roots()) : List<&2, Fs.Ent>}:
-  {==}
-
-def R.cli_alive() -> {Tar.cli_create_died(R.w(0, 0), Wo.c_args(False{}, False{}, 10n, "a.tar", R.roots()), 1) == False{} : Bool}:
-  {==}
-
-# A hostile archive: a symlink s -> / then s/a through it; "../b";
-# "c\0/../d" (a NUL byte); then "ok"
-def R.bytes(s: String) -> List<&2, U32>:
-  match s:
-    case SNil{}:
-      []
-    case SCon{Chr{c}, t}:
-      c <> R.bytes(t)
-
-def R.mh(+p: String, +k: U32, +link: String, +sz: U32) -> Hd.Mh:
-  Hd.Mh{p, k, 420, 0, 0, U64.U64{0, sz}, R.t(1), 0, "", "", link, 0, 0}
-
-def R.zeros(n: Nat) -> List<&2, U32>:
-  match n:
-    case 0n:
-      []
-    case 1n+k:
-      0 <> R.zeros(k)
-
-def R.reg(+p: String) -> List<&2, U32>:
-  List.append(&2, U32, R.bytes(Hd.head(R.mh(p, 48, "", 1))), 120 <> R.zeros(511n))
-
-def R.bad() -> List<&2, U32>:
-  List.append(&2, U32, R.bytes(Hd.head(R.mh("s", 50, "/", 0))), List.append(&2, U32, R.reg("s/a"), List.append(&2, U32, R.reg("../b"), List.append(&2, U32, R.reg("c\u{0}/../d"), List.append(&2, U32, R.reg("ok"), R.zeros(1024n))))))
-
-def R.w2() -> Fs.World:
-  Wo.clear(R.w(0, 0), R.roots())
-
-def R.bad_in() -> {Wo.all_inside(Tar.extract_muts(R.bad(), False{}, R.w2())) == True{} : Bool}:
-  {==}
-
-def R.bad_dies() -> {Tar.extract_died(R.bad(), False{}, R.w2()) == True{} : Bool}:
-  {==}
-
-def R.bad_ok() -> {Wo.view(Tar.run_extract(R.bad(), False{}, R.w2()), ["ok", "s", "b", "d", "a"]) == [Fs.Ent{"ok", Fs.EReg{Fs.Meta{420, R.t(1), 0, 0, 0}, [120]}}, Fs.Ent{"s", Fs.ESym{Fs.Meta{511, R.t(1), 0, 0, 0}, "/"}}] : List<&2, Fs.Ent>}:
-  {==}
-
-def R.bad_safe() -> {Wo.trace_ok(Tar.x_trace_w(R.bad(), False{}, R.w2())) == True{} : Bool}:
+def R.alive() -> {Tar.create_died(R.w(0, 0), R.roots(), False{}, 6, 1) == False{} : Bool}:
   {==}

@@ -14,10 +14,7 @@ import ./fsm1.bend as F1
 import ./fsm9.bend as F9
 import ./fsm11.bend as F11
 import ./fsm13.bend as F13
-import ./fsm14.bend as F14
 import ./fsm17.bend as F17
-import ../../bend2-libs/proof-kit/array.bend as Arr
-import ../../bend2-libs/proof-kit/nat.bend as Nt
 
 def inr(+j: Nat, +A: Nat, +B: Nat) -> Bool:
   Bool.and(Bool.not(Nat.is_lt(j, A)), Nat.is_lt(j, B))

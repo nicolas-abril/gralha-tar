@@ -8,7 +8,6 @@ import Base
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ./fsm1.bend as F1
-import ./fsm11.bend as F11
 import ./fsm13.bend as F13
 import ./fsm14.bend as F14
 import ./fsm16.bend as F16

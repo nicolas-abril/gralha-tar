@@ -10,7 +10,6 @@ import ../fsm.bend as M
 import ./fsm1.bend as F1
 import ./fsm7.bend as F7
 import ./fsm11.bend as F11
-import ../../bend2-libs/proof-kit/array.bend as Arr
 
 # Split states
 # ------------

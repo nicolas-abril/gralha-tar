@@ -6,12 +6,7 @@
 import Base
 import ../fs.bend as Fs
 import ../fsm.bend as M
-import ./fsm1.bend as F1
-import ./fsm11.bend as F11
 import ./fsm13.bend as F13
-import ./fsm16.bend as F16
-import ./fsm17.bend as F17
-import ./fsm18.bend as F18
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
 def dmk(dp: List<&2, F13.Ip>, +NS: List<&2, Fs.Node>) -> List<&2, Fs.Meta>:

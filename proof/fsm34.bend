@@ -19,7 +19,6 @@ import ./fsm4.bend as F4
 import ./fsm5.bend as F5
 import ./fsm6.bend as F6
 import ./fsm7.bend as F7
-import ./fsm9.bend as F9
 import ./fsm11.bend as F11
 import ./fsm13.bend as F13
 import ./fsm14.bend as F14
@@ -32,7 +31,6 @@ import ./fsm20.bend as F20
 import ./fsm21a.bend as F21A
 import ./fsm21b.bend as F21B
 import ./fsm22.bend as F22
-import ./fsm23.bend as F23
 import ./fsm24.bend as F24
 import ./fsm25.bend as F25
 import ./fsm26.bend as F26
@@ -42,7 +40,6 @@ import ./fsm29.bend as F29
 import ./fsm30.bend as F30
 import ./fsm31.bend as F31
 import ./fsm32.bend as S
-import ./fsl4.bend as L4
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/proof-kit/array.bend as Arr

@@ -4,7 +4,6 @@
 # targets), finds a target inode exactly when the source walk finds its
 # source (HF_REL).
 import Base
-import ../fs.bend as Fs
 import ../fsm.bend as M
 import ./fsm1.bend as F1
 import ./fsm11.bend as F11

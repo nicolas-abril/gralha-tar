@@ -11,7 +11,6 @@ import ../fsm.bend as M
 import ./fsm1.bend as F1
 import ./fsm3.bend as F3
 import ./fsm4.bend as F4
-import ./fsm6.bend as F6
 import ./fsm9.bend as F9
 import ./fsm11.bend as F11
 import ./fsm13.bend as F13

@@ -10,13 +10,8 @@ import ../fsm.bend as M
 import ./fsm1.bend as F1
 import ./fsm7.bend as F7
 import ./fsm8.bend as F8
-import ./fsm9.bend as F9
 import ./fsm11.bend as F11
-import ./fsm13.bend as F13
 import ./fsm16.bend as F16
-import ./fsm17.bend as F17
-import ./fsm18.bend as F18
-import ./fsm20.bend as F20
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
 def rk_c(m: Maybe<&2, Nat>, +b: String, +rest: List<&2, Fs.Kid>) -> List<&2, Fs.Kid>:

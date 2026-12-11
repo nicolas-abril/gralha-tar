@@ -6,12 +6,9 @@ import Base
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ./fsm1.bend as F1
-import ./fsm4.bend as F4
 import ./fsm11.bend as F11
-import ./fsm12.bend as F12
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
-import ../../bend2-libs/u64/u64.bend as U64
 
 # The first L nodes
 # -----------------

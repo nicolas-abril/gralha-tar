@@ -3,7 +3,6 @@
 # names cs has the components cs ++ [name] (VP, COMPS_P), and clean gives
 # them back (CLEAN_P), their sinit and slast being cs and name.
 import Base
-import ../fs.bend as Fs
 import ../fsm.bend as M
 import ./fsm1.bend as F1
 import ../../bend2-libs/proof-kit/array.bend as Arr

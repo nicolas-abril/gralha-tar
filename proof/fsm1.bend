@@ -6,7 +6,6 @@ import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
-import ../../bend2-libs/proof-kit/packed.bend as Pk
 
 # Bool and equality
 # -----------------

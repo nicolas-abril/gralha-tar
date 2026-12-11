@@ -943,3 +943,188 @@ def SRT_SS(xs: List<&2, String>, +h: {srt(xs) == True{} : Bool}) -> {F24.ssorted
       {==}
     case Con{+x, +t}:
       SRT_SN(t, x, F1.andl(lb(t, x), srt(t), h), F1.andr(lb(t, x), srt(t), h))
+
+# The certificate rows, not as root
+# ---------------------------------
+
+def PKE(c: Bool, +a: Bool, +b: Bool, +hv: {c == False{} : Bool}, +h: {Bool.pick(Bool, c, a, b) == True{} : Bool}) -> {b == True{} : Bool}:
+  match c:
+    case False{}:
+      h
+    case True{}:
+      Arr.C1.Bool.clash.tf({b == True{} : Bool}, hv)
+
+def PKI(c: Bool, +a: Bool, +b: Bool, +hv: {c == False{} : Bool}, +h: {b == True{} : Bool}) -> {Bool.pick(Bool, c, a, b) == True{} : Bool}:
+  match c:
+    case False{}:
+      h
+    case True{}:
+      Arr.C1.Bool.clash.tf({Bool.pick(Bool, True{}, a, b) == True{} : Bool}, hv)
+
+def PKT(c: Bool, +a: Bool, +b: Bool, +hv: {c == True{} : Bool}, +h: {a == True{} : Bool}) -> {Bool.pick(Bool, c, a, b) == True{} : Bool}:
+  match c:
+    case True{}:
+      h
+    case False{}:
+      Arr.C1.Bool.clash.ft({Bool.pick(Bool, False{}, a, b) == True{} : Bool}, hv)
+
+def OIMP(b: Bool, +X: Bool, f: @+e: {b == True{} : Bool} -> {X == True{} : Bool}) -> {Bool.or(Bool.not(b), X) == True{} : Bool}:
+  match b:
+    case True{}:
+      F18.ORT2(False{}, X, f({==}))
+    case False{}:
+      {==}
+
+def ROWU_ND(+g: Nat, +n: String, +i: Nat, +j: Nat, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +im: List<&2, F13.Ip>, +dp: List<&2, F13.Ip>, +A: Nat, +B: Nat,
+    +hv: {F22.is_dev(M.nget(ns, i)) == False{} : Bool},
+    +hd: {M.is_dir(M.nget(ns, i)) == False{} : Bool}, +hfr: {M.is_free(M.nget(ns, i)) == False{} : Bool}, +hl: {F17.ilook(im, i) == Some{j} : Maybe<&2, Nat>})
+    -> {F22.krelu(1n+g, [Fs.Kid{n, i}], [Fs.Kid{n, j}], ns, NS, im, dp, A, B) == True{} : Bool}:
+  +X = Bool.and(F18.kd0(j, NS, A, B, dp, i), F22.krelu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), ns, NS, im, dp, A, B))
+  +kn = F18.knd(i, j, ns, im)
+  +hk = F11.ANDT(Bool.not(M.is_free(M.nget(ns, i))), F13.meq(F17.ilook(im, i), j), F14.NOTF(M.is_free(M.nget(ns, i)), hfr),
+    Equal.trans(Bool, F13.meq(F17.ilook(im, i), j), F13.meq(Some{j}, j), True{}, Equal.cong(Maybe<&2, Nat>, Bool, z => F13.meq(z, j), F17.ilook(im, i), Some{j}, hl), F11.NEQ_R(j)))
+  PKI(F22.is_dev(M.nget(ns, i)), F22.krelu(1n+g, [], [Fs.Kid{n, j}], ns, NS, im, dp, A, B), Bool.and(Bool.and(String.eq(n, n), Bool.pick(Bool, M.is_dir(M.nget(ns, i)), X, kn)), True{}), hv,
+    Equal.trans(Bool, Bool.and(Bool.and(String.eq(n, n), Bool.pick(Bool, M.is_dir(M.nget(ns, i)), X, kn)), True{}), Bool.and(Bool.and(String.eq(n, n), kn), True{}), True{},
+      Equal.cong(Bool, Bool, z => Bool.and(Bool.and(String.eq(n, n), Bool.pick(Bool, z, X, kn)), True{}), M.is_dir(M.nget(ns, i)), False{}, hd),
+      F11.ANDT(Bool.and(String.eq(n, n), kn), True{}, F11.ANDT(String.eq(n, n), kn, F1.seq(n), hk), {==})))
+
+def ROWDU_ND(+g: Nat, +n: String, +i: Nat, +j: Nat, +pre: String, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +dp: List<&2, F13.Ip>, +dpp: List<&2, String>,
+    +hv: {F22.is_dev(M.nget(ns, i)) == False{} : Bool}, +hd: {M.is_dir(M.nget(ns, i)) == False{} : Bool})
+    -> {F22.kdpu(1n+g, [Fs.Kid{n, i}], [Fs.Kid{n, j}], pre, ns, NS, dp, dpp) == True{} : Bool}:
+  +p = String.append(pre, n)
+  +Y = Bool.and(F21A.ppm(dp, dpp, i, j, p), F22.kdpu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), String.append(p, "/"), ns, NS, dp, dpp))
+  PKI(F22.is_dev(M.nget(ns, i)), F22.kdpu(1n+g, [], [Fs.Kid{n, j}], pre, ns, NS, dp, dpp), Bool.and(Bool.pick(Bool, M.is_dir(M.nget(ns, i)), Y, True{}), True{}), hv,
+    Equal.cong(Bool, Bool, z => Bool.and(Bool.pick(Bool, z, Y, True{}), True{}), M.is_dir(M.nget(ns, i)), False{}, hd))
+
+def ROWU_D(+g: Nat, +n: String, +i: Nat, +j: Nat, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +im: List<&2, F13.Ip>, +dp: List<&2, F13.Ip>, +A: Nat, +B: Nat,
+    +hv: {F22.is_dev(M.nget(ns, i)) == False{} : Bool},
+    +hd: {M.is_dir(M.nget(ns, i)) == True{} : Bool}, +hk0: {F18.kd0(j, NS, A, B, dp, i) == True{} : Bool},
+    +hkr: {F22.krelu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), ns, NS, im, dp, A, B) == True{} : Bool})
+    -> {F22.krelu(1n+g, [Fs.Kid{n, i}], [Fs.Kid{n, j}], ns, NS, im, dp, A, B) == True{} : Bool}:
+  +X = Bool.and(F18.kd0(j, NS, A, B, dp, i), F22.krelu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), ns, NS, im, dp, A, B))
+  +kn = F18.knd(i, j, ns, im)
+  PKI(F22.is_dev(M.nget(ns, i)), F22.krelu(1n+g, [], [Fs.Kid{n, j}], ns, NS, im, dp, A, B), Bool.and(Bool.and(String.eq(n, n), Bool.pick(Bool, M.is_dir(M.nget(ns, i)), X, kn)), True{}), hv,
+    Equal.trans(Bool, Bool.and(Bool.and(String.eq(n, n), Bool.pick(Bool, M.is_dir(M.nget(ns, i)), X, kn)), True{}), Bool.and(Bool.and(String.eq(n, n), X), True{}), True{},
+      Equal.cong(Bool, Bool, z => Bool.and(Bool.and(String.eq(n, n), Bool.pick(Bool, z, X, kn)), True{}), M.is_dir(M.nget(ns, i)), True{}, hd),
+      F11.ANDT(Bool.and(String.eq(n, n), X), True{}, F11.ANDT(String.eq(n, n), X, F1.seq(n), F11.ANDT(F18.kd0(j, NS, A, B, dp, i), F22.krelu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), ns, NS, im, dp, A, B), hk0, hkr)), {==})))
+
+def ROWDU_D(+g: Nat, +n: String, +i: Nat, +j: Nat, +pre: String, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +dp: List<&2, F13.Ip>, +dpp: List<&2, String>,
+    +hv: {F22.is_dev(M.nget(ns, i)) == False{} : Bool},
+    +hd: {M.is_dir(M.nget(ns, i)) == True{} : Bool}, +hpp: {F21A.ppm(dp, dpp, i, j, String.append(pre, n)) == True{} : Bool},
+    +hkd: {F22.kdpu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), String.append(String.append(pre, n), "/"), ns, NS, dp, dpp) == True{} : Bool})
+    -> {F22.kdpu(1n+g, [Fs.Kid{n, i}], [Fs.Kid{n, j}], pre, ns, NS, dp, dpp) == True{} : Bool}:
+  +p = String.append(pre, n)
+  +Y = Bool.and(F21A.ppm(dp, dpp, i, j, p), F22.kdpu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), String.append(p, "/"), ns, NS, dp, dpp))
+  PKI(F22.is_dev(M.nget(ns, i)), F22.kdpu(1n+g, [], [Fs.Kid{n, j}], pre, ns, NS, dp, dpp), Bool.and(Bool.pick(Bool, M.is_dir(M.nget(ns, i)), Y, True{}), True{}), hv,
+    Equal.trans(Bool, Bool.and(Bool.pick(Bool, M.is_dir(M.nget(ns, i)), Y, True{}), True{}), Bool.and(Y, True{}), True{},
+      Equal.cong(Bool, Bool, z => Bool.and(Bool.pick(Bool, z, Y, True{}), True{}), M.is_dir(M.nget(ns, i)), True{}, hd),
+      F11.ANDT(Y, True{}, F11.ANDT(F21A.ppm(dp, dpp, i, j, p), F22.kdpu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), String.append(p, "/"), ns, NS, dp, dpp), hpp, hkd), {==})))
+
+# a device kid is skipped
+def KRU_DEV(+g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, kt: List<&2, Fs.Kid>, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +im: List<&2, F13.Ip>, +dp: List<&2, F13.Ip>, +A: Nat, +B: Nat,
+    +hv: {F22.is_dev(M.nget(ns, i)) == True{} : Bool}, +h: {F22.krelu(1n+g, r, kt, ns, NS, im, dp, A, B) == True{} : Bool})
+    -> {F22.krelu(1n+g, Fs.Kid{n, i} <> r, kt, ns, NS, im, dp, A, B) == True{} : Bool}:
+  match kt:
+    case Nil{}:
+      PKT(F22.is_dev(M.nget(ns, i)), F22.krelu(1n+g, r, [], ns, NS, im, dp, A, B), False{}, hv, h)
+    case Con{Fs.Kid{+n2, +j}, +r2}:
+      +P = Bool.pick(Bool, M.is_dir(M.nget(ns, i)), Bool.and(F18.kd0(j, NS, A, B, dp, i), F22.krelu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), ns, NS, im, dp, A, B)), F18.knd(i, j, ns, im))
+      PKT(F22.is_dev(M.nget(ns, i)), F22.krelu(1n+g, r, Fs.Kid{n2, j} <> r2, ns, NS, im, dp, A, B), Bool.and(Bool.and(String.eq(n, n2), P), F22.krelu(1n+g, r, r2, ns, NS, im, dp, A, B)), hv, h)
+
+def KDU_DEV(+g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, kt: List<&2, Fs.Kid>, +pre: String, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +dp: List<&2, F13.Ip>, +dpp: List<&2, String>,
+    +hv: {F22.is_dev(M.nget(ns, i)) == True{} : Bool}, +h: {F22.kdpu(1n+g, r, kt, pre, ns, NS, dp, dpp) == True{} : Bool})
+    -> {F22.kdpu(1n+g, Fs.Kid{n, i} <> r, kt, pre, ns, NS, dp, dpp) == True{} : Bool}:
+  match kt:
+    case Nil{}:
+      PKT(F22.is_dev(M.nget(ns, i)), F22.kdpu(1n+g, r, [], pre, ns, NS, dp, dpp), True{}, hv, h)
+    case Con{Fs.Kid{+n2, +j}, +r2}:
+      +p = String.append(pre, n)
+      +P = Bool.pick(Bool, M.is_dir(M.nget(ns, i)), Bool.and(F21A.ppm(dp, dpp, i, j, p), F22.kdpu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), String.append(p, "/"), ns, NS, dp, dpp)), True{})
+      PKT(F22.is_dev(M.nget(ns, i)), F22.kdpu(1n+g, r, Fs.Kid{n2, j} <> r2, pre, ns, NS, dp, dpp), Bool.and(P, F22.kdpu(1n+g, r, r2, pre, ns, NS, dp, dpp)), hv, h)
+
+# the names krelu keeps stay above a bound of the source names
+def LBK.c(c: Bool, +n: String, +n2: String, +r: List<&2, Fs.Kid>, +r2: List<&2, Fs.Kid>, +x: String, +KA: Bool, +P: Bool, +KB: Bool,
+    +h: {Bool.pick(Bool, c, KA, Bool.and(Bool.and(String.eq(n, n2), P), KB)) == True{} : Bool},
+    +hl: {Bool.and(M.sle(x, n), lb(F24.knm(r), x)) == True{} : Bool},
+    ih1: @+e: {KA == True{} : Bool} -> @+e2: {lb(F24.knm(r), x) == True{} : Bool} -> {lb(n2 <> F24.knm(r2), x) == True{} : Bool},
+    ih2: @+e: {KB == True{} : Bool} -> @+e2: {lb(F24.knm(r), x) == True{} : Bool} -> {lb(F24.knm(r2), x) == True{} : Bool})
+    -> {lb(n2 <> F24.knm(r2), x) == True{} : Bool}:
+  match c:
+    case True{}:
+      ih1(h, F1.andr(M.sle(x, n), lb(F24.knm(r), x), hl))
+    case False{}:
+      +A = Bool.and(String.eq(n, n2), P)
+      +en = F1.seqs(n, n2, F1.andl(String.eq(n, n2), P, F1.andl(A, KB, h)))
+      F11.ANDT(M.sle(x, n2), lb(F24.knm(r2), x),
+        Equal.trans(Bool, M.sle(x, n2), M.sle(x, n), True{}, Equal.cong(String, Bool, z => M.sle(x, z), n2, n, Equal.sym(String, n, n2, en)), F1.andl(M.sle(x, n), lb(F24.knm(r), x), hl)),
+        ih2(F1.andr(A, KB, h), F1.andr(M.sle(x, n), lb(F24.knm(r), x), hl)))
+
+def LB_KRELU(+g: Nat, ks: List<&2, Fs.Kid>, kt: List<&2, Fs.Kid>, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +im: List<&2, F13.Ip>, +dp: List<&2, F13.Ip>, +A: Nat, +B: Nat, +x: String,
+    +h: {F22.krelu(1n+g, ks, kt, ns, NS, im, dp, A, B) == True{} : Bool}, +hl: {lb(F24.knm(ks), x) == True{} : Bool}) -> {lb(F24.knm(kt), x) == True{} : Bool}:
+  match ks, kt:
+    case Nil{}, Nil{}:
+      {==}
+    case Nil{}, Con{y, r2}:
+      Arr.C1.Bool.clash.ft({lb(F24.knm(Con{y, r2}), x) == True{} : Bool}, h)
+    case Con{k, r}, Nil{}:
+      {==}
+    case Con{Fs.Kid{+n, +i}, +r}, Con{Fs.Kid{+n2, +j}, +r2}:
+      +P = Bool.pick(Bool, M.is_dir(M.nget(ns, i)), Bool.and(F18.kd0(j, NS, A, B, dp, i), F22.krelu(g, M.subkids(M.nget(ns, i)), M.kids_of(M.nget(NS, j)), ns, NS, im, dp, A, B)), F18.knd(i, j, ns, im))
+      LBK.c(F22.is_dev(M.nget(ns, i)), n, n2, r, r2, x, F22.krelu(1n+g, r, Fs.Kid{n2, j} <> r2, ns, NS, im, dp, A, B), P, F22.krelu(1n+g, r, r2, ns, NS, im, dp, A, B), h, hl,
+        +e => +e2 => LB_KRELU(g, r, Fs.Kid{n2, j} <> r2, ns, NS, im, dp, A, B, x, e, e2),
+        +e => +e2 => LB_KRELU(g, r, r2, ns, NS, im, dp, A, B, x, e, e2))
+
+# the sortedness clause after a non-device kid, and after a device
+def SR_ND(+g: Nat, +n: String, +r: List<&2, Fs.Kid>, +kt: List<&2, Fs.Kid>, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +im: List<&2, F13.Ip>, +dp: List<&2, F13.Ip>, +A: Nat, +B: Nat,
+    +hk: {F22.krelu(1n+g, r, kt, ns, NS, im, dp, A, B) == True{} : Bool},
+    +h: {Bool.or(Bool.not(srt(F24.knm(r))), srt(F24.knm(kt))) == True{} : Bool})
+    -> {Bool.or(Bool.not(srt(n <> F24.knm(r))), srt(n <> F24.knm(kt))) == True{} : Bool}:
+  +R = F24.knm(r)
+  +T = F24.knm(kt)
+  OIMP(srt(n <> R), srt(n <> T), +e => F11.ANDT(lb(T, n), srt(T),
+    LB_KRELU(g, r, kt, ns, NS, im, dp, A, B, n, hk, F1.andl(lb(R, n), srt(R), e)),
+    S.ORNT(srt(R), srt(T), h, F1.andr(lb(R, n), srt(R), e))))
+
+def SR_DEV(+n: String, +r: List<&2, Fs.Kid>, +kt: List<&2, Fs.Kid>,
+    +h: {Bool.or(Bool.not(srt(F24.knm(r))), srt(F24.knm(kt))) == True{} : Bool})
+    -> {Bool.or(Bool.not(srt(n <> F24.knm(r))), srt(F24.knm(kt))) == True{} : Bool}:
+  +R = F24.knm(r)
+  OIMP(srt(n <> R), srt(F24.knm(kt)), +e => S.ORNT(srt(R), srt(F24.knm(kt)), h, F1.andr(lb(R, n), srt(R), e)))
+
+# A link to a device's path: its facts from the device's memory entry
+# -------------------------------------------------------------------
+
+def LKDU(+q: String, +NS: List<&2, Fs.Node>, +c0: Nat, +F: List<&2, Fr>, +tcs: List<&2, String>, +tq: Nat) -> Type:
+  Sigma<&1, &1, {M.clean(q) == Some{tcs} : Maybe<&2, List<&2, String>>}, a =>
+  Sigma<&1, &1, {M.cname_ok(M.slast(tcs)) == True{} : Bool}, c =>
+  Sigma<&1, &1, {F16.tres(M.sinit(tcs), NS, c0) == Some{tq} : Maybe<&2, Nat>}, d =>
+  Sigma<&1, &1, {M.is_dir(M.nget(NS, tq)) == True{} : Bool}, e =>
+  Sigma<&1, &1, {M.kfind(M.kids_of(M.nget(NS, tq)), M.slast(tcs)) == None{} : Maybe<&2, Nat>}, f =>
+  {frok(F, tq, M.slast(tcs)) == True{} : Bool}>>>>>
+
+def LKSU(+q: String, +NS: List<&2, Fs.Node>, +c0: Nat, +F: List<&2, Fr>) -> Type:
+  Sigma<&1, &1, List<&2, String>, tcs => Sigma<&1, &1, Nat, tq => LKDU(q, NS, c0, F, tcs, tq)>>
+
+def LKU.b(mt: Maybe<&2, Nat>, +q: String, +NS: List<&2, Fs.Node>, +c0: Nat, +F: List<&2, Fr>, +tcs: List<&2, String>,
+    +ec: {M.clean(q) == Some{tcs} : Maybe<&2, List<&2, String>>}, +hc: {M.cname_ok(M.slast(tcs)) == True{} : Bool},
+    +et: {F16.tres(M.sinit(tcs), NS, c0) == mt : Maybe<&2, Nat>}, +h2: {hdv2(mt, M.slast(tcs), NS, F) == True{} : Bool}) -> LKSU(q, NS, c0, F):
+  match mt:
+    case None{}:
+      Arr.C1.Bool.clash.ft(LKSU(q, NS, c0, F), h2)
+    case Some{+tq}:
+      +a1 = M.is_dir(M.nget(NS, tq))
+      +a2 = Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(NS, tq)), M.slast(tcs)))
+      +a3 = frok(F, tq, M.slast(tcs))
+      +r1 = F1.andr(a1, Bool.and(a2, a3), h2)
+      (tcs, (tq, (ec, (hc, (et, (F1.andl(a1, Bool.and(a2, a3), h2),
+        (F26.NONE_OF(M.kfind(M.kids_of(M.nget(NS, tq)), M.slast(tcs)), F1.andl(a2, a3, r1)), F1.andr(a2, a3, r1))))))))
+
+def LKU.a(mc: Maybe<&2, List<&2, String>>, +q: String, +NS: List<&2, Fs.Node>, +c0: Nat, +F: List<&2, Fr>,
+    +ec: {M.clean(q) == mc : Maybe<&2, List<&2, String>>}, +h: {hdv(mc, NS, c0, F) == True{} : Bool}) -> LKSU(q, NS, c0, F):
+  match mc:
+    case Some{+tcs}:
+      +A = M.cname_ok(M.slast(tcs))
+      +B = hdv2(F16.tres(M.sinit(tcs), NS, c0), M.slast(tcs), NS, F)
+      LKU.b(F16.tres(M.sinit(tcs), NS, c0), q, NS, c0, F, tcs, ec, F1.andl(A, B, h), {==}, F1.andr(A, B, h))
+    case None{}:
+      Arr.C1.Bool.clash.ft(LKSU(q, NS, c0, F), h)

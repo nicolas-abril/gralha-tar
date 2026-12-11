@@ -6,13 +6,20 @@
 #   looked up are not asked again, and non-root asks nothing;
 # - a pax header whose name would start with gzip's magic (a first
 #   component starting with bytes 31, 139: APFS refuses such names) gets a
-#   "./" name, so the archive never starts with the magic.
+#   "./" name, so the archive never starts with the magic;
+# - devices as non-root: a char or block device member is skipped (a
+#   message, exit status 2) before anything is asked for it, and the
+#   guard where mknodat is asked skips it too; a FIFO is still made; a
+#   device archive's run in a non-root model world is unprivileged
+#   (tar_unprivileged's trace check) and ends with exit status 2.
 # Prints one "ok"/"FAIL" line per check.
 # Usage: bend tests/units.bend
 import Base
 import ../../bend2-libs/u64/u64.bend as U64
 import ../core.bend as Tar
 import ../hdr.bend as Hd
+import ../world.bend as Wo
+import ../fs.bend as Fs
 
 def mh(+uid: U32, +gid: U32, +un: String, +gn: String) -> Hd.Mh:
   Hd.Mh{"d/f", 48, 420, uid, gid, U64.zero(), U64.zero(), 0, un, gn, "", 0, 0}
@@ -103,9 +110,68 @@ def gz_name() -> IO(Unit):
     Unit <- line(starts(h, 46, 47), "gzip magic: the pax header's name starts with ./")
     line(starts(h2, 97, 98), "gzip magic: other names as bsdtar's")
 
+# devices as non-root
+def dmh(+p: String, +k: U32) -> Hd.Mh:
+  Hd.Mh{p, k, 384, 501, 20, U64.zero(), U64.zero(), 0, "", "", "", 1, 3}
+
+def dmc(+m: Hd.Mh) -> Tar.Mc:
+  Tar.mc_plan(m, ["d", "c"], ["d"], "c", 0, False{}, "d/c", [])
+
+# a skip: a message, the run marked bad, nothing asked of the fs
+def skipped(r: Tar.Fx) -> Bool:
+  match r:
+    case Tar.FxQ{q, xo, mc, x}:
+      match q, xo:
+        case Tar.QSay{l}, Tar.XoSkip{}:
+          Tar.xs_is_bad(x)
+        case _, _:
+          False{}
+    case _:
+      False{}
+
+def mknods(r: Tar.Fx) -> Bool:
+  match r:
+    case Tar.FxQ{q, xo, mc, x}:
+      match q:
+        case Tar.QMknodAt{d, n, t, mo, a, b}:
+          True{}
+        case _:
+          False{}
+    case _:
+      False{}
+
+def sb(s: String) -> List<&2, U32>:
+  match s:
+    case SNil{}:
+      []
+    case SCon{c, t}:
+      match c:
+        case Chr{n}:
+          n <> sb(t)
+
+def zs(n: Nat) -> List<&2, U32>:
+  match n:
+    case 0n:
+      []
+    case 1n+p:
+      0 <> zs(p)
+
+# a char device, a block device, a FIFO
+def dev_tar() -> List<&2, U32>:
+  List.append(&2, U32, sb(Hd.head(dmh("c", 51)) ++ Hd.head(dmh("b", 52)) ++ Hd.head(dmh("p", 54))), zs(1024n))
+
+def devices() -> IO(Unit):
+  do IO<Unit>:
+    Unit <- line(skipped(Tar.x_own(False{}, dmc(dmh("d/c", 51)), Tar.xs_new(False{}))) && skipped(Tar.x_own(False{}, dmc(dmh("d/c", 52)), Tar.xs_new(False{}))), "non-root: a char or block device is skipped at its start")
+    Unit <- line(skipped(Tar.x_nod(dmh("d/c", 51), dmc(dmh("d/c", 51)), Tar.xs_new(False{}))), "non-root: the mknod guard skips a device")
+    Unit <- line(mknods(Tar.x_nod(dmh("d/c", 54), dmc(dmh("d/c", 54)), Tar.xs_new(False{}))) && mknods(Tar.x_nod(dmh("d/c", 51), dmc(dmh("d/c", 51)), Tar.xs_new(True{}))), "a FIFO (any user), a device (root): mknod asked")
+    Unit <- line(Wo.unpriv(Tar.x_trace_w(dev_tar(), False{}, Tar.w_empty())), "non-root model run of a device archive: unpriv(x_trace_w)")
+    line(Tar.extract_died(dev_tar(), False{}, Tar.w_empty()) && U32.is_eq(Fs.euid(Tar.w_empty()), 1), "non-root model run of a device archive: exit status 2")
+
 def main() -> IO(Unit):
   do IO<Unit>:
     Unit <- root_found()
     Unit <- root_missing()
     Unit <- nonroot()
+    Unit <- devices()
     gz_name()

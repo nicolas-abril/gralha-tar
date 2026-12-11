@@ -89,10 +89,14 @@ reg('ok')"
 rc=$(run nullink)
 untouched && [ ! -e $W/x.nullink/h ] && [ ! -L $W/x.nullink/s ] && [ -f $W/x.nullink/ok ] && [ $rc = 2 ] && ok "linkpath with a NUL byte skipped (hard link, symlink) (rc $rc)" || bad "linkpath with NUL (rc $rc)"
 
-mk devs "dev('c', tarfile.CHRTYPE); dev('b', tarfile.BLKTYPE); reg('ok')"
-rc=$(run devs)
+mk devs "dev('c', tarfile.CHRTYPE); dev('b', tarfile.BLKTYPE); dev('d/c', tarfile.CHRTYPE); dev('p', tarfile.FIFOTYPE); reg('ok')"
+# a file already at a device's name: as non-root the member is skipped
+# before anything is asked for it (no unlink, no mknod, no parent made)
+rc=$(run devs "echo keep > c")
 if [ $(id -u) != 0 ]; then
-  [ ! -e $W/x.devs/c ] && [ -f $W/x.devs/ok ] && [ $rc = 2 ] && ok "devices as non-root skipped (rc $rc)" || bad "devices (rc $rc)"
+  [ "$(cat $W/x.devs/c)" = keep ] && [ ! -e $W/x.devs/b ] && [ ! -e $W/x.devs/d ] && [ -p $W/x.devs/p ] && [ -f $W/x.devs/ok ] && [ $rc = 2 ] \
+    && [ $(grep -c 'Cannot mknod: Operation not permitted' $W/err.devs) = 3 ] \
+    && ok "devices as non-root skipped, nothing touched, FIFO made (rc $rc)" || bad "devices (rc $rc)"
 else
   [ -c $W/x.devs/c ] && [ -b $W/x.devs/b ] && ok "devices as root" || bad "devices as root"
 fi

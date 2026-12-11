@@ -2412,11 +2412,24 @@ def tfd_top(+tfds: List<&2, U32>) -> U32:
 def x_lmeta(+mc: Mc, +x: Xs, +setmode: U32) -> Fx:
   x_lmeta_m(mc_m(mc), mc, x, setmode)
 
+# a device (kind '3' or '4') is made only as root; as non-root it is
+# skipped, with GNU tar's message, and the exit status is 2 (x_own skips it
+# before its parents are opened; this is the guard where mknodat is asked)
+def x_nod_skip(+mc: Mc, +x: Xs) -> Fx:
+  FxQ{QSay{"tar: " ++ mc_raw(mc) ++ ": Cannot mknod: Operation not permitted"}, XoSkip{}, mc, xs_bad(x)}
+
+def x_nod_go(ok: Bool, +k: U32, +mode: U32, +maj: U32, +min: U32, +mc: Mc, +x: Xs) -> Fx:
+  match ok:
+    case True{}:
+      FxQ{QMknodAt{xs_top(x), mc_last(mc), pick(U32.is_eq(k, 54), 4, pick(U32.is_eq(k, 51), 5, 6)), mode, maj, min}, XoFinal{}, mc, x}
+    case False{}:
+      x_nod_skip(mc, x)
+
 def x_nod(+m: Hd.Mh, +mc: Mc, +x: Xs) -> Fx:
   match m:
     case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
       +k = kind
-      FxQ{QMknodAt{xs_top(x), mc_last(mc), pick(U32.is_eq(k, 54), 4, pick(U32.is_eq(k, 51), 5, 6)), mode, maj, min}, XoFinal{}, mc, x}
+      x_nod_go(U32.is_eq(k, 54) || xs_root(x), k, mode, maj, min, mc, x)
 
 # a hard link's target: its parents opened from the current directory (no
 # directory made), never through a symlink
@@ -2566,13 +2579,22 @@ def x_gid_ans(+k: U32, +v: U32, +mc: Mc, +x: Xs) -> Fx:
   +c = ic_new(mh_gname(mc_m(mc)), U32.is_eq(k, 1), v)
   x_go(mc_own(False{}, c, mc), xs_set_cg(x, c))
 
-# a member's start: as root, its owners first
+# a member's start: as root, its owners first; as non-root a device is
+# skipped (nothing asked for it)
+def x_udev(dev: Bool, +mc: Mc, +x: Xs) -> Fx:
+  match dev:
+    case True{}:
+      x_nod_skip(mc, x)
+    case False{}:
+      x_go(mc, x)
+
 def x_own(root: Bool, +mc: Mc, +x: Xs) -> Fx:
   match root:
     case True{}:
       x_ou(mc, x)
     case False{}:
-      x_go(mc, x)
+      +k = mh_kind(mc_m(mc))
+      x_udev(U32.is_eq(k, 51) || U32.is_eq(k, 52), mc, x)
 
 def mc_next(+mc: Mc) -> Mc:
   match mc:

@@ -44,16 +44,38 @@ magic, goes in a pax extended header (one `path=` record), as bsdtar
 writes; names are at most 4096 bytes. A file of 8 GiB or more gets a pax
 `size=` record, as bsdtar writes.
 
-tar x and tar t read pax extended headers (`x`) and GNU long-name
-entries (`L`) of any size, streaming them through the window: a `path=`
-record or an `L` entry names the next member, a `size=` record sizes it,
-and every other record, global pax headers (`g`) and GNU long-link
-entries (`K`) are skipped. A name is kept up to 65536 bytes; a longer one
-stops tar with "tar: a name longer than 65536 bytes" and exit 1, as does a
-`size=` record that is not a decimal number below 2^64 ("tar: bad pax
-size record"). Size fields may be octal with leading spaces or NULs and a
-space or NUL terminator, or GNU base-256 (high bit set, a 64-bit big-endian
-value), so GNU tar's archives of files of 8 GiB or more read without pax.
+tar x and tar t read pax extended headers (`x`) and GNU long-name and
+long-link entries (`L`, `K`) of any size, streaming them through the
+window when they do not fit it: a `path=` record or an `L` entry names
+the next member, a `size=` record sizes it, and `linkpath=` (or a `K`
+entry), `uname=`, `gname=`, `uid=`, `gid=`, `mtime=` (seconds and
+nanoseconds; negative values as libarchive reads them: `-2.5` is -2 s
+plus 0.5 s) and `SCHILY.devmajor=`/`devminor=` set its metadata, in the
+order they come (an empty value keeps the header's field). Other records
+and global pax headers (`g`) are skipped. A name or kept value is read up
+to 65536 bytes; a longer one stops tar with "tar: a name longer than 65536
+bytes" and exit 1, as does a `size=` record that is not a decimal number
+below 2^64 ("tar: bad pax size record"). Size fields may be octal with
+leading spaces or NULs and a space or NUL terminator, or GNU base-256
+(high bit set, a 64-bit big-endian value), so GNU tar's archives of files
+of 8 GiB or more read without pax.
+As root (euid 0), tar x restores owners from the archive's user and group
+names when this system knows them (`getpwnam_r`/`getgrnam_r`, through
+posix-at's `uid_raw`/`gid_raw`; the last name looked up is kept), else
+from the numeric ids, as GNU tar and bsdtar do; as anyone else, files
+belong to the runner. (`tests/units.bend` checks the lookups through the
+core's fs layer; the root run itself is not tested here.)
+`tar -tv` prints bsdtar's verbose listing: the mode as `ls` shows it, the
+link count (0), the owner's name (else uid) and group's (else gid) in
+columns that widen as bsdtar's do, the size (a device's `major,minor`),
+the date as `ls -l` (local time, through posix-at's `ltime_raw`; the year
+instead of the time when over half a year from now), the name, and `->
+target` or `link to target`. A plain file listed with `v` is read through
+the window (as tar x does) rather than one header at a time.
+Our pax header names follow bsdtar's (`dirname/PaxHeader/basename`) except
+where that name would start with gzip's magic bytes 31, 139 (a first
+component starting with them): then it starts with `./`, so tar's own
+gzip detection never misreads the archive.
 Headers that end past the window are read after a refill; an archive cut
 inside one is "tar: unexpected end of archive" (exit 1), never a silent
 end. The `TAR_ARGS` parser accepts up to
@@ -210,7 +232,14 @@ Tar` gives the pure core. Its proofs need a Bend whose Base has
 `Nat.mod.go` (bendlang/bend#2173, 2026-11-18; `bend update`).
 
 Tests: `make smoke` (above), `make integrity` (corrupted archives make
-tar x and tar t exit 1), and `tests/compare.sh TAR_BINARY`, which archives a
+tar x and tar t exit 1), `tests/meta.sh TAR` (metadata round trips with
+bsdtar and GNU tar both ways, byte identity, `-tv` as bsdtar's),
+`tests/pax.sh TAR` (multi-MB pax groups with long linkpath/uname/ids/mtime,
+GNU `L`/`K`, `g` before `x`, negative fractional mtimes, `-tv` of devices,
+special modes and numeric owners), `tests/hostile.sh TAR` (path safety),
+`tests/units.bend` (`bend tests/units.bend`: root owner lookups, the
+gzip-magic pax name), `tests/big.sh TAR SCRATCH` (files past 4 and 8
+GiB), and `tests/compare.sh TAR_BINARY`, which archives a
 three-file world (two gzip batches at one worker) with the binary and with
 `run_create` (`tests/check.bend`), compares the archives byte for byte, and
 checks that `run_extract` gives the world back.

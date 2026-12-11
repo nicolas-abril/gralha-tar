@@ -837,3 +837,24 @@ def FDI(r: Array<U32> & U32, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, 
   match r:
     case (a, +got):
       PLR(f, o, w, Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), path, x, v, hx)
+
+# The standard input's start (needs in_go to take its yield count o as a
+# parameter, in_peek passing u64_max(): with in_go's own u64_max(), the
+# fuel xinner(u64_max()) = 2^20 is a closed Nat that the stock checker
+# expands when it compares in_go's unfolding, and overflows)
+def INGO(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.in_go(z, short, a, got, o, x, v)):
+  match z:
+    case True{}:
+      PLR(Tar.xinner(o), o, Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), o), 1048576), "/dev/stdin", x, v, hx)
+    case False{}:
+      PLW(Tar.xinner(o), o, Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}, x, v, hx)
+
+def INPEEK(r: Array<U32> & Bool, +got: U32, gz: Bool, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.in_peek(r, got, gz, x, v)):
+  match r:
+    case (a, magic):
+      INGO(gz || magic, U32.is_lt(got, Tar.wcap()), a, got, Tar.u64_max(), x, v, hx)
+
+def INF(r: Array<U32> & U32, gz: Bool, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.in_first(r, gz, x, v)):
+  match r:
+    case (a, +got):
+      INPEEK(Gzip.is_gzip(a), got, gz, x, v, hx)

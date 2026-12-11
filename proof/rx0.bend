@@ -27,11 +27,11 @@ def short(s: String) -> Bool:
 
 # what the read back needs: names of bytes 1..255 (a NUL would cut a
 # header field), at most 65536 bytes each (tar c checks it), nanoseconds
-# below 10^9
+# below 10^9, the mode's 12 bits only (the model's meta_ok form)
 def mok(h: Hd.Mh) -> Bool:
   match h:
     case Hd.Mh{+path, +k, +mode, +uid, +gid, +sz, +mtime, +ns, +uname, +gname, +link, +maj, +min}:
-      Bool.and(Bool.and(Bool.and(M.str_ok(link), M.str_ok(uname)), Bool.and(M.str_ok(gname), U32.is_lt(ns, 1000000000))), Bool.and(Bool.and(short(path), short(link)), Bool.and(short(uname), short(gname))))
+      Bool.and(Bool.and(Bool.and(Bool.and(M.str_ok(link), M.str_ok(uname)), Bool.and(M.str_ok(gname), U32.is_lt(ns, 1000000000))), Bool.and(Bool.and(short(path), short(link)), Bool.and(short(uname), short(gname)))), U32.is_eq(U32.and(mode, 4095), mode))
 
 # the member header's offset in its group (0 when it has no pax header)
 def hd_d(+h: Hd.Mh) -> U32:

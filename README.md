@@ -19,10 +19,12 @@ machine (a file's size, a fill of file bytes into an array, an append of
 array bytes to the output, a print, ...) as one effect and feeds the
 answer back. `Tar.run_create` and `Tar.run_extract` run the same step
 against a pure world, so proofs about them are about the code this binary
-runs. `tar.c` is the C twin: the same layout, container,
-inflate and deflate. Plain archives are byte-identical; gzip archives are
-byte-identical while the tar stream fits one 248 KiB compression task, and
-past that the twin's 256 KiB chunks split the DEFLATE stream elsewhere.
+runs. `tar.c` is the C twin of phase 1 (regular files only, ustar/pax
+headers without metadata); it is frozen there and no longer compared:
+`make smoke` now compares tar c's output with `bsdtar --no-mac-metadata
+--no-xattrs -cf`, which it matches byte for byte for listed files. tar x
+needs the posix-at effects (bend2-libs/posix-at): the JavaScript backend
+has no *at() calls, so there tar x refuses to run.
 
 The command line is bsdtar's spelling. With no arguments, it is read from
 the `TAR_ARGS` environment variable instead:

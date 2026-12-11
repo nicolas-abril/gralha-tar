@@ -30,6 +30,7 @@ import ./fsm32.bend as S
 import ./fsm34.bend as U
 import ./fsm35.bend as V
 import ./fsm36.bend as D
+import ./fsm39.bend as F39
 import ./fsh1.bend as H1
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -52,11 +53,12 @@ def DIRU.fin(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +pre: String, +xs: List
     +b1: {M.nget(S.tN(T1), td) == Fs.NDir{M.m_time(dm, tn), M.kapp(K, Fs.Kid{n, M.nlen(NS)})} : Fs.Node},
     +c1: {F14.ntake(M.nlen(NS), S.tN(T1)) == M.nset(NS, td, M.nget(S.tN(T1), td)) : List<&2, Fs.Node>},
     +d1: {F11.grows(NS, S.tN(T1)) == True{} : Bool},
+    +tE: {F39.ta(M.vemit(False{}, M.nget(Fs.nodes(w), i), i, String.append(pre, n), w, M.Va{xs, hl}), X0) == F39.ta(M.Va{xs, hl}, X0) : Bool},
     so: V.SOU(g, M.subkids(M.nget(Fs.nodes(w), i)), w, String.append(String.append(pre, n), "/"), M.vemit(False{}, M.nget(Fs.nodes(w), i), i, String.append(pre, n), w, M.Va{xs, hl}),
       X0, rr, c0, us, gs, eu, eg, um, tn, T1, M.nlen(NS), [], U.Fr{td, r} <> st))
     -> V.KOU(g, n, i, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, S.TS{NS, dfs, ans, dp, dpp, im}, td, K, r, st):
   match so:
-    case (+T2, (+dm2, (+ktc, (a2, (+b2, (+c2, (+d2, (+e2, (+f2, (+g2, (+h2, (+mv2, (+gi2, (+hE2, +hF2)))))))))))))):
+    case (+T2, (+dm2, (+ktc, (a2, (+b2, (+c2, (+d2, (+e2, (+f2, (+g2, (+h2, (+mv2, (+gi2, (+hE2, (+hF2, +hT2))))))))))))))):
       -LK = List<&2, Fs.Kid>
       -LI = List<&2, F13.Ip>
       +ns = Fs.nodes(w)
@@ -104,7 +106,7 @@ def DIRU.fin(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +pre: String, +xs: List
         F26.PSUB_TR(dp, F13.Ip{i, L} <> dp, S.tP(T2), F26.PSUB_WK(dp, dp, F13.Ip{i, L}, F26.PSUB_REFL(dp)), hP0),
         F21B.PPSUB_TR(dp, dpp, F13.Ip{i, L} <> dp, p <> dpp, S.tP(T2), S.tQ(T2), F21B.PPSUB_PUSH(dp, dpp, F13.Ip{i, L}, p), hQ0))
       (T2, (M.m_time(dm, tn), (L, (a2, (bb, (F27.FR_CHILD(NS, N1, N2, td, L, hA1, S.NLT_R(L), hlt, c1, c2), (F11.GROWS_TR(NS, N1, N2, d1, d2), (S.NLT_TR(L, A1, A2, hA1, e2),
-        (U.ROWU_D(g, n, i, L, ns, N2, S.tI(T2), S.tP(T2), L, A2, hv, hd, hk0, hkr), (U.ROWDU_D(g, n, i, L, pre, ns, N2, S.tP(T2), S.tQ(T2), hv, hd, hppm, hkd), ({==}, (hmv, (gi2, (hE2, hF2))))))))))))))
+        (U.ROWU_D(g, n, i, L, ns, N2, S.tI(T2), S.tP(T2), L, A2, hv, hd, hk0, hkr), (U.ROWDU_D(g, n, i, L, pre, ns, N2, S.tP(T2), S.tQ(T2), hv, hd, hppm, hkd), ({==}, (hmv, (gi2, (hE2, (hF2, Equal.trans(Bool, F39.ta(S.KV(g, n, i, w, pre, M.Va{xs, hl}), X0), F39.ta(M.vemit(False{}, nn, i, p, w, M.Va{xs, hl}), X0), F39.ta(M.Va{xs, hl}, X0), hT2, tE))))))))))))))))
 
 # a directory: mkdirat, its metadata deferred, then its subtree in a new frame
 def DIRU.go(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +rt: Nat, +pre: String, +cs: List<&2, String>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +X0: M.Xs,
@@ -121,6 +123,7 @@ def DIRU.go(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +rt: Nat, +pre: String, 
     +hgi: {V.giu(hl, S.TS{NS, dfs, ans, dp, dpp, im}, Fs.nodes(w), c0, U.Fr{td, Fs.Kid{n, i} <> r} <> st, eu, eg) == True{} : Bool},
     +hE: {F22.hktu(hl, im, Fs.nodes(w), NS) == F22.hksu(hl, Fs.nodes(w), us, gs, eu, eg) : List<&2, Fs.EKind>},
     +hF: {F25.dfx(dfs) == F25.dfy(dp, dpp, Fs.nodes(w), us, gs) : List<&2, M.Df>},
+    +hw: {F6.xw(M.x_all(List.reverse(&2, Fs.Xe, xs), X0)) == Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn} : Fs.World},
     hs: F6.XR(M.x_all(List.reverse(&2, Fs.Xe, xs), X0), Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn}, dfs),
     ih: V.SIHU(g, M.subkids(M.nget(Fs.nodes(w), i)), w, String.append(String.append(pre, n), "/"), M.sapp(cs, [n]), X0, rr, c0, us, gs, eu, eg, um, tn))
     -> V.KOU(g, n, i, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, S.TS{NS, dfs, ans, dp, dpp, im}, td, K, r, st):
@@ -196,7 +199,8 @@ def DIRU.go(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +rt: Nat, +pre: String, 
       Equal.cong(LA, LD, z => M.Df{[], F21A.dkx(m, p, us, z), M.acct_name(us, M.m_uid(m)), M.acct_name(z, M.m_gid(m))} <> F25.dfx(dfs), Fs.groups(w), gs, hG),
       Equal.cong(LD, LD, z => D2 <> z, F25.dfx(dfs), F25.dfy(dp, dpp, ns, us, gs), hF)))
   +hsd1 = F11.ANDT(Nat.is_lt(td, L), U.sdlt(st, L), hlt, U.SDLT_UP(st, td, L, hsd, hlt))
-  DIRU.fin(g, n, i, w, pre, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, T1, r, st, hv, hd, hlt, hLT, {==}, {==}, {==}, b1, c1, d1,
+  +tE = F39.TA_DIR(w, i, m, sks, p, cs, n, xs, hl, X0, NS, rr, c0, us, gs, eu, eg, um, tn, td, dm, K, hn, F30.KCL(pre, cs, n, hvp, hac, hcn), htr, htd, hk, hw)
+  DIRU.fin(g, n, i, w, pre, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, T1, r, st, hv, hd, hlt, hLT, {==}, {==}, {==}, b1, c1, d1, tE,
     ih(E, T1, L, M.new_meta(W, 448), [], F1s, F28.KOK_KSORT(sks, ns, hkok), F16.VPDS(pre, cs, n, hcn, hvp), F7.ALLC_SNOC(cs, n, hac, hcn),
       H1.TRES_SNOC(cs, NS1, c0, td, n, L, htr1, hkf1, hcn, hdL), hNL, S.KABS_NIL(M.subkids(nn)), hsd1, hgi1, hE1, hF1, s1))
 
@@ -219,13 +223,14 @@ def SIMU.h(mq: Maybe<&2, String>, +g: Nat, +n: String, +i: Nat, +w: Fs.World, +r
     +hgi: {V.giu(hl, S.TS{NS, dfs, ans, dp, dpp, im}, Fs.nodes(w), c0, U.Fr{td, Fs.Kid{n, i} <> r} <> st, eu, eg) == True{} : Bool},
     +hE: {F22.hktu(hl, im, Fs.nodes(w), NS) == F22.hksu(hl, Fs.nodes(w), us, gs, eu, eg) : List<&2, Fs.EKind>},
     +hF: {F25.dfx(dfs) == F25.dfy(dp, dpp, Fs.nodes(w), us, gs) : List<&2, M.Df>},
+    +hw: {F6.xw(M.x_all(List.reverse(&2, Fs.Xe, xs), X0)) == Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn} : Fs.World},
     hs: F6.XR(M.x_all(List.reverse(&2, Fs.Xe, xs), X0), Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn}, dfs))
     -> V.KOU(g, n, i, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, S.TS{NS, dfs, ans, dp, dpp, im}, td, K, r, st):
   match mq:
     case None{}:
       +ns = Fs.nodes(w)
       +nn = M.nget(ns, i)
-      D.NDU.go(g, n, i, w, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, r, st, hU, hG, hv, hd, hfr, hq, hcn, hvp, hac, htr, htd, hk, hgi, hE, hF,
+      D.NDU.go(g, n, i, w, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, r, st, hU, hG, hv, hd, hfr, hq, hcn, hvp, hac, htr, htd, hk, hgi, hE, hF, hw,
         U.STEP_NDU.k(nn, w, i, String.append(pre, n), cs, n, xs, hl, X0, NS, rr, c0, us, gs, eu, eg, um, tn, dfs, td, dm, K, hd, hfr, hv,
           S.NOK_META(nn, ns, H1.NOK(ns, ns, 0n, rt, i, hno), hfr), hq, hr,
           F30.KCL(pre, cs, n, hvp, hac, hcn), F30.KCP(cs, n, NS, c0, td, htr), htd, F30.KSL_KF(cs, n, K, hk), F30.KSL_CN(cs, n, hcn), hs))
@@ -233,7 +238,7 @@ def SIMU.h(mq: Maybe<&2, String>, +g: Nat, +n: String, +i: Nat, +w: Fs.World, +r
       +ns = Fs.nodes(w)
       +F0 = {U.Fr{td, Fs.Kid{n, i} <> r} <> st : List<&2, U.Fr>}
       +hok = V.U1(hl, NS, im, ns, c0, F0, V.GU_L(hl, NS, dfs, ans, dp, dpp, im, ns, c0, F0, eu, eg, hgi))
-      D.LKU.go(g, n, i, q, w, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, r, st, hv, hd, hfr, hq, hcn, hvp, hac, htr, htd, hk, hgi, hE, hF, hs,
+      D.LKU.go(g, n, i, q, w, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, r, st, hv, hd, hfr, hq, hcn, hvp, hac, htr, htd, hk, hgi, hE, hF, hw, hs,
         F30.LK.a(M.clean(q), F17.ilook(im, i), q, i, im, NS, c0, {==}, {==}, U.HENT_ND(q, i, im, ns, NS, c0, F0, hv, U.HOKU_FIND(hl, i, q, im, ns, NS, c0, F0, hok, hq))))
 
 def SIMU.k(c: Bool, +g: Nat, +n: String, +i: Nat, +w: Fs.World, +rt: Nat, +pre: String, +cs: List<&2, String>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +X0: M.Xs,
@@ -255,11 +260,15 @@ def SIMU.k(c: Bool, +g: Nat, +n: String, +i: Nat, +w: Fs.World, +rt: Nat, +pre: 
     -> V.KOU(g, n, i, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, S.TS{NS, dfs, ans, dp, dpp, im}, td, K, r, st):
   match c:
     case True{}:
-      DIRU.go(g, n, i, w, rt, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, r, st, hno, hU, hG, hv, hc, hcn, hvp, hac, htr, htd, hk, hsd,
-        hgi, hE, hF, hs, ih)
+      match hs:
+        case (+hw, +hdf):
+          DIRU.go(g, n, i, w, rt, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, r, st, hno, hU, hG, hv, hc, hcn, hvp, hac, htr, htd, hk, hsd,
+            hgi, hE, hF, hw, (hw, hdf), ih)
     case False{}:
-      SIMU.h(M.hfind(hl, i), g, n, i, w, rt, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, r, st, hno, hU, hG, hr, {==}, hv,
-        hc, hfr, hcn, hvp, hac, htr, htd, hk, hgi, hE, hF, hs)
+      match hs:
+        case (+hw, +hdf):
+          SIMU.h(M.hfind(hl, i), g, n, i, w, rt, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, r, st, hno, hU, hG, hr, {==}, hv,
+            hc, hfr, hcn, hvp, hac, htr, htd, hk, hgi, hE, hF, hw, (hw, hdf))
 
 # a device or not
 def SIMU.d(c: Bool, +g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, +w: Fs.World, +rt: Nat, +pre: String, +cs: List<&2, String>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +X0: M.Xs,
@@ -283,8 +292,10 @@ def SIMU.d(c: Bool, +g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.Kid>, +w: Fs.W
     -> V.SOU(1n+g, Fs.Kid{n, i} <> r, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, S.TS{NS, dfs, ans, dp, dpp, im}, td, K, st):
   match c:
     case True{}:
-      D.DEV.go(M.hfind(hl, i), g, n, i, r, w, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, st, hc, hr, {==},
-        hcn, hfrn, hksr, habr, hvp, hac, htr, htd, hk, hsd, hgi, hE, hF, hs, ihr)
+      match hs:
+        case (+hw, +hdf):
+          D.DEV.go(M.hfind(hl, i), g, n, i, r, w, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, st, hc, hr, {==},
+            hcn, hfrn, hksr, habr, hvp, hac, htr, htd, hk, hsd, hgi, hE, hF, hw, (hw, hdf), ihr)
     case False{}:
       +ns = Fs.nodes(w)
       +hlt = F4.ND_LT(NS, td, S.DT(NS, td, dm, K, htd))

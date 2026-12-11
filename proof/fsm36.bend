@@ -24,6 +24,7 @@ import ./fsm30.bend as F30
 import ./fsm32.bend as S
 import ./fsm34.bend as U
 import ./fsm35.bend as V
+import ./fsm39.bend as F39
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
@@ -64,6 +65,8 @@ def DEV.lk(+g: Nat, +n: String, +i: Nat, +q: String, +r: List<&2, Fs.Kid>, +w: F
     +hgi: {V.giu(hl, S.TS{NS, dfs, ans, dp, dpp, im}, Fs.nodes(w), c0, U.Fr{td, Fs.Kid{n, i} <> r} <> st, eu, eg) == True{} : Bool},
     +hE: {F22.hktu(hl, im, Fs.nodes(w), NS) == F22.hksu(hl, Fs.nodes(w), us, gs, eu, eg) : List<&2, Fs.EKind>},
     +hF: {F25.dfx(dfs) == F25.dfy(dp, dpp, Fs.nodes(w), us, gs) : List<&2, M.Df>},
+    +hr: {U32.is_eq(eu, 0) == False{} : Bool},
+    +hw: {F6.xw(M.x_all(List.reverse(&2, Fs.Xe, xs), X0)) == Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn} : Fs.World},
     hs: F6.XR(M.x_all(List.reverse(&2, Fs.Xe, xs), X0), Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn}, dfs),
     lk: U.LKSU(q, NS, c0, U.Fr{td, Fs.Kid{n, i} <> r} <> st),
     ihr: V.SIHU(1n+g, r, w, pre, cs, X0, rr, c0, us, gs, eu, eg, um, tn))
@@ -90,7 +93,11 @@ def DEV.lk(+g: Nat, +n: String, +i: Nat, +q: String, +r: List<&2, Fs.Kid>, +w: F
       +hlE = Equal.trans(LH, F21A.va_hl(Vv), F21A.va_hl(E), hl, Equal.cong(M.Va, LH, z => F21A.va_hl(z), Vv, E, eV),
         Equal.trans(LH, F21A.va_hl(E), F30.vhl(E), hl, Equal.sym(LH, F30.vhl(E), F21A.va_hl(E), S.VHL_EQ(E)), F30.HL_LK(nn, w, i, q, p, xs, hl, hd, hfr, hf)))
       +g1 = V.GU_ST(hl, T, ns, c0, F0, F1s, eu, eg, hgi, +NS2 => +im2 => +e => U.HOKU_SHIFT(hl, im2, ns, NS2, c0, td, n, i, r, st, e))
-      V.SOU_DEV(g, n, i, r, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, T, td, K, st, hv,
+      +tE = Equal.trans(Bool, F39.ta(Vv, X0), F39.ta(E, X0), F39.ta(M.Va{xs, hl}, X0), Equal.cong(M.Va, Bool, z => F39.ta(z, X0), Vv, E, eV),
+        F39.TA_LK(nn, w, i, q, p, cs, n, xs, hl, X0, NS, rr, c0, us, gs, eu, eg, um, tn, td, dm, K, hd, hfr, hf, F30.KCL(pre, cs, n, hvp, hac, hcn), htr, htd, hk,
+          F39.TMK_LT(q, M.sapp(cs, [n]), NS, rr, c0, us, gs, eu, eg, um, tn, tcs, tq, ec, U.LNEU.c(M.seq(tcs, M.sapp(cs, [n])), tcs, cs, n, NS, c0, td, tq, r, {==}, htr, htq, hfo), htq, hdq,
+            F39.TG_NONE(M.kfind(M.kids_of(M.nget(NS, tq)), M.slast(tcs)), U32.is_eq(eu, 0), NS, hkq, hr)), hw))
+      V.SOU_DEV(g, n, i, r, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, T, td, K, st, hv, tE,
         ihr(Vv, T, td, dm, K, st, hksr, hvp, hac, htr, htd, habr, hsd, V.GU_HL(F21A.va_hl(Vv), hl, T, ns, c0, F1s, eu, eg, hlE, g1),
           V.EQ_HLU(F21A.va_hl(Vv), hl, im, NS, ns, us, gs, eu, eg, hlE, hE), hF,
           S.XRV(Vv, E, X0, Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn}, dfs, eV, s)))
@@ -107,6 +114,7 @@ def DEV.go(mq: Maybe<&2, String>, +g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.
     +hgi: {V.giu(hl, S.TS{NS, dfs, ans, dp, dpp, im}, Fs.nodes(w), c0, U.Fr{td, Fs.Kid{n, i} <> r} <> st, eu, eg) == True{} : Bool},
     +hE: {F22.hktu(hl, im, Fs.nodes(w), NS) == F22.hksu(hl, Fs.nodes(w), us, gs, eu, eg) : List<&2, Fs.EKind>},
     +hF: {F25.dfx(dfs) == F25.dfy(dp, dpp, Fs.nodes(w), us, gs) : List<&2, M.Df>},
+    +hw: {F6.xw(M.x_all(List.reverse(&2, Fs.Xe, xs), X0)) == Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn} : Fs.World},
     hs: F6.XR(M.x_all(List.reverse(&2, Fs.Xe, xs), X0), Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn}, dfs),
     ihr: V.SIHU(1n+g, r, w, pre, cs, X0, rr, c0, us, gs, eu, eg, um, tn))
     -> V.SOU(1n+g, Fs.Kid{n, i} <> r, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, S.TS{NS, dfs, ans, dp, dpp, im}, td, K, st):
@@ -141,7 +149,9 @@ def DEV.go(mq: Maybe<&2, String>, +g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.
         V.U3(hl, NS, im, ns, c0, F0, hL), V.U4(hl, NS, im, ns, c0, F0, hL),
         V.GU_R(hl, NS, dfs, ans, dp, dpp, im, ns, c0, F0, eu, eg, hgi), V.GU_O(hl, NS, dfs, ans, dp, dpp, im, ns, c0, F0, eu, eg, hgi))
       +hE1 = U.HKU_DEV(hl, im, NS, ns, us, gs, eu, eg, i, p, l, hv, hE)
-      V.SOU_DEV(g, n, i, r, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, T, td, K, st, hv,
+      +tE = Equal.trans(Bool, F39.ta(Vv, X0), F39.ta(E, X0), F39.ta(M.Va{xs, hl}, X0), Equal.cong(M.Va, Bool, z => F39.ta(z, X0), Vv, E, eV),
+        F39.TA_ND(nn, w, i, p, cs, n, xs, hl, X0, NS, rr, c0, us, gs, eu, eg, um, tn, td, dm, K, hd, hfr, hq, hpc, htr, htd, hk, hw))
+      V.SOU_DEV(g, n, i, r, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, T, td, K, st, hv, tE,
         ihr(Vv, T, td, dm, K, st, hksr, hvp, hac, htr, htd, habr, hsd, V.GU_HL(F21A.va_hl(Vv), hl1, T, ns, c0, F1s, eu, eg, hlE, g1),
           V.EQ_HLU(F21A.va_hl(Vv), hl1, im, NS, ns, us, gs, eu, eg, hlE, hE1), hF,
           S.XRV(Vv, E, X0, Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn}, dfs, eV, s)))
@@ -151,7 +161,7 @@ def DEV.go(mq: Maybe<&2, String>, +g: Nat, +n: String, +i: Nat, +r: List<&2, Fs.
       +hL = V.GU_L(hl, NS, dfs, ans, dp, dpp, im, ns, c0, F0, eu, eg, hgi)
       +ht = U.HENT_D(q, i, im, ns, NS, c0, F0, hv, U.HOKU_FIND(hl, i, q, im, ns, NS, c0, F0, V.U1(hl, NS, im, ns, c0, F0, hL), hq))
       DEV.lk(g, n, i, q, r, w, pre, cs, xs, hl, X0, rr, c0, us, gs, eu, eg, um, tn, NS, dfs, ans, dp, dpp, im, td, dm, K, st, hv, hq, hcn, hksr, habr, hvp, hac, htr, htd, hk, hsd,
-        hgi, hE, hF, hs, U.LKU.a(M.clean(q), q, NS, c0, F0, {==}, ht), ihr)
+        hgi, hE, hF, hr, hw, hs, U.LKU.a(M.clean(q), q, NS, c0, F0, {==}, ht), ihr)
 
 # A non-device, non-directory kid
 # -------------------------------
@@ -170,6 +180,7 @@ def LKU.go(+g: Nat, +n: String, +i: Nat, +q: String, +w: Fs.World, +pre: String,
     +hgi: {V.giu(hl, S.TS{NS, dfs, ans, dp, dpp, im}, Fs.nodes(w), c0, U.Fr{td, Fs.Kid{n, i} <> r} <> st, eu, eg) == True{} : Bool},
     +hE: {F22.hktu(hl, im, Fs.nodes(w), NS) == F22.hksu(hl, Fs.nodes(w), us, gs, eu, eg) : List<&2, Fs.EKind>},
     +hF: {F25.dfx(dfs) == F25.dfy(dp, dpp, Fs.nodes(w), us, gs) : List<&2, M.Df>},
+    +hw: {F6.xw(M.x_all(List.reverse(&2, Fs.Xe, xs), X0)) == Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn} : Fs.World},
     hs: F6.XR(M.x_all(List.reverse(&2, Fs.Xe, xs), X0), Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn}, dfs),
     lk: F30.LKS(q, i, im, NS, c0))
     -> V.KOU(g, n, i, w, pre, M.Va{xs, hl}, X0, rr, c0, us, gs, eu, eg, um, tn, S.TS{NS, dfs, ans, dp, dpp, im}, td, K, r, st):
@@ -211,11 +222,14 @@ def LKU.go(+g: Nat, +n: String, +i: Nat, +q: String, +w: Fs.World, +pre: String,
       +ndf = S.FR_NDF(NS, NS1, td, c, hdt, hdt1)
       +hE1 = Equal.trans(List<&2, Fs.EKind>, F22.hktu(hl, im, ns, NS1), F22.hktu(hl, im, ns, NS), F22.hksu(hl, ns, us, gs, eu, eg),
         U.HKU_GROW(hl, im, im, ns, NS, NS1, c0, F0, F17.IPRE_REFL(im), ndf, hok), hE)
+      +tT = Equal.trans(Bool, F39.ta(Vv, X0), F39.ta(E, X0), F39.ta(M.Va{xs, hl}, X0), Equal.cong(M.Va, Bool, z => F39.ta(z, X0), Vv, E, eV),
+        F39.TA_LK(nn, w, i, q, p, cs, n, xs, hl, X0, NS, rr, c0, us, gs, eu, eg, um, tn, td, dm, K, hd, hfr, hf, F30.KCL(pre, cs, n, hvp, hac, hcn), htr, htd, hk,
+          F39.TMK_LKD(q, cs, n, NS, rr, c0, us, gs, eu, eg, um, tn, td, dm, K, tcs, tq, j, htr, htd, hk, ec, et, hdq, hkq, hjd, hjf), hw))
       (S.TS{NS1, dfs, ans, dp, dpp, im}, (M.m_time(dm, tn), (j, (S.XRV(Vv, E, X0, Fs.World{NS1, rr, c0, us, gs, eu, eg, um, tn}, dfs, eV, s), (b, (c, (d, (e,
         (U.ROWU_ND(g, n, i, j, ns, NS1, im, dp, M.nlen(NS), M.nlen(NS1), hv, hd, hfr, ej), (U.ROWDU_ND(g, n, i, j, pre, ns, NS1, dp, dpp, hv, hd), ({==},
         (S.MV_MK(dp, dpp, im, dp, dpp, im, F17.IPRE_REFL(im), F26.PSUB_REFL(dp), F21B.PPSUB_REFL(dp, dpp)),
         (V.GU_HL(F21A.va_hl(Vv), hl, S.TS{NS1, dfs, ans, dp, dpp, im}, ns, c0, F1s, eu, eg, hlE, g1),
-        (V.EQ_HLU(F21A.va_hl(Vv), hl, im, NS1, ns, us, gs, eu, eg, hlE, hE1), hF))))))))))))))
+        (V.EQ_HLU(F21A.va_hl(Vv), hl, im, NS1, ns, us, gs, eu, eg, hlE, hE1), (hF, tT)))))))))))))))
 
 # a first visit: a new image at the next index, owned by the runner
 def NDU.go(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +pre: String, +cs: List<&2, String>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +X0: M.Xs,
@@ -232,6 +246,7 @@ def NDU.go(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +pre: String, +cs: List<&
     +hgi: {V.giu(hl, S.TS{NS, dfs, ans, dp, dpp, im}, Fs.nodes(w), c0, U.Fr{td, Fs.Kid{n, i} <> r} <> st, eu, eg) == True{} : Bool},
     +hE: {F22.hktu(hl, im, Fs.nodes(w), NS) == F22.hksu(hl, Fs.nodes(w), us, gs, eu, eg) : List<&2, Fs.EKind>},
     +hF: {F25.dfx(dfs) == F25.dfy(dp, dpp, Fs.nodes(w), us, gs) : List<&2, M.Df>},
+    +hw: {F6.xw(M.x_all(List.reverse(&2, Fs.Xe, xs), X0)) == Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn} : Fs.World},
     nr: F30.NDR(M.x_all(List.reverse(&2, Fs.Xe, M.va_xs(M.vemit(False{}, M.nget(Fs.nodes(w), i), i, String.append(pre, n), w, M.Va{xs, hl}))), X0),
       Fs.World{NS, rr, c0, us, gs, eu, eg, um, tn}, td, n, dfs,
       M.k_own(M.kx(M.ekind(M.nget(Fs.nodes(w), i)), String.append(pre, n), M.acct_name(Fs.users(w), M.m_uid(M.meta_of(M.nget(Fs.nodes(w), i)))), M.acct_name(Fs.groups(w), M.m_gid(M.meta_of(M.nget(Fs.nodes(w), i))))), eu, eg)))
@@ -294,8 +309,10 @@ def NDU.go(+g: Nat, +n: String, +i: Nat, +w: Fs.World, +pre: String, +cs: List<&
       +ndf = S.FR_NDF(NS, NS1, td, c, hdt, hdt1)
       +hE1 = U.HKU_PUSH(hl, im, im1, NS, NS1, ns, us, gs, eu, eg, i, p, l, L, N, hv, ilk, hNL, hdN, hkN,
         U.HKU_GROW(hl, im, im1, ns, NS, NS1, c0, F0, F17.IPRE_APP(im, F13.Ip{i, L}), ndf, hok), hE)
+      +tT = Equal.trans(Bool, F39.ta(Vv, X0), F39.ta(E, X0), F39.ta(M.Va{xs, hl}, X0), Equal.cong(M.Va, Bool, z => F39.ta(z, X0), Vv, E, eV),
+        F39.TA_ND(nn, w, i, p, cs, n, xs, hl, X0, NS, rr, c0, us, gs, eu, eg, um, tn, td, dm, K, hd, hfr, hf, F30.KCL(pre, cs, n, hvp, hac, hcn), htr, htd, hk, hw))
       (S.TS{NS1, dfs, ans, dp, dpp, im1}, (M.m_time(dm, tn), (L, (S.XRV(Vv, E, X0, Fs.World{NS1, rr, c0, us, gs, eu, eg, um, tn}, dfs, eV, r1), (b, (c, (d, (S.LT_NLT(L, M.nlen(NS1), hLT),
         (U.ROWU_ND(g, n, i, L, ns, NS1, im1, dp, L, M.nlen(NS1), hv, hd, hfr, ilk), (U.ROWDU_ND(g, n, i, L, pre, ns, NS1, dp, dpp, hv, hd), ({==},
         (S.MV_MK(dp, dpp, im, dp, dpp, im1, F17.IPRE_APP(im, F13.Ip{i, L}), F26.PSUB_REFL(dp), F21B.PPSUB_REFL(dp, dpp)),
         (V.GU_HL(F21A.va_hl(Vv), hl1, S.TS{NS1, dfs, ans, dp, dpp, im1}, ns, c0, F1s, eu, eg, hlE, g1),
-        (V.EQ_HLU(F21A.va_hl(Vv), hl1, im1, NS1, ns, us, gs, eu, eg, hlE, hE1), hF))))))))))))))
+        (V.EQ_HLU(F21A.va_hl(Vv), hl1, im1, NS1, ns, us, gs, eu, eg, hlE, hE1), (hF, tT)))))))))))))))

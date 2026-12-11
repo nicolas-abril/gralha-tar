@@ -52,5 +52,12 @@ while o<len(b):
   sz=int(b[o+124:o+136].rstrip(b'\0 ') or b'0',8); o+=512+(sz+511)//512*512
 ")
 flip ok.tar $((P+3)) bad_pax.tar; run "tar flipped pax header byte" 1 -xf ../bad_pax.tar
+# cut archives: exit 1; a plain one writes what was read before the cut
+# (b.bin's data descriptor is closed before tar exits); a gzip'd one may
+# write nothing (damage found before the decoded window is walked)
+head -c $((1536 + 30000)) ok.tar > cut.tar; run "tar cut inside b.bin's data" 1 -xf ../cut.tar
+if cmp -s x/a.txt src/a.txt && head -c 30000 src/b.bin | cmp -s - x/b.bin; then echo "   a.txt and b.bin's first 30000 bytes written"; else echo "FAIL cut tar: written bytes"; fail=1; fi
+N=$(wc -c < ok.tgz); head -c $((N / 2)) ok.tgz > cut.tgz; run "tgz cut in half" 1 -xzf ../cut.tgz
+ls x | wc -l | sed 's/^ */   files written: /'
 rm -rf $W
 exit $fail

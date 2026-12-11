@@ -11,7 +11,12 @@
 #   message, exit status 2) before anything is asked for it, and the
 #   guard where mknodat is asked skips it too; a FIFO is still made; a
 #   device archive's run in a non-root model world is unprivileged
-#   (tar_unprivileged's trace check) and ends with exit status 2.
+#   (tar_unprivileged's trace check) and ends with exit status 2;
+# - a cut archive (plain: the input ends inside a member's data; gzip'd:
+#   the gzip stream is cut there): the data read so far is written, the
+#   run exits non-zero, and the member's descriptor is closed before the
+#   deferred directories' pass (the trace's open handles at the end are
+#   all read-only directories: none open for writing).
 # Prints one "ok"/"FAIL" line per check.
 # Usage: bend tests/units.bend
 import Base
@@ -19,7 +24,9 @@ import ../../bend2-libs/u64/u64.bend as U64
 import ../core.bend as Tar
 import ../hdr.bend as Hd
 import ../world.bend as Wo
+import ../../bend2-libs/gzip-frame/reader.bend as Rr
 import ../fs.bend as Fs
+import ../fst.bend as Ft
 
 def mh(+uid: U32, +gid: U32, +un: String, +gn: String) -> Hd.Mh:
   Hd.Mh{"d/f", 48, 420, uid, gid, U64.zero(), U64.zero(), 0, un, gn, "", 0, 0}
@@ -168,10 +175,100 @@ def devices() -> IO(Unit):
     Unit <- line(Wo.unpriv(Tar.x_trace_w(dev_tar(), False{}, Tar.w_empty())), "non-root model run of a device archive: unpriv(x_trace_w)")
     line(Tar.extract_died(dev_tar(), False{}, Tar.w_empty()) && U32.is_eq(Fs.euid(Tar.w_empty()), 1), "non-root model run of a device archive: exit status 2")
 
+# a cut archive
+# n copies of b before acc (tail calls: long lists)
+def rep_on(n: Nat, +b: U32, acc: List<&2, U32>) -> List<&2, U32>:
+  match n:
+    case 0n:
+      acc
+    case 1n+p:
+      rep_on(p, b, b <> acc)
+
+def len_is(l: List<&2, U32>, +n: Nat) -> Bool:
+  match l, n:
+    case Nil{}, 0n:
+      True{}
+    case Con{h, t}, 1n+p:
+      len_is(t, p)
+    case _, _:
+      False{}
+
+def fmh(+p: String, +k: U32, +mode: U32, +sz: U32) -> Hd.Mh:
+  Hd.Mh{p, k, mode, 501, 20, U64.from_u32(sz), U64.zero(), 0, "", "", "", 0, 0}
+
+# a directory d, then d/f of 100000 bytes cut after n of them
+def cut_tar(n: Nat) -> List<&2, U32>:
+  List.append(&2, U32, sb(Hd.head(fmh("d", 53, 493, 0)) ++ Hd.head(fmh("d/f", 48, 420, 100000))), rep_on(n, 65, []))
+
+def ro_dirs(hs: List<&2, Ft.Hd>) -> Bool:
+  match hs:
+    case Nil{}:
+      True{}
+    case Con{h, t}:
+      match h:
+        case Ft.Hd{fd, dir, wr}:
+          dir && Bool.not(wr) && ro_dirs(t)
+
+def closed_ok(m: Maybe<&2, List<&2, Ft.Hd>>) -> Bool:
+  match m:
+    case None{}:
+      False{}
+    case Some{hs}:
+      ro_dirs(hs)
+
+def has_reg(ns: List<&2, Fs.Node>, +n: Nat) -> Bool:
+  match ns:
+    case Nil{}:
+      False{}
+    case Con{h, t}:
+      match h:
+        case Fs.NReg{m, data}:
+          len_is(data, n) || has_reg(t, n)
+        case _:
+          has_reg(t, n)
+
+# a stop inside a member's data (fd 7): a close of 7, then the stop
+def is_stop(st: Tar.St) -> Bool:
+  match st:
+    case Tar.SXStop{x, l}:
+      True{}
+    case _:
+      False{}
+
+def closes(g: Tar.Go, +fd: U32) -> Bool:
+  match g:
+    case Tar.Go{q, st}:
+      match q:
+        case Tar.QClose{d}:
+          U32.is_eq(d, fd) && is_stop(st)
+        case _:
+          False{}
+
+def ac_closes(r: Tar.Act, +fd: U32) -> Bool:
+  match r:
+    case Tar.AcGo{g}:
+      closes(g, fd)
+    case _:
+      False{}
+
+def wd() -> Tar.Want:
+  Tar.WData{7, fmh("f", 48, 420, 10), U64.from_u32(10), 0, 0}
+
+def cin() -> Tar.Src:
+  Tar.CIn{0, U64.zero(), False{}, "-"}
+
+def cut() -> IO(Unit):
+  do IO<Unit>:
+    Unit <- line(closed_ok(Ft.tstate(Tar.x_trace_w(cut_tar(300n), False{}, Tar.w_empty()))), "cut archive: the data descriptor closed before the deferred pass (trace ok, no write handle left)")
+    Unit <- line(Tar.extract_died(cut_tar(300n), False{}, Tar.w_empty()) && has_reg(Fs.nodes(Tar.run_extract(cut_tar(300n), False{}, Tar.w_empty())), 300n), "cut archive: its 300 data bytes written, exit status not 0")
+    Unit <- line(closes(Tar.x_wrote(False{}, 28, wd(), Array.new(U32, 4n, 0), cin(), 0n, U64.zero(), Tar.xs_new(False{}), False{}), 7), "write error: the data descriptor closed first")
+    line(ac_closes(Tar.rd_step(0n, U64.zero(), wd(), Rr.GBad{Rr.RBadCrc{}}, "-", Tar.xs_new(False{}), False{}), 7), "bad gzip data inside a member's data: its descriptor closed first")
+
 def main() -> IO(Unit):
   do IO<Unit>:
     Unit <- root_found()
     Unit <- root_missing()
     Unit <- nonroot()
     Unit <- devices()
+    Unit <- cut()
     gz_name()

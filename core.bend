@@ -650,6 +650,7 @@ type St is Type:
   SX{mc: Mc, xo: Xo, x: Xs, k: Cx}
   SXMeta{fd: U32, w: Want, a: Array<U32>, src: Src, f: Nat, o: U64.U64, x: Xs, v: Bool}
   SXClose{w: Want, a: Array<U32>, src: Src, f: Nat, o: U64.U64, x: Xs, v: Bool}
+  SXStop{x: Xs, line: String}
   SXChk{gz: Bool, v: Bool, file: String}
   SXChk2{gz: Bool, v: Bool, file: String}
   SXWho{gz: Bool, v: Bool, file: String}
@@ -2774,6 +2775,21 @@ def x_fin_next(rest: List<&2, Dm>, +x: Xs, +line: String) -> Go:
 def x_fin(+x: Xs, +line: String) -> Go:
   x_fin_next(xs_take_defer(x), xs_no_defer(x), line)
 
+# tar x stopped by line (an error) while it wants w: a member's data
+# descriptor (WData's) is closed first, then the deferred directories
+def x_stop(w: Want, +x: Xs, +line: String) -> Go:
+  match w:
+    case WData{fd, m, left, t, pad}:
+      Go{QClose{fd}, SXStop{x, line}}
+    case WHead{t}:
+      x_fin(x, line)
+    case WSkip{left, t, pad}:
+      x_fin(x, line)
+    case WEnd{}:
+      x_fin(x, line)
+    case WMeta{m, t}:
+      x_fin(x, line)
+
 # The start of a member: skipped if its name is empty ("." or "/": a
 # no-op request first) or has a ".." component or a NUL byte, announced if
 # verbose
@@ -3129,7 +3145,7 @@ def rd_step(f: Nat, +o: U64.U64, w: Want, q: Rr.Gq, +path: String, +x: Xs, +v: B
     case Rr.GYield{s}:
       AcGo{Go{QThreads{}, SOYield{w, s, path, f, o, x, v}}}
     case Rr.GBad{st}:
-      AcGo{x_fin(x, gz_msg(st))}
+      AcGo{x_stop(w, x, gz_msg(st))}
 
 # the standard input ended short after off + got bytes: the source told
 # its size
@@ -3664,7 +3680,7 @@ def dt_go(done: Bool, none: Bool, eof: Bool, +fd: U32, +mh: Hd.Mh, +left: U64.U6
     case False{}, False{}, k2:
       AcGo{Go{QWrite{fd, a, t, take}, SOArr{WData{fd, mh, U64.sub_u32(left, take), (t + take : U32), pad}, src, f, o, x, v}}}
     case False{}, True{}, True{}:
-      AcGo{x_fin(x, "tar: unexpected end of archive")}
+      AcGo{Go{QClose{fd}, SXStop{x, "tar: unexpected end of archive"}}}
     case False{}, True{}, False{}:
       refill(f, o, WData{fd, mh, left, t, pad}, t, a, src, x, v)
 
@@ -3779,7 +3795,7 @@ def x_wrote(ok: Bool, +err: U32, w: Want, a: Array<U32>, src: Src, f: Nat, +o: U
     case True{}:
       pl_go(f, o, AcWin{w, a, src}, x, v)
     case False{}:
-      x_fin(x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")")
+      x_stop(w, x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")")
 
 def x_chk(ok: Bool, +fd: U32, gz: Bool, +v: Bool, +file: String) -> Go:
   match ok:
@@ -4130,6 +4146,8 @@ def step(st: St, ans: Ans) -> Go:
       Go{QClose{fd}, SXClose{w, a, src, f, o, x, v}}
     case SXClose{w, a, src, f, o, x, v}, ANum{e}:
       pl_go(f, o, AcWin{w, a, src}, x, v)
+    case SXStop{x, line}, ANum{e}:
+      x_fin(x, line)
     case SXChk{gz, v, file}, AKv{k, fd}:
       x_chk(U32.is_eq(k, 0), fd, gz, v, file)
     case SXChk2{gz, v, file}, ANum{e}:

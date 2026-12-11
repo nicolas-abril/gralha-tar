@@ -11,6 +11,7 @@ import ../bend2-libs/ustar/ustar.bend as Ustar
 import ./core.bend as Tar
 import ./fs.bend as Fs
 import ./world.bend as Wo
+import ./small.bend as M
 import ../bend2-libs/gzip-frame/SPEC.bend as G
 import ../bend2-libs/deflate/SPEC.bend as Sp
 import ../bend2-libs/byte-words/lists.bend as BL
@@ -39,6 +40,7 @@ law tar_real:
   for threads: U32
   for ok: {Wo.rt_ok(w, roots) == True{} : Bool}
   for alive: {Tar.create_died(w, roots, gz, level, threads) == False{} : Bool}
+  for sm: {M.xsmall(w, roots) == True{} : Bool}
   {Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}
 
 # ... tar t lists the entries tar c saw, with owner names ...
@@ -50,6 +52,7 @@ law tar_entries:
   for threads: U32
   for ok: {Wo.rt_ok(w, roots) == True{} : Bool}
   for alive: {Tar.create_died(w, roots, gz, level, threads) == False{} : Bool}
+  for sm: {M.small(w, roots) == True{} : Bool}
   {Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz) == Wo.entries(w, roots) : List<&2, Fs.Xe>}
 
 # ... tar c dies exactly when the check fails ...

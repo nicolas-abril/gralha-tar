@@ -54,22 +54,6 @@ def ND_FINW(dfs: List<&2, M.Df>, ans: List<&2, F13.Ip>, +w: Fs.World, +h: {F24.a
       Equal.trans(L, F17.ndl(Fs.nodes(F13.finw(t, r, w1))), F17.ndl(Fs.nodes(w1)), F17.ndl(Fs.nodes(w)),
         ND_FINW(t, r, w1, F24.ADIR_SH(r, Fs.nodes(w1), Fs.nodes(w), es, F1.andr(D, F24.adir(r, Fs.nodes(w)), h))), ND_FIN1(d, a, w, ha))
 
-# the image list's target kinds only see non-directories
-def IMK_NDL(im: List<&2, F13.Ip>, +NS2: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>, +e: {F17.ndl(NS2) == F17.ndl(NS) : List<&2, Fs.Node>})
-    -> {F20.imk(im, NS2) == F20.imk(im, NS) : List<&2, Fs.EKind>}:
-  match im:
-    case Nil{}:
-      {==}
-    case Con{F13.Ip{s, +t}, +r}:
-      -L = List<&2, Fs.EKind>
-      +a = F17.nd(M.nget(NS2, t))
-      +b = F17.nd(M.nget(NS, t))
-      +eh = Equal.trans(Fs.Node, a, M.nget(F17.ndl(NS2), t), b, Equal.sym(Fs.Node, M.nget(F17.ndl(NS2), t), a, F17.NDG(NS2, t)),
-        Equal.trans(Fs.Node, M.nget(F17.ndl(NS2), t), M.nget(F17.ndl(NS), t), b, Equal.cong(List<&2, Fs.Node>, Fs.Node, z => M.nget(z, t), F17.ndl(NS2), F17.ndl(NS), e), F17.NDG(NS, t)))
-      Equal.trans(L, M.ekind(a) <> F20.imk(r, NS2), M.ekind(b) <> F20.imk(r, NS2), M.ekind(b) <> F20.imk(r, NS),
-        Equal.cong(Fs.Node, L, z => M.ekind(z) <> F20.imk(r, NS2), a, b, eh),
-        Equal.cong(L, L, z => M.ekind(b) <> z, F20.imk(r, NS2), F20.imk(r, NS), IMK_NDL(r, NS2, NS, e)))
-
 # Metadata
 # --------
 

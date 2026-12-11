@@ -208,13 +208,6 @@ def ND_SET(xs: List<&2, Fs.Node>, d: Nat, +x: Fs.Node, +h: {M.is_dir(M.nget(xs, 
     case Con{+y, +t}, 1n+q:
       Equal.cong(List<&2, Fs.Node>, List<&2, Fs.Node>, z => nd(y) <> z, ndl(M.nset(t, q, x)), ndl(t), ND_SET(t, q, x, h, hx))
 
-def ND_APP(xs: List<&2, Fs.Node>, +ys: List<&2, Fs.Node>) -> {ndl(M.napp(xs, ys)) == M.napp(ndl(xs), ndl(ys)) : List<&2, Fs.Node>}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+y, +t}:
-      Equal.cong(List<&2, Fs.Node>, List<&2, Fs.Node>, z => nd(y) <> z, ndl(M.napp(t, ys)), M.napp(ndl(t), ndl(ys)), ND_APP(t, ys))
-
 def NT_ALL(xs: List<&2, Fs.Node>) -> {F14.ntake(M.nlen(xs), xs) == xs : List<&2, Fs.Node>}:
   match xs:
     case Nil{}:
@@ -241,14 +234,6 @@ def NDF(+a: List<&2, Fs.Node>, +b: List<&2, Fs.Node>) -> Type:
 def NDF_REFL(+a: List<&2, Fs.Node>) -> NDF(a, a):
   Equal.trans(List<&2, Fs.Node>, F14.ntake(M.nlen(a), ndl(a)), F14.ntake(M.nlen(ndl(a)), ndl(a)), ndl(a),
     Equal.cong(Nat, List<&2, Fs.Node>, z => F14.ntake(z, ndl(a)), M.nlen(a), M.nlen(ndl(a)), Equal.sym(Nat, M.nlen(ndl(a)), M.nlen(a), NDL_LEN(a))), NT_ALL(ndl(a)))
-
-def NDF_TR(+a: List<&2, Fs.Node>, +b: List<&2, Fs.Node>, +c: List<&2, Fs.Node>, +hl: {Nat.is_lt(M.nlen(b), M.nlen(a)) == False{} : Bool},
-    +h1: {F14.ntake(M.nlen(a), ndl(b)) == ndl(a) : List<&2, Fs.Node>}, +h2: {F14.ntake(M.nlen(b), ndl(c)) == ndl(b) : List<&2, Fs.Node>})
-    -> {F14.ntake(M.nlen(a), ndl(c)) == ndl(a) : List<&2, Fs.Node>}:
-  Equal.trans(List<&2, Fs.Node>, F14.ntake(M.nlen(a), ndl(c)), F14.ntake(M.nlen(a), F14.ntake(M.nlen(b), ndl(c))), ndl(a),
-    Equal.sym(List<&2, Fs.Node>, F14.ntake(M.nlen(a), F14.ntake(M.nlen(b), ndl(c))), F14.ntake(M.nlen(a), ndl(c)), NT_TT(M.nlen(a), M.nlen(b), ndl(c), hl)),
-    Equal.trans(List<&2, Fs.Node>, F14.ntake(M.nlen(a), F14.ntake(M.nlen(b), ndl(c))), F14.ntake(M.nlen(a), ndl(b)), ndl(a),
-      Equal.cong(List<&2, Fs.Node>, List<&2, Fs.Node>, z => F14.ntake(M.nlen(a), z), F14.ntake(M.nlen(b), ndl(c)), ndl(b), h2), h1))
 
 # NDF_GET: below a's length, b's node blanked is a's
 def NDF_GET(+a: List<&2, Fs.Node>, +b: List<&2, Fs.Node>, +j: Nat, +h: {F14.ntake(M.nlen(a), ndl(b)) == ndl(a) : List<&2, Fs.Node>}, +hj: {Nat.is_lt(j, M.nlen(a)) == True{} : Bool})
@@ -285,12 +270,6 @@ def SL_LO(A: Nat, B: Nat, xs: List<&2, Fs.Node>, d: Nat, +x: Fs.Node, +h: {Nat.i
       {==}
     case 1n+a, 1n+b, Con{y, t}, 1n+q:
       SL_LO(a, b, t, q, x, h)
-
-def SL_HI(+A: Nat, +B: Nat, +xs: List<&2, Fs.Node>, +d: Nat, +x: Fs.Node, +h: {Nat.is_lt(d, B) == False{} : Bool}) -> {sl(A, B, M.nset(xs, d, x)) == sl(A, B, xs) : List<&2, Fs.Node>}:
-  Equal.cong(List<&2, Fs.Node>, List<&2, Fs.Node>, z => ndrop(A, z), F14.ntake(B, M.nset(xs, d, x)), F14.ntake(B, xs), F14.NT_SET(B, xs, d, x, h))
-
-def SL_APP(+A: Nat, +B: Nat, +xs: List<&2, Fs.Node>, +ys: List<&2, Fs.Node>, +h: {Nat.is_lt(M.nlen(xs), B) == False{} : Bool}) -> {sl(A, B, M.napp(xs, ys)) == sl(A, B, xs) : List<&2, Fs.Node>}:
-  Equal.cong(List<&2, Fs.Node>, List<&2, Fs.Node>, z => ndrop(A, z), F14.ntake(B, M.napp(xs, ys)), F14.ntake(B, xs), F14.NT_APP(B, xs, ys, h))
 
 # an empty slice has nothing in [A, B)
 def SL_NIL(A: Nat, B: Nat, xs: List<&2, Fs.Node>, j: Nat, +h: {ndrop(A, F14.ntake(B, xs)) == [] : List<&2, Fs.Node>}, +ha: {Nat.is_lt(j, A) == False{} : Bool}, +hb: {Nat.is_lt(j, B) == True{} : Bool})

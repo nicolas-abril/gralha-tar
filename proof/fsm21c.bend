@@ -69,12 +69,6 @@ def KDPU_PS(+f: Nat, ks: List<&2, Fs.Kid>, kt: List<&2, Fs.Kid>, +pre: String, +
             +e2 => e2),
           KDPU_PS(1n+g, r, r2, pre, ns, NS, dp, dpp, dp2, dpp2, hs, F1.andr(Bool.pick(Bool, D, X1, True{}), R1, e))))
 
-def KDPU_PUSH(+f: Nat, +ks: List<&2, Fs.Kid>, +kt: List<&2, Fs.Kid>, +pre: String, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>,
-    +dp: List<&2, F13.Ip>, +dpp: List<&2, String>, +s: Nat, +t: Nat, +q: String,
-    +h: {F22.kdpu(f, ks, kt, pre, ns, NS, dp, dpp) == True{} : Bool})
-    -> {F22.kdpu(f, ks, kt, pre, ns, NS, F13.Ip{s, t} <> dp, q <> dpp) == True{} : Bool}:
-  KDPU_PS(f, ks, kt, pre, ns, NS, dp, dpp, F13.Ip{s, t} <> dp, q <> dpp, F21B.PPSUB_PUSH(dp, dpp, F13.Ip{s, t}, q), h)
-
 # to a world with the same slice
 # ------------------------------
 
@@ -346,8 +340,3 @@ def KRELU_SH(+f: Nat, ks: List<&2, Fs.Kid>, kt: List<&2, Fs.Kid>, +ns: List<&2, 
           Bool.pick(Bool, V, Y1, Bool.and(Bool.and(E, Bool.pick(Bool, D, X1, N)), R1)),
           Equal.cong(Bool, Bool, z => Bool.pick(Bool, V, Y1, Bool.and(Bool.and(E, Bool.pick(Bool, D, z, N)), R2)), X2, X1, eX),
           Equal.cong(Bool, Bool, z => Bool.pick(Bool, V, Y1, Bool.and(Bool.and(E, Bool.pick(Bool, D, X1, N)), z)), R2, R1, eR)))
-
-def KRELU_FINW(+f: Nat, +ks: List<&2, Fs.Kid>, +kt: List<&2, Fs.Kid>, +ns: List<&2, Fs.Node>, +dfs: List<&2, M.Df>, +ans: List<&2, F13.Ip>, +w: Fs.World,
-    +im: List<&2, F13.Ip>, +dp: List<&2, F13.Ip>, +A: Nat, +B: Nat, +h: {F24.adir(ans, Fs.nodes(w)) == True{} : Bool})
-    -> {F22.krelu(f, ks, kt, ns, Fs.nodes(F13.finw(dfs, ans, w)), im, dp, A, B) == F22.krelu(f, ks, kt, ns, Fs.nodes(w), im, dp, A, B) : Bool}:
-  KRELU_SH(f, ks, kt, ns, Fs.nodes(F13.finw(dfs, ans, w)), Fs.nodes(w), im, dp, A, B, F24.SH_FINW(dfs, ans, w, h))

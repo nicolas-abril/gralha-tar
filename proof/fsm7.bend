@@ -158,23 +158,6 @@ def CLEAN_P(+p: String, +cs: List<&2, String>, +n: String, +hp: {M.comps(p) == M
 # Splitting the view's paths
 # --------------------------
 
-def SAA(a: String, +b: String, +c: String) -> {String.append(String.append(a, b), c) == String.append(a, String.append(b, c)) : String}:
-  match a:
-    case SNil{}:
-      {==}
-    case SCon{+h, t}:
-      Equal.cong(String, String, z => SCon{h, z}, String.append(String.append(t, b), c), String.append(t, String.append(b, c)), SAA(t, b, c))
-
-# a name without '/' goes onto the current component
-def SP_C(s: String, +y: String, +cur: String, +acc: List<&2, String>, +h: {M.cbytes(s) == True{} : Bool}) -> {M.sp(String.append(s, y), cur, acc) == M.sp(y, M.srev(s, cur), acc) : List<&2, String>}:
-  match s:
-    case SNil{}:
-      {==}
-    case SCon{Chr{+x}, +t}:
-      Equal.trans(List<&2, String>, M.sp(String.append(t, y), M.sp_cur(U32.is_eq(x, 47), x, cur), M.sp_acc(U32.is_eq(x, 47), cur, acc)), M.sp(String.append(t, y), SCon{Chr{x}, cur}, acc), M.sp(y, M.srev(t, SCon{Chr{x}, cur}), acc),
-        Equal.cong(Bool, List<&2, String>, b => M.sp(String.append(t, y), M.sp_cur(b, x, cur), M.sp_acc(b, cur, acc)), U32.is_eq(x, 47), False{}, F1.cb_sl(x, t, h)),
-        SP_C(t, y, SCon{Chr{x}, cur}, acc, F1.cb_tl(x, t, h)))
-
 def SRN(s: String, +h: {String.is_empty(s) == False{} : Bool}) -> {String.is_empty(M.srev(s, "")) == False{} : Bool}:
   match s:
     case SNil{}:
@@ -194,29 +177,6 @@ def PUSHN(+n: String, +acc: List<&2, String>, +hn: {M.cname_ok(n) == True{} : Bo
 # pre splits as the components cs, then whatever follows
 def VP(+pre: String, +cs: List<&2, String>) -> Type:
   @+x: String -> {M.sp(String.append(pre, x), "", []) == M.sp(x, "", List.reverse(&2, String, cs)) : List<&2, String>}
-
-def VP0() -> VP("", []):
-  +x => {==}
-
-def VPS.x(+pre: String, +cs: List<&2, String>, +n: String, +x: String, +hn: {M.cname_ok(n) == True{} : Bool}, hv: VP(pre, cs))
-    -> {M.sp(String.append(String.append(String.append(pre, n), "/"), x), "", []) == M.sp(x, "", List.reverse(&2, String, M.sapp(cs, [n]))) : List<&2, String>}:
-  -L = List<&2, String>
-  +R = List.reverse(&2, String, cs)
-  +y = String.append(n, String.append("/", x))
-  +e1 = Equal.cong(String, L, z => M.sp(z, "", []), String.append(String.append(String.append(pre, n), "/"), x), String.append(pre, y),
-    Equal.trans(String, String.append(String.append(String.append(pre, n), "/"), x), String.append(String.append(pre, n), String.append("/", x)), String.append(pre, y),
-      SAA(String.append(pre, n), "/", x), SAA(pre, n, String.append("/", x))))
-  +e3 = SP_C(n, String.append("/", x), "", R, F1.cn_cb(n, hn))
-  +e4 = Equal.cong(L, L, z => M.sp(x, "", z), M.push(M.srev(n, ""), R), n <> R, PUSHN(n, R, hn))
-  +e5 = Equal.cong(L, L, z => M.sp(x, "", z), n <> R, List.reverse(&2, String, M.sapp(cs, [n])), Equal.sym(L, List.reverse(&2, String, M.sapp(cs, [n])), n <> R, REV_SNOC(cs, n)))
-  Equal.trans(L, M.sp(String.append(String.append(String.append(pre, n), "/"), x), "", []), M.sp(String.append(pre, y), "", []), M.sp(x, "", List.reverse(&2, String, M.sapp(cs, [n]))), e1,
-  Equal.trans(L, M.sp(String.append(pre, y), "", []), M.sp(y, "", R), M.sp(x, "", List.reverse(&2, String, M.sapp(cs, [n]))), hv(y),
-  Equal.trans(L, M.sp(y, "", R), M.sp(String.append("/", x), M.srev(n, ""), R), M.sp(x, "", List.reverse(&2, String, M.sapp(cs, [n]))), e3,
-  Equal.trans(L, M.sp(x, "", M.push(M.srev(n, ""), R)), M.sp(x, "", n <> R), M.sp(x, "", List.reverse(&2, String, M.sapp(cs, [n]))), e4, e5))))
-
-# VPS: a directory's prefix for its children
-def VPS(+pre: String, +cs: List<&2, String>, +n: String, +hn: {M.cname_ok(n) == True{} : Bool}, hv: VP(pre, cs)) -> VP(String.append(String.append(pre, n), "/"), M.sapp(cs, [n])):
-  +x => VPS.x(pre, cs, n, x, hn, hv)
 
 # COMPS_P: a child's path, its components
 def COMPS_P(+pre: String, +cs: List<&2, String>, +n: String, +hn: {M.cname_ok(n) == True{} : Bool}, hv: VP(pre, cs)) -> {M.comps(String.append(pre, n)) == M.sapp(cs, [n]) : List<&2, String>}:
@@ -257,7 +217,3 @@ def RP(+b: String, +h: {M.cname_ok(b) == True{} : Bool}) -> {M.root_path(b) == b
   Equal.trans(String, M.root_path(b), Bool.pick(String, String.is_empty(M.drop_sl(r)), ".", M.srev(M.drop_sl(r), "")), b, e1,
   Equal.trans(String, Bool.pick(String, String.is_empty(M.drop_sl(r)), ".", M.srev(M.drop_sl(r), "")), Bool.pick(String, String.is_empty(r), ".", M.srev(r, "")), b, e2,
   Equal.trans(String, Bool.pick(String, String.is_empty(r), ".", M.srev(r, "")), M.srev(r, ""), b, e3, SRR(b))))
-
-# a root's children's prefix
-def VP_ROOT(+b: String, +h: {M.cname_ok(b) == True{} : Bool}) -> VP(String.append(b, "/"), [b]):
-  VPS("", [], b, h, VP0())

@@ -62,9 +62,6 @@ def SPST_C(s: String, +cur: String, +acc: List<&2, String>, +h: {M.cbytes(s) == 
 def VPD(+pre: String, +cs: List<&2, String>) -> Type:
   {spst(pre, "", []) == Sps{"", List.reverse(&2, String, cs)} : Sps}
 
-def VPD0() -> VPD("", []):
-  {==}
-
 def VPD_VP(+pre: String, +cs: List<&2, String>, +h: {spst(pre, "", []) == Sps{"", List.reverse(&2, String, cs)} : Sps}) -> F7.VP(pre, cs):
   +x => Equal.trans(List<&2, String>, M.sp(String.append(pre, x), "", []), sp_of(spst(pre, "", []), x), M.sp(x, "", List.reverse(&2, String, cs)),
     SP_SPLIT(pre, x, "", []),

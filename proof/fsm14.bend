@@ -61,21 +61,6 @@ def NT_APP(L: Nat, xs: List<&2, Fs.Node>, +ys: List<&2, Fs.Node>, +h: {Nat.is_lt
     case 1n+p, Con{+y, t}:
       Equal.cong(List<&2, Fs.Node>, List<&2, Fs.Node>, z => y <> z, ntake(p, M.napp(t, ys)), ntake(p, t), NT_APP(p, t, ys, h))
 
-# a new node named in a directory at or past L
-def NT_MK(w: Fs.World, +d: Nat, +c: String, +n: Fs.Node, +L: Nat, +hd: {Nat.is_lt(d, L) == False{} : Bool}, +hl: {Nat.is_lt(M.nlen(Fs.nodes(w)), L) == False{} : Bool})
-    -> {ntake(L, Fs.nodes(F4.mk(w, d, c, n))) == ntake(L, Fs.nodes(w)) : List<&2, Fs.Node>}:
-  match w:
-    case Fs.World{+ns, +r, +cw, +us, +gs, +u, +g, +k, +t}:
-      +X = M.n_addkid(M.nget(ns, d), t, Fs.Kid{c, M.nlen(ns)})
-      Equal.trans(List<&2, Fs.Node>, ntake(L, M.nset(M.napp(ns, [n]), d, X)), ntake(L, M.napp(ns, [n])), ntake(L, ns), NT_SET(L, M.napp(ns, [n]), d, X, hd), NT_APP(L, ns, [n], hl))
-
-# a name added in a directory at or past L
-def NT_ADD(w: Fs.World, +d: Nat, +c: String, +i: Nat, +L: Nat, +hd: {Nat.is_lt(d, L) == False{} : Bool})
-    -> {ntake(L, Fs.nodes(M.addkid(w, d, c, i))) == ntake(L, Fs.nodes(w)) : List<&2, Fs.Node>}:
-  match w:
-    case Fs.World{+ns, +r, +cw, +us, +gs, +u, +g, +k, +t}:
-      NT_SET(L, ns, d, M.n_addkid(M.nget(ns, d), t, Fs.Kid{c, i}), hd)
-
 # Distinct names stay distinct when sorted
 # ----------------------------------------
 
@@ -122,35 +107,3 @@ def KFR_KSORT(xs: List<&2, Fs.Kid>, +n: String, +h: {M.kfresh(xs, n) == True{} :
     case Con{Fs.Kid{+m, +i}, +t}:
       +hm = F1.nott(String.eq(m, n), F1.andl(Bool.not(String.eq(m, n)), M.kfresh(t, n), h))
       KFR_KINS(Fs.Kid{m, i}, M.ksort(t), n, hm, KFR_KSORT(t, n, F1.andr(Bool.not(String.eq(m, n)), M.kfresh(t, n), h)))
-
-def KDK.c(c: Bool, +m: String, +i: Nat, +ma: String, +ia: Nat, +r: List<&2, Fs.Kid>,
-    +h: {F12.kdist(Fs.Kid{ma, ia} <> r) == True{} : Bool}, +hf: {M.kfresh(Fs.Kid{ma, ia} <> r, m) == True{} : Bool},
-    ih: @+e1: {F12.kdist(r) == True{} : Bool} -> @+e2: {M.kfresh(r, m) == True{} : Bool} -> {F12.kdist(M.kins(Fs.Kid{m, i}, r)) == True{} : Bool})
-    -> {F12.kdist(Bool.pick(List<&2, Fs.Kid>, c, Fs.Kid{m, i} <> (Fs.Kid{ma, ia} <> r), Fs.Kid{ma, ia} <> M.kins(Fs.Kid{m, i}, r))) == True{} : Bool}:
-  match c:
-    case True{}:
-      F11.ANDT(M.kfresh(Fs.Kid{ma, ia} <> r, m), F12.kdist(Fs.Kid{ma, ia} <> r), hf, h)
-    case False{}:
-      +hma = F1.nott(String.eq(ma, m), F1.andl(Bool.not(String.eq(ma, m)), M.kfresh(r, m), hf))
-      +hrm = F1.andr(Bool.not(String.eq(ma, m)), M.kfresh(r, m), hf)
-      +hr1 = F1.andl(M.kfresh(r, ma), F12.kdist(r), h)
-      +hr2 = F1.andr(M.kfresh(r, ma), F12.kdist(r), h)
-      F11.ANDT(M.kfresh(M.kins(Fs.Kid{m, i}, r), ma), F12.kdist(M.kins(Fs.Kid{m, i}, r)),
-        KFR_KINS(Fs.Kid{m, i}, r, ma, SEQ_SYM(ma, m, hma), hr1), ih(hr2, hrm))
-
-def KD_KINS(k: Fs.Kid, xs: List<&2, Fs.Kid>, +h: {F12.kdist(xs) == True{} : Bool}, +hf: {M.kfresh(xs, M.kname(k)) == True{} : Bool}) -> {F12.kdist(M.kins(k, xs)) == True{} : Bool}:
-  match k:
-    case Fs.Kid{+m, +i}:
-      match xs:
-        case Nil{}:
-          {==}
-        case Con{Fs.Kid{+ma, +ia}, +r}:
-          KDK.c(M.sle(m, ma), m, i, ma, ia, r, h, hf, +e1 => +e2 => KD_KINS(Fs.Kid{m, i}, r, e1, e2))
-
-# KSORT_KD: a directory's sorted names are distinct when its names are
-def KSORT_KD(xs: List<&2, Fs.Kid>, +h: {F12.kdist(xs) == True{} : Bool}) -> {F12.kdist(M.ksort(xs)) == True{} : Bool}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{Fs.Kid{+m, +i}, +t}:
-      KD_KINS(Fs.Kid{m, i}, M.ksort(t), KSORT_KD(t, F1.andr(M.kfresh(t, m), F12.kdist(t), h)), KFR_KSORT(t, m, F1.andl(M.kfresh(t, m), F12.kdist(t), h)))

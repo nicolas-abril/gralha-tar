@@ -217,13 +217,6 @@ def KDP_PS(+f: Nat, ks: List<&2, Fs.Kid>, kt: List<&2, Fs.Kid>, +pre: String, +n
           +e => e),
         KDP_PS(1n+g, r, r2, pre, ns, NS, dp, dpp, dp2, dpp2, hs, F1.andr(Bool.pick(Bool, D, X1, True{}), R1, h)))
 
-# the one-step push of a new directory pair (Ip{s, t}, path q)
-def KDP_PUSH(+f: Nat, +ks: List<&2, Fs.Kid>, +kt: List<&2, Fs.Kid>, +pre: String, +ns: List<&2, Fs.Node>, +NS: List<&2, Fs.Node>,
-    +dp: List<&2, F13.Ip>, +dpp: List<&2, String>, +s: Nat, +t: Nat, +q: String,
-    +h: {F21A.kdp(f, ks, kt, pre, ns, NS, dp, dpp) == True{} : Bool})
-    -> {F21A.kdp(f, ks, kt, pre, ns, NS, F13.Ip{s, t} <> dp, q <> dpp) == True{} : Bool}:
-  KDP_PS(f, ks, kt, pre, ns, NS, dp, dpp, F13.Ip{s, t} <> dp, q <> dpp, PPSUB_PUSH(dp, dpp, F13.Ip{s, t}, q), h)
-
 # kdp to a world with the same slice
 # ---------------------------------
 

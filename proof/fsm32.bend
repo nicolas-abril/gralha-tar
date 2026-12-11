@@ -260,13 +260,6 @@ def VW_NIL(+g: Nat, +w: Fs.World, +pre: String, +acc: M.Va) -> {M.vw(g, [], Fals
     case 1n+h:
       {==}
 
-def KS_TL(t: List<&2, Fs.Kid>, +h: Fs.Kid, +hs: {F9.ksorted(h <> t) == True{} : Bool}) -> {F9.ksorted(t) == True{} : Bool}:
-  match t:
-    case Nil{}:
-      {==}
-    case Con{+a, +r}:
-      F1.andr(M.sle(M.kname(h), M.kname(a)), F9.ks_hd(r, a), hs)
-
 def VHL_EQ(v: M.Va) -> {F30.vhl(v) == F21A.va_hl(v) : List<&2, M.Hl>}:
   match v:
     case M.Va{xs, hl}:

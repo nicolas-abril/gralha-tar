@@ -213,9 +213,6 @@ def RS1(l: M.Lk, +ns: List<&2, Fs.Node>, +rt: Nat, +d: Nat, +c: String) -> {M.re
     case M.LFile{i}:
       {==}
 
-def is_ch_c(+x: U32, +t: String, +h: {U32.is_eq(x, 47) == False{} : Bool}) -> {M.is_ch(SCon{Chr{x}, t}, 47) == False{} : Bool}:
-  h
-
 def cn_ne(+s: String, +h: {M.cname_ok(s) == True{} : Bool}) -> {String.is_empty(s) == False{} : Bool}:
   nott(String.is_empty(s), andl(Bool.not(String.is_empty(s)), M.cbytes(s), andl(Bool.and(Bool.not(String.is_empty(s)), M.cbytes(s)), Bool.not(Bool.or(M.is_dot(s), M.is_dotdot(s))), h)))
 

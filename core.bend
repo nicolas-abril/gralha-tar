@@ -399,6 +399,12 @@ type After is Type:
   KTrailer{crc: U32, total: U32}
   KNext{src: Ustar.Gsrc, dict: Array<U32>, crc: U32, total: U32}
 
+# a pax or GNU value for the next member, read as a stream: w 1 linkpath
+# (a pax linkpath= or a GNU 'K' long link), 2 uname, 3 gname, 4 mtime, 5
+# uid, 6 gid, 7 SCHILY.devmajor, 8 SCHILY.devminor; s its bytes, reversed
+type Kv is Data:
+  Kv{w: U32, s: String}
+
 # A pax or GNU header read as a stream (see "Pax and GNU headers" below):
 # what is being read: a header (MHead), data skipped (MSkip: a 'g' or 'K'
 # header's, or a malformed record's rest), a pax record's length (MLen),
@@ -413,15 +419,19 @@ type Md is Data:
   MSize{}
   MVal{}
   MName{}
+  MKeep{}
+  MLink{}
 
 # The read's state: left of the header's data bytes, then pad bytes of
 # padding; rl the record's bytes left (in MLen: its length so far, dg
 # digits of it; in MSize, dg the value's digits); key the key so far,
-# reversed (at most 5 bytes); path the name so far, reversed, pl its bytes,
-# hp whether a name is set; size and hs the same for a size; err a reason
-# to stop (0 none, 1 a name past 65536 bytes, 2 a bad size= value)
+# reversed (at most 16 bytes); path the name so far, reversed, pl its
+# bytes, hp whether a name is set; size and hs the same for a size; err a
+# reason to stop (0 none, 1 a name or value past 65536 bytes, 2 a bad
+# size= value); kv the values kept, latest first (the one being read at
+# its head)
 type Mx is Data:
-  Mx{md: Md, left: U64.U64, pad: U32, rl: U64.U64, dg: U32, key: String, path: String, pl: U32, hp: Bool, size: U64.U64, hs: Bool, err: U32}
+  Mx{md: Md, left: U64.U64, pad: U32, rl: U64.U64, dg: U32, key: String, path: String, pl: U32, hp: Bool, size: U64.U64, hs: Bool, err: U32, kv: List<&2, Kv>}
 
 # Streaming extract and list: what the walk wants next, at offsets in the
 # window (its first byte is 0): a header at t (WHead); the rest of a
@@ -531,19 +541,21 @@ type Pd is Data:
 type Dm is Data:
   Dm{comps: List<&2, String>, m: Hd.Mh}
 
-# a pax or GNU value for the next member: w 1 linkpath, 2 uname, 3
-# gname, 4 mtime, 5 uid, 6 gid, 7 devmajor, 8 devminor (as text), 11 a
-# GNU long link (reversed)
-type Kv is Data:
-  Kv{w: U32, s: String}
+# a user or group name looked up (as root): the name, whether this
+# system knows it, and its id
+type Ic is Data:
+  Ic{name: String, ok: Bool, id: U32}
 
 # on: extracting (else listing); stk: the parents held open, innermost
 # first; defer: the directories made (latest first); root: euid 0 (owners
 # restored); bad: an entry was skipped or failed (exit 2 at the end);
 # slash: the leading-'/' warning given; at: the offset in the window of
-# the member's header group (its pax header, if any, then its header)
+# the member's header group (its pax and GNU headers, if any, then its
+# header; 2^32 - 1: the group was read as a stream, its values in kv); kv:
+# the values a streamed group set; cu, cg: the last user and group names
+# looked up
 type Xs is Data:
-  Xs{on: Bool, stk: List<&2, Pd>, defer: List<&2, Dm>, root: Bool, bad: Bool, slash: Bool, at: U32}
+  Xs{on: Bool, stk: List<&2, Pd>, defer: List<&2, Dm>, root: Bool, bad: Bool, slash: Bool, at: U32, kv: List<&2, Kv>, cu: Ic, cg: Ic}
 
 # a member being extracted: its header data; the parents still to open
 # (outermost first); its last component; all its components; the parents
@@ -573,6 +585,8 @@ type Xo is Type:
   XoLinkT{todo: List<&2, String>, tfds: List<&2, U32>, tlast: String}
   XoLink{tfds: List<&2, U32>}
   XoTClose{tfds: List<&2, U32>, ok: Bool, err: U32}
+  XoUid{}
+  XoGid{}
 
 # the fs layer's next move: a request (and what its answer is for), the
 # member done (its data, if any, skipped), or a regular file open to take
@@ -1764,25 +1778,28 @@ def u8text(+s: String) -> String:
 # (and is applied before tar dies), deepest last made first. A skipped or
 # failed member sets exit status 2 at the end.
 
+def ic0() -> Ic:
+  Ic{"", False{}, 0}
+
 def xs_list() -> Xs:
-  Xs{False{}, [], [], False{}, False{}, False{}, 0}
+  Xs{False{}, [], [], False{}, False{}, False{}, 0, [], ic0(), ic0()}
 
 def xs_new(+root: Bool) -> Xs:
-  Xs{True{}, [], [], root, False{}, False{}, 0}
+  Xs{True{}, [], [], root, False{}, False{}, 0, [], ic0(), ic0()}
 
 def xs_on(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
       on
 
 def xs_bad(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
-      Xs{on, stk, defer, root, True{}, slash, at}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      Xs{on, stk, defer, root, True{}, slash, at, kv, cu, cg}
 
 def xs_top(+x: Xs) -> U32:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
       match stk:
         case Nil{}:
           4294967295
@@ -1791,67 +1808,98 @@ def xs_top(+x: Xs) -> U32:
 
 def xs_pop(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
       match stk:
         case Nil{}:
-          Xs{on, [], defer, root, bad, slash, at}
+          Xs{on, [], defer, root, bad, slash, at, kv, cu, cg}
         case Con{p, t}:
-          Xs{on, t, defer, root, bad, slash, at}
+          Xs{on, t, defer, root, bad, slash, at, kv, cu, cg}
 
 def xs_push(+x: Xs, +n: String, +fd: U32) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
-      Xs{on, Pd{n, fd} <> stk, defer, root, bad, slash, at}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      Xs{on, Pd{n, fd} <> stk, defer, root, bad, slash, at, kv, cu, cg}
 
 def xs_defer(+x: Xs, +d: Dm) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
-      Xs{on, stk, d <> defer, root, bad, slash, at}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      Xs{on, stk, d <> defer, root, bad, slash, at, kv, cu, cg}
 
 def xs_at(+x: Xs) -> U32:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
       at
 
 def xs_set_at(+x: Xs, +g: U32) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
-      Xs{on, stk, defer, root, bad, slash, g}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      Xs{on, stk, defer, root, bad, slash, g, [], cu, cg}
 
 def xs_root(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
       root
 
 def xs_slash(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
       slash
 
 def xs_set_slash(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
-      Xs{on, stk, defer, root, bad, True{}, at}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      Xs{on, stk, defer, root, bad, True{}, at, kv, cu, cg}
 
 def xs_is_bad(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
       bad
 
 def xs_take_defer(+x: Xs) -> List<&2, Dm>:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
       defer
 
 def xs_no_defer(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
-      Xs{on, stk, [], root, bad, slash, at}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      Xs{on, stk, [], root, bad, slash, at, kv, cu, cg}
 
 def xs_stk(+x: Xs) -> List<&2, Pd>:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
       stk
+
+def xs_kv(+x: Xs) -> List<&2, Kv>:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      kv
+
+# a member whose header group was read as a stream, with its values
+def xs_set_kv(+x: Xs, +k: List<&2, Kv>) -> Xs:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      Xs{on, stk, defer, root, bad, slash, 4294967295, k, cu, cg}
+
+def xs_cu(+x: Xs) -> Ic:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      cu
+
+def xs_cg(+x: Xs) -> Ic:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      cg
+
+def xs_set_cu(+x: Xs, +c: Ic) -> Xs:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      Xs{on, stk, defer, root, bad, slash, at, kv, c, cg}
+
+def xs_set_cg(+x: Xs, +c: Ic) -> Xs:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+      Xs{on, stk, defer, root, bad, slash, at, kv, cu, c}
 
 # Names
 # -----
@@ -2086,19 +2134,44 @@ def fst64(r: U64.U64 & Bool) -> U64.U64:
   (n, ov) = r
   n
 
-def p_secs(+v: String) -> U64.U64:
-  fst64(Ustar.undec(v, U64.zero(), False{}, Ustar.head_digit_dec(v)))
+# an mtime= value, as libarchive reads it: "-" (negative seconds), the
+# seconds, then "." and up to 9 digits of nanoseconds, added (so -2.5 is
+# -2 s + 0.5 s, as bsdtar writes -1.5 s)
+def p_neg(neg: Bool, +v: U64.U64) -> U64.U64:
+  match neg:
+    case True{}:
+      U64.sub(U64.zero(), v)
+    case False{}:
+      v
 
-def p_ns(+v: String) -> U32:
+def p_secs(+v0: String) -> U64.U64:
+  +neg = Ustar.head_is(v0, 45)
+  +v = Ustar.sdrop(Bool.pick(Nat, neg, 1n, 0n), v0)
+  p_neg(neg, fst64(Ustar.undec(v, U64.zero(), False{}, Ustar.head_digit_dec(v))))
+
+def p_ns(+v0: String) -> U32:
+  +v = Ustar.sdrop(Bool.pick(Nat, Ustar.head_is(v0, 45), 1n, 0n), v0)
   +f = Ustar.sdrop_digits(v, Ustar.head_digit_dec(v))
   +g = Ustar.sdrop(1n, f)
   pick(Ustar.head_is(f, 46), Ustar.unoctal_dec(Ustar.stake(9n, Ustar.sdrop_digits(g, False{}) ++ "000000000"), 0, True{}), 0)
 
-def px_set(+k: String, +v: String, +m: Hd.Mh) -> Hd.Mh:
+def px_put(+k: String, +v: String, +m: Hd.Mh) -> Hd.Mh:
   match m:
     case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
       +mt = String.eq(k, "mtime")
       Hd.Mh{path, kind, mode, pick(String.eq(k, "uid"), pdec(v), uid), pick(String.eq(k, "gid"), pdec(v), gid), size, Bool.pick(U64.U64, mt, p_secs(v), mtime), pick(mt, p_ns(v), ns), Ustar.pick_s(String.eq(k, "uname"), v, uname), Ustar.pick_s(String.eq(k, "gname"), v, gname), Ustar.pick_s(String.eq(k, "linkpath"), v, link), pick(String.eq(k, "SCHILY.devmajor"), pdec(v), maj), pick(String.eq(k, "SCHILY.devminor"), pdec(v), min)}
+
+# a record's value set (an empty one leaves the header's field, as a
+# deleted key does)
+def px_set_if(empty: Bool, +k: String, +v: String, +m: Hd.Mh) -> Hd.Mh:
+  match empty:
+    case True{}:
+      m
+    case False{}:
+      px_put(k, v, m)
+
+def px_set(+k: String, +v: String, +m: Hd.Mh) -> Hd.Mh:
+  px_set_if(String.eq(v, ""), k, v, m)
 
 def rec_kv(r: String & String, +m: Hd.Mh) -> Hd.Mh:
   (k, v) = r
@@ -2114,13 +2187,43 @@ def rec_go(fuel: Nat, +s: String, +m: Hd.Mh) -> Hd.Mh:
       +body = Ustar.sdrop(1n, Ustar.sdrop_digits(Ustar.stake(len, s), Ustar.head_digit_dec(s)))
       rec_go(p, Ustar.sdrop(len, s), rec_kv(key_go(body, "", Ustar.head_is(body, 61)), m))
 
-def pax_apply(isx: Bool, +gs: String, +m: Hd.Mh) -> Hd.Mh:
+def x_recs(isx: Bool, +s: String, +sz: U32, +m: Hd.Mh) -> Hd.Mh:
   match isx:
     case True{}:
-      +sz = U64.low(num(hb(gs, 124n, 12n)))
-      rec_go(U32.to_nat(((sz >> 3n : U32) + 1 : U32)), hb(gs, 512n, U32.to_nat(sz)), m)
+      rec_go(U32.to_nat(((sz >> 3n : U32) + 1 : U32)), hb(s, 512n, U32.to_nat(sz)), m)
     case False{}:
       m
+
+# The headers of a group before its member's (left bytes of s; the
+# window held them whole): every 'x' header's records, in order ('g'
+# headers are skipped)
+def pax_apply(fuel: Nat, go: Bool, +s: String, +left: U32, +m: Hd.Mh) -> Hd.Mh:
+  match fuel, go:
+    case 1n+p, True{}:
+      +sz = U64.low(num(hb(s, 124n, 12n)))
+      +skip = (512 + sz + Ustar.pad32(sz) : U32)
+      +m2 = x_recs(U32.is_eq(Ustar.sat(s, 156n), 120), s, sz, m)
+      pax_apply(p, U32.is_lt(skip, left), Ustar.sdrop(U32.to_nat(skip), s), (left - skip : U32), m2)
+    case _, _:
+      m
+
+# a streamed group's values (latest first), applied oldest first
+def kv_key(+w: U32) -> String:
+  pick_s(U32.is_eq(w, 1), "linkpath", pick_s(U32.is_eq(w, 2), "uname", pick_s(U32.is_eq(w, 3), "gname", pick_s(U32.is_eq(w, 4), "mtime", pick_s(U32.is_eq(w, 5), "uid", pick_s(U32.is_eq(w, 6), "gid", pick_s(U32.is_eq(w, 7), "SCHILY.devmajor", "SCHILY.devminor")))))))
+
+def kv_apply(xs: List<&2, Kv>, +m: Hd.Mh) -> Hd.Mh:
+  match xs:
+    case Nil{}:
+      m
+    case Con{h, t}:
+      match h:
+        case Kv{w, s}:
+          px_set(kv_key(w), Ustar.srev(s, ""), kv_apply(t, m))
+
+# the member's header data: its header (at d in gs), under its group's
+# records (in the window, from gs on) or its streamed values (x's kv)
+def x_meta(+gs: String, +d: U32, +x: Xs, +name: String, +size: U64.U64, +kind: U32) -> Hd.Mh:
+  kv_apply(xs_kv(x), pax_apply(U32.to_nat((d >> 9n : U32)), U32.is_lt(0, d), gs, d, x_mh(Ustar.sdrop(U32.to_nat(d), gs), name, size, kind)))
 
 # The fs layer's moves
 # --------------------
@@ -2247,6 +2350,88 @@ def x_go(+mc: Mc, +x: Xs) -> Fx:
           +mm = m
           x_final(fin, U32.is_eq(mh_kind(mm), 53), Mc{mm, [], last, comps, 0n, off, fin, raw}, x)
 
+# Owners as root: from the archive's user and group names when this
+# system knows them (as GNU tar and bsdtar do), else its numeric ids. A
+# name is looked up once in a row (the last user and group looked up are
+# kept); an empty name keeps the numeric id.
+def ic_new(+n: String, +ok: Bool, +id: U32) -> Ic:
+  Ic{n, ok, id}
+
+def ic_name(+c: Ic) -> String:
+  match c:
+    case Ic{name, ok, id}:
+      name
+
+def mh_uname(+m: Hd.Mh) -> String:
+  match m:
+    case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
+      uname
+
+def mh_gname(+m: Hd.Mh) -> String:
+  match m:
+    case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
+      gname
+
+# the member's uid (u) or gid (else) from a lookup that found it
+def mh_own(+u: Bool, +c: Ic, +m: Hd.Mh) -> Hd.Mh:
+  match c, m:
+    case Ic{name, ok, id}, Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
+      +i = id
+      +k = ok
+      Hd.Mh{path, kind, mode, pick(k && u, i, uid), pick(k && Bool.not(u), i, gid), size, mtime, ns, uname, gname, link, maj, min}
+
+def mc_own(+u: Bool, +c: Ic, +mc: Mc) -> Mc:
+  match mc:
+    case Mc{m, todo, last, comps, pops, off, fin, raw}:
+      Mc{mh_own(u, c, m), todo, last, comps, pops, off, fin, raw}
+
+# the group's name: none, the last looked up, or a lookup
+def x_og_c(none: Bool, hit: Bool, +n: String, +c: Ic, +mc: Mc, +x: Xs) -> Fx:
+  match none, hit:
+    case True{}, h:
+      x_go(mc, x)
+    case False{}, True{}:
+      x_go(mc_own(False{}, c, mc), x)
+    case False{}, False{}:
+      FxQ{QGroupId{n}, XoGid{}, mc, x}
+
+def x_og(+mc: Mc, +x: Xs) -> Fx:
+  +n = mh_gname(mc_m(mc))
+  +c = xs_cg(x)
+  x_og_c(String.eq(n, ""), String.eq(n, ic_name(c)), n, c, mc, x)
+
+# the user's name: the same, then the group's
+def x_ou_c(none: Bool, hit: Bool, +n: String, +c: Ic, +mc: Mc, +x: Xs) -> Fx:
+  match none, hit:
+    case True{}, h:
+      x_og(mc, x)
+    case False{}, True{}:
+      x_og(mc_own(True{}, c, mc), x)
+    case False{}, False{}:
+      FxQ{QUserId{n}, XoUid{}, mc, x}
+
+def x_ou(+mc: Mc, +x: Xs) -> Fx:
+  +n = mh_uname(mc_m(mc))
+  +c = xs_cu(x)
+  x_ou_c(String.eq(n, ""), String.eq(n, ic_name(c)), n, c, mc, x)
+
+# a lookup answered (k 1: found, id v): kept, and the member's id set
+def x_uid_ans(+k: U32, +v: U32, +mc: Mc, +x: Xs) -> Fx:
+  +c = ic_new(mh_uname(mc_m(mc)), U32.is_eq(k, 1), v)
+  x_og(mc_own(True{}, c, mc), xs_set_cu(x, c))
+
+def x_gid_ans(+k: U32, +v: U32, +mc: Mc, +x: Xs) -> Fx:
+  +c = ic_new(mh_gname(mc_m(mc)), U32.is_eq(k, 1), v)
+  x_go(mc_own(False{}, c, mc), xs_set_cg(x, c))
+
+# a member's start: as root, its owners first
+def x_own(root: Bool, +mc: Mc, +x: Xs) -> Fx:
+  match root:
+    case True{}:
+      x_ou(mc, x)
+    case False{}:
+      x_go(mc, x)
+
 def mc_next(+mc: Mc) -> Mc:
   match mc:
     case Mc{m, todo, last, comps, pops, off, fin, raw}:
@@ -2348,7 +2533,7 @@ def x_meta_ans(ok: Bool, +e: U32, +mc: Mc, +x: Xs) -> Fx:
 def x_ans(+mc: Mc, xo: Xo, +x: Xs, ans: Ans) -> Fx:
   match xo, ans:
     case XoSay{}, a:
-      x_go(mc, x)
+      x_own(xs_root(x), mc, x)
     case XoClose{}, a:
       x_go(mc, x)
     case XoOpenP{again}, AKv{k, v}:
@@ -2376,6 +2561,10 @@ def x_ans(+mc: Mc, xo: Xo, +x: Xs, ans: Ans) -> Fx:
       x_tclose(tfds, is_ok(k), v, mc, x)
     case XoTClose{tfds, ok, err}, a:
       x_tclose(tfds, ok, err, mc, x)
+    case XoUid{}, AKv{k, v}:
+      x_uid_ans(k, v, mc, x)
+    case XoGid{}, AKv{k, v}:
+      x_gid_ans(k, v, mc, x)
     case o, a:
       FxQ{QSay{"tar: internal: an unexpected answer"}, XoSkip{}, mc, xs_bad(x)}
 
@@ -2425,7 +2614,7 @@ def x_pick(empty: Bool, unsafe: Bool, v: Bool, +mc: Mc, +x: Xs) -> Fx:
     case False{}, False{}, True{}:
       FxQ{QSay{"x " ++ mc_raw(mc)}, XoSay{}, mc, x}
     case False{}, False{}, False{}:
-      x_go(mc, x)
+      x_own(xs_root(x), mc, x)
 
 def x_mem1(r: Fx, a: Array<U32>, +off: U32, +size: U64.U64, +n: U32, +v: Bool) -> Go:
   match r:
@@ -2438,7 +2627,7 @@ def x_begin(r: Array<U32> & String, +g: U32, +x: Xs, +name: String, +size: U64.U
   (a, gs0) = r
   +gs = gs0
   +d = (off - g : U32)
-  +m = pax_apply(U32.is_lt(0, d) && U32.is_eq(Ustar.sat(gs, 156n), 120), gs, x_mh(Ustar.sdrop(U32.to_nat(d), gs), name, size, kind))
+  +m = x_meta(gs, d, x, name, size, kind)
   +cs = comps(name)
   x_mem1(x_pick(lnil(cs), has_dd(cs), v, mc_plan(m, cs, ini(cs), lst(cs), off, False{}, name, xs_stk(x)), x), a, off, size, n, v)
 
@@ -2695,7 +2884,7 @@ def meta_kind(+k: U32) -> Bool:
   U32.is_eq(k, Ustar.more_kind()) || U32.is_eq(k, 120) || U32.is_eq(k, 103) || U32.is_eq(k, 76) || U32.is_eq(k, 75)
 
 def mx_new() -> Mx:
-  Mx{MHead{}, U64.zero(), 0, U64.zero(), 0, "", "", 0, False{}, U64.zero(), False{}, 0}
+  Mx{MHead{}, U64.zero(), 0, U64.zero(), 0, "", "", 0, False{}, U64.zero(), False{}, 0, []}
 
 def dig10(+c: U32) -> Bool:
   (c >= 48 : U32) && (c <= 57 : U32)
@@ -2710,77 +2899,103 @@ def mul10(+v: U64.U64, +d: U32) -> U64.U64:
 # the read's fields
 def mx_md_of(+m: Mx) -> Md:
   match m:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
       md
 
 def mx_left(+m: Mx) -> U64.U64:
   match m:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
       left
 
 def mx_rl(+m: Mx) -> U64.U64:
   match m:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
       rl
 
 def mx_dg(+m: Mx) -> U32:
   match m:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
       dg
 
 def mx_key(+m: Mx) -> String:
   match m:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
       key
 
 def mx_path(+m: Mx) -> String:
   match m:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
       path
 
 def mx_pl(+m: Mx) -> U32:
   match m:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
       pl
 
 def mx_size(+m: Mx) -> U64.U64:
   match m:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
       size
 
 def mx_err(+m: Mx) -> U32:
   match m:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
       err
+
+def mx_kv(+m: Mx) -> List<&2, Kv>:
+  match m:
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
+      kv
 
 # the read in mode md with l data bytes left (the rest kept)
 def mx_md(+m: Mx, +md: Md, +l: U64.U64) -> Mx:
   match m:
-    case Mx{md0, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
-      Mx{md, l, pad, rl, dg, key, path, pl, hp, size, hs, err}
+    case Mx{md0, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
+      Mx{md, l, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}
 
 # the same, its record fields set
 def mx_r(+m: Mx, +md: Md, +l: U64.U64, +r: U64.U64, +d: U32, +k: String) -> Mx:
   match m:
-    case Mx{md0, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
-      Mx{md, l, pad, r, d, k, path, pl, hp, size, hs, err}
+    case Mx{md0, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
+      Mx{md, l, pad, r, d, k, path, pl, hp, size, hs, err, kv}
 
 # the same, its name set
 def mx_p(+m: Mx, +md: Md, +l: U64.U64, +r: U64.U64, +p: String, +n: U32, +h: Bool) -> Mx:
   match m:
-    case Mx{md0, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
-      Mx{md, l, pad, r, dg, key, p, n, h, size, hs, err}
+    case Mx{md0, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
+      Mx{md, l, pad, r, dg, key, p, n, h, size, hs, err, kv}
 
 # the same, its size set
 def mx_z(+m: Mx, +md: Md, +l: U64.U64, +r: U64.U64, +d: U32, +z: U64.U64, +h: Bool) -> Mx:
   match m:
-    case Mx{md0, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
-      Mx{md, l, pad, r, d, key, path, pl, hp, z, h, err}
+    case Mx{md0, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
+      Mx{md, l, pad, r, d, key, path, pl, hp, z, h, err, kv}
+
+# the same, its kept values set
+def mx_k(+m: Mx, +md: Md, +l: U64.U64, +r: U64.U64, +k: List<&2, Kv>) -> Mx:
+  match m:
+    case Mx{md0, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
+      Mx{md, l, pad, r, dg, key, path, pl, hp, size, hs, err, k}
+
+# a byte onto the value being read (the head of kv)
+def kv_cons(xs: List<&2, Kv>, +c: U32) -> List<&2, Kv>:
+  match xs:
+    case Nil{}:
+      []
+    case Con{h, t}:
+      match h:
+        case Kv{w, s}:
+          Kv{w, SCon{Chr{c}, s}} <> t
+
+# a pax key's code in Kv (its bytes reversed), 0 for a key tar does not
+# keep
+def key_code(+k: String) -> U32:
+  pick(String.eq(k, "htapknil"), 1, pick(String.eq(k, "emanu"), 2, pick(String.eq(k, "emang"), 3, pick(String.eq(k, "emitm"), 4, pick(String.eq(k, "diu"), 5, pick(String.eq(k, "dig"), 6, pick(String.eq(k, "rojamved.YLIHCS"), 7, pick(String.eq(k, "ronimved.YLIHCS"), 8, 0))))))))
 
 def mx_fail(+m: Mx, +e: U32) -> Mx:
   match m:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
-      Mx{MSkip{}, left, pad, rl, dg, key, path, pl, hp, size, hs, e}
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
+      Mx{MSkip{}, left, pad, rl, dg, key, path, pl, hp, size, hs, e, kv}
 
 # the next record: its length's digits
 def mx_rec(+m: Mx, +l: U64.U64) -> Mx:
@@ -2816,16 +3031,21 @@ def mx_len(d: Bool, sp: Bool, +c: U32, +m: Mx, +l: U64.U64) -> Mx:
       mx_md(m, MSkip{}, l)
 
 # MKey: '=' ends the key; the value, r bytes with its newline, follows:
-# path= (a value of at most 65536 bytes), size=, or another, skipped
-def mx_val(p: Bool, z: Bool, long: Bool, +m: Mx, +l: U64.U64, +r: U64.U64) -> Mx:
-  match p, z, long:
-    case True{}, k, True{}:
+# path= (a value of at most 65536 bytes), size=, one kept for the member
+# (w its code; at most 65536 bytes too), or another, skipped
+def mx_val(p: Bool, z: Bool, keep: Bool, long: Bool, +w: U32, +m: Mx, +l: U64.U64, +r: U64.U64) -> Mx:
+  match p, z, keep, long:
+    case True{}, k, kp, True{}:
       mx_fail(m, 1)
-    case True{}, k, False{}:
+    case True{}, k, kp, False{}:
       mx_p(m, MPath{}, l, r, "", 0, False{})
-    case False{}, True{}, k:
+    case False{}, True{}, kp, lg:
       mx_z(m, MSize{}, l, r, 0, U64.zero(), False{})
-    case False{}, False{}, k:
+    case False{}, False{}, True{}, True{}:
+      mx_fail(m, 1)
+    case False{}, False{}, True{}, False{}:
+      mx_k(m, MKeep{}, l, r, Kv{w, ""} <> mx_kv(m))
+    case False{}, False{}, False{}, lg:
       mx_r(m, MVal{}, l, r, mx_dg(m), mx_key(m))
 
 def mx_eq(empty: Bool, +m: Mx, +l: U64.U64, +r: U64.U64) -> Mx:
@@ -2834,7 +3054,8 @@ def mx_eq(empty: Bool, +m: Mx, +l: U64.U64, +r: U64.U64) -> Mx:
       mx_md(m, MSkip{}, l)
     case False{}:
       +k = mx_key(m)
-      mx_val(String.eq(k, "htap"), String.eq(k, "ezis"), U64.lt(U64.from_u32(65537), r), m, l, r)
+      +w = key_code(k)
+      mx_val(String.eq(k, "htap"), String.eq(k, "ezis"), Bool.not(U32.is_eq(w, 0)), U64.lt(U64.from_u32(65537), r), w, m, l, r)
 
 # MKey: a key byte (the record ending in its key: malformed)
 def mx_kb(eq: Bool, end: Bool, +c: U32, +m: Mx, +l: U64.U64, +r: U64.U64) -> Mx:
@@ -2845,7 +3066,7 @@ def mx_kb(eq: Bool, end: Bool, +c: U32, +m: Mx, +l: U64.U64, +r: U64.U64) -> Mx:
       mx_md(m, MSkip{}, l)
     case False{}, False{}:
       +k = mx_key(m)
-      mx_r(m, MKey{}, l, r, mx_dg(m), Ustar.pick_s(U32.is_lt(Ustar.slen(k, 0), 5), SCon{Chr{c}, k}, k))
+      mx_r(m, MKey{}, l, r, mx_dg(m), Ustar.pick_s(U32.is_lt(Ustar.slen(k, 0), 16), SCon{Chr{c}, k}, k))
 
 # MPath: a value byte; the last (its newline) sets the name, an empty one
 # deletes it
@@ -2885,6 +3106,22 @@ def mx_nb(nul: Bool, +c: U32, +m: Mx, +l: U64.U64) -> Mx:
     case False{}:
       mx_p(m, MName{}, l, mx_rl(m), SCon{Chr{c}, mx_path(m)}, (mx_pl(m) + 1 : U32), True{})
 
+# MKeep: a value byte; the last (its newline) ends the value
+def mx_vb(end: Bool, +c: U32, +m: Mx, +l: U64.U64, +r: U64.U64) -> Mx:
+  match end:
+    case True{}:
+      mx_rec(m, l)
+    case False{}:
+      mx_k(m, MKeep{}, l, r, kv_cons(mx_kv(m), c))
+
+# MLink: a K name's byte; a NUL ends it (the rest is skipped)
+def mx_lb(nul: Bool, +c: U32, +m: Mx, +l: U64.U64) -> Mx:
+  match nul:
+    case True{}:
+      mx_md(m, MSkip{}, l)
+    case False{}:
+      mx_k(m, MLink{}, l, mx_rl(m), kv_cons(mx_kv(m), c))
+
 def mx_on(md: Md, +c: U32, +m: Mx, +l: U64.U64, +r: U64.U64) -> Mx:
   match md:
     case MLen{}:
@@ -2897,6 +3134,10 @@ def mx_on(md: Md, +c: U32, +m: Mx, +l: U64.U64, +r: U64.U64) -> Mx:
       mx_sb(U64.is_zero(r), dig10(c), c, m, l, r)
     case MName{}:
       mx_nb(U32.is_eq(c, 0), c, m, l)
+    case MKeep{}:
+      mx_vb(U64.is_zero(r), c, m, l, r)
+    case MLink{}:
+      mx_lb(U32.is_eq(c, 0), c, m, l)
     case _:
       m
 
@@ -2917,6 +3158,10 @@ def mx_bmode(md: Md, +on: Bool) -> Bool:
     case MSize{}:
       on
     case MName{}:
+      on
+    case MKeep{}:
+      on
+    case MLink{}:
       on
     case _:
       False{}
@@ -2953,23 +3198,26 @@ def mx_scanned(r: Ms & U32, src: Src) -> Act:
 # the member's header h under the read's name and size
 def mt_member(+m: Mx, h: Ustar.Hdr, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match m, h:
-    case Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err}, Ustar.Hdr{a, name, size, kind, off, end}:
-      AcGo{wrap(walk_next(1n, Ustar.Hdr{a, Ustar.pick_s(hp, Ustar.srev(path, ""), name), Bool.pick(U64.U64, hs, msize, size), kind, off, False{}}, n, xs_set_at(x, 4294967295), v), src, f, o)}
+    case Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}:
+      AcGo{wrap(walk_next(1n, Ustar.Hdr{a, Ustar.pick_s(hp, Ustar.srev(path, ""), name), Bool.pick(U64.U64, hs, msize, size), kind, off, False{}}, n, xs_set_kv(x, kv), v), src, f, o)}
 
 # a header read in the stream: the end, another pax or GNU header (its
 # data read from t + 512), or the member
-def mt_kind(xh: Bool, sk: Bool, lh: Bool, +m: Mx, h: Ustar.Hdr, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
-  match xh, sk, lh, m, h:
-    case True{}, s, l, Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err}, Ustar.Hdr{a, name, size, kind, off, end}:
+def mt_kind(xh: Bool, sk: Bool, lh: Bool, kh: Bool, +m: Mx, h: Ustar.Hdr, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
+  match xh, sk, lh, kh, m, h:
+    case True{}, s, l, k, Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}:
       +z = size
-      AcWin{WMeta{Mx{MLen{}, z, Ustar.padding(z), U64.zero(), 0, "", path, pl, hp, msize, hs, err}, (off + 512 : U32)}, a, src}
-    case False{}, True{}, l, Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err}, Ustar.Hdr{a, name, size, kind, off, end}:
+      AcWin{WMeta{Mx{MLen{}, z, Ustar.padding(z), U64.zero(), 0, "", path, pl, hp, msize, hs, err, kv}, (off + 512 : U32)}, a, src}
+    case False{}, True{}, l, k, Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}:
       +z = size
-      AcWin{WMeta{Mx{MSkip{}, z, Ustar.padding(z), rl, dg, key, path, pl, hp, msize, hs, err}, (off + 512 : U32)}, a, src}
-    case False{}, False{}, True{}, Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err}, Ustar.Hdr{a, name, size, kind, off, end}:
+      AcWin{WMeta{Mx{MSkip{}, z, Ustar.padding(z), rl, dg, key, path, pl, hp, msize, hs, err, kv}, (off + 512 : U32)}, a, src}
+    case False{}, False{}, True{}, k, Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}:
       +z = size
-      AcWin{WMeta{Mx{MName{}, z, Ustar.padding(z), rl, dg, key, "", 0, True{}, msize, hs, Ustar.pick(U64.lt(U64.from_u32(65537), z), 1, 0)}, (off + 512 : U32)}, a, src}
-    case False{}, False{}, False{}, r, hd:
+      AcWin{WMeta{Mx{MName{}, z, Ustar.padding(z), rl, dg, key, "", 0, True{}, msize, hs, Ustar.pick(U64.lt(U64.from_u32(65537), z), 1, 0), kv}, (off + 512 : U32)}, a, src}
+    case False{}, False{}, False{}, True{}, Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err, kv}, Ustar.Hdr{a, name, size, kind, off, end}:
+      +z = size
+      AcWin{WMeta{Mx{MLink{}, z, Ustar.padding(z), rl, dg, key, path, pl, hp, msize, hs, Ustar.pick(U64.lt(U64.from_u32(65537), z), 1, 0), Kv{1, ""} <> kv}, (off + 512 : U32)}, a, src}
+    case False{}, False{}, False{}, False{}, r, hd:
       mt_member(r, hd, n, src, f, o, x, v)
 
 def mt_hdr(+m: Mx, h: Ustar.Hdr, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
@@ -2980,7 +3228,7 @@ def mt_hdr(+m: Mx, h: Ustar.Hdr, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs,
           AcWin{WEnd{}, a, src}
         case False{}:
           +k = kind
-          mt_kind(U32.is_eq(k, 120), U32.is_eq(k, 103) || U32.is_eq(k, 75), U32.is_eq(k, 76), m, Ustar.Hdr{a, name, size, k, off, False{}}, n, src, f, o, x, v)
+          mt_kind(U32.is_eq(k, 120), U32.is_eq(k, 103), U32.is_eq(k, 76), U32.is_eq(k, 75), m, Ustar.Hdr{a, name, size, k, off, False{}}, n, src, f, o, x, v)
 
 # MHead: the header at t, once the window holds 32 KiB past it (as
 # hd_go), or at the input's end (short of 512 bytes there: the archive is
@@ -3021,9 +3269,9 @@ def mt_take(md: Md, +m: Mx, a: Array<U32>, src: Src, +t: U32, +room: U32) -> Act
 # window refilled, or the archive cut short
 def mt_data(done: Bool, none: Bool, eof: Bool, +m: Mx, a: Array<U32>, src: Src, +t: U32, +room: U32, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match done, none, eof, m:
-    case True{}, k1, k2, Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err}:
+    case True{}, k1, k2, Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
       +p = pad
-      AcWin{WMeta{Mx{MHead{}, left, p, rl, dg, key, path, pl, hp, size, hs, err}, (t + p : U32)}, a, src}
+      AcWin{WMeta{Mx{MHead{}, left, p, rl, dg, key, path, pl, hp, size, hs, err, kv}, (t + p : U32)}, a, src}
     case False{}, False{}, k2, r:
       mt_take(mx_md_of(r), r, a, src, t, room)
     case False{}, True{}, True{}, r:

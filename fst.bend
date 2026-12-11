@@ -694,3 +694,191 @@ def all_inside(ms: List<&2, Fs.Mut>) -> Bool:
       True{}
     case Con{Fs.Mut{d, n, ins, fol}, t}:
       Bool.and(Bool.and(ins, Bool.not(fol)), all_inside(t))
+
+# The change log of a run answered by the model
+# ---------------------------------------------
+#
+# The trace is replayed on the model from the starting world (oldest
+# request first; the trace's own answers are not read). Each directory
+# descriptor that an O_DIRECTORY|O_NOFOLLOW open gave carries a ghost
+# path: its names from the current directory, last first (the open's dir
+# argument's path, then the name). Every successful call that changes a
+# name (mkdirat, unlinkat, symlinkat, linkat's new name, mknodat, an
+# O_CREAT openat, the metadata-by-name call) logs a Mut: dir = the dir
+# argument's inode; inside = the dir argument's path walks, in the world
+# of the call, from the current directory through real directories (one
+# kid name at a time) to that inode; followed = the call may have
+# followed a symlink (a name that is not one safe component, or a last
+# component the call follows).
+
+# a directory descriptor and its path (last name first)
+type Gh is Data:
+  Gh{fd: Nat, path: List<&2, String>}
+
+# the replay: process state, ghost handles (newest first), log (last first)
+type Xr is Data:
+  Xr{ps: M.Ps, gs: List<&2, Gh>, ms: List<&2, Fs.Mut>}
+
+def wstep(m: Maybe<&2, Nat>, +ns: List<&2, Fs.Node>, +c: String) -> Maybe<&2, Nat>:
+  match m:
+    case None{}:
+      None{}
+    case Some{i}:
+      M.kfind(M.kids_of(M.nget(ns, i)), c)
+
+# where the names p (last first) lead from directory cw
+def walk(p: List<&2, String>, +ns: List<&2, Fs.Node>, +cw: Nat) -> Maybe<&2, Nat>:
+  match p:
+    case Nil{}:
+      Some{cw}
+    case Con{c, t}:
+      wstep(walk(t, ns, cw), ns, c)
+
+def meq(m: Maybe<&2, Nat>, +e: Nat) -> Bool:
+  match m:
+    case None{}:
+      False{}
+    case Some{i}:
+      Nat.is_eq(i, e)
+
+# path p walks from the current directory to the directory dr
+def gok(+p: List<&2, String>, +w: Fs.World, dr: M.Dr) -> Bool:
+  match dr:
+    case M.DOk{e}:
+      meq(walk(p, Fs.nodes(w), Fs.cwd(w)), e)
+    case M.DBad{x}:
+      False{}
+
+def gnot(gs: List<&2, Gh>, +x: Nat) -> Bool:
+  match gs:
+    case Nil{}:
+      True{}
+    case Con{Gh{f, p}, t}:
+      Bool.and(Bool.not(Nat.is_eq(f, x)), gnot(t, x))
+
+# every ghost handle's path walks to its descriptor's directory (and no
+# descriptor has two ghost handles)
+def gw(gs: List<&2, Gh>, +ps: M.Ps) -> Bool:
+  match gs:
+    case Nil{}:
+      True{}
+    case Con{Gh{+f, +p}, +t}:
+      Bool.and(Bool.and(gok(p, M.ps_w(ps), M.dres(ps, M.DFd{f})), gnot(t, f)), gw(t, ps))
+
+def gfind(gs: List<&2, Gh>, +x: Nat) -> Maybe<&2, List<&2, String>>:
+  match gs:
+    case Nil{}:
+      None{}
+    case Con{Gh{f, +p}, t}:
+      Bool.pick(Maybe<&2, List<&2, String>>, Nat.is_eq(f, x), Some{p}, gfind(t, x))
+
+def grm(gs: List<&2, Gh>, +x: Nat) -> List<&2, Gh>:
+  match gs:
+    case Nil{}:
+      []
+    case Con{Gh{+f, +p}, +t}:
+      Bool.pick(List<&2, Gh>, Nat.is_eq(f, x), t, Gh{f, p} <> grm(t, x))
+
+def gpath(d: M.Dir, +gs: List<&2, Gh>) -> Maybe<&2, List<&2, String>>:
+  match d:
+    case M.DCwd{}:
+      Some{[]}
+    case M.DFd{x}:
+      gfind(gs, x)
+
+def ins(gp: Maybe<&2, List<&2, String>>, +ps: M.Ps, +d: M.Dir) -> Bool:
+  match gp:
+    case None{}:
+      False{}
+    case Some{+p}:
+      gok(p, M.ps_w(ps), M.dres(ps, d))
+
+def dr_ino(r: M.Dr) -> Nat:
+  match r:
+    case M.DOk{e}:
+      e
+    case M.DBad{x}:
+      0n
+
+# the change of name n at directory argument d (fol: the call follows a
+# last symlink)
+def xmut(+ps: M.Ps, +gs: List<&2, Gh>, +d: M.Dir, +n: String, +fol: Bool) -> Fs.Mut:
+  Fs.Mut{dr_ino(M.dres(ps, d)), n, ins(gpath(d, gs), ps, d), Bool.or(Bool.not(safe_c(n)), fol)}
+
+def xlog(r: M.Rs, +m: Fs.Mut, +ms: List<&2, Fs.Mut>) -> List<&2, Fs.Mut>:
+  match r:
+    case M.ROk{v}:
+      m <> ms
+    case M.RErr{e}:
+      ms
+
+def fl_cr(fl: M.Fl) -> Bool:
+  match fl:
+    case M.Fl{rd, wr, cr, ex, nf, dr}:
+      cr
+
+def fl_dh(fl: M.Fl) -> Bool:
+  match fl:
+    case M.Fl{rd, wr, cr, ex, nf, dr}:
+      Bool.and(dr, nf)
+
+def xlog_if(b: Bool, +r: M.Rs, +m: Fs.Mut, +ms: List<&2, Fs.Mut>) -> List<&2, Fs.Mut>:
+  match b:
+    case True{}:
+      xlog(r, m, ms)
+    case False{}:
+      ms
+
+# a descriptor from an O_DIRECTORY|O_NOFOLLOW open: its ghost handle
+def gopen(b: Bool, r: M.Rs, gp: Maybe<&2, List<&2, String>>, +n: String, +gs: List<&2, Gh>) -> List<&2, Gh>:
+  match b, r, gp:
+    case True{}, M.ROk{+fd}, Some{+p}:
+      Gh{fd, n <> p} <> gs
+    case b, r, gp:
+      gs
+
+# one request replayed: ps the state before, r and ps2 the model's answer
+# and state after
+def xnext(q: Rq, +r: M.Rs, +ps: M.Ps, +ps2: M.Ps, +gs: List<&2, Gh>, +ms: List<&2, Fs.Mut>) -> Xr:
+  match q:
+    case QOpen{+d, +n, +fl, md}:
+      Xr{ps2, gopen(fl_dh(fl), r, gpath(d, gs), n, gs), xlog_if(fl_cr(fl), r, xmut(ps, gs, d, n, M.fl_follow(fl)), ms)}
+    case QMkdir{+d, +n, md}:
+      Xr{ps2, gs, xlog(r, xmut(ps, gs, d, n, False{}), ms)}
+    case QUnlink{+d, +n, rm}:
+      Xr{ps2, gs, xlog(r, xmut(ps, gs, d, n, False{}), ms)}
+    case QSymlink{t, +d, +n}:
+      Xr{ps2, gs, xlog(r, xmut(ps, gs, d, n, False{}), ms)}
+    case QLink{od, on, +d, +n}:
+      Xr{ps2, gs, xlog(r, xmut(ps, gs, d, n, False{}), ms)}
+    case QMknod{+d, +n, k, md, x, y}:
+      Xr{ps2, gs, xlog(r, xmut(ps, gs, d, n, False{}), ms)}
+    case QClose{+fd}:
+      Xr{ps2, grm(gs, fd), ms}
+    case QLMeta{+d, +n, ch, u, g, cm, md, t, x}:
+      Xr{ps2, gs, xlog(r, xmut(ps, gs, d, n, False{}), ms)}
+    case _:
+      Xr{ps2, gs, ms}
+
+def xstep(x: Xr, +q: Rq) -> Xr:
+  match x:
+    case Xr{+ps, +gs, +ms}:
+      +m = mans(ps, q)
+      xnext(q, a_rs(ma_a(m)), ps, ma_ps(m), gs, ms)
+
+# the replay of a trace (last first) from world w
+def xrun(tr: List<&2, Ev>, +w: Fs.World) -> Xr:
+  match tr:
+    case Nil{}:
+      Xr{M.Ps{w, []}, [], []}
+    case Con{Ev{+q, a}, t}:
+      xstep(xrun(t, w), q)
+
+def xr_ms(x: Xr) -> List<&2, Fs.Mut>:
+  match x:
+    case Xr{ps, gs, ms}:
+      ms
+
+# the changes of a trace answered by the model from world w (last first)
+def extract_muts(tr: List<&2, Ev>, +w: Fs.World) -> List<&2, Fs.Mut>:
+  xr_ms(xrun(tr, w))

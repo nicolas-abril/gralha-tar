@@ -38,3 +38,28 @@ def X.as() -> List<&2, T.Ans>:
 
 def X.any() -> {T.trace_ok(T.fs_apply_tr(X.e(C.T.w(0, 0)), X.as())) == True{} : Bool}:
   {==}
+
+# the change log: every change inside, nothing followed (root, user,
+# hostile entries); an orphaned descriptor's change is not inside
+def X.in0() -> {T.all_inside(T.extract_muts(T.fs_apply_trw(X.e(C.T.w(0, 0)), M.clear(C.T.w(0, 0), C.T.roots())), M.clear(C.T.w(0, 0), C.T.roots()))) == True{} : Bool}:
+  {==}
+
+def X.in1() -> {T.all_inside(T.extract_muts(T.fs_apply_trw(X.e(C.T.w(1000, 100)), M.clear(C.T.w(1000, 100), C.T.roots())), M.clear(C.T.w(1000, 100), C.T.roots()))) == True{} : Bool}:
+  {==}
+
+def X.in2() -> {T.all_inside(T.extract_muts(T.fs_apply_trw(C.T.bad(), C.T.qw2()), C.T.qw2())) == True{} : Bool}:
+  {==}
+
+def X.n0() -> {List.length(&2, Fs.Mut, T.extract_muts(T.fs_apply_trw(X.e(C.T.w(0, 0)), M.clear(C.T.w(0, 0), C.T.roots())), M.clear(C.T.w(0, 0), C.T.roots()))) == 11n : Nat}:
+  {==}
+
+# mkdir a; open a (descriptor 0); rmdir a; mkdir b in descriptor 0
+def X.orph() -> List<&2, T.Ev>:
+  +z = {T.ARs{M.ROk{0n}} : T.Ans}
+  [T.Ev{T.QMkdir{M.DFd{0n}, "b", 448}, z}, T.Ev{T.QUnlink{M.DCwd{}, "a", True{}}, z}, T.Ev{T.QOpen{M.DCwd{}, "a", M.fl_dir(), 0}, z}, T.Ev{T.QMkdir{M.DCwd{}, "a", 448}, z}]
+
+def X.orph_ok() -> {T.trace_ok(X.orph()) == True{} : Bool}:
+  {==}
+
+def X.orph_out() -> {T.all_inside(T.extract_muts(X.orph(), C.T.qw2())) == False{} : Bool}:
+  {==}

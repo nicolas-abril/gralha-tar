@@ -273,7 +273,7 @@ def TOP.b(+roots: List<&2, String>, +ns: List<&2, Fs.Node>, +rt: Nat, +c: Nat, +
     -> {M.view(M.fs_apply(M.entries(Fs.World{ns, rt, c, us, gs, eu, eg, um, tn}, roots), M.clear(Fs.World{ns, rt, c, us, gs, eu, eg, um, tn}, roots)), roots)
         == M.expect(Fs.World{ns, rt, c, us, gs, eu, eg, um, tn}, roots) : List<&2, Fs.Ent>}:
   match so:
-    case (S.TS{+N2, +D2, +A2, +P2, +Q2, +I2}, (+dm2, (+kt, (a, (+b, (+cc, (+d, (+e, (+f, (+g, (+hs, (+mv, (+gi, (+hE, +hF)))))))))))))):
+    case (S.TS{+N2, +D2, +A2, +P2, +Q2, +I2}, (+dm2, (+kt, (a, (+b, (+cc, (+d, (+e, (+f, (+g, (+hs, (+mv, (+gi, (+hE, (+hF, +hT))))))))))))))):
       -LE = List<&2, Fs.Ent>
       -LK = List<&2, Fs.Kid>
       +WW = {Fs.World{ns, rt, c, us, gs, eu, eg, um, tn} : Fs.World}

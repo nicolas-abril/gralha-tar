@@ -1,9 +1,9 @@
-# tar_unprivileged is false as stated: the real machine asks mknodat for a
-# device member whatever its euid (as bsdtar and GNU tar do; the model
-# refuses it with EPERM-like EOther as non-root, so no device is made),
-# while Wo.unpriv rejects any device mknod request. A one-member archive
-# (ustar "d", type '3', char device 1,3, then two zero blocks), extracted
-# by a non-root world (w_empty: euid 1), by evaluation.
+# tar_unprivileged on its old counterexample: a non-root tar x of a
+# one-member char-device archive (ustar "d", type '3', char device 1,3,
+# then two zero blocks) in w_empty (euid 1). The machine used to ask
+# mknodat for the device whatever its euid; now a device is skipped as
+# non-root (x_own; x_nod's guard), so the trace is unprivileged and the
+# run ends with exit status 2. By evaluation.
 import Base
 import ../core.bend as Tar
 import ../world.bend as Wo
@@ -25,5 +25,8 @@ def SXT.dev() -> List<&2, U32>:
 def SXT.nr() -> {U32.is_eq(Fs.euid(Tar.w_empty()), 0) == False{} : Bool}:
   {==}
 
-def SXT.bad() -> {Wo.unpriv(Tar.x_trace_w(SXT.dev(), False{}, Tar.w_empty())) == False{} : Bool}:
+def SXT.good() -> {Wo.unpriv(Tar.x_trace_w(SXT.dev(), False{}, Tar.w_empty())) == True{} : Bool}:
+  {==}
+
+def SXT.died() -> {Tar.extract_died(SXT.dev(), False{}, Tar.w_empty()) == True{} : Bool}:
   {==}

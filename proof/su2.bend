@@ -47,6 +47,8 @@ def sok(st: Tar.St) -> Bool:
       S1.xok(x)
     case Tar.SXClose{w, a, src, f, o, x, v}:
       S1.xok(x)
+    case Tar.SXStop{x, line}:
+      S1.xok(x)
     case Tar.SOIn2{w, base, keep, want, path, f, o, x, v}:
       S1.xok(x)
     case Tar.SOFeed{w, s, start, k, path, f, o, x, v}:
@@ -59,6 +61,16 @@ def sok(st: Tar.St) -> Bool:
       S1.xok(x)
     case Tar.SORd{w, q, path, o, x, v}:
       S1.xok(x)
+    case Tar.SWalk{p, a, off, size, n, x, v}:
+      S1.xok(x)
+    case Tar.SXSay{p, a, name, off, size, n, x, v}:
+      S1.xok(x)
+    case Tar.SXPut{p, off, size, n, x, v}:
+      S1.xok(x)
+    case Tar.SXa{mc, xo, x, a, off, size, n, v}:
+      S1.xok(x)
+    case Tar.SXEnt{r, a, off, size, n, v}:
+      S1.fok(r)
     case Tar.SEnd{}:
       True{}
     case Tar.SDie{}:

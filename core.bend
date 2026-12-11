@@ -3085,6 +3085,107 @@ def sl_loop(n: Nat, a: Array<U32>, +q: U32, +k: U32) -> Array<U32>:
     case 1n+p:
       sl_loop(p, sl_set(Array.get(U32, a, (q + k : U32)), k), q, (k + 1 : U32))
 
+# The gzip source as tar drives it: Rr's gs_start/gs_next/gs_fed/gs_go
+# with damage held back. Rr.gs_after answers damage with GBad and drops
+# the output window, so the bytes decoded before the damage (up to a
+# window, ~1 MiB) were never walked: a cut or damaged .tgz extracted
+# nothing from its last window. gz_after shows them first, as a window
+# that does not reach the end (eof False), the damage kept in the
+# reader's status; the walk's next refill (gz_next) then meets it as
+# GBad. A bad CRC32 or ISIZE is only known at a member's end, so the
+# member's data is extracted first (as GNU tar does), then tar reports.
+def gz_after(r: Rr.Rd, +g: Rr.Gi) -> Rr.Gq:
+  match r:
+    case Rr.Rd{z, crc, cnt, total, from, at, eof, st}:
+      match st:
+        case Rr.RBadCrc{}:
+          Rr.gs_win(Rr.take(Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RBadCrc{}}), False{}, g)
+        case Rr.RBadSize{}:
+          Rr.gs_win(Rr.take(Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RBadSize{}}), False{}, g)
+        case Rr.RBadData{}:
+          Rr.gs_win(Rr.take(Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RBadData{}}), False{}, g)
+        case Rr.RGo{}:
+          Rr.gs_after(Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RGo{}}, g)
+        case Rr.RFull{}:
+          Rr.gs_after(Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RFull{}}, g)
+        case Rr.RIn{}:
+          Rr.gs_after(Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RIn{}}, g)
+        case Rr.RDone{}:
+          Rr.gs_after(Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RDone{}}, g)
+
+def gz_start(a: Array<U32>, +k: U32, +size: U64.U64, +cin: U32) -> Rr.Gq:
+  gz_after(Rr.more(Rr.start(a, k, U64.eq(U64.from_u32(k), size), 18n), Rr.out_lim()), Rr.Gi{U64.zero(), size, cin})
+
+# the window handed back: a reader whose damage was held back (its window
+# walked) now reports it; otherwise Rr.gs_next
+def gz_next(a: Array<U32>, s: Rr.Gs, +d: U32) -> Rr.Gq:
+  match s:
+    case Rr.Gs{r, g}:
+      match r:
+        case Rr.Rd{z, crc, cnt, total, from, at, eof, st}:
+          match st:
+            case Rr.RBadCrc{}:
+              Rr.GBad{Rr.RBadCrc{}}
+            case Rr.RBadSize{}:
+              Rr.GBad{Rr.RBadSize{}}
+            case Rr.RBadData{}:
+              Rr.GBad{Rr.RBadData{}}
+            case Rr.RGo{}:
+              gz_after(Rr.more(Rr.slide(Rr.put(a, Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RGo{}}), d), Rr.out_lim()), g)
+            case Rr.RFull{}:
+              gz_after(Rr.more(Rr.slide(Rr.put(a, Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RFull{}}), d), Rr.out_lim()), g)
+            case Rr.RIn{}:
+              gz_after(Rr.more(Rr.slide(Rr.put(a, Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RIn{}}), d), Rr.out_lim()), g)
+            case Rr.RDone{}:
+              gz_after(Rr.more(Rr.slide(Rr.put(a, Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RDone{}}), d), Rr.out_lim()), g)
+
+def gz_fed(a: Array<U32>, +start: U32, +k: U32, s: Rr.Gs) -> Rr.Gq:
+  match s:
+    case Rr.Gs{r, +g}:
+      gz_after(Rr.more(Rr.fed(a, (start + k : U32), U64.eq(U64.add_u32(U64.add_u32(Rr.gi_inb(g), start), k), Rr.gi_size(g)), r), Rr.out_lim()), g)
+
+def gz_go(s: Rr.Gs) -> Rr.Gq:
+  match s:
+    case Rr.Gs{r, g}:
+      gz_after(Rr.more(r, Rr.out_lim()), g)
+
+# whether the source holds back damage (gz_after): then its window is
+# all the walk will get, so a header near its end is read as at the
+# input's end (hd_go, mt_head) rather than after a refill
+def gz_held(r: Rr.Rd) -> Rr.Rd & Bool:
+  match r:
+    case Rr.Rd{z, crc, cnt, total, from, at, eof, st}:
+      match st:
+        case Rr.RBadCrc{}:
+          (Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RBadCrc{}}, True{})
+        case Rr.RBadSize{}:
+          (Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RBadSize{}}, True{})
+        case Rr.RBadData{}:
+          (Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RBadData{}}, True{})
+        case Rr.RGo{}:
+          (Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RGo{}}, False{})
+        case Rr.RFull{}:
+          (Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RFull{}}, False{})
+        case Rr.RIn{}:
+          (Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RIn{}}, False{})
+        case Rr.RDone{}:
+          (Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RDone{}}, False{})
+
+def src_held_gz(p: Rr.Rd & Bool, +g: Rr.Gi, +n: U32, +eof: Bool, path: String) -> Src & Bool:
+  (r, h) = p
+  (CGz{Rr.Gs{r, g}, n, eof, path}, h)
+
+def src_held(src: Src) -> Src & Bool:
+  match src:
+    case CGz{s, n, eof, path}:
+      match s:
+        case Rr.Gs{r, g}:
+          src_held_gz(gz_held(r), g, n, eof, path)
+    case CFile{n, base, size, path}:
+      (CFile{n, base, size, path}, False{})
+    case CIn{n, base, eof, path}:
+      (CIn{n, base, eof, path}, False{})
+
 # The window refilled, its bytes before s (at most the want's offset)
 # dropped: a file's window is filled anew from its byte base + s (at most
 # the file's end); the standard input's keeps its bytes from s on (s made
@@ -3111,7 +3212,7 @@ def refill(f: Nat, +o: U64.U64, w: Want, +s: U32, a: Array<U32>, src: Src, +x: X
       AcGo{Go{QFillIn{p, U64.add_u32(b, nn), sl_loop(U32.to_nat(((keep + 3 : U32) >> 2n : U32)), a, (ss >> 2n : U32), 0), keep, want}, SOIn2{w_shift(w, ss), U64.add_u32(b, ss), keep, want, p, f, o, x, v}}}
     case CGz{gs, n, eof, path}:
       +ss = Rr.drop_for(n, s)
-      AcRd{w_shift(w, ss), Rr.gs_next(a, gs, ss), path}
+      AcRd{w_shift(w, ss), gz_next(a, gs, ss), path}
 
 # damage the gzip source met, as tar reports it
 def gz_msg(st: Rr.Rs) -> String:
@@ -3547,6 +3648,22 @@ def mt_hdr(+m: Mx, h: Ustar.Hdr, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs,
 # MHead: the header at t, once the window holds 32 KiB past it (as
 # hd_go), or at the input's end (short of 512 bytes there: the archive is
 # cut); else the window refilled
+# a pax or GNU header at t without 32 KiB past it: read when the source
+# holds back damage (src_held) and the window holds it, else the window
+# refilled
+def mt_held_go(h: Bool, fits: Bool, +m: Mx, a: Array<U32>, src: Src, +t: U32, +n: U32, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
+  match h, fits:
+    case True{}, True{}:
+      mt_hdr(m, Ustar.header_at(a, t, n), n, src, f, o, x, v)
+    case True{}, False{}:
+      refill(f, o, WMeta{m, t}, t, a, src, x, v)
+    case False{}, k:
+      refill(f, o, WMeta{m, t}, t, a, src, x, v)
+
+def mt_held(r: Src & Bool, fits: Bool, +m: Mx, a: Array<U32>, +t: U32, +n: U32, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
+  (src, h) = r
+  mt_held_go(h, fits, m, a, src, t, n, f, o, x, v)
+
 def mt_head(far: Bool, eof: Bool, fits: Bool, +m: Mx, a: Array<U32>, src: Src, +t: U32, +n: U32, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match far, eof, fits:
     case True{}, e, k:
@@ -3556,7 +3673,7 @@ def mt_head(far: Bool, eof: Bool, fits: Bool, +m: Mx, a: Array<U32>, src: Src, +
     case False{}, True{}, False{}:
       AcGo{x_fin(x, "tar: unexpected end of archive")}
     case False{}, False{}, k:
-      refill(f, o, WMeta{m, t}, t, a, src, x, v)
+      mt_held(src_held(src), k, m, a, t, n, f, o, x, v)
 
 # data left in the window (room bytes from t): skipped (MSkip, MVal: up
 # to the record's end) or read a byte at a time
@@ -3659,6 +3776,19 @@ def hd_fit(h: Ustar.Hdr, +t: U32, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs
       +e = end
       hd_in(e || (U32.is_lt(oo, 4294966784) && U32.is_le((oo + 512 : U32), n)), U32.is_le(32768, t), a, name, size, kind, oo, e, t, n, src, f, o, x, v)
 
+# a header at t without 32 KiB past it: read as at the input's end when
+# the source holds back damage (src_held), else the window refilled
+def hd_held_go(h: Bool, a: Array<U32>, +t: U32, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
+  match h:
+    case True{}:
+      hd_live(Ustar.header_at_x(a, t, n), n, src, f, o, xs_set_at(x, t), v)
+    case False{}:
+      refill(f, o, WHead{t}, t, a, src, x, v)
+
+def hd_held(r: Src & Bool, a: Array<U32>, +t: U32, +n: U32, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
+  (src, h) = r
+  hd_held_go(h, a, t, n, src, f, o, x, v)
+
 # a header at t: read at the input's end, or where the window holds 32 KiB
 # past it (every head tar c writes is shorter); else the window refilled
 # (dropping at most t: the gzip source keeps 32 KiB of history anyway)
@@ -3669,7 +3799,7 @@ def hd_go(eof: Bool, room: Bool, a: Array<U32>, +t: U32, +n: U32, src: Src, f: N
     case False{}, True{}:
       hd_fit(Ustar.header_at_x(a, t, n), t, n, src, f, o, x, v)
     case False{}, False{}:
-      refill(f, o, WHead{t}, t, a, src, x, v)
+      hd_held(src_held(src), a, t, n, f, o, x, v)
 
 # data: done (the next header, after the pad), appended as far as the
 # window holds it, cut short by the input's end, or the window refilled
@@ -3824,7 +3954,7 @@ def so_in(st: St, src: Src, f: Nat, +o: U64.U64) -> Go:
 def x_gz(z: Bool, a: Array<U32>, +x: Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32) -> Go:
   match z:
     case True{}:
-      pl_go(xinner(size), size, AcRd{WHead{0}, Rr.gs_start(a, k, size, 1048576), path}, x, v)
+      pl_go(xinner(size), size, AcRd{WHead{0}, gz_start(a, k, size, 1048576), path}, x, v)
     case False{}:
       pl_go(xinner(size), size, AcWin{WHead{0}, a, CFile{k, U64.zero(), size, path}}, x, v)
 
@@ -3843,16 +3973,16 @@ def x_start(gz: Bool, +x: Xs, +v: Bool, +path: String) -> Go:
 
 # The standard input, read on in order (its size is known once a read
 # comes back short): gzip'd, the reader is told 2^64 - 1 bytes until then
-def in_go(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +x: Xs, +v: Bool) -> Go:
+def in_go(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +o: U64.U64, +x: Xs, +v: Bool) -> Go:
   match z:
     case True{}:
-      pl_go(xinner(u64_max()), u64_max(), AcRd{WHead{0}, Rr.gs_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), u64_max()), 1048576), "/dev/stdin"}, x, v)
+      pl_go(xinner(o), o, AcRd{WHead{0}, gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), o), 1048576), "/dev/stdin"}, x, v)
     case False{}:
-      pl_go(xinner(u64_max()), u64_max(), AcWin{WHead{0}, a, CIn{got, U64.zero(), short, "/dev/stdin"}}, x, v)
+      pl_go(xinner(o), o, AcWin{WHead{0}, a, CIn{got, U64.zero(), short, "/dev/stdin"}}, x, v)
 
 def in_peek(r: Array<U32> & Bool, +got: U32, gz: Bool, +x: Xs, +v: Bool) -> Go:
   (a, magic) = r
-  in_go(gz || magic, U32.is_lt(got, wcap()), a, got, x, v)
+  in_go(gz || magic, U32.is_lt(got, wcap()), a, got, u64_max(), x, v)
 
 # the standard input's first window (gzip'd input is detected by its
 # magic, as bsdtar does, with or without z)
@@ -3965,7 +4095,7 @@ def in_more(r: Array<U32> & U32, w: Want, +base: U64.U64, +keep: U32, +want: U32
 def fed_in(r: Array<U32> & U32, w: Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +path: String, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Go:
   (a, got) = r
   +g = got
-  pl_go(f, o, AcRd{w, Rr.gs_fed(a, start, g, gs_sized(U32.is_lt(g, k), s, U64.add_u32(off, g))), path}, x, v)
+  pl_go(f, o, AcRd{w, gz_fed(a, start, g, gs_sized(U32.is_lt(g, k), s, U64.add_u32(off, g))), path}, x, v)
 
 # Start
 # -----
@@ -4157,11 +4287,11 @@ def step(st: St, ans: Ans) -> Go:
     case SOIn2{w, base, keep, want, path, f, o, x, v}, AData{r}:
       in_more(r, w, base, keep, want, path, f, o, x, v)
     case SOFeed{w, s, start, k, path, f, o, x, v}, AArr{a}:
-      pl_go(f, o, AcRd{w, Rr.gs_fed(a, start, k, s), path}, x, v)
+      pl_go(f, o, AcRd{w, gz_fed(a, start, k, s), path}, x, v)
     case SOFeedIn{w, s, off, start, k, path, f, o, x, v}, AData{r}:
       fed_in(r, w, s, off, start, k, path, f, o, x, v)
     case SOYield{w, s, path, f, o, x, v}, ANum{k}:
-      pl_go(f, o, AcRd{w, Rr.gs_go(s), path}, x, v)
+      pl_go(f, o, AcRd{w, gz_go(s), path}, x, v)
     case SOWin{w, a, src, +o, x, v}, ANum{k}:
       pl_go(xinner(o), o, AcWin{w, a, src}, x, v)
     case SORd{w, q, path, +o, x, v}, ANum{k}:
@@ -4968,12 +5098,22 @@ def extract_muts(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> List<&2, Fs.M
 
 # its fs requests and their answers (last first), from its QWho on (the
 # probe before it, a read-only open of "." closed at once, is not in the
-# trace), answered by the list (x_trace) or by the model (x_trace_w)
+# trace), answered by the list (x_trace) or by the model (x_trace_w).
+# Their depth is xdepth() whatever the input; xdepth_in spells it as a
+# match on the input so that, for an unknown input, a checker unfolding
+# x_trace(_w) stops at the depth instead of running 2^88 steps
+def xdepth_in(bytes: List<&2, U32>) -> Nat:
+  match bytes:
+    case []:
+      xdepth()
+    case h <> t:
+      xdepth()
+
 def x_trace(+bytes: List<&2, U32>, gz: Bool, answers: List<&1, Ans>) -> List<&2, Ft.Ev>:
-  mt_tr(m_run(xdepth(), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqL{answers}, w_empty(), bytes, 1))))
+  mt_tr(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqL{answers}, w_empty(), bytes, 1))))
 
 def x_trace_w(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> List<&2, Ft.Ev>:
-  mt_tr(m_run(xdepth(), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqM{}, w, bytes, 1))))
+  mt_tr(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqM{}, w, bytes, 1))))
 
 # A run whose calls all succeed, logging the entries it makes (each
 # member's header with its pax values, and a regular file's data as

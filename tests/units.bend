@@ -16,7 +16,9 @@
 #   the gzip stream is cut there): the data read so far is written, the
 #   run exits non-zero, and the member's descriptor is closed before the
 #   deferred directories' pass (the trace's open handles at the end are
-#   all read-only directories: none open for writing).
+#   all read-only directories: none open for writing). Gzip'd, the bytes
+#   decoded before the damage are walked first (core.bend's gz_after),
+#   then the damage stops tar.
 # Prints one "ok"/"FAIL" line per check.
 # Usage: bend tests/units.bend
 import Base
@@ -200,6 +202,33 @@ def fmh(+p: String, +k: U32, +mode: U32, +sz: U32) -> Hd.Mh:
 def cut_tar(n: Nat) -> List<&2, U32>:
   List.append(&2, U32, sb(Hd.head(fmh("d", 53, 493, 0)) ++ Hd.head(fmh("d/f", 48, 420, 100000))), rep_on(n, 65, []))
 
+# the same archive gzip'd and cut: a gzip header, then a stored block
+# that declares 65535 bytes, cut after the tar's bytes (no trailer)
+def cut_tgz(n: Nat) -> List<&2, U32>:
+  List.append(&2, U32, [31, 139, 8, 0, 0, 0, 0, 0, 0, 255, 0, 255, 255, 0, 0], cut_tar(n))
+
+# whether l starts with n bytes b
+def pre_is(l: List<&2, U32>, +n: Nat, +b: U32) -> Bool:
+  match l, n:
+    case r, 0n:
+      True{}
+    case Con{h, t}, 1n+p:
+      U32.is_eq(h, b) && pre_is(t, p, b)
+    case Nil{}, 1n+p:
+      False{}
+
+# a regular file whose data starts with n bytes b
+def has_pre(ns: List<&2, Fs.Node>, +n: Nat, +b: U32) -> Bool:
+  match ns:
+    case Nil{}:
+      False{}
+    case Con{h, t}:
+      match h:
+        case Fs.NReg{m, data}:
+          pre_is(data, n, b) || has_pre(t, n, b)
+        case _:
+          has_pre(t, n, b)
+
 def ro_dirs(hs: List<&2, Ft.Hd>) -> Bool:
   match hs:
     case Nil{}:
@@ -262,7 +291,9 @@ def cut() -> IO(Unit):
     Unit <- line(closed_ok(Ft.tstate(Tar.x_trace_w(cut_tar(300n), False{}, Tar.w_empty()))), "cut archive: the data descriptor closed before the deferred pass (trace ok, no write handle left)")
     Unit <- line(Tar.extract_died(cut_tar(300n), False{}, Tar.w_empty()) && has_reg(Fs.nodes(Tar.run_extract(cut_tar(300n), False{}, Tar.w_empty())), 300n), "cut archive: its 300 data bytes written, exit status not 0")
     Unit <- line(closes(Tar.x_wrote(False{}, 28, wd(), Array.new(U32, 4n, 0), cin(), 0n, U64.zero(), Tar.xs_new(False{}), False{}), 7), "write error: the data descriptor closed first")
-    line(ac_closes(Tar.rd_step(0n, U64.zero(), wd(), Rr.GBad{Rr.RBadCrc{}}, "-", Tar.xs_new(False{}), False{}), 7), "bad gzip data inside a member's data: its descriptor closed first")
+    Unit <- line(ac_closes(Tar.rd_step(0n, U64.zero(), wd(), Rr.GBad{Rr.RBadCrc{}}, "-", Tar.xs_new(False{}), False{}), 7), "bad gzip data inside a member's data: its descriptor closed first")
+    Unit <- line(closed_ok(Ft.tstate(Tar.x_trace_w(cut_tgz(300n), True{}, Tar.w_empty()))), "cut tgz: the data descriptor closed before the deferred pass (trace ok, no write handle left)")
+    line(Tar.extract_died(cut_tgz(300n), True{}, Tar.w_empty()) && has_pre(Fs.nodes(Tar.run_extract(cut_tgz(300n), True{}, Tar.w_empty())), 300n, 65), "cut tgz: the 300 data bytes decoded before the cut written, exit status not 0")
 
 def main() -> IO(Unit):
   do IO<Unit>:

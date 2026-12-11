@@ -1,5 +1,7 @@
-# Machine-word bounds for the round-trip laws (LAWS.bend's tar_entries
-# and tar_real). The real tool carries the model's Nats in machine words:
+# Machine-word bounds for the create laws (LAWS.bend's tar_entries,
+# tar_real, tar_dies, tar_check), and walks_end (every directory's walk
+# ends, for tar_dies and tar_check). The real tool carries the model's
+# Nats in machine words:
 # inode numbers as U64 (tar c's hard-link lookup by (dev, ino)), link
 # counts as U32 (tar c's countdown of a non-directory's names), a regular
 # file's size as U64, descriptors as U32 (the model numbers them in
@@ -132,3 +134,20 @@ def xsmall_b(+w: Fs.World, +roots: List<&2, String>, +B32: Nat, +B40: Nat, +B64:
 # tar c then tar x: small, and tar x opens at most 2^32 - 1 descriptors
 def xsmall(+w: Fs.World, +roots: List<&2, String>) -> Bool:
   xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n))
+
+# every node's walk ends: M.vfull at fuel nlen(nodes) below every
+# directory (a non-directory has no kids, so it holds there by itself).
+# fs_ok checks this below the root and the current directory only; a root
+# like ".." can reach a directory below neither, and a directory that names
+# itself (or an ancestor) there makes tar c's walk go on past the model's
+# fuel (proof/crd.bend). With walks_end the directories form a forest.
+def we_go(xs: List<&2, Fs.Node>, +ns: List<&2, Fs.Node>, +L: Nat) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{h, t}:
+      Bool.and(M.vfull(L, M.subkids(h), ns), we_go(t, ns, L))
+
+def walks_end(+w: Fs.World) -> Bool:
+  +ns = Fs.nodes(w)
+  we_go(ns, ns, M.nlen(ns))

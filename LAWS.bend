@@ -63,9 +63,12 @@ law tar_dies:
   for level: U32
   for threads: U32
   for ok: {Wo.fs_ok(w) == True{} : Bool}
+  for we: {M.walks_end(w) == True{} : Bool}
+  for sm: {M.small(w, roots) == True{} : Bool}
   {Tar.create_died(w, roots, gz, level, threads) == Bool.not(Wo.create_ok(w, roots)) : Bool}
 
-# ... and when it fails, for any fs_ok world, with no other condition ...
+# ... and when it fails (an fs_ok world whose every walk ends, within
+# the machine-word bounds, as tar_dies) ...
 law tar_check:
   for w: Fs.World
   for roots: List<&2, String>
@@ -73,6 +76,8 @@ law tar_check:
   for level: U32
   for threads: U32
   for ok: {Wo.fs_ok(w) == True{} : Bool}
+  for we: {M.walks_end(w) == True{} : Bool}
+  for sm: {M.small(w, roots) == True{} : Bool}
   for bad: {Wo.create_ok(w, roots) == False{} : Bool}
   {Tar.create_died(w, roots, gz, level, threads) == True{} : Bool}
 

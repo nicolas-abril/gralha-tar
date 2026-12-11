@@ -17,7 +17,9 @@ import ./fsm15.bend as F15
 import ./fsm17.bend as F17
 import ./fsm19.bend as F19
 import ./fsm20.bend as F20
+import ./fsm21a.bend as F21A
 import ./fsm24.bend as F24
+import ./fsm29.bend as F29
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
@@ -95,14 +97,17 @@ def dfx(dfs: List<&2, M.Df>) -> List<&2, M.Df>:
     case Con{M.Df{cs, m, un, gn}, t}:
       M.Df{[], m, un, gn} <> dfx(t)
 
-# what a source directory's entry defers
-def dfy(dp: List<&2, F13.Ip>, +ns: List<&2, Fs.Node>, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>) -> List<&2, M.Df>:
-  match dp:
-    case Nil{}:
-      []
-    case Con{F13.Ip{+i, j}, q}:
+# what a source directory's entry defers: its entry metadata (the
+# nanosecond rule at its path, dkx) and its owners' names
+def dfy(dp: List<&2, F13.Ip>, dpp: List<&2, String>, +ns: List<&2, Fs.Node>, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>) -> List<&2, M.Df>:
+  match dp, dpp:
+    case Con{F13.Ip{+i, j}, q}, Con{+pq, rq}:
       +m = M.meta_of(M.nget(ns, i))
-      M.Df{[], m, M.acct_name(us, M.m_uid(m)), M.acct_name(gs, M.m_gid(m))} <> dfy(q, ns, us, gs)
+      M.Df{[], F21A.dkx(m, pq, us, gs), M.acct_name(us, M.m_uid(m)), M.acct_name(gs, M.m_gid(m))} <> dfy(q, rq, ns, us, gs)
+    case Nil{}, ys:
+      []
+    case Con{x, q}, Nil{}:
+      []
 
 # the pairs' sources have good metadata
 def mok(dp: List<&2, F13.Ip>, +ns: List<&2, Fs.Node>) -> Bool:
@@ -160,39 +165,56 @@ def FINW_OTHER(dfs: List<&2, M.Df>, ans: List<&2, F13.Ip>, +w: Fs.World, +j: Nat
           Equal.cong(List<&2, Fs.Node>, Fs.Node, z => M.nget(z, j), Fs.nodes(w1), M.nset(ns, i, n), F24.NWN(w, M.nset(ns, i, n))),
           F1.ngs_ne(ns, i, j, n, hne)))
 
-def FD.h(+m: Fs.Meta, +un: String, +gn: String, +j: Nat, +i: Nat, +NS: List<&2, Fs.Node>, +rt: Nat, +c: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>,
+def dnil(xs: List<&2, M.Df>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{h, t}:
+      False{}
+
+def FD.h(+m: Fs.Meta, +un: String, +gn: String, +j: Nat, +i: Nat, +q: String, +NS: List<&2, Fs.Node>, +rt: Nat, +c: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>,
     +u: U32, +g: U32, +k: U32, +t: U64.U64, +ns: List<&2, Fs.Node>,
-    +ehd: {M.Df{[], m, un, gn} == M.Df{[], M.meta_of(M.nget(ns, i)), M.acct_name(us, M.m_uid(M.meta_of(M.nget(ns, i)))), M.acct_name(gs, M.m_gid(M.meta_of(M.nget(ns, i))))} : M.Df},
+    +ehd: {M.Df{[], m, un, gn} == M.Df{[], F21A.dkx(M.meta_of(M.nget(ns, i)), q, us, gs), M.acct_name(us, M.m_uid(M.meta_of(M.nget(ns, i)))), M.acct_name(gs, M.m_gid(M.meta_of(M.nget(ns, i))))} : M.Df},
     +hm: {M.meta_ok(M.meta_of(M.nget(ns, i))) == True{} : Bool}, +hr: {U32.is_eq(u, 0) == True{} : Bool},
     +hus: {M.accts_ok(us) == True{} : Bool}, +hgs: {M.accts_ok(gs) == True{} : Bool})
-    -> {F4.xm(Fs.World{NS, rt, c, us, gs, u, g, k, t}, m, un, gn, True{}, M.meta_of(M.nget(NS, j))) == M.meta_of(M.nget(ns, i)) : Fs.Meta}:
+    -> {F4.xm(Fs.World{NS, rt, c, us, gs, u, g, k, t}, m, un, gn, True{}, M.meta_of(M.nget(NS, j))) == F21A.dkx(M.meta_of(M.nget(ns, i)), q, us, gs) : Fs.Meta}:
   +W = {Fs.World{NS, rt, c, us, gs, u, g, k, t} : Fs.World}
   +b = M.meta_of(M.nget(NS, j))
   +Mi = M.meta_of(M.nget(ns, i))
-  Equal.trans(Fs.Meta, F4.xm(W, m, un, gn, True{}, b), F4.xm(W, Mi, M.acct_name(us, M.m_uid(Mi)), M.acct_name(gs, M.m_gid(Mi)), True{}, b), Mi,
-    Equal.cong(M.Df, Fs.Meta, z => F4.xm(W, df_m(z), df_u(z), df_g(z), True{}, b), M.Df{[], m, un, gn}, M.Df{[], Mi, M.acct_name(us, M.m_uid(Mi)), M.acct_name(gs, M.m_gid(Mi))}, ehd),
-    F15.XM_R(W, Mi, b, hr, hm, hus, hgs))
+  +kp = M.ns_keep(String.append(q, "/"), 53, Mi, M.acct_name(us, M.m_uid(Mi)), M.acct_name(gs, M.m_gid(Mi)), "", 0, 0)
+  +Mx = F21A.dkx(Mi, q, us, gs)
+  +D1 = {M.Df{[], Mx, M.acct_name(us, M.m_uid(Mi)), M.acct_name(gs, M.m_gid(Mi))} : M.Df}
+  +D2 = {M.Df{[], Mx, M.acct_name(us, M.m_uid(Mx)), M.acct_name(gs, M.m_gid(Mx))} : M.Df}
+  +e12 = Equal.trans(M.Df, D1, M.Df{[], Mx, M.acct_name(us, M.m_uid(Mx)), M.acct_name(gs, M.m_gid(Mi))}, D2,
+    Equal.cong(U32, M.Df, z => M.Df{[], Mx, M.acct_name(us, z), M.acct_name(gs, M.m_gid(Mi))}, M.m_uid(Mi), M.m_uid(Mx), Equal.sym(U32, M.m_uid(Mx), M.m_uid(Mi), F29.ZNS_UID(Mi, kp))),
+    Equal.cong(U32, M.Df, z => M.Df{[], Mx, M.acct_name(us, M.m_uid(Mx)), M.acct_name(gs, z)}, M.m_gid(Mi), M.m_gid(Mx), Equal.sym(U32, M.m_gid(Mx), M.m_gid(Mi), F29.ZNS_GID(Mi, kp))))
+  Equal.trans(Fs.Meta, F4.xm(W, m, un, gn, True{}, b), F4.xm(W, Mx, M.acct_name(us, M.m_uid(Mx)), M.acct_name(gs, M.m_gid(Mx)), True{}, b), Mx,
+    Equal.cong(M.Df, Fs.Meta, z => F4.xm(W, df_m(z), df_u(z), df_g(z), True{}, b), M.Df{[], m, un, gn}, D2, Equal.trans(M.Df, M.Df{[], m, un, gn}, D1, D2, ehd, e12)),
+    F15.XM_R(W, Mx, b, hr, F29.ZNS_OK(Mi, kp, hm), hus, hgs))
 
 # FINW_DMK: after the pass (as root), each directory pair's target has its
-# source's metadata
-def FINW_DMK(dfs: List<&2, M.Df>, ans: List<&2, F13.Ip>, dp: List<&2, F13.Ip>, +NS: List<&2, Fs.Node>, +rt: Nat, +c: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>,
+# source's entry metadata at the pair's path
+def FINW_DMK(dfs: List<&2, M.Df>, ans: List<&2, F13.Ip>, dp: List<&2, F13.Ip>, dpp: List<&2, String>, +NS: List<&2, Fs.Node>, +rt: Nat, +c: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>,
     +u: U32, +g: U32, +k: U32, +t: U64.U64, +ns: List<&2, Fs.Node>,
-    +hd: {dja(dfs, ans, dp) == True{} : Bool}, +he: {dfx(dfs) == dfy(dp, ns, us, gs) : List<&2, M.Df>}, +hT: {F19.tdist(ans) == True{} : Bool},
+    +hd: {dja(dfs, ans, dp) == True{} : Bool}, +he: {dfx(dfs) == dfy(dp, dpp, ns, us, gs) : List<&2, M.Df>}, +hT: {F19.tdist(ans) == True{} : Bool},
     +hA: {F24.adir(ans, NS) == True{} : Bool}, +hm: {mok(dp, ns) == True{} : Bool}, +hr: {U32.is_eq(u, 0) == True{} : Bool},
     +hus: {M.accts_ok(us) == True{} : Bool}, +hgs: {M.accts_ok(gs) == True{} : Bool})
-    -> {F20.dmk(dp, Fs.nodes(F13.finw(dfs, ans, Fs.World{NS, rt, c, us, gs, u, g, k, t}))) == F20.dms(dp, ns) : List<&2, Fs.Meta>}:
-  match dfs, ans, dp:
-    case Nil{}, Nil{}, Nil{}:
+    -> {F20.dmk(dp, Fs.nodes(F13.finw(dfs, ans, Fs.World{NS, rt, c, us, gs, u, g, k, t}))) == F21A.dmx(dp, dpp, ns, us, gs) : List<&2, Fs.Meta>}:
+  match dfs, ans, dp, dpp:
+    case Nil{}, Nil{}, Nil{}, dpp:
       {==}
-    case Nil{}, Nil{}, Con{x, q}:
-      Arr.C1.Bool.clash.ft({F20.dmk(Con{x, q}, Fs.nodes(F13.finw(Nil{}, Nil{}, Fs.World{NS, rt, c, us, gs, u, g, k, t}))) == F20.dms(Con{x, q}, ns) : List<&2, Fs.Meta>}, hd)
-    case Nil{}, Con{a, r}, dp:
-      Arr.C1.Bool.clash.ft({F20.dmk(dp, Fs.nodes(F13.finw(Nil{}, Con{a, r}, Fs.World{NS, rt, c, us, gs, u, g, k, t}))) == F20.dms(dp, ns) : List<&2, Fs.Meta>}, hd)
-    case Con{d, r0}, Nil{}, dp:
-      Arr.C1.Bool.clash.ft({F20.dmk(dp, Fs.nodes(F13.finw(Con{d, r0}, Nil{}, Fs.World{NS, rt, c, us, gs, u, g, k, t}))) == F20.dms(dp, ns) : List<&2, Fs.Meta>}, hd)
-    case Con{d, r0}, Con{a, r}, Nil{}:
+    case Nil{}, Nil{}, Con{x, q}, dpp:
+      Arr.C1.Bool.clash.ft({F20.dmk(Con{x, q}, Fs.nodes(F13.finw(Nil{}, Nil{}, Fs.World{NS, rt, c, us, gs, u, g, k, t}))) == F21A.dmx(Con{x, q}, dpp, ns, us, gs) : List<&2, Fs.Meta>}, hd)
+    case Nil{}, Con{a, r}, dp, dpp:
+      Arr.C1.Bool.clash.ft({F20.dmk(dp, Fs.nodes(F13.finw(Nil{}, Con{a, r}, Fs.World{NS, rt, c, us, gs, u, g, k, t}))) == F21A.dmx(dp, dpp, ns, us, gs) : List<&2, Fs.Meta>}, hd)
+    case Con{d, r0}, Nil{}, dp, dpp:
+      Arr.C1.Bool.clash.ft({F20.dmk(dp, Fs.nodes(F13.finw(Con{d, r0}, Nil{}, Fs.World{NS, rt, c, us, gs, u, g, k, t}))) == F21A.dmx(dp, dpp, ns, us, gs) : List<&2, Fs.Meta>}, hd)
+    case Con{d, r0}, Con{a, r}, Nil{}, dpp:
       {==}
-    case Con{M.Df{+cs, +m, +un, +gn}, +r0}, Con{F13.Ip{+p, +j}, +r}, Con{F13.Ip{+i, +j2}, +q}:
+    case Con{+d, +r0}, Con{a, r}, Con{+x, +q}, Nil{}:
+      Arr.C1.Bool.clash.ft({F20.dmk(Con{x, q}, Fs.nodes(F13.finw(Con{d, r0}, Con{a, r}, Fs.World{NS, rt, c, us, gs, u, g, k, t}))) == F21A.dmx(Con{x, q}, Nil{}, ns, us, gs) : List<&2, Fs.Meta>},
+        Equal.cong(List<&2, M.Df>, Bool, z => dnil(z), dfx(Con{d, r0}), dfy(Con{x, q}, Nil{}, ns, us, gs), he))
+    case Con{M.Df{+cs, +m, +un, +gn}, +r0}, Con{F13.Ip{+p, +j}, +r}, Con{F13.Ip{+i, +j2}, +q}, Con{+pq, +rq}:
       -LM = List<&2, Fs.Meta>
       -LD = List<&2, M.Df>
       +W = {Fs.World{NS, rt, c, us, gs, u, g, k, t} : Fs.World}
@@ -201,21 +223,22 @@ def FINW_DMK(dfs: List<&2, M.Df>, ans: List<&2, F13.Ip>, dp: List<&2, F13.Ip>, +
       +W1 = {Fs.World{NS1, rt, c, us, gs, u, g, k, t} : Fs.World}
       +NSF = Fs.nodes(F13.finw(r0, r, W1))
       +Mi = M.meta_of(M.nget(ns, i))
+      +Mx = F21A.dkx(Mi, pq, us, gs)
       +D = M.is_dir(M.nget(NS, j))
       +hD = F1.andl(D, F24.adir(r, NS), hA)
       +ej = Equal.sym(Nat, j, j2, F11.NEQ_S(j, j2, F1.andl(Nat.is_eq(j, j2), dja(r0, r, q), hd)))
       +es = F24.SH_SET(NS, j, n, F24.SH_DK(M.nget(NS, j), F4.xm(W, m, un, gn, True{}, M.meta_of(M.nget(NS, j))), hD))
-      +ehd = Equal.cong(LD, M.Df, z => dfhd(z), dfx(Con{M.Df{cs, m, un, gn}, r0}), dfy(Con{F13.Ip{i, j2}, q}, ns, us, gs), he)
-      +etl = Equal.cong(LD, LD, z => dftl(z), dfx(Con{M.Df{cs, m, un, gn}, r0}), dfy(Con{F13.Ip{i, j2}, q}, ns, us, gs), he)
+      +ehd = Equal.cong(LD, M.Df, z => dfhd(z), dfx(Con{M.Df{cs, m, un, gn}, r0}), dfy(Con{F13.Ip{i, j2}, q}, Con{pq, rq}, ns, us, gs), he)
+      +etl = Equal.cong(LD, LD, z => dftl(z), dfx(Con{M.Df{cs, m, un, gn}, r0}), dfy(Con{F13.Ip{i, j2}, q}, Con{pq, rq}, ns, us, gs), he)
       +h1 = Equal.trans(Fs.Node, M.nget(NSF, j2), M.nget(NSF, j), M.nget(NS1, j),
         Equal.cong(Nat, Fs.Node, z => M.nget(NSF, z), j2, j, ej),
         FINW_OTHER(r0, r, W1, j, F1.andl(F19.tfresh(r, j), F19.tdist(r), hT)))
       +h2 = Equal.trans(Fs.Node, M.nget(NSF, j2), M.nget(NS1, j), n, h1, F1.ngs_eq(NS, j, n, F4.ND_LT(NS, j, hD)))
-      +eh = Equal.trans(Fs.Meta, M.meta_of(M.nget(NSF, j2)), M.meta_of(n), Mi,
+      +eh = Equal.trans(Fs.Meta, M.meta_of(M.nget(NSF, j2)), M.meta_of(n), Mx,
         Equal.cong(Fs.Node, Fs.Meta, z => M.meta_of(z), M.nget(NSF, j2), n, h2),
-        FD.h(m, un, gn, j, i, NS, rt, c, us, gs, u, g, k, t, ns, ehd, F1.andl(M.meta_ok(Mi), mok(q, ns), hm), hr, hus, hgs))
-      +ih = FINW_DMK(r0, r, q, NS1, rt, c, us, gs, u, g, k, t, ns, F1.andr(Nat.is_eq(j, j2), dja(r0, r, q), hd), etl, F1.andr(F19.tfresh(r, j), F19.tdist(r), hT),
+        FD.h(m, un, gn, j, i, pq, NS, rt, c, us, gs, u, g, k, t, ns, ehd, F1.andl(M.meta_ok(Mi), mok(q, ns), hm), hr, hus, hgs))
+      +ih = FINW_DMK(r0, r, q, rq, NS1, rt, c, us, gs, u, g, k, t, ns, F1.andr(Nat.is_eq(j, j2), dja(r0, r, q), hd), etl, F1.andr(F19.tfresh(r, j), F19.tdist(r), hT),
         F24.ADIR_SH(r, NS1, NS, es, F1.andr(D, F24.adir(r, NS), hA)), F1.andr(M.meta_ok(Mi), mok(q, ns), hm), hr, hus, hgs)
-      Equal.trans(LM, M.meta_of(M.nget(NSF, j2)) <> F20.dmk(q, NSF), Mi <> F20.dmk(q, NSF), Mi <> F20.dms(q, ns),
-        Equal.cong(Fs.Meta, LM, z => z <> F20.dmk(q, NSF), M.meta_of(M.nget(NSF, j2)), Mi, eh),
-        Equal.cong(LM, LM, z => Mi <> z, F20.dmk(q, NSF), F20.dms(q, ns), ih))
+      Equal.trans(LM, M.meta_of(M.nget(NSF, j2)) <> F20.dmk(q, NSF), Mx <> F20.dmk(q, NSF), Mx <> F21A.dmx(q, rq, ns, us, gs),
+        Equal.cong(Fs.Meta, LM, z => z <> F20.dmk(q, NSF), M.meta_of(M.nget(NSF, j2)), Mx, eh),
+        Equal.cong(LM, LM, z => Mx <> z, F20.dmk(q, NSF), F21A.dmx(q, rq, ns, us, gs), ih))

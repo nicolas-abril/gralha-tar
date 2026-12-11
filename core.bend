@@ -587,7 +587,7 @@ type Mc is Data:
 # deferred directories (the rest, then exit code and line)
 type Cx is Type:
   CxWalk{a: Array<U32>, src: Src, f: Nat, o: U64.U64, v: Bool, off: U32, size: U64.U64, n: U32}
-  CxFin{rest: List<&2, Dm>, code: U32, line: String}
+  CxFin{rest: List<&2, Dm>, code: U32, line: String, f: Nat, o: U64.U64}
 
 # what an fs request's answer is for
 type Xo is Type:
@@ -650,7 +650,7 @@ type St is Type:
   SX{mc: Mc, xo: Xo, x: Xs, k: Cx}
   SXMeta{fd: U32, w: Want, a: Array<U32>, src: Src, f: Nat, o: U64.U64, x: Xs, v: Bool}
   SXClose{w: Want, a: Array<U32>, src: Src, f: Nat, o: U64.U64, x: Xs, v: Bool}
-  SXStop{x: Xs, line: String}
+  SXStop{x: Xs, line: String, f: Nat, o: U64.U64}
   SXChk{gz: Bool, v: Bool, file: String}
   SXChk2{gz: Bool, v: Bool, file: String}
   SXWho{gz: Bool, v: Bool, file: String}
@@ -2761,7 +2761,7 @@ def x_q(r: Fx, k: Cx) -> Go:
     case _:
       die("tar: internal: a request expected")
 
-def x_fin_next(rest: List<&2, Dm>, +x: Xs, +line: String) -> Go:
+def x_fin_next(rest: List<&2, Dm>, +x: Xs, +line: String, f: Nat, +o: U64.U64) -> Go:
   match rest:
     case Nil{}:
       x_end(String.eq(line, ""), xs_is_bad(x), line)
@@ -2770,25 +2770,25 @@ def x_fin_next(rest: List<&2, Dm>, +x: Xs, +line: String) -> Go:
         case Dm{cs, m}:
           +cs2 = cs
           +m2 = m
-          x_q(x_go(mc_plan(m2, cs2, ini(cs2), lst(cs2), 0, True{}, mh_path(m2), xs_stk(x)), x), CxFin{t, 0, line})
+          x_q(x_go(mc_plan(m2, cs2, ini(cs2), lst(cs2), 0, True{}, mh_path(m2), xs_stk(x)), x), CxFin{t, 0, line, f, o})
 
-def x_fin(+x: Xs, +line: String) -> Go:
-  x_fin_next(xs_take_defer(x), xs_no_defer(x), line)
+def x_fin(+x: Xs, +line: String, f: Nat, +o: U64.U64) -> Go:
+  x_fin_next(xs_take_defer(x), xs_no_defer(x), line, f, o)
 
 # tar x stopped by line (an error) while it wants w: a member's data
 # descriptor (WData's) is closed first, then the deferred directories
-def x_stop(w: Want, +x: Xs, +line: String) -> Go:
+def x_stop(w: Want, +x: Xs, +line: String, f: Nat, +o: U64.U64) -> Go:
   match w:
     case WData{fd, m, left, t, pad}:
-      Go{QClose{fd}, SXStop{x, line}}
+      Go{QClose{fd}, SXStop{x, line, f, o}}
     case WHead{t}:
-      x_fin(x, line)
+      x_fin(x, line, f, o)
     case WSkip{left, t, pad}:
-      x_fin(x, line)
+      x_fin(x, line, f, o)
     case WEnd{}:
-      x_fin(x, line)
+      x_fin(x, line, f, o)
     case WMeta{m, t}:
-      x_fin(x, line)
+      x_fin(x, line, f, o)
 
 # The start of a member: skipped if its name is empty ("." or "/": a
 # no-op request first) or has a ".." component or a NUL byte, announced if
@@ -2965,14 +2965,14 @@ def walk_emit(on: Bool, +extract: Xs, +kind: U32, verbose: Bool, p: Nat, a: Arra
 def walk_sum(bad: Bool, +extract: Xs, +kind: U32, verbose: Bool, p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +off: U32, +n: U32) -> Go:
   match bad:
     case True{}:
-      x_fin(extract, "tar: header checksum error")
+      x_fin(extract, "tar: header checksum error", 0n, U64.zero())
     case False{}:
       walk_emit(xs_on(extract), extract, kind, verbose, p, a, name, size, off, n)
 
 def walk_live(end: Bool, p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +extract: Xs, +verbose: Bool) -> Go:
   match end:
     case True{}:
-      x_fin(extract, "")
+      x_fin(extract, "", 0n, U64.zero())
     case False{}:
       +kk = kind
       walk_sum(U32.is_eq(kk, Ustar.bad_kind()), extract, kk, verbose, p, a, name, size, off, n)
@@ -2981,7 +2981,7 @@ def walk_live(end: Bool, p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +
 def walk_next(fuel: Nat, h: Ustar.Hdr, +n: U32, +extract: Xs, +verbose: Bool) -> Go:
   match fuel, h:
     case 0n, k:
-      x_fin(extract, "")
+      x_fin(extract, "", 0n, U64.zero())
     case 1n+p, Ustar.Hdr{a, name, size, kind, off, end}:
       walk_live(end, p, a, name, size, kind, off, n, extract, verbose)
 
@@ -3246,7 +3246,7 @@ def rd_step(f: Nat, +o: U64.U64, w: Want, q: Rr.Gq, +path: String, +x: Xs, +v: B
     case Rr.GYield{s}:
       AcGo{Go{QThreads{}, SOYield{w, s, path, f, o, x, v}}}
     case Rr.GBad{st}:
-      AcGo{x_stop(w, x, gz_msg(st))}
+      AcGo{x_stop(w, x, gz_msg(st), f, o)}
 
 # the standard input ended short after off + got bytes: the source told
 # its size
@@ -3281,6 +3281,8 @@ def wrap(g: Go, src: Src, f: Nat, +o: U64.U64) -> Go:
       Go{q, SLv{pre, t, post, SOIn{SWalk{p, a, off, size, n, x, v}, src, f, o}}}
     case Go{q, SXSay{p, a, name, off, size, n, x, v}}:
       Go{q, SOIn{SXSay{p, a, name, off, size, n, x, v}, src, f, o}}
+    case Go{q, SX{mc, xo, x, CxFin{rest, code, line, f0, o0}}}:
+      Go{q, SX{mc, xo, x, CxFin{rest, code, line, f, o}}}
     case Go{q, st}:
       Go{q, st}
 
@@ -3671,7 +3673,7 @@ def mt_head(far: Bool, eof: Bool, fits: Bool, +m: Mx, a: Array<U32>, src: Src, +
     case False{}, True{}, True{}:
       mt_hdr(m, Ustar.header_at(a, t, n), n, src, f, o, x, v)
     case False{}, True{}, False{}:
-      AcGo{x_fin(x, "tar: unexpected end of archive")}
+      AcGo{x_fin(x, "tar: unexpected end of archive", f, o)}
     case False{}, False{}, k:
       mt_held(src_held(src), k, m, a, t, n, f, o, x, v)
 
@@ -3706,16 +3708,16 @@ def mt_data(done: Bool, none: Bool, eof: Bool, +m: Mx, a: Array<U32>, src: Src, 
     case False{}, False{}, k2, r:
       mt_take(mx_md_of(r), r, a, src, t, room)
     case False{}, True{}, True{}, r:
-      AcGo{x_fin(x, "tar: unexpected end of archive")}
+      AcGo{x_fin(x, "tar: unexpected end of archive", f, o)}
     case False{}, True{}, False{}, r:
       refill(f, o, WMeta{r, t}, t, a, src, x, v)
 
 def mt_err(e1: Bool, e2: Bool, md: Md, +m: Mx, a: Array<U32>, src: Src, +t: U32, +n: U32, +room: U32, +eof: Bool, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match e1, e2, md:
     case True{}, k, d:
-      AcGo{x_fin(x, "tar: a name longer than 65536 bytes")}
+      AcGo{x_fin(x, "tar: a name longer than 65536 bytes", f, o)}
     case False{}, True{}, d:
-      AcGo{x_fin(x, "tar: bad pax size record")}
+      AcGo{x_fin(x, "tar: bad pax size record", f, o)}
     case False{}, False{}, MHead{}:
       mt_head(U32.is_lt(32768, n) && U32.is_le(t, (n - 32768 : U32)), eof, U32.is_lt(t, n) && U32.is_le(512, room), m, a, src, t, n, f, o, x, v)
     case False{}, False{}, d:
@@ -3732,7 +3734,7 @@ def mt_go(+m: Mx, a: Array<U32>, src: Src, +t: U32, +n: U32, +eof: Bool, f: Nat,
 def hd_name(long: Bool, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match long:
     case True{}:
-      AcGo{x_fin(x, "tar: a name longer than 65536 bytes")}
+      AcGo{x_fin(x, "tar: a name longer than 65536 bytes", f, o)}
     case False{}:
       AcGo{wrap(walk_next(1n, Ustar.Hdr{a, name, size, kind, off, False{}}, n, x, v), src, f, o)}
 
@@ -3767,7 +3769,7 @@ def hd_in(fits: Bool, far: Bool, a: Array<U32>, +name: String, +size: U64.U64, +
     case False{}, True{}:
       refill(f, o, WHead{t}, t, a, src, x, v)
     case False{}, False{}:
-      AcGo{x_fin(x, "tar: a header larger than the window")}
+      AcGo{x_fin(x, "tar: a header larger than the window", f, o)}
 
 def hd_fit(h: Ustar.Hdr, +t: U32, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match h:
@@ -3810,7 +3812,7 @@ def dt_go(done: Bool, none: Bool, eof: Bool, +fd: U32, +mh: Hd.Mh, +left: U64.U6
     case False{}, False{}, k2:
       AcGo{Go{QWrite{fd, a, t, take}, SOArr{WData{fd, mh, U64.sub_u32(left, take), (t + take : U32), pad}, src, f, o, x, v}}}
     case False{}, True{}, True{}:
-      AcGo{Go{QClose{fd}, SXStop{x, "tar: unexpected end of archive"}}}
+      AcGo{Go{QClose{fd}, SXStop{x, "tar: unexpected end of archive", f, o}}}
     case False{}, True{}, False{}:
       refill(f, o, WData{fd, mh, left, t, pad}, t, a, src, x, v)
 
@@ -3823,7 +3825,7 @@ def sk_go(done: Bool, none: Bool, eof: Bool, +left: U64.U64, +take: U32, +t: U32
     case False{}, False{}, k2:
       AcWin{WSkip{U64.sub_u32(left, take), (t + take : U32), pad}, a, src}
     case False{}, True{}, True{}:
-      AcGo{x_fin(x, "tar: unexpected end of archive")}
+      AcGo{x_fin(x, "tar: unexpected end of archive", f, o)}
     case False{}, True{}, False{}:
       refill(f, o, WSkip{left, t, pad}, t, a, src, x, v)
 
@@ -3835,12 +3837,12 @@ def end_src(a: Array<U32>, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> A
       +nn = n
       refill(f, o, WEnd{}, nn, a, CGz{s, nn, eof, path}, x, v)
     case _:
-      AcGo{x_fin(x, "")}
+      AcGo{x_fin(x, "", f, o)}
 
 def end_go(eof: Bool, a: Array<U32>, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match eof:
     case True{}:
-      AcGo{x_fin(x, "")}
+      AcGo{x_fin(x, "", f, o)}
     case False{}:
       end_src(a, src, f, o, x, v)
 
@@ -3909,23 +3911,56 @@ def x_out(r: Fx, k: Cx) -> Go:
     case FxSkip{x}, CxWalk{a, src, f, o, v, off, size, n}:
       +sz = size
       pl_go(f, o, AcWin{WSkip{sz, (off + 512 : U32), Ustar.padding(sz)}, a, src}, x, v)
-    case FxSkip{x}, CxFin{rest, code, line}:
-      x_fin_next(rest, x, line)
+    case FxSkip{x}, CxFin{rest, code, line, f, o}:
+      x_fin_next(rest, x, line, f, o)
     case FxData{x, fd, m}, CxWalk{a, src, f, o, v, off, size, n}:
       +d = fd
       +s0 = (off + 512 : U32)
       +sz = size
       +mm = U64.clamp(sz, room_at(s0, n))
       Go{QWrite{d, a, s0, mm}, SOArr{WData{d, m, U64.sub_u32(sz, mm), (s0 + mm : U32), Ustar.padding(sz)}, src, f, o, x, v}}
-    case FxData{x, fd, m}, CxFin{rest, code, line}:
+    case FxData{x, fd, m}, CxFin{rest, code, line, f, o}:
       die("tar: internal: data at the end")
+
+# an fs answer spends a unit of the walk's fuel (the deferred pass's
+# too): at 0, one of the yields' count o and xinner(o) more, so f + (2^20
+# + 1) o drops by one; none left, the step limit
+def x_park(z: Bool, r: Fx, k: Cx) -> Go:
+  match z:
+    case True{}:
+      die("tar: step limit")
+    case False{}:
+      x_out(r, k)
+
+def x_spend_w(f: Nat, +o: U64.U64, r: Fx, a: Array<U32>, src: Src, +v: Bool, +off: U32, +size: U64.U64, +n: U32) -> Go:
+  match f:
+    case 0n:
+      +o2 = U64.sub_u32(o, 1)
+      x_park(U64.is_zero(o), r, CxWalk{a, src, xinner(o2), o2, v, off, size, n})
+    case 1n+p:
+      x_out(r, CxWalk{a, src, p, o, v, off, size, n})
+
+def x_spend_f(f: Nat, +o: U64.U64, r: Fx, +rest: List<&2, Dm>, +code: U32, +line: String) -> Go:
+  match f:
+    case 0n:
+      +o2 = U64.sub_u32(o, 1)
+      x_park(U64.is_zero(o), r, CxFin{rest, code, line, xinner(o2), o2})
+    case 1n+p:
+      x_out(r, CxFin{rest, code, line, p, o})
+
+def x_spend(r: Fx, k: Cx) -> Go:
+  match k:
+    case CxWalk{a, src, f, o, v, off, size, n}:
+      x_spend_w(f, o, r, a, src, v, off, size, n)
+    case CxFin{rest, code, line, f, o}:
+      x_spend_f(f, o, r, rest, code, line)
 
 def x_wrote(ok: Bool, +err: U32, w: Want, a: Array<U32>, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Go:
   match ok:
     case True{}:
       pl_go(f, o, AcWin{w, a, src}, x, v)
     case False{}:
-      x_stop(w, x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")")
+      x_stop(w, x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")", f, o)
 
 def x_chk(ok: Bool, +fd: U32, gz: Bool, +v: Bool, +file: String) -> Go:
   match ok:
@@ -4161,14 +4196,14 @@ def depth() -> Nat:
   64n
 
 # The model's tar x and tar t runs (tar.bend drives the real one at
-# depth()): their walk fuel ((size + 1) 2^20 looks, size < 2^64: under
-# 2^84) spends a unit per look at the window. Between two looks a run makes
-# at most 2^20 requests: a yield, the reader's 2, and the fs layer's calls,
-# which spend no walk fuel (a member's names, up to 65536 bytes, cost
-# under 2^18 calls with its hard-link target, and the deferred pass after
-# the walk under 2^18 per deferred directory, at most one per member). So
-# a run stops within 2^84 * 2^20 + 2^84 * 2^18 < 2^105 steps, and depth
-# 112 (2^112 steps) bounds them with room to spare
+# depth()): their walk fuel (f, o), f looks then a yield, o yields of
+# xinner = 2^20 looks each (o < 2^64), spends a unit per look at the
+# window and per fs answer (x_spend; the deferred pass after the walk
+# goes on with the walk's (f, o)), so f + (2^20 + 1) o < 2^85 drops by
+# one each time. Between two units spent a run makes at most a few
+# requests (a yield, the reader's 2, a data write and its metadata and
+# close), so it stops within 2^85 * 8 = 2^88 steps, and depth 112 (2^112
+# steps) bounds it with room to spare
 def xdepth() -> Nat:
   112n
 
@@ -4277,13 +4312,13 @@ def step(st: St, ans: Ans) -> Go:
     case SXEntW{r, k}, AGo{}:
       x_q(r, k)
     case SX{mc, xo, x, k}, ans:
-      x_out(x_ans(mc, xo, x, ans), k)
+      x_spend(x_ans(mc, xo, x, ans), k)
     case SXMeta{fd, w, a, src, f, o, x, v}, ANum{e}:
       Go{QClose{fd}, SXClose{w, a, src, f, o, x, v}}
     case SXClose{w, a, src, f, o, x, v}, ANum{e}:
       pl_go(f, o, AcWin{w, a, src}, x, v)
-    case SXStop{x, line}, ANum{e}:
-      x_fin(x, line)
+    case SXStop{x, line, f, o}, ANum{e}:
+      x_fin(x, line, f, o)
     case SXChk{gz, v, file}, AKv{k, fd}:
       x_chk(U32.is_eq(k, 0), fd, gz, v, file)
     case SXChk2{gz, v, file}, ANum{e}:

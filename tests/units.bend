@@ -259,7 +259,7 @@ def has_reg(ns: List<&2, Fs.Node>, +n: Nat) -> Bool:
 # a stop inside a member's data (fd 7): a close of 7, then the stop
 def is_stop(st: Tar.St) -> Bool:
   match st:
-    case Tar.SXStop{x, l}:
+    case Tar.SXStop{x, l, f, o}:
       True{}
     case _:
       False{}
@@ -295,8 +295,47 @@ def cut() -> IO(Unit):
     Unit <- line(closed_ok(Ft.tstate(Tar.x_trace_w(cut_tgz(300n), True{}, Tar.w_empty()))), "cut tgz: the data descriptor closed before the deferred pass (trace ok, no write handle left)")
     line(Tar.extract_died(cut_tgz(300n), True{}, Tar.w_empty()) && has_pre(Fs.nodes(Tar.run_extract(cut_tgz(300n), True{}, Tar.w_empty())), 300n, 65), "cut tgz: the 300 data bytes decoded before the cut written, exit status not 0")
 
+# walk fuel: an fs answer spends a unit (the deferred pass's too); with
+# none left (f = 0, o = 0) tar x dies "tar: step limit"; at f = 0 with o
+# left it goes on; wrap hands the walk's (f, o) to a deferred pass begun
+# by walk_next
+def go_q(g: Tar.Go) -> U32:
+  match g:
+    case Tar.Go{q, st}:
+      match q:
+        case Tar.QDie{l}:
+          Bool.pick(U32, String.eq(l, "tar: step limit"), 1, 2)
+        case Tar.QDone{}:
+          3
+        case _:
+          4
+
+def fin_fo(g: Tar.Go, +f: Nat, +o: U64.U64) -> Bool:
+  match g:
+    case Tar.Go{q, st}:
+      match st:
+        case Tar.SX{mc, xo, x, k}:
+          match k:
+            case Tar.CxFin{rest, code, line, f2, o2}:
+              Nat.is_eq(f, f2) && U64.eq(o, o2)
+            case _:
+              False{}
+        case _:
+          False{}
+
+def sx_fin(+f: Nat, +o: U64.U64) -> Tar.St:
+  Tar.SX{mc_of(mh(0, 0, "", "")), Tar.XoSkip{}, Tar.xs_new(False{}), Tar.CxFin{[], 0, "", f, o}}
+
+def fuel() -> IO(Unit):
+  do IO<Unit>:
+    Unit <- line(U32.is_eq(go_q(Tar.step(sx_fin(0n, U64.zero()), Tar.ANum{0})), 1), "fuel: an fs answer with no fuel left: tar: step limit")
+    Unit <- line(U32.is_eq(go_q(Tar.step(sx_fin(0n, U64.from_u32(1)), Tar.ANum{0})), 3), "fuel: an fs answer at f = 0 with a yield left goes on")
+    Unit <- line(U32.is_eq(go_q(Tar.step(sx_fin(2n, U64.zero()), Tar.ANum{0})), 3), "fuel: an fs answer at f = 2 goes on")
+    line(fin_fo(Tar.wrap(Tar.Go{Tar.QClose{3}, sx_fin(0n, U64.zero())}, cin(), 5n, U64.from_u32(7)), 5n, U64.from_u32(7)), "fuel: wrap gives a deferred pass the walk's (f, o)")
+
 def main() -> IO(Unit):
   do IO<Unit>:
+    Unit <- fuel()
     Unit <- root_found()
     Unit <- root_missing()
     Unit <- nonroot()

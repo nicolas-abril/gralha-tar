@@ -337,6 +337,7 @@ type Req is Type:
   QGroupId{name: String}
   QErrText{err: U32}
   QExit{code: U32, line: String}
+  QLTime{t: U64.U64}
 
 type Ans is Type:
   AGo{}
@@ -353,6 +354,7 @@ type Ans is Type:
   ARead{a: Array<U32>, err: U32, got: U32}
   AWr{a: Array<U32>, err: U32}
   AWho{euid: U32, egid: U32, umask: U32}
+  AWords{ws: List<U32>}
 
 # a create's settings: out is the archive's path, payload a batch's bytes
 type Cfg is Data:
@@ -553,9 +555,10 @@ type Ic is Data:
 # the member's header group (its pax and GNU headers, if any, then its
 # header; 2^32 - 1: the group was read as a stream, its values in kv); kv:
 # the values a streamed group set; cu, cg: the last user and group names
-# looked up
+# looked up; uw, gw: tar tv's column widths (owner; group and size), as
+# bsdtar widens them
 type Xs is Data:
-  Xs{on: Bool, stk: List<&2, Pd>, defer: List<&2, Dm>, root: Bool, bad: Bool, slash: Bool, at: U32, kv: List<&2, Kv>, cu: Ic, cg: Ic}
+  Xs{on: Bool, stk: List<&2, Pd>, defer: List<&2, Dm>, root: Bool, bad: Bool, slash: Bool, at: U32, kv: List<&2, Kv>, cu: Ic, cg: Ic, uw: U32, gw: U32}
 
 # a member being extracted: its header data; the parents still to open
 # (outermost first); its last component; all its components; the parents
@@ -624,6 +627,7 @@ type St is Type:
   SXSize{gz: Bool, extract: Xs, verbose: Bool, path: String}
   SXFirst{gz: Bool, extract: Xs, verbose: Bool, path: String, size: U64.U64, k: U32}
   SOIn{st: St, src: Src, f: Nat, o: U64.U64}
+  SLv{pre: String, t: U64.U64, post: String, k: St}
   SOArr{w: Want, src: Src, f: Nat, o: U64.U64, extract: Xs, verbose: Bool}
   SXa{mc: Mc, xo: Xo, x: Xs, a: Array<U32>, off: U32, size: U64.U64, n: U32, v: Bool}
   SX{mc: Mc, xo: Xo, x: Xs, k: Cx}
@@ -1782,24 +1786,24 @@ def ic0() -> Ic:
   Ic{"", False{}, 0}
 
 def xs_list() -> Xs:
-  Xs{False{}, [], [], False{}, False{}, False{}, 0, [], ic0(), ic0()}
+  Xs{False{}, [], [], False{}, False{}, False{}, 0, [], ic0(), ic0(), 6, 13}
 
 def xs_new(+root: Bool) -> Xs:
-  Xs{True{}, [], [], root, False{}, False{}, 0, [], ic0(), ic0()}
+  Xs{True{}, [], [], root, False{}, False{}, 0, [], ic0(), ic0(), 6, 13}
 
 def xs_on(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       on
 
 def xs_bad(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
-      Xs{on, stk, defer, root, True{}, slash, at, kv, cu, cg}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      Xs{on, stk, defer, root, True{}, slash, at, kv, cu, cg, uw, gw}
 
 def xs_top(+x: Xs) -> U32:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       match stk:
         case Nil{}:
           4294967295
@@ -1808,98 +1812,103 @@ def xs_top(+x: Xs) -> U32:
 
 def xs_pop(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       match stk:
         case Nil{}:
-          Xs{on, [], defer, root, bad, slash, at, kv, cu, cg}
+          Xs{on, [], defer, root, bad, slash, at, kv, cu, cg, uw, gw}
         case Con{p, t}:
-          Xs{on, t, defer, root, bad, slash, at, kv, cu, cg}
+          Xs{on, t, defer, root, bad, slash, at, kv, cu, cg, uw, gw}
 
 def xs_push(+x: Xs, +n: String, +fd: U32) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
-      Xs{on, Pd{n, fd} <> stk, defer, root, bad, slash, at, kv, cu, cg}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      Xs{on, Pd{n, fd} <> stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}
 
 def xs_defer(+x: Xs, +d: Dm) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
-      Xs{on, stk, d <> defer, root, bad, slash, at, kv, cu, cg}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      Xs{on, stk, d <> defer, root, bad, slash, at, kv, cu, cg, uw, gw}
 
 def xs_at(+x: Xs) -> U32:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       at
 
 def xs_set_at(+x: Xs, +g: U32) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
-      Xs{on, stk, defer, root, bad, slash, g, [], cu, cg}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      Xs{on, stk, defer, root, bad, slash, g, [], cu, cg, uw, gw}
 
 def xs_root(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       root
 
 def xs_slash(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       slash
 
 def xs_set_slash(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
-      Xs{on, stk, defer, root, bad, True{}, at, kv, cu, cg}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      Xs{on, stk, defer, root, bad, True{}, at, kv, cu, cg, uw, gw}
 
 def xs_is_bad(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       bad
 
 def xs_take_defer(+x: Xs) -> List<&2, Dm>:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       defer
 
 def xs_no_defer(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
-      Xs{on, stk, [], root, bad, slash, at, kv, cu, cg}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      Xs{on, stk, [], root, bad, slash, at, kv, cu, cg, uw, gw}
 
 def xs_stk(+x: Xs) -> List<&2, Pd>:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       stk
 
 def xs_kv(+x: Xs) -> List<&2, Kv>:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       kv
 
 # a member whose header group was read as a stream, with its values
 def xs_set_kv(+x: Xs, +k: List<&2, Kv>) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
-      Xs{on, stk, defer, root, bad, slash, 4294967295, k, cu, cg}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      Xs{on, stk, defer, root, bad, slash, 4294967295, k, cu, cg, uw, gw}
 
 def xs_cu(+x: Xs) -> Ic:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       cu
 
 def xs_cg(+x: Xs) -> Ic:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
       cg
 
 def xs_set_cu(+x: Xs, +c: Ic) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
-      Xs{on, stk, defer, root, bad, slash, at, kv, c, cg}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      Xs{on, stk, defer, root, bad, slash, at, kv, c, cg, uw, gw}
 
 def xs_set_cg(+x: Xs, +c: Ic) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg}:
-      Xs{on, stk, defer, root, bad, slash, at, kv, cu, c}
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      Xs{on, stk, defer, root, bad, slash, at, kv, cu, c, uw, gw}
+
+def xs_set_widths(+x: Xs, +u: U32, +g: U32) -> Xs:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, u, g}
 
 # Names
 # -----
@@ -2641,10 +2650,132 @@ def x_fmeta(+fd: U32, +m: Hd.Mh, w: Want, a: Array<U32>, src: Src, f: Nat, +o: U
 # Extract and list
 # ----------------
 
+# tar tv's line, as bsdtar prints it (libarchive's list_item_verbose):
+# the mode as ls shows it (with a trailing space), the link count (0: tar
+# does not keep it), the owner's name (else its uid and a space) padded to
+# the owner column, the group's name (else gid), the size (a device's
+# "major,minor") right-aligned so that group and size fill the second
+# column, the date (ls -l's: "%b %e %H:%M" within half a year of now, else
+# "%b %e  %Y", local time), the name, and " link to T" for a hard link or
+# " -> T" for a symlink. The columns start 6 and 13 wide and widen as
+# wider entries come (never narrow).
+def lv_ch(+c: U32, s: String) -> String:
+  SCon{Chr{c}, s}
+
+def lv_type(+k: U32) -> U32:
+  pick(U32.is_eq(k, 49), 104, pick(U32.is_eq(k, 50), 108, pick(U32.is_eq(k, 51), 99, pick(U32.is_eq(k, 52), 98, pick(U32.is_eq(k, 53), 100, pick(U32.is_eq(k, 54), 112, 45))))))
+
+def lv_on(+m: U32, +bit: U32) -> Bool:
+  Bool.not(U32.is_eq((m .&. bit : U32), 0))
+
+# an execute slot: x, or s/t (with x) and S/T (without) when the special
+# bit is set
+def lv_x(+m: U32, +xb: U32, +sb: U32, +lo: U32) -> U32:
+  +x = lv_on(m, xb)
+  pick(lv_on(m, sb), pick(x, lo, (lo - 32 : U32)), pick(x, 120, 45))
+
+def lv_mode(+k: U32, +m: U32) -> String:
+  lv_ch(lv_type(k), lv_ch(pick(lv_on(m, 256), 114, 45), lv_ch(pick(lv_on(m, 128), 119, 45), lv_ch(lv_x(m, 64, 2048, 115), lv_ch(pick(lv_on(m, 32), 114, 45), lv_ch(pick(lv_on(m, 16), 119, 45), lv_ch(lv_x(m, 8, 1024, 115), lv_ch(pick(lv_on(m, 4), 114, 45), lv_ch(pick(lv_on(m, 2), 119, 45), lv_ch(lv_x(m, 1, 512, 116), " "))))))))))
+
+def lv_sp(+n: U32) -> String:
+  Ustar.sfill(U32.to_nat(n), 32, "")
+
+def umax(+a: U32, +b: U32) -> U32:
+  pick(U32.is_lt(a, b), b, a)
+
+# the owner's text (bytes) and the group's
+def lv_own(+name: String, +id: U32, +tail: String) -> String:
+  pick_s(String.eq(name, ""), Ustar.dec(id, "") ++ tail, name)
+
+def lv_size(+k: U32, +size: U64.U64, +maj: U32, +min: U32) -> String:
+  pick_s(U32.is_eq(k, 51) || U32.is_eq(k, 52), Ustar.dec(maj, "") ++ "," ++ Ustar.dec(min, ""), Ustar.dec64(size))
+
+def lv_link(+k: U32, +link: String) -> String:
+  pick_s(U32.is_eq(k, 49), " link to " ++ u8text(link), pick_s(U32.is_eq(k, 50), " -> " ++ u8text(link), ""))
+
+# the line's parts before and after the date, the widths after it
+type Lv is Data:
+  Lv{pre: String, post: String, uw: U32, gw: U32}
+
+def lv_parts(+m: Hd.Mh, +name: String, +uw: U32, +gw: U32) -> Lv:
+  match m:
+    case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
+      +k = kind
+      +u = lv_own(uname, uid, " ")
+      +ul = Ustar.slen(u, 0)
+      +uw2 = umax(uw, ul)
+      +g = lv_own(gname, gid, "")
+      +gl = Ustar.slen(g, 0)
+      +z = lv_size(k, size, maj, min)
+      +zl = Ustar.slen(z, 0)
+      +gw2 = pick(U32.is_le(gw, (gl + zl : U32)), (gl + zl + 1 : U32), gw)
+      Lv{lv_mode(k, mode) ++ " 0 " ++ u8text(u) ++ lv_sp((uw2 - ul : U32)) ++ " " ++ u8text(g) ++ lv_sp((gw2 - gl - zl : U32)) ++ z ++ " ", " " ++ u8text(name) ++ lv_link(k, link), uw2, gw2}
+
+def mh_mtime(+m: Hd.Mh) -> U64.U64:
+  match m:
+    case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
+      mtime
+
+# the line asked for: the date's local time first (QLTime), then printed
+def lv_go(r: Lv, +t: U64.U64, +p: Nat, a: Array<U32>, +off: U32, +size: U64.U64, +n: U32, +x: Xs, +v: Bool) -> Go:
+  match r:
+    case Lv{pre, post, uw, gw}:
+      Go{QLTime{t}, SLv{pre, t, post, SWalk{p, a, off, size, n, xs_set_widths(x, uw, gw), v}}}
+
+def lv_wd(+x: Xs, +m: Hd.Mh, +name: String) -> Lv:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw}:
+      lv_parts(m, name, uw, gw)
+
+def lv_begin(r: Array<U32> & String, +g: U32, +x: Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +p: Nat, +v: Bool) -> Go:
+  (a, gs0) = r
+  +gs = gs0
+  +m = x_meta(gs, (off - g : U32), x, name, size, kind)
+  lv_go(lv_wd(x, m, name), mh_mtime(m), p, a, off, size, n, x, v)
+
+# the date from the local time words [ok, year, month, day, hour, minute,
+# now (hi, lo)]: within half a year (15768000 s) of now, the time, else
+# the year
+def lv_list(ws: List<U32>) -> List<&2, U32>:
+  match ws:
+    case Nil{}:
+      []
+    case Con{h, t}:
+      h <> lv_list(t)
+
+def lv_nth(ws: List<&2, U32>, +i: Nat) -> U32:
+  match ws, i:
+    case Nil{}, k:
+      0
+    case Con{h, t}, 0n:
+      h
+    case Con{h, t}, 1n+k:
+      lv_nth(t, k)
+
+def lv_mon(+m: U32) -> String:
+  Ustar.stake(3n, Ustar.sdrop(U32.to_nat((3 * pick(U32.is_lt(m, 11), m, 11) : U32)), "JanFebMarAprMayJunJulAugSepOctNovDec"))
+
+def lv_2(+v: U32, +fill: U32) -> String:
+  lv_ch(pick(U32.is_lt(v, 10), fill, (48 + v / 10 % 10 : U32)), lv_ch((48 + v % 10 : U32), ""))
+
+def lv_date(+ws: List<&2, U32>, +t: U64.U64) -> String:
+  +now : U64.U64 = U64.U64{lv_nth(ws, 6n), lv_nth(ws, 7n)}
+  +near = U64.le(U64.add_u32(U64.sub(t, now), 15768000), U64.from_u32(31536000))
+  lv_mon(lv_nth(ws, 2n)) ++ " " ++ lv_2(lv_nth(ws, 3n), 32) ++ pick_s(near, " " ++ lv_2(lv_nth(ws, 4n), 48) ++ ":" ++ lv_2(lv_nth(ws, 5n), 48), "  " ++ Ustar.dec(lv_nth(ws, 1n), ""))
+
+# a member listed: its name (t), or its line (tv)
+def list_emit(verbose: Bool, +extract: Xs, +kind: U32, +p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +off: U32, +n: U32) -> Go:
+  match verbose:
+    case False{}:
+      Go{QPrint{u8text(name)}, SWalk{p, a, off, size, n, extract, False{}}}
+    case True{}:
+      +g = pick(U32.is_le(xs_at(extract), off), xs_at(extract), off)
+      lv_begin(Ustar.bytes_str(a, g, (off + 512 - g : U32)), g, extract, name, size, kind, off, n, p, True{})
+
 def walk_emit(on: Bool, +extract: Xs, +kind: U32, verbose: Bool, p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +off: U32, +n: U32) -> Go:
   match on:
     case False{}:
-      Go{QPrint{u8text(name)}, SWalk{p, a, off, size, n, extract, verbose}}
+      list_emit(verbose, extract, kind, p, a, name, size, off, n)
     case True{}:
       +g = pick(U32.is_le(xs_at(extract), off), xs_at(extract), off)
       x_begin(Ustar.bytes_str(a, g, (off + 512 - g : U32)), g, extract, name, size, kind, off, n, verbose)
@@ -2862,6 +2993,8 @@ def wrap(g: Go, src: Src, f: Nat, +o: U64.U64) -> Go:
       cut(q, off, size, n, src, f, o, x, v)
     case Go{q, SWalk{p, a, off, size, n, x, v}}:
       Go{q, SOIn{SWalk{p, a, off, size, n, x, v}, src, f, o}}
+    case Go{q, SLv{pre, t, post, SWalk{p, a, off, size, n, x, v}}}:
+      Go{q, SLv{pre, t, post, SOIn{SWalk{p, a, off, size, n, x, v}, src, f, o}}}
     case Go{q, SXSay{p, a, name, off, size, n, x, v}}:
       Go{q, SOIn{SXSay{p, a, name, off, size, n, x, v}, src, f, o}}
     case Go{q, st}:
@@ -3656,19 +3789,19 @@ def fed_in(r: Array<U32> & U32, w: Want, s: Rr.Gs, +off: U64.U64, +start: U32, +
 # Start
 # -----
 
-def list_plain(+file: String, verbose: Bool, stream: Bool) -> Go:
+def list_plain(+file: String, +verbose: Bool, stream: Bool) -> Go:
   match stream:
     case True{}:
       Go{QSize{path_in(file)}, SLSize{path_in(file)}}
     case False{}:
       x_in(False{}, xs_list(), verbose, file)
 
-def list_in(gz: Bool, +file: String, verbose: Bool) -> Go:
+def list_in(gz: Bool, +file: String, +verbose: Bool) -> Go:
   match gz:
     case True{}:
       x_in(True{}, xs_list(), verbose, file)
     case False{}:
-      list_plain(file, verbose, Bool.not(String.eq(file, "-")))
+      list_plain(file, verbose, Bool.not(String.eq(file, "-")) && Bool.not(verbose))
 
 def run_mode(create: Bool, extract: Bool, list: Bool, gz: Bool, verbose: Bool, +file: String, +level: U32, members: List<&2, String>) -> Go:
   match create, extract, list:
@@ -3817,6 +3950,8 @@ def step(st: St, ans: Ans) -> Go:
       x_first(Gzip.is_gzip(a), gz, x, v, path, size, k)
     case SOIn{inner, src, f, o}, AGo{}:
       so_in(inner, src, f, o)
+    case SLv{pre, t, post, k}, AWords{ws}:
+      Go{QPrint{pre ++ lv_date(lv_list(ws), t) ++ post}, k}
     case SOArr{w, src, f, o, x, v}, AArr{a}:
       pl_go(f, o, AcWin{w, a, src}, x, v)
     case SOArr{w, src, f, o, x, v}, AWr{a, err}:

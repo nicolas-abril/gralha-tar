@@ -77,4 +77,9 @@ if cmp -s ../ours.tar ../bt.tar; then echo "ok   bytes-tree"; else echo "FAIL by
 NFC='import sys,unicodedata; print("".join(sorted(unicodedata.normalize("NFC", l) for l in sys.stdin)), end="")'
 $T -tf ../ours.tar | python3 -I -c "$NFC" > ../t1; bsdtar -tf ../ours.tar | python3 -I -c "$NFC" > ../t2
 if cmp -s ../t1 ../t2; then echo "ok   list"; else echo "FAIL list"; diff ../t1 ../t2 | head; fail=1; fi
+# verbose listing (names NFC, sorted, as above): as bsdtar -tv, for ours, bsdtar's, GNU's (pax, gnu) archives
+for a in ours bsd gt gnu; do
+  $T -tvf ../$a.tar | python3 -I -c "$NFC" > ../v1; bsdtar -tvf ../$a.tar | python3 -I -c "$NFC" > ../v2
+  if cmp -s ../v1 ../v2; then echo "ok   list-v $a"; else echo "FAIL list-v $a"; diff ../v1 ../v2 | head -6; fail=1; fi
+done
 exit $fail

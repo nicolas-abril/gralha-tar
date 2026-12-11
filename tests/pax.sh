@@ -3,7 +3,7 @@
 # 1 MiB window (multi-MB records) carrying linkpath, uname, gname, uid,
 # gid and mtime; GNU 'K' long link names (symlinks and hard links); a 'g'
 # header before an 'x' one in the window; negative fractional mtimes both
-# ways with bsdtar.
+# ways with bsdtar; tv listings as bsdtar -tv prints them.
 # Extraction is compared with GNU tar's (bsdtar 3.5.3 refuses pax headers
 # past 1 MiB) with tests/walk.py --ns. (A pax name starting with gzip's
 # magic is checked by tests/units.bend: APFS refuses such names.)
@@ -66,7 +66,30 @@ with tarfile.open('glob.tar', 'w', format=tarfile.PAX_FORMAT, pax_headers={'comm
     i.pax_headers = {'mtime': '1500000000.75'}
     t.addfile(i)
     reg(t, 'g/f', b'g\n')
+# tv: modes with special bits, devices, numeric owners (no names), long
+# names, wide sizes, old, future and negative dates
+import time
+now = int(time.time())
+with tarfile.open('tv.tar', 'w', format=tarfile.PAX_FORMAT) as t:
+    dir(t, 'v')
+    for k, (mode, mt) in enumerate([(0o4755, now - 100), (0o2750, now - 86400 * 200), (0o1777, now + 86400 * 400), (0o6644, -1), (0o7000, 0), (0o644, 2**33)]):
+        reg(t, 'v/m%d' % k, b'z' * (k * 1000), mode=mode, mtime=mt, uname='user%d' % k if k % 2 else '', gname='grp' if k % 3 else '', uid=k * 1000, gid=k * 77)
+    i = tarfile.TarInfo('v/chr'); i.type = tarfile.CHRTYPE; i.devmajor = 13; i.devminor = 4242; i.mtime = now; t.addfile(i)
+    i = tarfile.TarInfo('v/blk'); i.type = tarfile.BLKTYPE; i.devmajor = 1; i.devminor = 2; i.mtime = now; i.uname = 'a-rather-long-user-name'; t.addfile(i)
+    i = tarfile.TarInfo('v/fifo'); i.type = tarfile.FIFOTYPE; i.mtime = now; i.gname = 'a-long-group-name-here'; t.addfile(i)
+    reg(t, 'v/big', b'', mtime=now)
+    sym(t, 'v/s', 'target with spaces')
+    hard(t, 'v/h', 'v/m1')
 PY
+for a in gnu glob tv; do
+  $T -tvf $a.tar > tv1.$a 2>&1; bsdtar -tvf $a.tar > tv2.$a 2>&1
+  $T -tvf - < $a.tar > tv3.$a 2>&1; gzip -c $a.tar | $T -tvzf - > tv4.$a 2>&1
+  if cmp -s tv1.$a tv2.$a && cmp -s tv1.$a tv3.$a && cmp -s tv1.$a tv4.$a; then ok "$a tv (as bsdtar -tv; file, stdin, gzip)"; else bad "$a tv"; diff tv1.$a tv2.$a | head -6; fi
+done
+# a multi-MB group's values in tv (bsdtar refuses such headers)
+$T -tvf big.tar > tv.big 2>&1
+if grep -Eq '^lrw-r--r--  0 u{40} g{40} 0 Feb 14  2009 p/sym -> l{200}/l{200}/l{200}$' tv.big \
+  && grep -Eq '^-rw-r-----  0 someone +0 +7 Mar 18  2005 p/file-n{150}$' tv.big && grep -Eq '^h.* p/hard link to p/h{120}$' tv.big; then ok "big tv"; else bad "big tv"; cut -c1-120 tv.big; fi
 for a in big gnu glob; do
   rm -rf o b; mkdir o b
   (cd o && $T -xf ../$a.tar) 2> err.$a || { bad "$a: tar x failed: $(head -3 err.$a)"; continue; }

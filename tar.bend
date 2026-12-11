@@ -90,6 +90,8 @@ def one(q: Tar.Req, st: Tar.St, k: Tar.Go -> IO(Unit)) -> IO(Unit):
       IO.bind(U32 & U32, Unit, At.gid_raw(name), x => k(Tar.step(st, Tar.ans_kv(x))))
     case Tar.QErrText{err}:
       IO.bind(String, Unit, At.strerror_raw(err), x => k(Tar.step(st, Tar.ans_s(x))))
+    case Tar.QLTime{+t}:
+      IO.bind(List<U32>, Unit, At.ltime_raw(U64.high(t), U64.low(t)), x => k(Tar.step(st, Tar.AWords{x})))
     case Tar.QDone{}:
       IO.pure(Unit, Unit{})
 

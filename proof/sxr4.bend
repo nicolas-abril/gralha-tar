@@ -67,9 +67,8 @@ def XFIRST(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: String,
 # The standard input's walk (in_go's two branches), its yields' count O
 # abstract: with O = u64_max() concrete the checker evaluates xinner(O) =
 # 2^20 as a unary Nat and overflows its stack, so in_go must take O as a
-# parameter (core.bend change requested; then STEP_SXIN = INFIRST ->
-# INPEEK -> INGO(z, short, a, got, u64_max(), ..) with z = gz || magic
-# stuck, as checked on a copy of in_go/in_peek)
+# parameter (it does since c916687): STEP_SXIN = INFIRST -> INPEEK ->
+# INGO(z, short, a, got, u64_max(), ..) with z = gz || magic stuck
 def INGOR(+short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
     -> X.gok(Tar.pl_go(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), "/dev/stdin"}, x, v), H):
   R2.PLG(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), "/dev/stdin"}, x, v, H,
@@ -79,6 +78,28 @@ def INGOW(+short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.Xs, +v: B
     -> X.gok(Tar.pl_go(Tar.xinner(O), O, Tar.AcWin{Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}}, x, v), H):
   R2.PLG(Tar.xinner(O), O, Tar.AcWin{Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}}, x, v, H,
     (R1.KWin{}, (Tar.WHead{0}, (a, (Tar.CIn{got, U64.zero(), short, "/dev/stdin"}, ({==}, h))))), R2.SUP(Tar.xinner(O)))
+
+def INGO(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
+    -> X.gok(Tar.in_go(z, short, a, got, O, x, v), H):
+  match z:
+    case True{}:
+      INGOR(short, a, got, O, x, v, H, h)
+    case False{}:
+      INGOW(short, a, got, O, x, v, H, h)
+
+# z = gz || magic stays stuck, so in_go's fuel xinner(u64_max()) is never
+# evaluated
+def INPEEK(r: Array<U32> & Bool, +got: U32, +gz: Bool, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
+    -> X.gok(Tar.in_peek(r, got, gz, x, v), H):
+  match r:
+    case (a, +magic):
+      INGO(gz || magic, U32.is_lt(got, Tar.wcap()), a, got, Tar.u64_max(), x, v, H, h)
+
+def INFIRST(r: Array<U32> & U32, +gz: Bool, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
+    -> X.gok(Tar.in_first(r, gz, x, v), H):
+  match r:
+    case (a, +got):
+      INPEEK(Gzip.is_gzip(a), got, gz, x, v, H, h)
 
 def XDASH(dash: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +file: String, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
     -> X.gok(Tar.x_dash(dash, gz, x, v, file), H):
@@ -445,6 +466,40 @@ def STEP_SXFIRST(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64,
       +u => {==}
     case Tar.AArr{a1}:
       XFIRST(Gzip.is_gzip(a1), gz, x, v, path, size, k, H, h)
+    case Tar.AKv{a1, a2}:
+      +u => {==}
+    case Tar.AStat{a1, a2, a3}:
+      +u => {==}
+    case Tar.ANames{a1, a2}:
+      +u => {==}
+    case Tar.AStr{a1, a2}:
+      +u => {==}
+    case Tar.ARead{a1, a2, a3}:
+      +u => {==}
+    case Tar.AWr{a1, a2}:
+      +u => {==}
+    case Tar.AWho{a1, a2, a3}:
+      +u => {==}
+    case Tar.AWords{a1}:
+      +u => {==}
+
+def STEP_SXIN(+gz: Bool, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SXIn{gz, x, v}, X.view(ans), H) == True{} : Bool})
+    -> X.gok(Tar.step(Tar.SXIn{gz, x, v}, ans), H):
+  match ans:
+    case Tar.AGo{}:
+      +u => {==}
+    case Tar.AArgs{a1}:
+      +u => {==}
+    case Tar.AEnv{a1}:
+      +u => {==}
+    case Tar.ANum{a1}:
+      +u => {==}
+    case Tar.ASize{a1}:
+      +u => {==}
+    case Tar.AData{a1}:
+      INFIRST(a1, gz, x, v, H, h)
+    case Tar.AArr{a1}:
+      +u => {==}
     case Tar.AKv{a1, a2}:
       +u => {==}
     case Tar.AStat{a1, a2, a3}:

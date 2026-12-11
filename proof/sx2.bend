@@ -218,20 +218,28 @@ def nhf(f: Tar.Fq, +v: Tar.Av, +H: List<&2, T.Hd>) -> Maybe<&2, List<&2, T.Hd>>:
     case Tar.FqNo{q}:
       Some{H}
 
+# (a data write is allowed on a tracked write descriptor whatever its
+# bytes: stated without fs_rq's rb_go, which would need the array)
 def nh(q: Tar.Req, +v: Tar.Av, +H: List<&2, T.Hd>) -> Maybe<&2, List<&2, T.Hd>>:
-  nhf(Tar.fs_rq(q), v, H)
+  match q:
+    case Tar.QWrite{+fd, a, start, n}:
+      T.ck(T.hwr(H, U32.to_nat(fd)), H)
+    case q2:
+      nhf(Tar.fs_rq(q2), v, H)
 
-# the next state's invariant, from the trace's handles after its request
-def nx(m: Maybe<&2, List<&2, T.Hd>>, st: Tar.St, v: Tar.Av) -> Type:
+# the next state SX{mc, xo, x, k}'s invariant, from the trace's handles
+# after its request (k only through c = cxok(k): a continuation's arrays
+# do not matter)
+def nxs(m: Maybe<&2, List<&2, T.Hd>>, mc: Tar.Mc, xo: Tar.Xo, x: Tar.Xs, c: Bool, v: Tar.Av) -> Type:
   match m:
     case None{}:
       Empty
     case Some{H2}:
-      {sb(st, v, H2) == True{} : Bool}
+      {Bool.and(sbx(xo, mc, v, hx(x), H2), Bool.and(xok(x), c)) == True{} : Bool}
 
 # an fs-layer request q, then SX{mc, xo, x, k}
 def gx(q: Tar.Req, mc: Tar.Mc, xo: Tar.Xo, x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:
-  @+v: Tar.Av -> nx(nh(q, v, H), Tar.SX{mc, xo, x, k}, v)
+  @+v: Tar.Av -> nxs(nh(q, v, H), mc, xo, x, cxok(k), v)
 
 # a member's start: its next move
 def fxw(r: Tar.Fx, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:
@@ -257,10 +265,23 @@ def nxa(m: Maybe<&2, List<&2, T.Hd>>, st: Tar.St, v: Tar.Av) -> Type:
     case Some{H2}:
       sa(st, v, H2)
 
+# a state's invariant after a request (SX's in gx's form)
+def nxg(m: Maybe<&2, List<&2, T.Hd>>, st: Tar.St, v: Tar.Av) -> Type:
+  match st:
+    case Tar.SX{mc, xo, x, k}:
+      nxs(m, mc, xo, x, cxok(k), v)
+    case s:
+      nxa(m, s, v)
+
 def gok(g: Tar.Go, +H: List<&2, T.Hd>) -> Type:
   match g:
     case Tar.Go{q, st}:
-      @+v: Tar.Av -> nxa(nh(q, v, H), st, v)
+      @+v: Tar.Av -> nxg(nh(q, v, H), st, v)
+
+# a Go with its invariant, handed on as a value with its equation (Go is
+# a Type: a lemma that looks into it cannot also give it back)
+def GQ(g0: Tar.Go, +H: List<&2, T.Hd>) -> Type:
+  Sigma<&1, &1, Tar.Go, g => Sigma<&1, &1, {g0 == g : Tar.Go}, _ => gok(g, H)>>
 
 # an fs-layer move (x_ans and its helpers) with its continuation k: a
 # request, the member done (skipped: x_out walks on, or the deferred pass
@@ -291,18 +312,11 @@ def fxk(r: Tar.Fx, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:
 # Small facts
 # -----------
 
-def NXE(m: Maybe<&2, List<&2, T.Hd>>, -mc: Tar.Mc, -xo: Tar.Xo, -x: Tar.Xs, -k: Tar.Cx, -v: Tar.Av, h: nx(m, Tar.SX{mc, xo, x, k}, v)) -> nxa(m, Tar.SX{mc, xo, x, k}, v):
-  match m:
-    case None{}:
-      h
-    case Some{H2}:
-      h
-
 # a member's start answered: its next move
 def XQ(r: Tar.Fx, k: Tar.Cx, +H: List<&2, T.Hd>, h: fxw(r, k, H)) -> gok(Tar.x_q(r, k), H):
   match r:
     case Tar.FxQ{q, xo, mc, x}:
-      +v => NXE(nh(q, v, H), mc, xo, x, k, v, h(v))
+      +v => h(v)
     case Tar.FxSkip{x}:
       +v => {==}
     case Tar.FxData{x, fd, m}:

@@ -53,7 +53,7 @@ def XGO(mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H)
           CLOSE(x, Tar.xs_top(x), Tar.Mc{m, td, last, comps, p, off, fin, raw}, k, H, hr, hk, hm, {==})
         case Con{+c, +t}, 0n:
           +hs = F1.andl(M.all_safe(Con{c, t}), Bool.and(M.safe_c(last), M.cs_ok(comps)), hm)
-          +v => XM.NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49))), T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), Tar.SX{Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}, Tar.XoOpenP{False{}}, x, k}, v,
+          +v => XM.NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49))), T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}, Tar.XoOpenP{False{}}, x, X.cxok(k), v,
             G.AND(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49)), S1.ATOK(Tar.m_dir(Tar.xs_top(x)), c, H, XM.DTOP(x, H, XM.XRS(x, H, hr)), F1.andl(M.safe_c(c), M.all_safe(t), hs)), {==}),
             XM.AND4(S.sub(T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), List.append(&2, T.Hd, X.hk(True{}, v), X.hx(x))), Bool.and(X.mok(Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}), M.safe_c(c)), X.xok(x), X.cxok(k),
               XM.HO49(v, H, X.hx(x), XM.XRS(x, H, hr)), G.AND(X.mok(Tar.Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}), M.safe_c(c), hm, F1.andl(M.safe_c(c), M.all_safe(t), hs)), XM.XRO(x, H, hr), hk))

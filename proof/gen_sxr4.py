@@ -35,26 +35,42 @@ def MCL(+fd: U32, w: Tar.Want, +x: Tar.Xs, +H: List<&2, T.Hd>,
     S.SUB_HRM(H, U32.to_nat(fd), False{}, True{}, R, F1.andl(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> R), X.xok(x), h)),
     F1.andr(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> R), X.xok(x), h))
 
+# (the want rebuilt from its fields: one for the next state, one for MCL)
+def MCLW(+fd: U32, w: Tar.Want, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>,
+    +h: {Bool.and(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> List.append(&2, T.Hd, X.hw(w), X.hx(x))), X.xok(x)) == True{} : Bool})
+    -> X.GQ(Tar.Go{Tar.QClose{fd}, Tar.SXClose{w, a, src, f, o, x, v}}, H):
+  match w:
+    case Tar.WHead{+t}:
+      (Tar.Go{Tar.QClose{fd}, Tar.SXClose{Tar.WHead{t}, a, src, f, o, x, v}}, ({==}, +u => MCL(fd, Tar.WHead{t}, x, H, h)))
+    case Tar.WData{+d, +m, +left, +t, +pad}:
+      (Tar.Go{Tar.QClose{fd}, Tar.SXClose{Tar.WData{d, m, left, t, pad}, a, src, f, o, x, v}}, ({==}, +u => MCL(fd, Tar.WData{d, m, left, t, pad}, x, H, h)))
+    case Tar.WSkip{+left, +t, +pad}:
+      (Tar.Go{Tar.QClose{fd}, Tar.SXClose{Tar.WSkip{left, t, pad}, a, src, f, o, x, v}}, ({==}, +u => MCL(fd, Tar.WSkip{left, t, pad}, x, H, h)))
+    case Tar.WEnd{}:
+      (Tar.Go{Tar.QClose{fd}, Tar.SXClose{Tar.WEnd{}, a, src, f, o, x, v}}, ({==}, +u => MCL(fd, Tar.WEnd{}, x, H, h)))
+    case Tar.WMeta{+m, +t}:
+      (Tar.Go{Tar.QClose{fd}, Tar.SXClose{Tar.WMeta{m, t}, a, src, f, o, x, v}}, ({==}, +u => MCL(fd, Tar.WMeta{m, t}, x, H, h)))
+
 # a fresh Xs holds no handle
 def XNEW(+r: Bool, +H: List<&2, T.Hd>) -> {R.xr(Tar.xs_new(r), H) == True{} : Bool}:
   G.AND(S.sub(H, []), Bool.and(True{}, True{}), R.SUB_NIL(H), {==})
 
 def INMORE(r: Array<U32> & U32, w: Tar.Want, +base: U64.U64, +keep: U32, +want: U32, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>,
-    +h: {X.rd(w, x, H) == True{} : Bool}) -> X.gok(Tar.in_more(r, w, base, keep, want, path, f, o, x, v), H):
+    +h: {X.rd(w, x, H) == True{} : Bool}) -> X.GQ(Tar.in_more(r, w, base, keep, want, path, f, o, x, v), H):
   match r:
     case (a, +got):
       R2.PLG(f, o, Tar.AcWin{w, a, Tar.CIn{(keep + got : U32), base, U32.is_lt(got, want), path}}, x, v, H,
         (R1.KWin{}, (w, (a, (Tar.CIn{(keep + got : U32), base, U32.is_lt(got, want), path}, ({==}, h))))), R2.SUP(f))
 
 def FEDIN(r: Array<U32> & U32, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>,
-    +h: {X.rd(w, x, H) == True{} : Bool}) -> X.gok(Tar.fed_in(r, w, s, off, start, k, path, f, o, x, v), H):
+    +h: {X.rd(w, x, H) == True{} : Bool}) -> X.GQ(Tar.fed_in(r, w, s, off, start, k, path, f, o, x, v), H):
   match r:
     case (a, +got):
       R2.PLG(f, o, Tar.AcRd{w, Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), path}, x, v, H,
         (R1.KRd{}, (w, (Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), (path, ({==}, h))))), R2.SUP(f))
 
 def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
-    -> X.gok(Tar.x_gz(z, a, x, v, path, size, k), H):
+    -> X.GQ(Tar.x_gz(z, a, x, v, path, size, k), H):
   match z:
     case True{}:
       R2.PLG(Tar.xinner(size), size, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path}, x, v, H,
@@ -64,7 +80,7 @@ def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.
         (R1.KWin{}, (Tar.WHead{0}, (a, (Tar.CFile{k, U64.zero(), size, path}, ({==}, h))))), R2.SUP(Tar.xinner(size)))
 
 def XFIRST(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
-    -> X.gok(Tar.x_first(r, gz, x, v, path, size, k), H):
+    -> X.GQ(Tar.x_first(r, gz, x, v, path, size, k), H):
   match r:
     case (a, +magic):
       XGZ(gz || magic, a, x, v, path, size, k, H, h)
@@ -75,17 +91,17 @@ def XFIRST(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: String,
 # parameter (it does since c916687): STEP_SXIN = INFIRST -> INPEEK ->
 # INGO(z, short, a, got, u64_max(), ..) with z = gz || magic stuck
 def INGOR(+short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
-    -> X.gok(Tar.pl_go(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), "/dev/stdin"}, x, v), H):
+    -> X.GQ(Tar.pl_go(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), "/dev/stdin"}, x, v), H):
   R2.PLG(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), "/dev/stdin"}, x, v, H,
     (R1.KRd{}, (Tar.WHead{0}, (Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), ("/dev/stdin", ({==}, h))))), R2.SUP(Tar.xinner(O)))
 
 def INGOW(+short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
-    -> X.gok(Tar.pl_go(Tar.xinner(O), O, Tar.AcWin{Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}}, x, v), H):
+    -> X.GQ(Tar.pl_go(Tar.xinner(O), O, Tar.AcWin{Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}}, x, v), H):
   R2.PLG(Tar.xinner(O), O, Tar.AcWin{Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}}, x, v, H,
     (R1.KWin{}, (Tar.WHead{0}, (a, (Tar.CIn{got, U64.zero(), short, "/dev/stdin"}, ({==}, h))))), R2.SUP(Tar.xinner(O)))
 
 def INGO(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
-    -> X.gok(Tar.in_go(z, short, a, got, O, x, v), H):
+    -> X.GQ(Tar.in_go(z, short, a, got, O, x, v), H):
   match z:
     case True{}:
       INGOR(short, a, got, O, x, v, H, h)
@@ -95,24 +111,24 @@ def INGO(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.X
 # z = gz || magic stays stuck, so in_go's fuel xinner(u64_max()) is never
 # evaluated
 def INPEEK(r: Array<U32> & Bool, +got: U32, +gz: Bool, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
-    -> X.gok(Tar.in_peek(r, got, gz, x, v), H):
+    -> X.GQ(Tar.in_peek(r, got, gz, x, v), H):
   match r:
     case (a, +magic):
       INGO(gz || magic, U32.is_lt(got, Tar.wcap()), a, got, Tar.u64_max(), x, v, H, h)
 
 def INFIRST(r: Array<U32> & U32, +gz: Bool, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
-    -> X.gok(Tar.in_first(r, gz, x, v), H):
+    -> X.GQ(Tar.in_first(r, gz, x, v), H):
   match r:
     case (a, +got):
       INPEEK(Gzip.is_gzip(a), got, gz, x, v, H, h)
 
 def XDASH(dash: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +file: String, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
-    -> X.gok(Tar.x_dash(dash, gz, x, v, file), H):
+    -> X.GQ(Tar.x_dash(dash, gz, x, v, file), H):
   match dash:
     case True{}:
-      +u => h
+      (Tar.x_dash(True{}, gz, x, v, file), ({==}, +u => h))
     case False{}:
-      +u => h
+      (Tar.x_dash(False{}, gz, x, v, file), ({==}, +u => h))
 '''
 # state: (name, params, sb-pattern fields, cases {Ans: term})
 ST = [
@@ -120,7 +136,7 @@ ST = [
   {"AArr": "R2.PLG(f, o, Tar.AcWin{w, a1, src}, x, v, H, (R1.KWin{}, (w, (a1, (src, ({==}, h))))), R2.SUP(f))",
    "AWr": "R2.XWROTE(U32.is_eq(a2, 0), a2, w, a1, src, f, o, x, v, H, h, R2.SUP(f))"}),
  ("SXMETA", "+fd: U32, w: Tar.Want, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool", "Tar.SXMeta{fd, w, a, src, f, o, x, v}",
-  {"ANum": "+u => MCL(fd, w, x, H, h)"}),
+  {"ANum": "MCLW(fd, w, a, src, f, o, x, v, H, h)"}),
  ("SXCLOSE", "w: Tar.Want, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool", "Tar.SXClose{w, a, src, f, o, x, v}",
   {"ANum": "R2.PLG(f, o, Tar.AcWin{w, a, src}, x, v, H, (R1.KWin{}, (w, (a, (src, ({==}, h))))), R2.SUP(f))"}),
  ("SOIN2", "w: Tar.Want, +base: U64.U64, +keep: U32, +want: U32, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool", "Tar.SOIn2{w, base, keep, want, path, f, o, x, v}",
@@ -136,7 +152,7 @@ ST = [
  ("SORD", "w: Tar.Want, q: Rr.Gq, +path: String, +o: U64.U64, +x: Tar.Xs, +v: Bool", "Tar.SORd{w, q, path, o, x, v}",
   {"ANum": "R2.PLG(Tar.xinner(o), o, Tar.AcRd{w, q, path}, x, v, H, (R1.KRd{}, (w, (q, (path, ({==}, h))))), R2.SUP(Tar.xinner(o)))"}),
  ("SXSIZE", "+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String", "Tar.SXSize{gz, x, v, path}",
-  {"ASize": "+u => h"}),
+  {"ASize": "(Tar.step(Tar.SXSize{gz, x, v, path}, Tar.ASize{a1}), ({==}, +u => h))"}),
  ("SXFIRST", "+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32", "Tar.SXFirst{gz, x, v, path, size, k}",
   {"AArr": "XFIRST(Gzip.is_gzip(a1), gz, x, v, path, size, k, H, h)"}),
  ("SXIN", "+gz: Bool, +x: Tar.Xs, +v: Bool", "Tar.SXIn{gz, x, v}",
@@ -146,7 +162,7 @@ ST = [
 ]
 out = [HEAD]
 for name, params, pat, cases in ST:
-    out.append("def STEP_%s(%s, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(%s, X.view(ans), H) == True{} : Bool})\n    -> X.gok(Tar.step(%s, ans), H):" % (name, params, pat, pat))
+    out.append("def STEP_%s(%s, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(%s, X.view(ans), H) == True{} : Bool})\n    -> X.GQ(Tar.step(%s, ans), H):" % (name, params, pat, pat))
     out.append("  match ans:")
     for a, n in ANS:
         vs = ", ".join("a%d" % i for i in range(1, n + 1))
@@ -157,6 +173,6 @@ for name, params, pat, cases in ST:
             elif a == "AWho":
                 vs = "+a1, a2, a3"
         out.append("    case Tar.%s{%s}:" % (a, vs))
-        out.append("      " + cases.get(a, "+u => {==}"))
+        out.append("      " + cases.get(a, "(Tar.step(%s, Tar.%s{%s}), ({==}, +u => {==}))" % (pat, a, vs)))
     out.append("")
 print("\n".join(out))

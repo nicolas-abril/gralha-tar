@@ -42,12 +42,13 @@ def SBP(+x: Tar.Xs, +H: List<&2, T.Hd>, +W: Bool, +K: Bool, +h: {xr(x, H) == Tru
   AND4(S.sub(H, X.hx(x)), W, X.xok(x), K, XRS(x, H, h), hw, XRO(x, H, h), hk)
 
 # a request allowed: the trace goes on with X
-def NXCK(b: Bool, +X2: List<&2, T.Hd>, -st: Tar.St, -v: Tar.Av, +hb: {b == True{} : Bool}, h: {X.sb(st, v, X2) == True{} : Bool}) -> X.nx(T.ck(b, X2), st, v):
+def NXCK(b: Bool, +X2: List<&2, T.Hd>, -mc: Tar.Mc, -xo: Tar.Xo, -x: Tar.Xs, -c: Bool, -v: Tar.Av, +hb: {b == True{} : Bool},
+    h: {Bool.and(X.sbx(xo, mc, v, X.hx(x), X2), Bool.and(X.xok(x), c)) == True{} : Bool}) -> X.nxs(T.ck(b, X2), mc, xo, x, c, v):
   match b:
     case True{}:
       h
     case False{}:
-      Arr.C1.Bool.clash.ft(X.nx(T.ck(False{}, X2), st, v), hb)
+      Arr.C1.Bool.clash.ft(X.nxs(T.ck(False{}, X2), mc, xo, x, c, v), hb)
 
 def SUB_NIL(H: List<&2, T.Hd>) -> {S.sub(H, Nil{}) == True{} : Bool}:
   match H:
@@ -243,7 +244,7 @@ def XLMETA_M(m: Hd.Mh, +mc: Tar.Mc, +x: Tar.Xs, +sm: U32, k: Tar.Cx, +H: List<&2
     -> X.fxk(Tar.x_lmeta_m(m, mc, x, sm), k, H):
   match m:
     case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
-      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, Tar.SX{mc, Tar.XoMeta{}, x, k}, v, ATX(x, mc, H, hr, hm), SBP(x, H, X.mok(mc), X.cxok(k), hr, hm, hk))
+      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, mc, Tar.XoMeta{}, x, X.cxok(k), v, ATX(x, mc, H, hr, hm), SBP(x, H, X.mok(mc), X.cxok(k), hr, hm, hk))
 
 def XLMETA(+mc: Tar.Mc, +x: Tar.Xs, +sm: U32, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool})
     -> X.fxk(Tar.x_lmeta(mc, x, sm), k, H):
@@ -253,7 +254,7 @@ def XNODU(fifo: Bool, +mode: U32, +maj: U32, +min: U32, +mc: Tar.Mc, +x: Tar.Xs,
     +h48: {U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48) == False{} : Bool}) -> X.fxk(Tar.x_nod_u(fifo, mode, maj, min, mc, x), k, H):
   match fifo:
     case True{}:
-      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, Tar.SX{mc, Tar.XoFinal{}, x, k}, v, ATX(x, mc, H, hr, hm), FINAT(mc, x, k, v, H, hr, hk, hm, h48))
+      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, mc, Tar.XoFinal{}, x, X.cxok(k), v, ATX(x, mc, H, hr, hm), FINAT(mc, x, k, v, H, hr, hk, hm, h48))
     case False{}:
       +v => SBP(Tar.xs_bad(x), H, True{}, X.cxok(k), XR_BAD(x, H, hr), {==}, hk)
 
@@ -261,7 +262,7 @@ def XNODR(root: Bool, +kk: U32, +mode: U32, +maj: U32, +min: U32, +mc: Tar.Mc, +
     +h48: {U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48) == False{} : Bool}) -> X.fxk(Tar.x_nod_r(root, kk, mode, maj, min, mc, x), k, H):
   match root:
     case True{}:
-      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, Tar.SX{mc, Tar.XoFinal{}, x, k}, v, ATX(x, mc, H, hr, hm), FINAT(mc, x, k, v, H, hr, hk, hm, h48))
+      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, mc, Tar.XoFinal{}, x, X.cxok(k), v, ATX(x, mc, H, hr, hm), FINAT(mc, x, k, v, H, hr, hk, hm, h48))
     case False{}:
       XNODU(U32.is_eq(kk, 54), mode, maj, min, mc, x, k, H, hr, hk, hm, h48)
 
@@ -277,7 +278,7 @@ def XSYM(nul: Bool, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr:
     case True{}:
       +v => SBP(Tar.xs_bad(x), H, True{}, X.cxok(k), XR_BAD(x, H, hr), {==}, hk)
     case False{}:
-      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, Tar.SX{mc, Tar.XoFinal{}, x, k}, v, ATX(x, mc, H, hr, hm), FINAT(mc, x, k, v, H, hr, hk, hm, h48))
+      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, mc, Tar.XoFinal{}, x, X.cxok(k), v, ATX(x, mc, H, hr, hm), FINAT(mc, x, k, v, H, hr, hk, hm, h48))
 
 # a hard link: its target's parents opened from the current directory,
 # then linkat
@@ -288,7 +289,7 @@ def XLINK_GO(todo: List<&2, String>, +tfds: List<&2, U32>, +tlast: String, +mc: 
     case Nil{}:
       +R = X.hx(x)
       +hx2 = S.SUB_APP(X.htf(tfds), R, H, hT)
-      +v => NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.tfd_top(tfds)), tlast, H), T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H)), H, Tar.SX{mc, Tar.XoLink{tfds}, x, k}, v,
+      +v => NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.tfd_top(tfds)), tlast, H), T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H)), H, mc, Tar.XoLink{tfds}, x, X.cxok(k), v,
         G.AND(T.at_ok(Tar.m_dir(Tar.tfd_top(tfds)), tlast, H), T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H),
           S1.ATOK(Tar.m_dir(Tar.tfd_top(tfds)), tlast, H, DTF(tfds, R, H, hT), hl),
           S1.ATOK(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H, DTOP(x, H, hx2), MSAFE(mc, hm))),
@@ -296,7 +297,7 @@ def XLINK_GO(todo: List<&2, String>, +tfds: List<&2, U32>, +tlast: String, +mc: 
     case Con{+c, +t}:
       +R = X.hx(x)
       +R2 = List.append(&2, T.Hd, X.htf(tfds), R)
-      +v => NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.tfd_top(tfds)), c, H), T.fl_nf(Tar.m_fl(49))), T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), Tar.SX{mc, Tar.XoLinkT{t, tfds, tlast}, x, k}, v,
+      +v => NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.tfd_top(tfds)), c, H), T.fl_nf(Tar.m_fl(49))), T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), mc, Tar.XoLinkT{t, tfds, tlast}, x, X.cxok(k), v,
         G.AND(T.at_ok(Tar.m_dir(Tar.tfd_top(tfds)), c, H), T.fl_nf(Tar.m_fl(49)), S1.ATOK(Tar.m_dir(Tar.tfd_top(tfds)), c, H, DTF(tfds, R, H, hT), F1.andl(M.safe_c(c), M.all_safe(t), ht)), {==}),
         AND4(S.sub(T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), List.append(&2, T.Hd, X.hk(True{}, v), R2)), Bool.and(X.mok(mc), Bool.and(M.all_safe(t), M.safe_c(tlast))), X.xok(x), X.cxok(k),
           HO49(v, H, R2, hT),
@@ -347,7 +348,7 @@ def XMAKE(dir: Bool, sym: Bool, hl: Bool, nod: Bool, +mc: Tar.Mc, +x: Tar.Xs, k:
   match dir, sym, hl, nod:
     case True{}, s, h, n:
       +kd = Tar.mh_kind(Tar.mc_m(mc))
-      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, Tar.SX{mc, Tar.XoFinal{}, x, k}, v, ATX(x, mc, H, hr, hm), FINAT(mc, x, k, v, H, hr, hk, hm, K48(kd, 53, hd, {==})))
+      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, mc, Tar.XoFinal{}, x, X.cxok(k), v, ATX(x, mc, H, hr, hm), FINAT(mc, x, k, v, H, hr, hk, hm, K48(kd, 53, hd, {==})))
     case False{}, True{}, h, n:
       +kd = Tar.mh_kind(Tar.mc_m(mc))
       XSYM(Tar.has_nul(Tar.mh_link(Tar.mc_m(mc))), mc, x, k, H, hr, hk, hm, K48(kd, 50, hs, {==}))
@@ -360,7 +361,7 @@ def XMAKE(dir: Bool, sym: Bool, hl: Bool, nod: Bool, +mc: Tar.Mc, +x: Tar.Xs, k:
       XNOD(Tar.mc_m(mc), mc, x, k, H, hr, hk, hm, NOD48(U32.is_eq(kd, 54), U32.is_eq(kd, 51), U32.is_eq(kd, 52), kd, {==}, {==}, {==}, hn))
     case False{}, False{}, False{}, False{}:
       +kd = Tar.mh_kind(Tar.mc_m(mc))
-      +v => NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), T.fl_nf(Tar.m_fl(30))), T.h_open(Tar.m_fl(30), Tar.av_kv(v), H), Tar.SX{mc, Tar.XoFinal{}, x, k}, v,
+      +v => NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), T.fl_nf(Tar.m_fl(30))), T.h_open(Tar.m_fl(30), Tar.av_kv(v), H), mc, Tar.XoFinal{}, x, X.cxok(k), v,
         G.AND(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), T.fl_nf(Tar.m_fl(30)), ATX(x, mc, H, hr, hm), {==}),
         AND4(S.sub(T.h_open(Tar.m_fl(30), Tar.av_kv(v), H), List.append(&2, T.Hd, X.hreg(U32.is_eq(kd, 48), v), X.hx(x))), X.mok(mc), X.xok(x), X.cxok(k),
           HO30(U32.is_eq(kd, 48), v, H, X.hx(x), XRS(x, H, hr)), hm, XRO(x, H, hr), hk))
@@ -378,4 +379,4 @@ def XFINAL(fin: Bool, dir: Bool, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2
     case False{}, True{}:
       XCREATE(mc, x, k, H, hr, hk, hm)
     case False{}, False{}:
-      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, Tar.SX{mc, Tar.XoUnlink{False{}}, x, k}, v, ATX(x, mc, H, hr, hm), SBP(x, H, X.mok(mc), X.cxok(k), hr, hm, hk))
+      +v => NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, mc, Tar.XoUnlink{False{}}, x, X.cxok(k), v, ATX(x, mc, H, hr, hm), SBP(x, H, X.mok(mc), X.cxok(k), hr, hm, hk))

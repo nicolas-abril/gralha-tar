@@ -131,7 +131,7 @@ def XOUTF(r: Tar.Fx, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, +H: Lis
     -> X.gok(Tar.x_out(r, Tar.CxFin{rest, code, line}), H):
   match r:
     case Tar.FxQ{q, xo, mc, x}:
-      +v => X.NXE(X.nh(q, v, H), mc, xo, x, Tar.CxFin{rest, code, line}, v, h(v))
+      +v => h(v)
     case Tar.FxSkip{+x}:
       SKIPF(rest, x, line, H, h)
     case Tar.FxData{x, fd, m}:
@@ -186,3 +186,80 @@ def STEP_STOP(+x: Tar.Xs, +line: String, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {
       +v => {==}
     case Tar.AWords{a1}:
       +v => {==}
+
+# The same moves with their Go handed on (X.GQ: the run goes on with it)
+# ------------------------------------------------------------------------
+
+def XFINQ(+x: Tar.Xs, +line: String, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}) -> X.GQ(Tar.x_fin(x, line), H):
+  (Tar.x_fin(x, line), ({==}, XFIN(x, line, H, hr)))
+
+def XSTOPQ(w: Tar.Want, +x: Tar.Xs, +line: String, +H: List<&2, T.Hd>, +h: {X.rd(w, x, H) == True{} : Bool}) -> X.GQ(Tar.x_stop(w, x, line), H):
+  match w:
+    case Tar.WData{+fd, m, left, t, pad}:
+      (Tar.Go{Tar.QClose{fd}, Tar.SXStop{x, line}}, ({==}, XSTOPG(fd, x, line, H, F1.andl(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> X.hx(x)), X.xok(x), h), F1.andr(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> X.hx(x)), X.xok(x), h))))
+    case Tar.WHead{t}:
+      XFINQ(x, line, H, h)
+    case Tar.WSkip{left, t, pad}:
+      XFINQ(x, line, H, h)
+    case Tar.WEnd{}:
+      XFINQ(x, line, H, h)
+    case Tar.WMeta{m, t}:
+      XFINQ(x, line, H, h)
+
+def XOUTFQ(r: Tar.Fx, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, +H: List<&2, T.Hd>, h: X.fxk(r, Tar.CxFin{rest, code, line}, H))
+    -> X.GQ(Tar.x_out(r, Tar.CxFin{rest, code, line}), H):
+  match r:
+    case Tar.FxQ{q, xo, mc, x}:
+      (Tar.Go{q, Tar.SX{mc, xo, x, Tar.CxFin{rest, code, line}}}, ({==}, +v => h(v)))
+    case Tar.FxSkip{+x}:
+      (Tar.x_fin_next(rest, x, line), ({==}, SKIPF(rest, x, line, H, h)))
+    case Tar.FxData{x, fd, m}:
+      (Tar.x_out(Tar.FxData{x, fd, m}, Tar.CxFin{rest, code, line}), ({==}, +v => {==}))
+
+def XOUTFPQ(-r0: Tar.Fx, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, +H: List<&2, T.Hd>, c: X5.FXP(r0, Tar.CxFin{rest, code, line}, H))
+    -> X.GQ(Tar.x_out(r0, Tar.CxFin{rest, code, line}), H):
+  match c:
+    case (r, p):
+      match p:
+        case (e, h):
+          %Equal.sym(Tar.Fx, r0, r, e) : X.GQ(Tar.x_out(_, Tar.CxFin{rest, code, line}), H)
+          XOUTFQ(r, rest, code, line, H, h)
+
+def STEP_SXFQ(+mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, ans: Tar.Ans, +H: List<&2, T.Hd>,
+    +hs: {X.sbx(xo, mc, X.view(ans), X.hx(x), H) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}, +hk: {X.dms_ok(rest) == True{} : Bool})
+    -> X.GQ(Tar.step(Tar.SX{mc, xo, x, Tar.CxFin{rest, code, line}}, ans), H):
+  XOUTFPQ(Tar.x_ans(mc, xo, x, ans), rest, code, line, H, X5.XANSP(mc, xo, x, ans, Tar.CxFin{rest, code, line}, H, hs, ho, hk))
+
+def STEP_STOPQ(+x: Tar.Xs, +line: String, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SXStop{x, line}, X.view(ans), H) == True{} : Bool})
+    -> X.GQ(Tar.step(Tar.SXStop{x, line}, ans), H):
+  match ans:
+    case Tar.AGo{}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AGo{}), ({==}, +v => {==}))
+    case Tar.AArgs{a1}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AArgs{a1}), ({==}, +v => {==}))
+    case Tar.AEnv{a1}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AEnv{a1}), ({==}, +v => {==}))
+    case Tar.ANum{a1}:
+      XFINQ(x, line, H, h)
+    case Tar.ASize{a1}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.ASize{a1}), ({==}, +v => {==}))
+    case Tar.AData{a1}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AData{a1}), ({==}, +v => {==}))
+    case Tar.AArr{a1}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AArr{a1}), ({==}, +v => {==}))
+    case Tar.AKv{a1, a2}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AKv{a1, a2}), ({==}, +v => {==}))
+    case Tar.AStat{a1, a2, a3}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AStat{a1, a2, a3}), ({==}, +v => {==}))
+    case Tar.ANames{a1, a2}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.ANames{a1, a2}), ({==}, +v => {==}))
+    case Tar.AStr{a1, a2}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AStr{a1, a2}), ({==}, +v => {==}))
+    case Tar.ARead{a1, a2, a3}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.ARead{a1, a2, a3}), ({==}, +v => {==}))
+    case Tar.AWr{a1, a2}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AWr{a1, a2}), ({==}, +v => {==}))
+    case Tar.AWho{a1, a2, a3}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AWho{a1, a2, a3}), ({==}, +v => {==}))
+    case Tar.AWords{a1}:
+      (Tar.step(Tar.SXStop{x, line}, Tar.AWords{a1}), ({==}, +v => {==}))

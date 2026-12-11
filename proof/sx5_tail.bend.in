@@ -35,7 +35,7 @@ def DFLT(+mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, 
 def OPEN(+again: Bool, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, +hm: {X.mok(mc) == True{} : Bool},
     +hh: {M.safe_c(Tar.mc_head(mc)) == True{} : Bool}) -> X.gx(Tar.QOpenAt{Tar.xs_top(x), Tar.mc_head(mc), 49, 0}, mc, Tar.XoOpenP{again}, x, k, H):
   +c = Tar.mc_head(mc)
-  +v => XM.NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49))), T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), Tar.SX{mc, Tar.XoOpenP{again}, x, k}, v,
+  +v => XM.NXCK(Bool.and(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49))), T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), mc, Tar.XoOpenP{again}, x, X.cxok(k), v,
     G.AND(T.at_ok(Tar.m_dir(Tar.xs_top(x)), c, H), T.fl_nf(Tar.m_fl(49)), S1.ATOK(Tar.m_dir(Tar.xs_top(x)), c, H, XM.DTOP(x, H, XM.XRS(x, H, hr)), hh), {==}),
     XM.AND4(S.sub(T.h_open(Tar.m_fl(49), Tar.av_kv(v), H), List.append(&2, T.Hd, X.hk(True{}, v), X.hx(x))), Bool.and(X.mok(mc), M.safe_c(c)), X.xok(x), X.cxok(k),
       XM.HO49(v, H, X.hx(x), XM.XRS(x, H, hr)), G.AND(X.mok(mc), M.safe_c(c), hm, hh), XM.XRO(x, H, hr), hk))
@@ -47,7 +47,7 @@ def OPENP(ok: Bool, noent: Bool, again: Bool, +v: U32, +mc: Tar.Mc, +x: Tar.Xs, 
     case True{}, n, a:
       XGO(Tar.mc_next(mc), Tar.xs_push(x, Tar.mc_head(mc), v), k, H, XM.XR_PUSH(x, Tar.mc_head(mc), v, H, G.AND(S.sub(H, T.Hd{U32.to_nat(v), True{}, False{}} <> X.hx(x)), X.xok(x), hs, ho)), hk, MOK_NEXT(mc, hm))
     case False{}, True{}, False{}:
-      +v2 => XM.NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_head(mc), H), H, Tar.SX{mc, Tar.XoMkdirP{}, x, k}, v2,
+      +v2 => XM.NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_head(mc), H), H, mc, Tar.XoMkdirP{}, x, X.cxok(k), v2,
         S1.ATOK(Tar.m_dir(Tar.xs_top(x)), Tar.mc_head(mc), H, XM.DTOP(x, H, hs), hh),
         XM.SBP(x, H, Bool.and(X.mok(mc), M.safe_c(Tar.mc_head(mc))), X.cxok(k), G.AND(S.sub(H, X.hx(x)), X.xok(x), hs, ho), G.AND(X.mok(mc), M.safe_c(Tar.mc_head(mc)), hm, hh), hk))
     case False{}, True{}, True{}:
@@ -118,7 +118,7 @@ def UNLINKED(gone: Bool, rmdir: Bool, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, +H: Li
     case True{}, False{}:
       XM.XCREATE(mc, x, k, H, hr, hk, hm)
     case False{}, False{}:
-      +v => XM.NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, Tar.SX{mc, Tar.XoUnlink{True{}}, x, k}, v, XM.ATX(x, mc, H, hr, hm), XM.SBP(x, H, X.mok(mc), X.cxok(k), hr, hm, hk))
+      +v => XM.NXCK(T.at_ok(Tar.m_dir(Tar.xs_top(x)), Tar.mc_last(mc), H), H, mc, Tar.XoUnlink{True{}}, x, X.cxok(k), v, XM.ATX(x, mc, H, hr, hm), XM.SBP(x, H, X.mok(mc), X.cxok(k), hr, hm, hk))
     case False{}, True{}:
       XM.XCREATE(mc, x, k, H, hr, hk, hm)
 

@@ -36,31 +36,31 @@ def XQ(r: Tar.Fx, k: Tar.Cx, +h: {S1.fok(r) == True{} : Bool}) -> S2.GP(Tar.x_q(
       DIE("tar: internal: a request expected")
 
 # the deferred directories' metadata, then the end
-def XFN(rest: List<&2, Tar.Dm>, +x: Tar.Xs, +line: String, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_fin_next(rest, x, line)):
+def XFN(rest: List<&2, Tar.Dm>, +x: Tar.Xs, +line: String, f: Nat, +o: U64.U64, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_fin_next(rest, x, line, f, o)):
   match rest:
     case Nil{}:
       XEND(String.eq(line, ""), Tar.xs_is_bad(x), line)
     case Con{d, t}:
       match d:
-        case Tar.Dm{+cs, +m}:
-          +mc = Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), 0, True{}, Tar.mh_path(m), Tar.xs_stk(x))
-          XQ(Tar.x_go(mc, x), Tar.CxFin{t, 0, line}, OI(Tar.xs_root(x), S1.fok(Tar.x_go(mc, x)), S1.XGO(mc, x), hx))
+        case Tar.Dm{+cs, +m, +dev, +ino}:
+          +mc = Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), 0, True{}, Tar.mh_path(m), Tar.xs_stk(x), dev, ino)
+          XQ(Tar.x_go(mc, x), Tar.CxFin{t, 0, line, f, o}, OI(Tar.xs_root(x), S1.fok(Tar.x_go(mc, x)), S1.XGO(mc, x), hx))
 
-def XFIN(+x: Tar.Xs, +line: String, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_fin(x, line)):
-  XFN(Tar.xs_take_defer(x), Tar.xs_no_defer(x), line, XND(x, hx))
+def XFIN(+x: Tar.Xs, +line: String, f: Nat, +o: U64.U64, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_fin(x, line, f, o)):
+  XFN(Tar.xs_take_defer(x), Tar.xs_no_defer(x), line, f, o, XND(x, hx))
 
-def XSTOP(w: Tar.Want, +x: Tar.Xs, +line: String, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_stop(w, x, line)):
+def XSTOP(w: Tar.Want, +x: Tar.Xs, +line: String, f: Nat, +o: U64.U64, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_stop(w, x, line, f, o)):
   match w:
     case Tar.WData{fd, m, left, t, pad}:
-      (Tar.x_stop(Tar.WData{fd, m, left, t, pad}, x, line), ({==}, ({==}, hx)))
+      (Tar.x_stop(Tar.WData{fd, m, left, t, pad}, x, line, f, o), ({==}, ({==}, hx)))
     case Tar.WHead{t}:
-      XFIN(x, line, hx)
+      XFIN(x, line, f, o, hx)
     case Tar.WSkip{left, t, pad}:
-      XFIN(x, line, hx)
+      XFIN(x, line, f, o, hx)
     case Tar.WEnd{}:
-      XFIN(x, line, hx)
+      XFIN(x, line, f, o, hx)
     case Tar.WMeta{m, t}:
-      XFIN(x, line, hx)
+      XFIN(x, line, f, o, hx)
 
 def PKW(z: Bool, +o: U64.U64, w: Tar.Want, a: Array<U32>, src: Tar.Src, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.park_win(z, o, w, a, src, x, v)):
   match z:
@@ -126,7 +126,7 @@ def RDS(f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +
     case Rr.GYield{s}:
       (Tar.rd_step(f, o, w, Rr.GYield{s}, path, x, v), ({==}, ({==}, hx)))
     case Rr.GBad{st}:
-      AGO(Tar.x_stop(w, x, Tar.gz_msg(st)), XSTOP(w, x, Tar.gz_msg(st), hx))
+      AGO(Tar.x_stop(w, x, Tar.gz_msg(st), f, o), XSTOP(w, x, Tar.gz_msg(st), f, o, hx))
 
 def REFILL(f: Nat, +o: U64.U64, w: Tar.Want, +s: U32, a: Array<U32>, src: Tar.Src, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.refill(f, o, w, s, a, src, x, v)):
   match src:
@@ -144,7 +144,7 @@ def SKG(done: Bool, none: Bool, eof: Bool, +left: U64.U64, +take: U32, +t: U32, 
     case False{}, False{}, k2:
       (Tar.sk_go(False{}, False{}, k2, left, take, t, pad, a, src, f, o, x, v), ({==}, {==}))
     case False{}, True{}, True{}:
-      AGO(Tar.x_fin(x, "tar: unexpected end of archive"), XFIN(x, "tar: unexpected end of archive", hx))
+      AGO(Tar.x_fin(x, "tar: unexpected end of archive", f, o), XFIN(x, "tar: unexpected end of archive", f, o, hx))
     case False{}, True{}, False{}:
       REFILL(f, o, Tar.WSkip{left, t, pad}, t, a, src, x, v, hx)
 
@@ -153,14 +153,14 @@ def ENDS(a: Array<U32>, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool,
     case Tar.CGz{s, +n, eof, path}:
       REFILL(f, o, Tar.WEnd{}, n, a, Tar.CGz{s, n, eof, path}, x, v, hx)
     case Tar.CFile{n, base, size, path}:
-      AGO(Tar.x_fin(x, ""), XFIN(x, "", hx))
+      AGO(Tar.x_fin(x, "", f, o), XFIN(x, "", f, o, hx))
     case Tar.CIn{n, base, eof, path}:
-      AGO(Tar.x_fin(x, ""), XFIN(x, "", hx))
+      AGO(Tar.x_fin(x, "", f, o), XFIN(x, "", f, o, hx))
 
 def ENDG(eof: Bool, a: Array<U32>, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.end_go(eof, a, src, f, o, x, v)):
   match eof:
     case True{}:
-      AGO(Tar.x_fin(x, ""), XFIN(x, "", hx))
+      AGO(Tar.x_fin(x, "", f, o), XFIN(x, "", f, o, hx))
     case False{}:
       ENDS(a, src, f, o, x, v, hx)
 
@@ -201,6 +201,6 @@ def MTD(done: Bool, none: Bool, eof: Bool, +m: Tar.Mx, a: Array<U32>, src: Tar.S
     case False{}, False{}, k2, +r:
       MTT(Tar.mx_md_of(r), r, a, src, t, room)
     case False{}, True{}, True{}, r:
-      AGO(Tar.x_fin(x, "tar: unexpected end of archive"), XFIN(x, "tar: unexpected end of archive", hx))
+      AGO(Tar.x_fin(x, "tar: unexpected end of archive", f, o), XFIN(x, "tar: unexpected end of archive", f, o, hx))
     case False{}, True{}, False{}, +r:
       REFILL(f, o, Tar.WMeta{r, t}, t, a, src, x, v, hx)

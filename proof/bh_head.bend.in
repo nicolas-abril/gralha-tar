@@ -24,7 +24,7 @@ import ../../bend2-libs/proof-kit/array.bend as Arr
 
 def cx_fin(k: Tar.Cx) -> Bool:
   match k:
-    case Tar.CxFin{rest, code, line}:
+    case Tar.CxFin{rest, code, line, f, o}:
       True{}
     case Tar.CxWalk{a, src, f, o, v, off, size, n}:
       False{}
@@ -62,6 +62,8 @@ def lq(q: Tar.Req) -> Bool:
     case Tar.QUserId{name}:
       True{}
     case Tar.QGroupId{name}:
+      True{}
+    case Tar.QStatAt{d, name, follow}:
       True{}
     case Tar.QSay{line}:
       True{}
@@ -181,25 +183,32 @@ def MK(dir: Bool, sym: Bool, hl: Bool, nod: Bool, +mc: Tar.Mc, +x: Tar.Xs) -> {f
 def CR(+mc: Tar.Mc, +x: Tar.Xs) -> {fx_lg(Tar.x_create(mc, x)) == True{} : Bool}:
   MK(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 50), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 49), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 54) || U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 51) || U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 52), mc, x)
 
+def SE(same: Bool, +mc: Tar.Mc, +x: Tar.Xs) -> {fx_lg(Tar.x_self(same, mc, x)) == True{} : Bool}:
+  match same:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 def FI(fin: Bool, dir: Bool, +mc: Tar.Mc, +x: Tar.Xs) -> {fx_lg(Tar.x_final(fin, dir, mc, x)) == True{} : Bool}:
   match fin, dir:
     case True{}, d:
-      LM(Tar.mc_m(mc), mc, x, 1)
-    case False{}, True{}:
-      CR(mc, x)
-    case False{}, False{}:
       {==}
+    case False{}, True{}:
+      {==}
+    case False{}, False{}:
+      SE(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 49) && M.seq(Tar.comps(Tar.mh_link(Tar.mc_m(mc))), Tar.mc_comps(mc)), mc, x)
 
 def GO(+mc: Tar.Mc, +x: Tar.Xs) -> {fx_lg(Tar.x_go(mc, x)) == True{} : Bool}:
   match mc:
-    case Tar.Mc{+m, todo, +last, +comps, pops, +off, +fin, +raw}:
+    case Tar.Mc{+m, todo, +last, +comps, pops, +off, +fin, +raw, +dev, +ino}:
       match todo, pops:
         case td, 1n+p:
           {==}
         case Con{c, t}, 0n:
           {==}
         case Nil{}, 0n:
-          FI(fin, U32.is_eq(Tar.mh_kind(m), 53), Tar.Mc{m, [], last, comps, 0n, off, fin, raw}, x)
+          FI(fin, U32.is_eq(Tar.mh_kind(m), 53), Tar.Mc{m, [], last, comps, 0n, off, fin, raw, dev, ino}, x)
 
 def OGC(none: Bool, hit: Bool, +n: String, +c: Tar.Ic, +mc: Tar.Mc, +x: Tar.Xs) -> {fx_lg(Tar.x_og_c(none, hit, n, c, mc, x)) == True{} : Bool}:
   match none, hit:
@@ -265,6 +274,31 @@ def FA(ok: Bool, +v: U32, +mc: Tar.Mc, +x: Tar.Xs) -> {fx_lg(Tar.x_final_ans(ok,
   match ok:
     case True{}:
       MD(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 50), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), v, mc, x)
+    case False{}:
+      {==}
+
+def FEX(ok: Bool, ex: Bool, +v: U32, +mc: Tar.Mc, +x: Tar.Xs) -> {fx_lg(Tar.x_final_ex(ok, ex, v, mc, x)) == True{} : Bool}:
+  match ok, ex:
+    case True{}, e:
+      FA(True{}, v, mc, x)
+    case False{}, True{}:
+      {==}
+    case False{}, False{}:
+      FA(False{}, v, mc, x)
+
+def DST(made: Bool, dir: Bool, +st: Tar.Stt, +mc: Tar.Mc, +x: Tar.Xs) -> {fx_lg(Tar.x_dir_st(made, dir, st, mc, x)) == True{} : Bool}:
+  match made, dir:
+    case m, True{}:
+      {==}
+    case True{}, False{}:
+      {==}
+    case False{}, False{}:
+      {==}
+
+def FST(same: Bool, +mc: Tar.Mc, +x: Tar.Xs) -> {fx_lg(Tar.x_fin_st(same, mc, x)) == True{} : Bool}:
+  match same:
+    case True{}:
+      LM(Tar.mc_m(mc), mc, x, 1)
     case False{}:
       {==}
 

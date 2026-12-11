@@ -67,7 +67,7 @@ def DTG(done: Bool, none: Bool, eof: Bool, +fd: U32, +mh: Hd.Mh, +left: U64.U64,
 def XB(r: Array<U32> & String, +g: U32, +x: Tar.Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_begin(r, g, x, name, size, kind, off, n, v)):
   match r:
     case (a, +gs):
-      (Tar.x_begin((a, gs), g, x, name, size, kind, off, n, v), ({==}, ({==}, S3.OI(Tar.xs_root(Tar.xs_globals(gs, (off - g : U32), x)), S1.fok(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(Tar.x_meta(gs, (off - g : U32), Tar.xs_globals(gs, (off - g : U32), x), name, size, kind), Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(Tar.xs_globals(gs, (off - g : U32), x))), Tar.xs_globals(gs, (off - g : U32), x))), S1.XPICK(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(Tar.x_meta(gs, (off - g : U32), Tar.xs_globals(gs, (off - g : U32), x), name, size, kind), Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(Tar.xs_globals(gs, (off - g : U32), x))), Tar.xs_globals(gs, (off - g : U32), x)), XGL(gs, (off - g : U32), x, hx)))))
+      (Tar.x_begin((a, gs), g, x, name, size, kind, off, n, v), ({==}, ({==}, S3.OI(Tar.xs_root(Tar.xs_globals(gs, (off - g : U32), x)), S1.fok(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(Tar.x_meta(gs, (off - g : U32), Tar.xs_globals(gs, (off - g : U32), x), name, size, kind), Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(Tar.xs_globals(gs, (off - g : U32), x)), U64.zero(), U64.zero()), Tar.xs_globals(gs, (off - g : U32), x))), S1.XPICK(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(Tar.x_meta(gs, (off - g : U32), Tar.xs_globals(gs, (off - g : U32), x), name, size, kind), Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(Tar.xs_globals(gs, (off - g : U32), x)), U64.zero(), U64.zero()), Tar.xs_globals(gs, (off - g : U32), x)), XGL(gs, (off - g : U32), x, hx)))))
 
 # tar tv's line
 def LVG(r: Tar.Lv, +t: U64.U64, +p: Nat, a: Array<U32>, +off: U32, +size: U64.U64, +n: U32, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.lv_go(r, t, p, a, off, size, n, x, v)):
@@ -97,21 +97,21 @@ def WE(on: Bool, +extract: Tar.Xs, +kind: U32, verbose: Bool, +p: Nat, a: Array<
 def WSM(bad: Bool, +extract: Tar.Xs, +kind: U32, verbose: Bool, +p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +off: U32, +n: U32, +hx: {S1.xok(extract) == True{} : Bool}) -> S2.GP(Tar.walk_sum(bad, extract, kind, verbose, p, a, name, size, off, n)):
   match bad:
     case True{}:
-      S3.XFIN(extract, "tar: header checksum error", hx)
+      S3.XFIN(extract, "tar: header checksum error", 0n, U64.zero(), hx)
     case False{}:
       WE(Tar.xs_on(extract), extract, kind, verbose, p, a, name, size, off, n, hx)
 
 def WL(end: Bool, +p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +extract: Tar.Xs, +verbose: Bool, +hx: {S1.xok(extract) == True{} : Bool}) -> S2.GP(Tar.walk_live(end, p, a, name, size, kind, off, n, extract, verbose)):
   match end:
     case True{}:
-      S3.XFIN(extract, "", hx)
+      S3.XFIN(extract, "", 0n, U64.zero(), hx)
     case False{}:
       WSM(U32.is_eq(kind, Ustar.bad_kind()), extract, kind, verbose, p, a, name, size, off, n, hx)
 
 def WN(fuel: Nat, h: Ustar.Hdr, +n: U32, +extract: Tar.Xs, +verbose: Bool, +hx: {S1.xok(extract) == True{} : Bool}) -> S2.GP(Tar.walk_next(fuel, h, n, extract, verbose)):
   match fuel, h:
     case 0n, k:
-      S3.XFIN(extract, "", hx)
+      S3.XFIN(extract, "", 0n, U64.zero(), hx)
     case 1n+(+p), Ustar.Hdr{a, +name, +size, +kind, +off, end}:
       WL(end, p, a, name, size, kind, off, n, extract, verbose, hx)
 

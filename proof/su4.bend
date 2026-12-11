@@ -67,7 +67,7 @@ def DTG(done: Bool, none: Bool, eof: Bool, +fd: U32, +mh: Hd.Mh, +left: U64.U64,
 def XB(r: Array<U32> & String, +g: U32, +x: Tar.Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_begin(r, g, x, name, size, kind, off, n, v)):
   match r:
     case (a, +gs):
-      (Tar.x_begin((a, gs), g, x, name, size, kind, off, n, v), ({==}, ({==}, S3.OI(Tar.xs_root(Tar.xs_globals(gs, (off - g : U32), x)), S1.fok(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(Tar.x_meta(gs, (off - g : U32), Tar.xs_globals(gs, (off - g : U32), x), name, size, kind), Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(Tar.xs_globals(gs, (off - g : U32), x))), Tar.xs_globals(gs, (off - g : U32), x))), S1.XPICK(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(Tar.x_meta(gs, (off - g : U32), Tar.xs_globals(gs, (off - g : U32), x), name, size, kind), Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(Tar.xs_globals(gs, (off - g : U32), x))), Tar.xs_globals(gs, (off - g : U32), x)), XGL(gs, (off - g : U32), x, hx)))))
+      (Tar.x_begin((a, gs), g, x, name, size, kind, off, n, v), ({==}, ({==}, S3.OI(Tar.xs_root(Tar.xs_globals(gs, (off - g : U32), x)), S1.fok(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(Tar.x_meta(gs, (off - g : U32), Tar.xs_globals(gs, (off - g : U32), x), name, size, kind), Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(Tar.xs_globals(gs, (off - g : U32), x)), U64.zero(), U64.zero()), Tar.xs_globals(gs, (off - g : U32), x))), S1.XPICK(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(Tar.x_meta(gs, (off - g : U32), Tar.xs_globals(gs, (off - g : U32), x), name, size, kind), Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(Tar.xs_globals(gs, (off - g : U32), x)), U64.zero(), U64.zero()), Tar.xs_globals(gs, (off - g : U32), x)), XGL(gs, (off - g : U32), x, hx)))))
 
 # tar tv's line
 def LVG(r: Tar.Lv, +t: U64.U64, +p: Nat, a: Array<U32>, +off: U32, +size: U64.U64, +n: U32, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.lv_go(r, t, p, a, off, size, n, x, v)):
@@ -97,21 +97,21 @@ def WE(on: Bool, +extract: Tar.Xs, +kind: U32, verbose: Bool, +p: Nat, a: Array<
 def WSM(bad: Bool, +extract: Tar.Xs, +kind: U32, verbose: Bool, +p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +off: U32, +n: U32, +hx: {S1.xok(extract) == True{} : Bool}) -> S2.GP(Tar.walk_sum(bad, extract, kind, verbose, p, a, name, size, off, n)):
   match bad:
     case True{}:
-      S3.XFIN(extract, "tar: header checksum error", hx)
+      S3.XFIN(extract, "tar: header checksum error", 0n, U64.zero(), hx)
     case False{}:
       WE(Tar.xs_on(extract), extract, kind, verbose, p, a, name, size, off, n, hx)
 
 def WL(end: Bool, +p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +extract: Tar.Xs, +verbose: Bool, +hx: {S1.xok(extract) == True{} : Bool}) -> S2.GP(Tar.walk_live(end, p, a, name, size, kind, off, n, extract, verbose)):
   match end:
     case True{}:
-      S3.XFIN(extract, "", hx)
+      S3.XFIN(extract, "", 0n, U64.zero(), hx)
     case False{}:
       WSM(U32.is_eq(kind, Ustar.bad_kind()), extract, kind, verbose, p, a, name, size, off, n, hx)
 
 def WN(fuel: Nat, h: Ustar.Hdr, +n: U32, +extract: Tar.Xs, +verbose: Bool, +hx: {S1.xok(extract) == True{} : Bool}) -> S2.GP(Tar.walk_next(fuel, h, n, extract, verbose)):
   match fuel, h:
     case 0n, k:
-      S3.XFIN(extract, "", hx)
+      S3.XFIN(extract, "", 0n, U64.zero(), hx)
     case 1n+(+p), Ustar.Hdr{a, +name, +size, +kind, +off, end}:
       WL(end, p, a, name, size, kind, off, n, extract, verbose, hx)
 
@@ -320,10 +320,10 @@ def WRAP.b(g: Tar.Go, src: Tar.Src, f: Nat, +o: U64.U64, h: S2.gk(g)) -> S2.GP(T
               match h:
                 case (hq, hs):
                   (Tar.wrap(Tar.Go{q, Tar.SLv{z0, z1, z2, Tar.SXClose{y0, y1, y2, y3, y4, y5, y6}}}, src, f, o), ({==}, (hq, hs)))
-            case Tar.SXStop{y0, y1}:
+            case Tar.SXStop{y0, y1, y2, y3}:
               match h:
                 case (hq, hs):
-                  (Tar.wrap(Tar.Go{q, Tar.SLv{z0, z1, z2, Tar.SXStop{y0, y1}}}, src, f, o), ({==}, (hq, hs)))
+                  (Tar.wrap(Tar.Go{q, Tar.SLv{z0, z1, z2, Tar.SXStop{y0, y1, y2, y3}}}, src, f, o), ({==}, (hq, hs)))
             case Tar.SXChk{y0, y1, y2}:
               match h:
                 case (hq, hs):
@@ -421,9 +421,15 @@ def WRAP.b(g: Tar.Go, src: Tar.Src, f: Nat, +o: U64.U64, h: S2.gk(g)) -> S2.GP(T
             case (hq, hs):
               (Tar.wrap(Tar.Go{q, Tar.SXEntW{z0, z1}}, src, f, o), ({==}, (hq, hs)))
         case Tar.SX{z0, z1, z2, z3}:
-          match h:
-            case (hq, hs):
-              (Tar.wrap(Tar.Go{q, Tar.SX{z0, z1, z2, z3}}, src, f, o), ({==}, (hq, hs)))
+          match z3:
+            case Tar.CxWalk{y0, y1, y2, y3, y4, y5, y6, y7}:
+              match h:
+                case (hq, hs):
+                  (Tar.wrap(Tar.Go{q, Tar.SX{z0, z1, z2, Tar.CxWalk{y0, y1, y2, y3, y4, y5, y6, y7}}}, src, f, o), ({==}, (hq, hs)))
+            case Tar.CxFin{y0, y1, y2, y3, y4}:
+              match h:
+                case (hq, hs):
+                  (Tar.wrap(Tar.Go{q, Tar.SX{z0, z1, z2, Tar.CxFin{y0, y1, y2, y3, y4}}}, src, f, o), ({==}, (hq, hs)))
         case Tar.SXMeta{z0, z1, z2, z3, z4, z5, z6, z7}:
           match h:
             case (hq, hs):
@@ -432,10 +438,10 @@ def WRAP.b(g: Tar.Go, src: Tar.Src, f: Nat, +o: U64.U64, h: S2.gk(g)) -> S2.GP(T
           match h:
             case (hq, hs):
               (Tar.wrap(Tar.Go{q, Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}}, src, f, o), ({==}, (hq, hs)))
-        case Tar.SXStop{z0, z1}:
+        case Tar.SXStop{z0, z1, z2, z3}:
           match h:
             case (hq, hs):
-              (Tar.wrap(Tar.Go{q, Tar.SXStop{z0, z1}}, src, f, o), ({==}, (hq, hs)))
+              (Tar.wrap(Tar.Go{q, Tar.SXStop{z0, z1, z2, z3}}, src, f, o), ({==}, (hq, hs)))
         case Tar.SXChk{z0, z1, z2}:
           match h:
             case (hq, hs):
@@ -583,16 +589,16 @@ def MHD(far: Bool, eof: Bool, fits: Bool, +m: Tar.Mx, a: Array<U32>, src: Tar.Sr
     case False{}, True{}, True{}:
       MHR(m, Ustar.header_at(a, t, n), n, src, f, o, x, v, hx)
     case False{}, True{}, False{}:
-      S3.AGO(Tar.x_fin(x, "tar: unexpected end of archive"), S3.XFIN(x, "tar: unexpected end of archive", hx))
+      S3.AGO(Tar.x_fin(x, "tar: unexpected end of archive", f, o), S3.XFIN(x, "tar: unexpected end of archive", f, o, hx))
     case False{}, False{}, k:
       MHL(Tar.src_held(src), k, m, a, t, n, f, o, x, v, hx)
 
 def MER(e1: Bool, e2: Bool, md: Tar.Md, +m: Tar.Mx, a: Array<U32>, src: Tar.Src, +t: U32, +n: U32, +room: U32, +eof: Bool, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.mt_err(e1, e2, md, m, a, src, t, n, room, eof, f, o, x, v)):
   match e1, e2, md:
     case True{}, k, d:
-      S3.AGO(Tar.x_fin(x, "tar: a name longer than 65536 bytes"), S3.XFIN(x, "tar: a name longer than 65536 bytes", hx))
+      S3.AGO(Tar.x_fin(x, "tar: a name longer than 65536 bytes", f, o), S3.XFIN(x, "tar: a name longer than 65536 bytes", f, o, hx))
     case False{}, True{}, d:
-      S3.AGO(Tar.x_fin(x, "tar: bad pax size record"), S3.XFIN(x, "tar: bad pax size record", hx))
+      S3.AGO(Tar.x_fin(x, "tar: bad pax size record", f, o), S3.XFIN(x, "tar: bad pax size record", f, o, hx))
     case False{}, False{}, Tar.MHead{}:
       MHD(U32.is_lt(32768, n) && U32.is_le(t, (n - 32768 : U32)), eof, U32.is_lt(t, n) && U32.is_le(512, room), m, a, src, t, n, f, o, x, v, hx)
     case False{}, False{}, Tar.MSkip{}:
@@ -623,7 +629,7 @@ def MG(+m: Tar.Mx, a: Array<U32>, src: Tar.Src, +t: U32, +n: U32, +eof: Bool, f:
 def HN(long: Bool, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.hd_name(long, a, name, size, kind, off, n, src, f, o, x, v)):
   match long:
     case True{}:
-      S3.AGO(Tar.x_fin(x, "tar: a name longer than 65536 bytes"), S3.XFIN(x, "tar: a name longer than 65536 bytes", hx))
+      S3.AGO(Tar.x_fin(x, "tar: a name longer than 65536 bytes", f, o), S3.XFIN(x, "tar: a name longer than 65536 bytes", f, o, hx))
     case False{}:
       S3.AGO(Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{a, name, size, kind, off, False{}}, n, x, v), src, f, o), WRAP(Tar.walk_next(1n, Ustar.Hdr{a, name, size, kind, off, False{}}, n, x, v), WN(1n, Ustar.Hdr{a, name, size, kind, off, False{}}, n, x, v, hx), src, f, o))
 
@@ -650,7 +656,7 @@ def HIN(fits: Bool, far: Bool, a: Array<U32>, +name: String, +size: U64.U64, +ki
     case False{}, True{}:
       S3.REFILL(f, o, Tar.WHead{t}, t, a, src, x, v, hx)
     case False{}, False{}:
-      S3.AGO(Tar.x_fin(x, "tar: a header larger than the window"), S3.XFIN(x, "tar: a header larger than the window", hx))
+      S3.AGO(Tar.x_fin(x, "tar: a header larger than the window", f, o), S3.XFIN(x, "tar: a header larger than the window", f, o, hx))
 
 def HF(h: Ustar.Hdr, +t: U32, +n: U32, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S3.AP(Tar.hd_fit(h, t, n, src, f, o, x, v)):
   match h:
@@ -770,8 +776,8 @@ def XOUT.b(-q: Tar.Req, xo: Tar.Xo, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, c: S3.QS
   match k:
     case Tar.CxWalk{a, src, f, o, v, off, size, n}:
       XOUT.c(q, xo, mc, x, Tar.CxWalk{a, src, f, o, v, off, size, n}, c)
-    case Tar.CxFin{rest, code, line}:
-      XOUT.c(q, xo, mc, x, Tar.CxFin{rest, code, line}, c)
+    case Tar.CxFin{rest, code, line, f, o}:
+      XOUT.c(q, xo, mc, x, Tar.CxFin{rest, code, line, f, o}, c)
 
 def XOUT(r: Tar.Fx, k: Tar.Cx, +h: {S1.fok(r) == True{} : Bool}) -> S2.GP(Tar.x_out(r, k)):
   match r:
@@ -781,21 +787,50 @@ def XOUT(r: Tar.Fx, k: Tar.Cx, +h: {S1.fok(r) == True{} : Bool}) -> S2.GP(Tar.x_
       match k:
         case Tar.CxWalk{a, src, f, +o, +v, +off, +size, n}:
           PLW(f, o, Tar.WSkip{size, (off + 512 : U32), Ustar.padding(size)}, a, src, x, v, h)
-        case Tar.CxFin{rest, code, +line}:
-          S3.XFN(rest, x, line, h)
+        case Tar.CxFin{rest, code, +line, f, +o}:
+          S3.XFN(rest, x, line, f, o, h)
     case Tar.FxData{+x, +fd, +m}:
       match k:
         case Tar.CxWalk{a, src, f, +o, +v, +off, +size, +n}:
           (Tar.x_out(Tar.FxData{x, fd, m}, Tar.CxWalk{a, src, f, o, v, off, size, n}), ({==}, ({==}, h)))
-        case Tar.CxFin{rest, code, line}:
+        case Tar.CxFin{rest, code, line, f, o}:
           S3.DIE("tar: internal: data at the end")
+
+# an fs answer spends a unit of fuel (x_spend), or dies at the step limit
+def XPARK(z: Bool, r: Tar.Fx, k: Tar.Cx, +h: {S1.fok(r) == True{} : Bool}) -> S2.GP(Tar.x_park(z, r, k)):
+  match z:
+    case True{}:
+      S3.DIE("tar: step limit")
+    case False{}:
+      XOUT(r, k, h)
+
+def XSPW(f: Nat, +o: U64.U64, r: Tar.Fx, a: Array<U32>, src: Tar.Src, +v: Bool, +off: U32, +size: U64.U64, +n: U32, +h: {S1.fok(r) == True{} : Bool}) -> S2.GP(Tar.x_spend_w(f, o, r, a, src, v, off, size, n)):
+  match f:
+    case 0n:
+      XPARK(U64.is_zero(o), r, Tar.CxWalk{a, src, Tar.xinner(U64.sub_u32(o, 1)), U64.sub_u32(o, 1), v, off, size, n}, h)
+    case 1n+p:
+      XOUT(r, Tar.CxWalk{a, src, p, o, v, off, size, n}, h)
+
+def XSPF(f: Nat, +o: U64.U64, r: Tar.Fx, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, +h: {S1.fok(r) == True{} : Bool}) -> S2.GP(Tar.x_spend_f(f, o, r, rest, code, line)):
+  match f:
+    case 0n:
+      XPARK(U64.is_zero(o), r, Tar.CxFin{rest, code, line, Tar.xinner(U64.sub_u32(o, 1)), U64.sub_u32(o, 1)}, h)
+    case 1n+p:
+      XOUT(r, Tar.CxFin{rest, code, line, p, o}, h)
+
+def XSPEND(r: Tar.Fx, k: Tar.Cx, +h: {S1.fok(r) == True{} : Bool}) -> S2.GP(Tar.x_spend(r, k)):
+  match k:
+    case Tar.CxWalk{a, src, f, +o, +v, +off, +size, +n}:
+      XSPW(f, o, r, a, src, v, off, size, n, h)
+    case Tar.CxFin{+rest, +code, +line, f, +o}:
+      XSPF(f, o, r, rest, code, line, h)
 
 def XW(ok: Bool, +err: U32, w: Tar.Want, a: Array<U32>, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_wrote(ok, err, w, a, src, f, o, x, v)):
   match ok:
     case True{}:
       PLW(f, o, w, a, src, x, v, hx)
     case False{}:
-      S3.XSTOP(w, x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")", hx)
+      S3.XSTOP(w, x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")", f, o, hx)
 
 # The input's start
 # -----------------

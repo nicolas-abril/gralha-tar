@@ -8,7 +8,7 @@ def ctors(tyname):
     body = body[:body.index("\n\n")]
     return [(m.group(1), [f.split(":")[0].strip() for f in re.split(r",\s*(?![^<]*>)", m.group(2)) if f.strip()])
             for m in re.finditer(r"^  (\w+)\{([^}]*)\}", body, re.M)]
-ST = ctors("St")
+ST = ctors("St"); CX = ctors("Cx")
 out = []
 P = out.append
 def lit(c, vs):
@@ -22,6 +22,14 @@ for c, fs in ST:
     P("        case %s:" % lit(c, vs))
     if c == "SXPut":
         P("          S3.DIE(\"tar: internal: a put expected\")")
+    elif c == "SX":
+        P("          match z3:")
+        for c2, fs2 in CX:
+            ws = ["y%d" % i for i in range(len(fs2))]
+            P("            case %s:" % lit(c2, ws))
+            P("              match h:")
+            P("                case (hq, hs):")
+            P("                  (Tar.wrap(Tar.Go{q, Tar.SX{z0, z1, z2, %s}}, src, f, o), ({==}, (hq, hs)))" % lit(c2, ws))
     elif c == "SLv":
         P("          match z3:")
         for c2, fs2 in ST:

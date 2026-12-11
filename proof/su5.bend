@@ -24,337 +24,435 @@ import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/gzip-frame/reader.bend as Rr
 import ../../bend2-libs/gzip-frame/gzip.bend as Gzip
 
-# an fs answer taken: x_out of x_ans
-def XAO(+mc: Tar.Mc, xo: Tar.Xo, ans: Tar.Ans, +x: Tar.Xs, kc: Tar.Cx, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_out(Tar.x_ans(mc, xo, x, ans), kc)):
+# an fs answer taken: x_spend of x_ans
+def XAO(+mc: Tar.Mc, xo: Tar.Xo, ans: Tar.Ans, +x: Tar.Xs, kc: Tar.Cx, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_spend(Tar.x_ans(mc, xo, x, ans), kc)):
   match xo:
     case Tar.XoSay{}:
-      S4.XOUT(Tar.x_own(Tar.xs_root(x), mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_own(Tar.xs_root(x), mc, x)), S1.XOWN(Tar.xs_root(x), mc, x), hx))
+      S4.XSPEND(Tar.x_own(Tar.xs_root(x), mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_own(Tar.xs_root(x), mc, x)), S1.XOWN(Tar.xs_root(x), mc, x), hx))
     case Tar.XoClose{}:
-      S4.XOUT(Tar.x_go(mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_go(mc, x)), S1.XGO(mc, x), hx))
+      S4.XSPEND(Tar.x_go(mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_go(mc, x)), S1.XGO(mc, x), hx))
     case Tar.XoOpenP{+again}:
       match ans:
         case Tar.AGo{}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArgs{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AEnv{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANum{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ASize{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AData{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArr{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AKv{+k, +v}:
-          S4.XOUT(Tar.x_open_p(Tar.is_ok(k), U32.is_eq(k, 1), again, v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_open_p(Tar.is_ok(k), U32.is_eq(k, 1), again, v, mc, x)), S1.XOPENP(Tar.is_ok(k), U32.is_eq(k, 1), again, v, mc, x), hx))
+          S4.XSPEND(Tar.x_open_p(Tar.is_ok(k), U32.is_eq(k, 1), again, v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_open_p(Tar.is_ok(k), U32.is_eq(k, 1), again, v, mc, x)), S1.XOPENP(Tar.is_ok(k), U32.is_eq(k, 1), again, v, mc, x), hx))
         case Tar.AStat{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANames{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ARead{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWho{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWords{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
     case Tar.XoMkdirP{}:
       match ans:
         case Tar.AGo{}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArgs{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AEnv{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANum{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ASize{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AData{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArr{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AKv{+k, +v}:
-          S4.XOUT(Tar.x_mkdir_p(Tar.is_ok(k) || U32.is_eq(k, 2), v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_mkdir_p(Tar.is_ok(k) || U32.is_eq(k, 2), v, mc, x)), S1.XMKDP(Tar.is_ok(k) || U32.is_eq(k, 2), v, mc, x), hx))
+          S4.XSPEND(Tar.x_mkdir_p(Tar.is_ok(k) || U32.is_eq(k, 2), v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_mkdir_p(Tar.is_ok(k) || U32.is_eq(k, 2), v, mc, x)), S1.XMKDP(Tar.is_ok(k) || U32.is_eq(k, 2), v, mc, x), hx))
         case Tar.AStat{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANames{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ARead{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWho{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWords{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
     case Tar.XoFinal{}:
       match ans:
         case Tar.AGo{}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArgs{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AEnv{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANum{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ASize{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AData{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArr{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AKv{+k, +v}:
-          S4.XOUT(Tar.x_final_ans(Tar.is_ok(k) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2)), v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_final_ans(Tar.is_ok(k) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2)), v, mc, x)), S1.XFANS(Tar.is_ok(k) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2)), v, mc, x), hx))
+          S4.XSPEND(Tar.x_final_ex(Tar.is_ok(k), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2), v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_final_ex(Tar.is_ok(k), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2), v, mc, x)), S1.XFEX(Tar.is_ok(k), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2), v, mc, x), hx))
         case Tar.AStat{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANames{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ARead{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWho{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWords{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
     case Tar.XoUnlink{+rmdir}:
       match ans:
         case Tar.AGo{}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArgs{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AEnv{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANum{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ASize{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AData{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArr{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AKv{+k, +v}:
-          S4.XOUT(Tar.x_unlinked(Tar.is_ok(k) || U32.is_eq(k, 1), rmdir, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_unlinked(Tar.is_ok(k) || U32.is_eq(k, 1), rmdir, mc, x)), S1.XUNL(Tar.is_ok(k) || U32.is_eq(k, 1), rmdir, mc, x), hx))
+          S4.XSPEND(Tar.x_unlinked(Tar.is_ok(k) || U32.is_eq(k, 1), rmdir, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_unlinked(Tar.is_ok(k) || U32.is_eq(k, 1), rmdir, mc, x)), S1.XUNL(Tar.is_ok(k) || U32.is_eq(k, 1), rmdir, mc, x), hx))
         case Tar.AStat{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANames{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ARead{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWho{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWords{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
     case Tar.XoMeta{}:
       match ans:
         case Tar.AGo{}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArgs{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AEnv{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANum{+e}:
-          S4.XOUT(Tar.x_meta_ans(Tar.is_ok(e), e, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_meta_ans(Tar.is_ok(e), e, mc, x)), S1.XMETA(Tar.is_ok(e), e, mc, x), hx))
+          S4.XSPEND(Tar.x_meta_ans(Tar.is_ok(e), e, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_meta_ans(Tar.is_ok(e), e, mc, x)), S1.XMETA(Tar.is_ok(e), e, mc, x), hx))
         case Tar.ASize{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AData{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArr{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AKv{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStat{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANames{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ARead{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWho{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWords{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
     case Tar.XoErr{line}:
       match ans:
         case Tar.AGo{}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArgs{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AEnv{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANum{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ASize{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AData{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArr{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AKv{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStat{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANames{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStr{e, s}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{line ++ s}, Tar.XoSkip{}, mc, x}, kc, hx)
+          S4.XSPEND(Tar.FxQ{Tar.QSay{line ++ s}, Tar.XoSkip{}, mc, x}, kc, hx)
         case Tar.ARead{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWho{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWords{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
     case Tar.XoSkip{}:
-      S4.XOUT(Tar.FxSkip{x}, kc, hx)
+      S4.XSPEND(Tar.FxSkip{x}, kc, hx)
     case Tar.XoLinkT{+todo, +tfds, +tlast}:
       match ans:
         case Tar.AGo{}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArgs{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AEnv{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANum{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ASize{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AData{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArr{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AKv{+k, +v}:
-          S4.XOUT(Tar.x_linkt(Tar.is_ok(k), v, todo, tfds, tlast, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_linkt(Tar.is_ok(k), v, todo, tfds, tlast, mc, x)), S1.XLINKT(Tar.is_ok(k), v, todo, tfds, tlast, mc, x), hx))
+          S4.XSPEND(Tar.x_linkt(Tar.is_ok(k), v, todo, tfds, tlast, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_linkt(Tar.is_ok(k), v, todo, tfds, tlast, mc, x)), S1.XLINKT(Tar.is_ok(k), v, todo, tfds, tlast, mc, x), hx))
         case Tar.AStat{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANames{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ARead{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWho{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWords{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
     case Tar.XoLink{+tfds}:
       match ans:
         case Tar.AGo{}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArgs{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AEnv{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANum{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ASize{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AData{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArr{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AKv{+k, +v}:
-          S4.XOUT(Tar.x_tclose(tfds, Tar.is_ok(k), v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_tclose(tfds, Tar.is_ok(k), v, mc, x)), S1.XTCLOSE(tfds, Tar.is_ok(k), v, mc, x), hx))
+          S4.XSPEND(Tar.x_tclose(tfds, Tar.is_ok(k), v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_tclose(tfds, Tar.is_ok(k), v, mc, x)), S1.XTCLOSE(tfds, Tar.is_ok(k), v, mc, x), hx))
         case Tar.AStat{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANames{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ARead{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWho{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWords{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
     case Tar.XoTClose{+tfds, +ok, +err}:
-      S4.XOUT(Tar.x_tclose(tfds, ok, err, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_tclose(tfds, ok, err, mc, x)), S1.XTCLOSE(tfds, ok, err, mc, x), hx))
+      S4.XSPEND(Tar.x_tclose(tfds, ok, err, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_tclose(tfds, ok, err, mc, x)), S1.XTCLOSE(tfds, ok, err, mc, x), hx))
     case Tar.XoUid{}:
       match ans:
         case Tar.AGo{}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArgs{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AEnv{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANum{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ASize{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AData{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArr{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AKv{+k, +v}:
-          S4.XOUT(Tar.x_uid_ans(k, v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_uid_ans(k, v, mc, x)), S1.XUID(k, v, mc, x), hx))
+          S4.XSPEND(Tar.x_uid_ans(k, v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_uid_ans(k, v, mc, x)), S1.XUID(k, v, mc, x), hx))
         case Tar.AStat{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANames{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ARead{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWho{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWords{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
     case Tar.XoGid{}:
       match ans:
         case Tar.AGo{}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArgs{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AEnv{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANum{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ASize{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AData{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AArr{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AKv{+k, +v}:
-          S4.XOUT(Tar.x_gid_ans(k, v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_gid_ans(k, v, mc, x)), S1.XGID(k, v, mc, x), hx))
+          S4.XSPEND(Tar.x_gid_ans(k, v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_gid_ans(k, v, mc, x)), S1.XGID(k, v, mc, x), hx))
         case Tar.AStat{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ANames{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AStr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.ARead{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWr{a0, a1}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWho{a0, a1, a2}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
         case Tar.AWords{a0}:
-          S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+    case Tar.XoDirSt{+made}:
+      match ans:
+        case Tar.AGo{}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AArgs{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AEnv{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.ANum{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.ASize{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AData{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AArr{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AKv{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AStat{+k, +v, ws}:
+          +st = Tar.stt_of(ws)
+          S4.XSPEND(Tar.x_dir_st(made, Tar.is_ok(k) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_dir_st(made, Tar.is_ok(k) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x)), S1.XDIRST(made, Tar.is_ok(k) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x), hx))
+        case Tar.ANames{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AStr{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.ARead{a0, a1, a2}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AWr{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AWho{a0, a1, a2}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AWords{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+    case Tar.XoDir2{}:
+      match ans:
+        case Tar.AGo{}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AArgs{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AEnv{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.ANum{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.ASize{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AData{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AArr{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AKv{+k, +v}:
+          S4.XSPEND(Tar.x_final_ans(Tar.is_ok(k), v, mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_final_ans(Tar.is_ok(k), v, mc, x)), S1.XFANS(Tar.is_ok(k), v, mc, x), hx))
+        case Tar.AStat{a0, a1, a2}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.ANames{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AStr{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.ARead{a0, a1, a2}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AWr{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AWho{a0, a1, a2}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AWords{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+    case Tar.XoFinSt{}:
+      match ans:
+        case Tar.AGo{}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AArgs{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AEnv{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.ANum{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.ASize{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AData{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AArr{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AKv{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AStat{+k, +v, ws}:
+          +st = Tar.stt_of(ws)
+          S4.XSPEND(Tar.x_fin_st(Tar.is_ok(k) && Tar.mc_same(st, mc), mc, x), kc, S3.OI(Tar.xs_root(x), S1.fok(Tar.x_fin_st(Tar.is_ok(k) && Tar.mc_same(st, mc), mc, x)), S1.XFINST(Tar.is_ok(k) && Tar.mc_same(st, mc), mc, x), hx))
+        case Tar.ANames{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AStr{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.ARead{a0, a1, a2}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AWr{a0, a1}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AWho{a0, a1, a2}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
+        case Tar.AWords{a0}:
+          S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))
 
 # a print or message answered: the member's data skipped, or the put
 def SOI(st: Tar.St, src: Tar.Src, f: Nat, +o: U64.U64, +h: {S2.sok(st) == True{} : Bool}) -> S2.GP(Tar.so_in(st, src, f, o)):
@@ -417,7 +515,7 @@ def SOI(st: Tar.St, src: Tar.Src, f: Nat, +o: U64.U64, +h: {S2.sok(st) == True{}
       S3.DIE("tar: internal: a walk state expected")
     case Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}:
       S3.DIE("tar: internal: a walk state expected")
-    case Tar.SXStop{z0, z1}:
+    case Tar.SXStop{z0, z1, z2, z3}:
       S3.DIE("tar: internal: a walk state expected")
     case Tar.SXChk{z0, z1, z2}:
       S3.DIE("tar: internal: a walk state expected")
@@ -791,7 +889,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AWords{a0}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
-    case Tar.SXStop{x, line}:
+    case Tar.SXStop{x, line, f, o}:
       match ans:
         case Tar.AGo{}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
@@ -800,7 +898,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
         case Tar.AEnv{a0}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.ANum{e}:
-          S3.XFIN(x, line, h)
+          S3.XFIN(x, line, f, o, h)
         case Tar.ASize{a0}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AData{a0}:

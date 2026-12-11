@@ -47,7 +47,7 @@ def sok(st: Tar.St) -> Bool:
       S1.xok(x)
     case Tar.SXClose{w, a, src, f, o, x, v}:
       S1.xok(x)
-    case Tar.SXStop{x, line}:
+    case Tar.SXStop{x, line, f, o}:
       S1.xok(x)
     case Tar.SOIn2{w, base, keep, want, path, f, o, x, v}:
       S1.xok(x)

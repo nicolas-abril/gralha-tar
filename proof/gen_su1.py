@@ -60,19 +60,22 @@ lem("XMAKE", "dir: Bool, sym: Bool, hl: Bool, nod: Bool, +mc: Tar.Mc, x: Tar.Xs"
 K = "Tar.mh_kind(Tar.mc_m(mc))"
 lem("XCREATE", "+mc: Tar.Mc, x: Tar.Xs", "x_create(mc, x)",
     "  XMAKE(U32.is_eq(%s, 53), U32.is_eq(%s, 50), U32.is_eq(%s, 49), U32.is_eq(%s, 54) || U32.is_eq(%s, 51) || U32.is_eq(%s, 52), mc, x)" % ((K,)*6))
+lem("XSELF", "same: Bool, +mc: Tar.Mc, x: Tar.Xs", "x_self(same, mc, x)",
+    "  match same:\n    case True{}:\n" + rm(E, "      ") + "\n    case False{}:\n" + rm(E, "      "),
+    "a hard link to its own name skipped, or the old name unlinked")
 lem("XFINAL", "fin: Bool, dir: Bool, +mc: Tar.Mc, x: Tar.Xs", "x_final(fin, dir, mc, x)",
     "\n".join(["  match fin, dir:",
-    "    case True{}, d:", "      XLM(mc, x, 1)",
-    "    case False{}, True{}:", "      XCREATE(mc, x)",
-    "    case False{}, False{}:", rm(E, "      ")]))
+    "    case True{}, d:", rm(E, "      "),
+    "    case False{}, True{}:", rm(E, "      "),
+    "    case False{}, False{}:", "      XSELF(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 49) && M.seq(Tar.comps(Tar.mh_link(Tar.mc_m(mc))), Tar.mc_comps(mc)), mc, x)"]))
 lem("XGO", "mc: Tar.Mc, x: Tar.Xs", "x_go(mc, x)",
     "\n".join(["  match mc:",
-    "    case Tar.Mc{+m, todo, +last, +comps, pops, +off, +fin, +raw}:",
+    "    case Tar.Mc{+m, todo, +last, +comps, pops, +off, +fin, +raw, +dev, +ino}:",
     "      match todo, pops:",
     "        case td, 1n+p:", rms("          "),
     "        case Con{c, t}, 0n:", rm(E, "          "),
     "        case Nil{}, 0n:",
-    "          XFINAL(fin, U32.is_eq(Tar.mh_kind(m), 53), Tar.Mc{m, [], last, comps, 0n, off, fin, raw}, x)"]),
+    "          XFINAL(fin, U32.is_eq(Tar.mh_kind(m), 53), Tar.Mc{m, [], last, comps, 0n, off, fin, raw, dev, ino}, x)"]),
     "the next move of a member: close, open, or make")
 lem("XOGC", "none: Bool, hit: Bool, +n: String, +c: Tar.Ic, +mc: Tar.Mc, x: Tar.Xs", "x_og_c(none, hit, n, c, mc, x)",
     "\n".join(["  match none, hit:",
@@ -111,6 +114,21 @@ lem("XMADE", "dir: Bool, sym: Bool, reg: Bool, +v: U32, +mc: Tar.Mc, x: Tar.Xs",
     "    case False{}, False{}, False{}:", "      XLM(mc, x, 1)"]))
 lem("XFANS", "ok: Bool, +v: U32, +mc: Tar.Mc, x: Tar.Xs", "x_final_ans(ok, v, mc, x)",
     "  match ok:\n    case True{}:\n      XMADE(U32.is_eq(%s, 53), U32.is_eq(%s, 50), U32.is_eq(%s, 48), v, mc, x)\n    case False{}:\n      XFAIL(mc, x, \"Cannot create\", v)" % (K, K, K))
+lem("XFEX", "ok: Bool, ex: Bool, +v: U32, +mc: Tar.Mc, x: Tar.Xs", "x_final_ex(ok, ex, v, mc, x)",
+    "\n".join(["  match ok, ex:",
+    "    case True{}, e:", "      XFANS(True{}, v, mc, x)",
+    "    case False{}, True{}:", rm(E, "      "),
+    "    case False{}, False{}:", "      XFANS(False{}, v, mc, x)"]),
+    "a directory's mkdirat answered")
+lem("XDIRST", "made: Bool, dir: Bool, +st: Tar.Stt, +mc: Tar.Mc, x: Tar.Xs", "x_dir_st(made, dir, st, mc, x)",
+    "\n".join(["  match made, dir:",
+    "    case m, True{}:", rm(E, "      "),
+    "    case True{}, False{}:", rm(E, "      "),
+    "    case False{}, False{}:", rm(E, "      ")]),
+    "a directory's name looked at")
+lem("XFINST", "same: Bool, +mc: Tar.Mc, x: Tar.Xs", "x_fin_st(same, mc, x)",
+    "  match same:\n    case True{}:\n      XLM(mc, x, 1)\n    case False{}:\n" + rm(E, "      "),
+    "a deferred directory's name looked at, at the end")
 lem("XUNL", "gone: Bool, rmdir: Bool, +mc: Tar.Mc, x: Tar.Xs", "x_unlinked(gone, rmdir, mc, x)",
     "\n".join(["  match gone, rmdir:",
     "    case True{}, r:", "      XCREATE(mc, x)",
@@ -133,6 +151,7 @@ ANS = [("AGo", ""), ("AArgs", "a1"), ("AEnv", "a1"), ("ANum", "+e"), ("ASize", "
 def by_ans(want, body, ind):
     out = [ind+"match ans:"]
     for c, f in ANS:
+        if c == want and c == "AStat": f = "+k, +v, ws"
         out.append(ind+"  case Tar.%s{%s}:" % (c, f))
         if c == want:
             out.append(ind+"    "+body)
@@ -141,14 +160,17 @@ def by_ans(want, body, ind):
     return "\n".join(out)
 XA = [("Tar.XoOpenP{again}", "AKv", "XOPENP(Tar.is_ok(k), U32.is_eq(k, 1), again, v, mc, x)"),
       ("Tar.XoMkdirP{}", "AKv", "XMKDP(Tar.is_ok(k) || U32.is_eq(k, 2), v, mc, x)"),
-      ("Tar.XoFinal{}", "AKv", "XFANS(Tar.is_ok(k) || (U32.is_eq(%s, 53) && U32.is_eq(k, 2)), v, mc, x)" % K),
+      ("Tar.XoFinal{}", "AKv", "XFEX(Tar.is_ok(k), U32.is_eq(%s, 53) && U32.is_eq(k, 2), v, mc, x)" % K),
       ("Tar.XoUnlink{rmdir}", "AKv", "XUNL(Tar.is_ok(k) || U32.is_eq(k, 1), rmdir, mc, x)"),
       ("Tar.XoMeta{}", "ANum", "XMETA(Tar.is_ok(e), e, mc, x)"),
       ("Tar.XoErr{line}", "AStr", None),
       ("Tar.XoLinkT{todo, tfds, tlast}", "AKv", "XLINKT(Tar.is_ok(k), v, todo, tfds, tlast, mc, x)"),
       ("Tar.XoLink{tfds}", "AKv", "XTCLOSE(tfds, Tar.is_ok(k), v, mc, x)"),
       ("Tar.XoUid{}", "AKv", "XUID(k, v, mc, x)"),
-      ("Tar.XoGid{}", "AKv", "XGID(k, v, mc, x)")]
+      ("Tar.XoGid{}", "AKv", "XGID(k, v, mc, x)"),
+      ("Tar.XoDirSt{made}", "AStat", "+st = Tar.stt_of(ws)\n          XDIRST(made, Tar.is_ok(k) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x)"),
+      ("Tar.XoDir2{}", "AKv", "XFANS(Tar.is_ok(k), v, mc, x)"),
+      ("Tar.XoFinSt{}", "AStat", "XFINST(Tar.is_ok(k) && Tar.mc_same(Tar.stt_of(ws), mc), mc, x)")]
 body = ["  match xo:",
     "    case Tar.XoSay{}:", rm("XOWN(False{}, mc, %s)" % XS, "      "),
     "    case Tar.XoClose{}:", "      XGO(mc, x)",

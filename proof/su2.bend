@@ -47,7 +47,7 @@ def sok(st: Tar.St) -> Bool:
       S1.xok(x)
     case Tar.SXClose{w, a, src, f, o, x, v}:
       S1.xok(x)
-    case Tar.SXStop{x, line}:
+    case Tar.SXStop{x, line, f, o}:
       S1.xok(x)
     case Tar.SOIn2{w, base, keep, want, path, f, o, x, v}:
       S1.xok(x)
@@ -392,8 +392,8 @@ def STK(st: Tar.St, -a: Tar.Ans, +h: {sok(st) == True{} : Bool}) -> SK(st, a):
       (Tar.SXMeta{g0, g1, g2, g3, g4, g5, g6, g7}, ({==}, h))
     case Tar.SXClose{g0, g1, g2, g3, g4, g5, g6}:
       (Tar.SXClose{g0, g1, g2, g3, g4, g5, g6}, ({==}, h))
-    case Tar.SXStop{g0, g1}:
-      (Tar.SXStop{g0, g1}, ({==}, h))
+    case Tar.SXStop{g0, g1, g2, g3}:
+      (Tar.SXStop{g0, g1, g2, g3}, ({==}, h))
     case Tar.SXChk{g0, g1, g2}:
       (Tar.SXChk{g0, g1, g2}, ({==}, h))
     case Tar.SXChk2{g0, g1, g2}:

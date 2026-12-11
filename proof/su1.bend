@@ -177,13 +177,18 @@ def XMAKE(dir: Bool, sym: Bool, hl: Bool, nod: Bool, +mc: Tar.Mc, x: Tar.Xs) -> 
 def XCREATE(+mc: Tar.Mc, +x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_create(mc, x))) == True{} : Bool}:
   XMAKE(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 50), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 49), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 54) || U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 51) || U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 52), mc, x)
 
-def XFINAL(fin: Bool, dir: Bool, +mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_final(fin, dir, mc, x))) == True{} : Bool}:
-  match fin, dir:
-    case True{}, d:
-      XLM(mc, x, 1)
-    case False{}, True{}:
-      XCREATE(mc, x)
-    case False{}, False{}:
+# a hard link to its own name skipped, or the old name unlinked
+def XSELF(same: Bool, +mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_self(same, mc, x))) == True{} : Bool}:
+  match same:
+    case True{}:
+      match x:
+        case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+          match root:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+    case False{}:
       match x:
         case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
           match root:
@@ -192,10 +197,31 @@ def XFINAL(fin: Bool, dir: Bool, +mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), 
             case False{}:
               {==}
 
+def XFINAL(fin: Bool, dir: Bool, +mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_final(fin, dir, mc, x))) == True{} : Bool}:
+  match fin, dir:
+    case True{}, d:
+      match x:
+        case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+          match root:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+    case False{}, True{}:
+      match x:
+        case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+          match root:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+    case False{}, False{}:
+      XSELF(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 49) && M.seq(Tar.comps(Tar.mh_link(Tar.mc_m(mc))), Tar.mc_comps(mc)), mc, x)
+
 # the next move of a member: close, open, or make
 def XGO(mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_go(mc, x))) == True{} : Bool}:
   match mc:
-    case Tar.Mc{+m, todo, +last, +comps, pops, +off, +fin, +raw}:
+    case Tar.Mc{+m, todo, +last, +comps, pops, +off, +fin, +raw, +dev, +ino}:
       match todo, pops:
         case td, 1n+p:
           match x:
@@ -222,7 +248,7 @@ def XGO(mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_go(mc, x))) == T
                 case False{}:
                   {==}
         case Nil{}, 0n:
-          XFINAL(fin, U32.is_eq(Tar.mh_kind(m), 53), Tar.Mc{m, [], last, comps, 0n, off, fin, raw}, x)
+          XFINAL(fin, U32.is_eq(Tar.mh_kind(m), 53), Tar.Mc{m, [], last, comps, 0n, off, fin, raw, dev, ino}, x)
 
 def XOGC(none: Bool, hit: Bool, +n: String, +c: Tar.Ic, +mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_og_c(none, hit, n, c, mc, x))) == True{} : Bool}:
   match none, hit:
@@ -345,6 +371,64 @@ def XFANS(ok: Bool, +v: U32, +mc: Tar.Mc, +x: Tar.Xs) -> {oi(Tar.xs_root(x), fok
       XMADE(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 50), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), v, mc, x)
     case False{}:
       XFAIL(mc, x, "Cannot create", v)
+
+# a directory's mkdirat answered
+def XFEX(ok: Bool, ex: Bool, +v: U32, +mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_final_ex(ok, ex, v, mc, x))) == True{} : Bool}:
+  match ok, ex:
+    case True{}, e:
+      XFANS(True{}, v, mc, x)
+    case False{}, True{}:
+      match x:
+        case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+          match root:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+    case False{}, False{}:
+      XFANS(False{}, v, mc, x)
+
+# a directory's name looked at
+def XDIRST(made: Bool, dir: Bool, +st: Tar.Stt, +mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_dir_st(made, dir, st, mc, x))) == True{} : Bool}:
+  match made, dir:
+    case m, True{}:
+      match x:
+        case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+          match root:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+    case True{}, False{}:
+      match x:
+        case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+          match root:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+    case False{}, False{}:
+      match x:
+        case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+          match root:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+
+# a deferred directory's name looked at, at the end
+def XFINST(same: Bool, +mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_fin_st(same, mc, x))) == True{} : Bool}:
+  match same:
+    case True{}:
+      XLM(mc, x, 1)
+    case False{}:
+      match x:
+        case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+          match root:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
 
 def XUNL(gone: Bool, rmdir: Bool, +mc: Tar.Mc, x: Tar.Xs) -> {oi(Tar.xs_root(x), fok(Tar.x_unlinked(gone, rmdir, mc, x))) == True{} : Bool}:
   match gone, rmdir:
@@ -729,7 +813,7 @@ def XANS(+mc: Tar.Mc, xo: Tar.Xo, ans: Tar.Ans, x: Tar.Xs) -> {oi(Tar.xs_root(x)
                 case False{}:
                   {==}
         case Tar.AKv{+k, +v}:
-          XFANS(Tar.is_ok(k) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2)), v, mc, x)
+          XFEX(Tar.is_ok(k), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2), v, mc, x)
         case Tar.AStat{a1, a2, a3}:
           match x:
             case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
@@ -1556,6 +1640,355 @@ def XANS(+mc: Tar.Mc, xo: Tar.Xo, ans: Tar.Ans, x: Tar.Xs) -> {oi(Tar.xs_root(x)
                   {==}
                 case False{}:
                   {==}
+        case Tar.ANames{a1, a2}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AStr{a1, a2}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.ARead{a1, a2, a3}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AWr{a1, a2}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AWho{a1, a2, a3}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AWords{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+    case Tar.XoDirSt{made}:
+      match ans:
+        case Tar.AGo{}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AArgs{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AEnv{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.ANum{+e}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.ASize{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AData{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AArr{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AKv{+k, +v}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AStat{+k, +v, ws}:
+          +st = Tar.stt_of(ws)
+          XDIRST(made, Tar.is_ok(k) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x)
+        case Tar.ANames{a1, a2}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AStr{a1, a2}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.ARead{a1, a2, a3}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AWr{a1, a2}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AWho{a1, a2, a3}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AWords{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+    case Tar.XoDir2{}:
+      match ans:
+        case Tar.AGo{}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AArgs{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AEnv{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.ANum{+e}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.ASize{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AData{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AArr{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AKv{+k, +v}:
+          XFANS(Tar.is_ok(k), v, mc, x)
+        case Tar.AStat{a1, a2, a3}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.ANames{a1, a2}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AStr{a1, a2}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.ARead{a1, a2, a3}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AWr{a1, a2}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AWho{a1, a2, a3}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AWords{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+    case Tar.XoFinSt{}:
+      match ans:
+        case Tar.AGo{}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AArgs{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AEnv{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.ANum{+e}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.ASize{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AData{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AArr{a1}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AKv{+k, +v}:
+          match x:
+            case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+              match root:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case Tar.AStat{+k, +v, ws}:
+          XFINST(Tar.is_ok(k) && Tar.mc_same(Tar.stt_of(ws), mc), mc, x)
         case Tar.ANames{a1, a2}:
           match x:
             case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:

@@ -20,19 +20,22 @@ def anyv(fs, p):
     return ["%s%d" % (p, i) for i in range(len(fs))]
 # XAO
 def leaf(F, L):
-    return "S4.XOUT(%s, kc, S3.OI(Tar.xs_root(x), S1.fok(%s), %s, hx))" % (F, F, L)
-DEF = 'S4.XOUT(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))'
+    return "S4.XSPEND(%s, kc, S3.OI(Tar.xs_root(x), S1.fok(%s), %s, hx))" % (F, F, L)
+DEF = 'S4.XSPEND(Tar.FxQ{Tar.QSay{"tar: internal: an unexpected answer"}, Tar.XoSkip{}, mc, Tar.xs_bad(x)}, kc, S4.XBAD(x, hx))'
 KV = ["+k", "+v"]
 XAO = {
   "XoSay": ([], None, leaf("Tar.x_own(Tar.xs_root(x), mc, x)", "S1.XOWN(Tar.xs_root(x), mc, x)")),
   "XoClose": ([], None, leaf("Tar.x_go(mc, x)", "S1.XGO(mc, x)")),
   "XoOpenP": (["+again"], ("AKv", KV), leaf("Tar.x_open_p(Tar.is_ok(k), U32.is_eq(k, 1), again, v, mc, x)", "S1.XOPENP(Tar.is_ok(k), U32.is_eq(k, 1), again, v, mc, x)")),
   "XoMkdirP": ([], ("AKv", KV), leaf("Tar.x_mkdir_p(Tar.is_ok(k) || U32.is_eq(k, 2), v, mc, x)", "S1.XMKDP(Tar.is_ok(k) || U32.is_eq(k, 2), v, mc, x)")),
-  "XoFinal": ([], ("AKv", KV), leaf("Tar.x_final_ans(Tar.is_ok(k) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2)), v, mc, x)", "S1.XFANS(Tar.is_ok(k) || (U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2)), v, mc, x)")),
+  "XoFinal": ([], ("AKv", KV), leaf("Tar.x_final_ex(Tar.is_ok(k), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2), v, mc, x)", "S1.XFEX(Tar.is_ok(k), U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 53) && U32.is_eq(k, 2), v, mc, x)")),
+  "XoDirSt": (["+made"], ("AStat", ["+k", "+v", "ws"]), "+st = Tar.stt_of(ws)\n          " + leaf("Tar.x_dir_st(made, Tar.is_ok(k) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x)", "S1.XDIRST(made, Tar.is_ok(k) && U32.is_eq(Tar.stt_t(st), 2), st, mc, x)")),
+  "XoDir2": ([], ("AKv", KV), leaf("Tar.x_final_ans(Tar.is_ok(k), v, mc, x)", "S1.XFANS(Tar.is_ok(k), v, mc, x)")),
+  "XoFinSt": ([], ("AStat", ["+k", "+v", "ws"]), "+st = Tar.stt_of(ws)\n          " + leaf("Tar.x_fin_st(Tar.is_ok(k) && Tar.mc_same(st, mc), mc, x)", "S1.XFINST(Tar.is_ok(k) && Tar.mc_same(st, mc), mc, x)")),
   "XoUnlink": (["+rmdir"], ("AKv", KV), leaf("Tar.x_unlinked(Tar.is_ok(k) || U32.is_eq(k, 1), rmdir, mc, x)", "S1.XUNL(Tar.is_ok(k) || U32.is_eq(k, 1), rmdir, mc, x)")),
   "XoMeta": ([], ("ANum", ["+e"]), leaf("Tar.x_meta_ans(Tar.is_ok(e), e, mc, x)", "S1.XMETA(Tar.is_ok(e), e, mc, x)")),
-  "XoErr": (["line"], ("AStr", ["e", "s"]), "S4.XOUT(Tar.FxQ{Tar.QSay{line ++ s}, Tar.XoSkip{}, mc, x}, kc, hx)"),
-  "XoSkip": ([], None, "S4.XOUT(Tar.FxSkip{x}, kc, hx)"),
+  "XoErr": (["line"], ("AStr", ["e", "s"]), "S4.XSPEND(Tar.FxQ{Tar.QSay{line ++ s}, Tar.XoSkip{}, mc, x}, kc, hx)"),
+  "XoSkip": ([], None, "S4.XSPEND(Tar.FxSkip{x}, kc, hx)"),
   "XoLinkT": (["+todo", "+tfds", "+tlast"], ("AKv", KV), leaf("Tar.x_linkt(Tar.is_ok(k), v, todo, tfds, tlast, mc, x)", "S1.XLINKT(Tar.is_ok(k), v, todo, tfds, tlast, mc, x)")),
   "XoLink": (["+tfds"], ("AKv", KV), leaf("Tar.x_tclose(tfds, Tar.is_ok(k), v, mc, x)", "S1.XTCLOSE(tfds, Tar.is_ok(k), v, mc, x)")),
   "XoTClose": (["+tfds", "+ok", "+err"], None, leaf("Tar.x_tclose(tfds, ok, err, mc, x)", "S1.XTCLOSE(tfds, ok, err, mc, x)")),
@@ -40,8 +43,8 @@ XAO = {
   "XoGid": ([], ("AKv", KV), leaf("Tar.x_gid_ans(k, v, mc, x)", "S1.XGID(k, v, mc, x)")),
 }
 assert set(XAO) == set(c for c, _ in XO), set(c for c, _ in XO) ^ set(XAO)
-P("# an fs answer taken: x_out of x_ans")
-P("def XAO(+mc: Tar.Mc, xo: Tar.Xo, ans: Tar.Ans, +x: Tar.Xs, kc: Tar.Cx, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_out(Tar.x_ans(mc, xo, x, ans), kc)):")
+P("# an fs answer taken: x_spend of x_ans")
+P("def XAO(+mc: Tar.Mc, xo: Tar.Xo, ans: Tar.Ans, +x: Tar.Xs, kc: Tar.Cx, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_spend(Tar.x_ans(mc, xo, x, ans), kc)):")
 P("  match xo:")
 for c, fs in XO:
     vs, an, body = XAO[c]
@@ -82,7 +85,7 @@ FINE = {
  "SXEntW": (["r", "k"], [("AGo", [], "S3.XQ(r, k, h)")]),
  "SXMeta": (["fd", "w", "a", "src", "f", "o", "x", "v"], [("ANum", ["e"], "(Tar.step(Tar.SXMeta{fd, w, a, src, f, o, x, v}, Tar.ANum{e}), ({==}, ({==}, h)))")]),
  "SXClose": (["w", "a", "src", "f", "o", "x", "v"], [("ANum", ["e"], "S4.PLW(f, o, w, a, src, x, v, h)")]),
- "SXStop": (["x", "line"], [("ANum", ["e"], "S3.XFIN(x, line, h)")]),
+ "SXStop": (["x", "line", "f", "o"], [("ANum", ["e"], "S3.XFIN(x, line, f, o, h)")]),
  "SOIn2": (["w", "base", "keep", "want", "path", "f", "o", "x", "v"], [("AData", ["r"], "S4.INM(r, w, base, keep, want, path, f, o, x, v, h)")]),
  "SOFeed": (["w", "s", "start", "k", "path", "f", "o", "x", "v"], [("AArr", ["a"], "S4.PLR(f, o, w, Tar.gz_fed(a, start, k, s), path, x, v, h)")]),
  "SOFeedIn": (["w", "s", "off", "start", "k", "path", "f", "o", "x", "v"], [("AData", ["r"], "S4.FDI(r, w, s, off, start, k, path, f, o, x, v, h)")]),

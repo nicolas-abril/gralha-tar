@@ -76,6 +76,9 @@ Our pax header names follow bsdtar's (`dirname/PaxHeader/basename`) except
 where that name would start with gzip's magic bytes 31, 139 (a first
 component starting with them): then it starts with `./`, so tar's own
 gzip detection never misreads the archive.
+A path, link, uname or gname that is not valid UTF-8 puts
+`hdrcharset=BINARY` first in the pax records, as bsdtar does
+(`tests/hdrcharset.sh` compares such heads with bsdtar's).
 Headers that end past the window are read after a refill; an archive cut
 inside one is "tar: unexpected end of archive" (exit 1), never a silent
 end. The `TAR_ARGS` parser accepts up to
@@ -237,7 +240,7 @@ bsdtar and GNU tar both ways, byte identity, `-tv` as bsdtar's),
 `tests/pax.sh TAR` (multi-MB pax groups with long linkpath/uname/ids/mtime,
 GNU `L`/`K`, `g` before `x`, negative fractional mtimes, `-tv` of devices,
 special modes and numeric owners), `tests/hostile.sh TAR` (path safety),
-`tests/units.bend` (`bend tests/units.bend`: root owner lookups, the
+`tests/hdrcharset.sh`, `tests/units.bend` (`bend tests/units.bend`: root owner lookups, the
 gzip-magic pax name), `tests/big.sh TAR SCRATCH` (files past 4 and 8
 GiB), and `tests/compare.sh TAR_BINARY`, which archives a
 three-file world (two gzip batches at one worker) with the binary and with

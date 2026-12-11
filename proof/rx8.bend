@@ -331,7 +331,7 @@ def LTS(+a: Nat, +B: Nat, +h: {Nat.is_lt(a, B) == True{} : Bool}) -> {Nat.is_lt(
   h
 
 # all the records, with (n >> 3) + 1 as fuel
-def RALL(+l: RL, +n: U32, +m: Hd.Mh, +hok: {rok(l) == True{} : Bool}, +hn: {U32.to_nat(n) == String.length(rcat(l)) : Nat}, +hlen: {Nat.is_lt(String.length(rcat(l)), Lk.Bd(17n)) == True{} : Bool}) -> {Tar.rec_go(U32.to_nat(((n >> 3n : U32) + 1 : U32)), rcat(l), m) == rapp(l, m) : Hd.Mh}:
+def RALL(+l: RL, +n: U32, +m: Hd.Mh, +hok: {rok(l) == True{} : Bool}, +hn: {U32.to_nat(n) == String.length(rcat(l)) : Nat}, +hlen: {Nat.is_lt(String.length(rcat(l)), Lk.Bd(18n)) == True{} : Bool}) -> {Tar.rec_go(U32.to_nat(((n >> 3n : U32) + 1 : U32)), rcat(l), m) == rapp(l, m) : Hd.Mh}:
   +c = cnt(l)
   +N = U32.to_nat(n)
   +n1 = U32.shr(n)
@@ -343,12 +343,64 @@ def RALL(+l: RL, +n: U32, +m: Hd.Mh, +hok: {rok(l) == True{} : Bool}, +hn: {U32.
   +g2 = R7.HSTEP(n1, Nat.double(c), g1)
   +hc = R7.HSTEP(n2, c, g2)
   +hMN = LEtr(M, U32.to_nat(n2), N, SHLE(n2), LEtr(U32.to_nat(n2), U32.to_nat(n1), N, SHLE(n1), SHLE(n)))
-  +hNB = Equal.trans(Bool, Nat.is_lt(N, Lk.Bd(17n)), Nat.is_lt(String.length(rcat(l)), Lk.Bd(17n)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, Lk.Bd(17n)), N, String.length(rcat(l)), hn), hlen)
-  +hMB = Nt.le.lt(M, N, Lk.Bd(17n), hMN, hNB)
-  +hM32 = Nt.le.lt(1n+M, Lk.Bd(17n), Arr.C4.Nat.up(32n, 1n), LTS(M, Lk.Bd(17n), hMB), Lk.Bd.lt(17n, {==}))
+  +hNB = Equal.trans(Bool, Nat.is_lt(N, Lk.Bd(18n)), Nat.is_lt(String.length(rcat(l)), Lk.Bd(18n)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, Lk.Bd(18n)), N, String.length(rcat(l)), hn), hlen)
+  +hMB = Nt.le.lt(M, N, Lk.Bd(18n), hMN, hNB)
+  +hM32 = Nt.le.lt(1n+M, Lk.Bd(18n), Arr.C4.Nat.up(32n, 1n), LTS(M, Lk.Bd(18n), hMB), Lk.Bd.lt(18n, {==}))
   +eF = Nt.succ.gen(n3, M, {==}, hM32)
   +e1 = Equal.cong(Nat, Hd.Mh, z => Tar.rec_go(z, rcat(l), m), U32.to_nat((n3 + 1 : U32)), 1n+M, eF)
   +e2 = Equal.cong(String, Hd.Mh, z => Tar.rec_go(1n+M, z, m), rcat(l), String.append(rcat(l), ""), Equal.sym(String, String.append(rcat(l), ""), rcat(l), T1.sapp.nil(rcat(l))))
   +e3 = RGOF(l, 1n+M, "", m, hok, Nt.lt.succ(c, 1n+M, hc))
   +e4 = RE(Nat.sub(1n+M, c), rapp(l, m))
   Equal.trans(Hd.Mh, Tar.rec_go(U32.to_nat((n3 + 1 : U32)), rcat(l), m), Tar.rec_go(1n+M, rcat(l), m), rapp(l, m), e1, Equal.trans(Hd.Mh, Tar.rec_go(1n+M, rcat(l), m), Tar.rec_go(1n+M, String.append(rcat(l), ""), m), rapp(l, m), e2, Equal.trans(Hd.Mh, Tar.rec_go(1n+M, String.append(rcat(l), ""), m), Tar.rec_go(Nat.sub(1n+M, c), "", rapp(l, m)), rapp(l, m), e3, e4)))
+
+# Lengths
+# -------
+
+# a record is below 65600 bytes
+def RCAP.m(+k: String, +v: String, +hb: {Nat.is_lt(Nat.add(String.length(k), String.length(v)), 65560n) == True{} : Bool}, rl: DGL.RLX<(Hd.slen(k) + Hd.slen(v) + 3 : U32), Ustar.rec_len((Hd.slen(k) + Hd.slen(v) + 3 : U32))>, nd: DGL.NDX<Ustar.ndigits(Ustar.rec_len((Hd.slen(k) + Hd.slen(v) + 3 : U32))), U32.to_nat(Ustar.rec_len((Hd.slen(k) + Hd.slen(v) + 3 : U32)))>) -> {Nat.is_lt(String.length(Hd.rec(k, v)), 65600n) == True{} : Bool}:
+  match rl:
+    case DGL.RLX{+R0, +hr, +hl, +hh}:
+      match nd:
+        case DGL.NDX{+R1, +hr1, +h91, +hl1, +hh1}:
+          +K = U32.to_nat(Ustar.ndigits(Ustar.rec_len((Hd.slen(k) + Hd.slen(v) + 3 : U32))))
+          +KV = Nat.add(String.length(k), String.length(v))
+          +Z = Nat.add(KV, 3n)
+          +e01 = Equal.trans(Nat, 1n+R0, K, 1n+R1, Equal.sym(Nat, K, 1n+R0, hr), hr1)
+          +h10 = Equal.trans(Bool, Nat.is_lt(1n+R0, 11n), Nat.is_lt(1n+R1, 11n), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, 11n), 1n+R0, 1n+R1, e01), h91)
+          +hZ = Nt.lt.add2(KV, 65560n, 3n, 3n, hb, {==})
+          +hs = Nt.lt.add2(1n+R0, 11n, Z, Nat.add(65560n, 3n), h10, Nt.lt.succ(Z, Nat.add(65560n, 3n), hZ))
+          +h6 = Arr.BP.lt.trans(Nat.add(1n+R0, Z), Nat.add(11n, Nat.add(65560n, 3n)), 65600n, hs, {==})
+          Equal.trans(Bool, Nat.is_lt(String.length(Hd.rec(k, v)), 65600n), Nat.is_lt(Nat.add(1n+R0, Z), 65600n), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, 65600n), String.length(Hd.rec(k, v)), Nat.add(1n+R0, Z), ELEN(k, v, R0, hr)), h6)
+
+def RCAP(+k: String, +v: String, +hb: {Nat.is_lt(Nat.add(String.length(k), String.length(v)), 65560n) == True{} : Bool}) -> {Nat.is_lt(String.length(Hd.rec(k, v)), 65600n) == True{} : Bool}:
+  RCAP.m(k, v, hb, DGL.RLN((Hd.slen(k) + Hd.slen(v) + 3 : U32), 15n, {==}, HBB(k, v, hb)), DGL.ND(Ustar.rec_len((Hd.slen(k) + Hd.slen(v) + 3 : U32))))
+
+# 65600 bytes a record at most
+def rcap(l: RL) -> Nat:
+  match l:
+    case RNil{}:
+      0n
+    case RCon{c, k, v, t}:
+      Nat.add(rcap(t), 65600n)
+
+def RLENB(l: RL, +hok: {rok(l) == True{} : Bool}) -> {Nat.is_lt(String.length(rcat(l)), 1n+rcap(l)) == True{} : Bool}:
+  match l:
+    case RNil{}:
+      {==}
+    case RCon{c, +k, +v, +t}:
+      match c:
+        case False{}:
+          Nt.le.lt(String.length(rcat(t)), rcap(t), 1n+Nat.add(rcap(t), 65600n), RLENB(t, hok), Nt.le.addr(rcap(t), 65600n))
+        case True{}:
+          +KV = Nat.add(String.length(k), String.length(v))
+          +h1 = Arr.BP.and.l(rok1(True{}, k, v), rok(t), hok)
+          +hkt = Arr.BP.and.r(rok1(True{}, k, v), rok(t), hok)
+          +h23 = Arr.BP.and.r(noeq(k), Bool.and(Nat.is_lt(KV, 65560n), Nat.is_lt(3n, KV)), h1)
+          +hb = Arr.BP.and.l(Nat.is_lt(KV, 65560n), Nat.is_lt(3n, KV), h23)
+          +A = Hd.rec(k, v)
+          +LA = String.length(A)
+          +LR = String.length(rcat(t))
+          +CP = Nat.add(1n, Nat.add(rcap(t), 65600n))
+          +h8 = Nt.add.le(LR, LA, rcap(t), 65600n, RLENB(t, hkt), Nt.lt.succ(LA, 65600n, RCAP(k, v, hb)))
+          +e1 = Equal.trans(Nat, String.length(String.append(A, rcat(t))), Nat.add(LA, LR), Nat.add(LR, LA), T1.slen.app(A, rcat(t)), Arr.C4.Nat.add_comm(LA, LR))
+          Equal.trans(Bool, Nat.is_lt(String.length(String.append(A, rcat(t))), CP), Nat.is_lt(Nat.add(LR, LA), CP), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, CP), String.length(String.append(A, rcat(t))), Nat.add(LR, LA), e1), h8)

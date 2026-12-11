@@ -117,3 +117,72 @@ def PICK(empty: Bool, unsafe: Bool, v: Bool, +name: String, +m: Hd.Mh, +off: U32
 def XPICK(+name: String, +m: Hd.Mh, +off: U32, v: Bool, +x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>, +hr: {XM.xr(x, H) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool})
     -> X.fxk(Tar.x_pick(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, Tar.mc_plan(m, Tar.comps(name), Tar.ini(Tar.comps(name)), Tar.lst(Tar.comps(name)), off, False{}, name, Tar.xs_stk(x)), x), k, H):
   PICK(Tar.lnil(Tar.comps(name)), Tar.has_dd(Tar.comps(name)), v, name, m, off, x, k, H, {==}, {==}, hr, hk)
+
+# Steps of the fs layer's states
+# ------------------------------
+
+def SKIPF(+rest: List<&2, Tar.Dm>, +x: Tar.Xs, +line: String, +H: List<&2, T.Hd>, +h: {Bool.and(X.rd(Tar.WEnd{}, x, H), X.dms_ok(rest)) == True{} : Bool})
+    -> X.gok(Tar.x_fin_next(rest, x, line), H):
+  XFIN_NEXT(rest, x, line, H, F1.andl(X.rd(Tar.WEnd{}, x, H), X.dms_ok(rest), h), F1.andr(X.rd(Tar.WEnd{}, x, H), X.dms_ok(rest), h))
+
+# x_out in the deferred pass: a request (its SX state), the next deferred
+# directory, or (data at the end) death
+def XOUTF(r: Tar.Fx, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, +H: List<&2, T.Hd>, h: X.fxk(r, Tar.CxFin{rest, code, line}, H))
+    -> X.gok(Tar.x_out(r, Tar.CxFin{rest, code, line}), H):
+  match r:
+    case Tar.FxQ{q, xo, mc, x}:
+      +v => X.NXE(X.nh(q, v, H), mc, xo, x, Tar.CxFin{rest, code, line}, v, h(v))
+    case Tar.FxSkip{+x}:
+      SKIPF(rest, x, line, H, h)
+    case Tar.FxData{x, fd, m}:
+      +v => {==}
+
+def XOUTFP(-r0: Tar.Fx, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, +H: List<&2, T.Hd>, c: X5.FXP(r0, Tar.CxFin{rest, code, line}, H))
+    -> X.gok(Tar.x_out(r0, Tar.CxFin{rest, code, line}), H):
+  match c:
+    case (r, p):
+      match p:
+        case (e, h):
+          %Equal.sym(Tar.Fx, r0, r, e) : X.gok(Tar.x_out(_, Tar.CxFin{rest, code, line}), H)
+          XOUTF(r, rest, code, line, H, h)
+
+# an SX state of the deferred pass answered
+def STEP_SXF(+mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, ans: Tar.Ans, +H: List<&2, T.Hd>,
+    +hs: {X.sbx(xo, mc, X.view(ans), X.hx(x), H) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}, +hk: {X.dms_ok(rest) == True{} : Bool})
+    -> X.gok(Tar.step(Tar.SX{mc, xo, x, Tar.CxFin{rest, code, line}}, ans), H):
+  XOUTFP(Tar.x_ans(mc, xo, x, ans), rest, code, line, H, X5.XANSP(mc, xo, x, ans, Tar.CxFin{rest, code, line}, H, hs, ho, hk))
+
+# the stop's close answered: the deferred pass (any other answer: death)
+def STEP_STOP(+x: Tar.Xs, +line: String, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SXStop{x, line}, X.view(ans), H) == True{} : Bool})
+    -> X.gok(Tar.step(Tar.SXStop{x, line}, ans), H):
+  match ans:
+    case Tar.AGo{}:
+      +v => {==}
+    case Tar.AArgs{a1}:
+      +v => {==}
+    case Tar.AEnv{a1}:
+      +v => {==}
+    case Tar.ANum{+a1}:
+      XFIN(x, line, H, h)
+    case Tar.ASize{a1}:
+      +v => {==}
+    case Tar.AData{a1}:
+      +v => {==}
+    case Tar.AArr{a1}:
+      +v => {==}
+    case Tar.AKv{a1, a2}:
+      +v => {==}
+    case Tar.AStat{a1, a2, a3}:
+      +v => {==}
+    case Tar.ANames{a1, a2}:
+      +v => {==}
+    case Tar.AStr{a1, a2}:
+      +v => {==}
+    case Tar.ARead{a1, a2, a3}:
+      +v => {==}
+    case Tar.AWr{a1, a2}:
+      +v => {==}
+    case Tar.AWho{a1, a2, a3}:
+      +v => {==}
+    case Tar.AWords{a1}:
+      +v => {==}

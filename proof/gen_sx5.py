@@ -37,7 +37,7 @@ cases.append(("Tar.XoSay{}", "XOWN(Tar.xs_root(x), mc, x, k, H, %s, hk, %s)" % (
 cases.append(("Tar.XoClose{}", "XGO(mc, x, k, H, %s, hk, %s)" % (hr_of("[]", MOK), andr(sub(ap("[]", R)), MOK, "hs"))))
 cases.append(("Tar.XoSkip{}", "XM.FXSKIP(x, k, H, %s, hk)" % hr_of("[]", "True{}")))
 TF = "X.htf(tfds)"
-cases.append(("Tar.XoTClose{+tfds, ok, +err}", "XM.XTCLOSE(tfds, ok, err, mc, x, k, H, %s, ho, hk, %s)" % (andl(sub(ap(TF, R)), MOK, "hs"), andr(sub(ap(TF, R)), MOK, "hs"))))
+cases.append(("Tar.XoTClose{+tfds, +ok, +err}", "XM.XTCLOSE(tfds, ok, err, mc, x, k, H, %s, ho, hk, %s)" % (andl(sub(ap(TF, R)), MOK, "hs"), andr(sub(ap(TF, R)), MOK, "hs"))))
 # a default row's pattern (U32 fields copyable) and its answer's view, reduced
 DP = {"ANum": ("Tar.ANum{+a1}", "Tar.VNum{a1}"), "AWho": ("Tar.AWho{+a1, a2, a3}", "Tar.VWho{a1}"), "AWr": ("Tar.AWr{a1, +a2}", "Tar.VWr{a2}")}
 def dpat(c, n):
@@ -71,7 +71,7 @@ per_ans("Tar.XoFinal{}", ("AKv",
         andl(sub(ap("X.hreg(%s, Tar.VKv{a1, a2})" % K48, R)), MOK, "hs"), andr(sub(ap("X.hreg(%s, Tar.VKv{a1, a2})" % K48, R)), MOK, "hs"))),
     lambda a: "X.hreg(%s, %s)" % (K48, a), MOK)
 # XoUnlink
-per_ans("Tar.XoUnlink{rmdir}", ("AKv",
+per_ans("Tar.XoUnlink{+rmdir}", ("AKv",
     "UNLINKED(Tar.is_ok(a1) || U32.is_eq(a1, 1), rmdir, mc, x, k, H, %s, hk, %s)" % (hr_of("[]", MOK), andr(sub(ap("[]", R)), MOK, "hs"))),
     lambda a: "[]", MOK)
 # XoMeta
@@ -79,7 +79,7 @@ per_ans("Tar.XoMeta{}", ("ANum",
     "META_ANS(Tar.is_ok(a1), a1, mc, x, k, H, %s, hk)" % hr_of("[]", MOK)),
     lambda a: "[]", MOK)
 # XoErr
-per_ans("Tar.XoErr{line}", ("AStr",
+per_ans("Tar.XoErr{+line}", ("AStr",
     "(+v => XM.SBP(x, H, True{}, X.cxok(k), %s, {==}, hk))" % hr_of("[]", "True{}")),
     lambda a: "[]", "True{}")
 # XoLinkT
@@ -125,4 +125,25 @@ for xo, body in cases:
         for p, b in body:
             o.append("        case %s:" % p)
             o.append("          " + b)
+# XANSP: the same, the move handed on as a value with its equation (Fx
+# and Ans are not Data: a state's answer is used once)
+o.append("""
+def FXP(-r0: Tar.Fx, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:
+  Sigma<&1, &1, Tar.Fx, r => Sigma<&1, &1, {r0 == r : Tar.Fx}, _ => X.fxk(r, k, H)>>
+
+def XANSP(+mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, ans: Tar.Ans, k: Tar.Cx, +H: List<&2, T.Hd>,
+    +hs: {X.sbx(xo, mc, X.view(ans), X.hx(x), H) == True{} : Bool}, +ho: {X.xok(x) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool})
+    -> FXP(Tar.x_ans(mc, xo, x, ans), k, H):
+  match xo:""")
+def strip(p):
+    return p.replace("+", "")
+for xo, body in cases:
+    o.append("    case %s:" % xo)
+    if isinstance(body, str):
+        o.append("      (Tar.x_ans(mc, %s, x, ans), ({==}, %s))" % (strip(xo), body))
+    else:
+        o.append("      match ans:")
+        for p, b in body:
+            o.append("        case %s:" % p)
+            o.append("          (Tar.x_ans(mc, %s, x, %s), ({==}, %s))" % (strip(xo), strip(p), b))
 open(out, "w").write(open(head).read() + open(tail).read() + "\n".join(o) + "\n")

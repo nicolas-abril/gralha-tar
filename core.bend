@@ -540,9 +540,10 @@ type Kv is Data:
 # on: extracting (else listing); stk: the parents held open, innermost
 # first; defer: the directories made (latest first); root: euid 0 (owners
 # restored); bad: an entry was skipped or failed (exit 2 at the end);
-# slash: the leading-'/' warning given
+# slash: the leading-'/' warning given; at: the offset in the window of
+# the member's header group (its pax header, if any, then its header)
 type Xs is Data:
-  Xs{on: Bool, stk: List<&2, Pd>, defer: List<&2, Dm>, root: Bool, bad: Bool, slash: Bool}
+  Xs{on: Bool, stk: List<&2, Pd>, defer: List<&2, Dm>, root: Bool, bad: Bool, slash: Bool, at: U32}
 
 # a member being extracted: its header data; the parents still to open
 # (outermost first); its last component; all its components; the parents
@@ -1764,24 +1765,24 @@ def u8text(+s: String) -> String:
 # failed member sets exit status 2 at the end.
 
 def xs_list() -> Xs:
-  Xs{False{}, [], [], False{}, False{}, False{}}
+  Xs{False{}, [], [], False{}, False{}, False{}, 0}
 
 def xs_new(+root: Bool) -> Xs:
-  Xs{True{}, [], [], root, False{}, False{}}
+  Xs{True{}, [], [], root, False{}, False{}, 0}
 
 def xs_on(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
+    case Xs{on, stk, defer, root, bad, slash, at}:
       on
 
 def xs_bad(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
-      Xs{on, stk, defer, root, True{}, slash}
+    case Xs{on, stk, defer, root, bad, slash, at}:
+      Xs{on, stk, defer, root, True{}, slash, at}
 
 def xs_top(+x: Xs) -> U32:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
+    case Xs{on, stk, defer, root, bad, slash, at}:
       match stk:
         case Nil{}:
           4294967295
@@ -1790,56 +1791,66 @@ def xs_top(+x: Xs) -> U32:
 
 def xs_pop(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
+    case Xs{on, stk, defer, root, bad, slash, at}:
       match stk:
         case Nil{}:
-          Xs{on, [], defer, root, bad, slash}
+          Xs{on, [], defer, root, bad, slash, at}
         case Con{p, t}:
-          Xs{on, t, defer, root, bad, slash}
+          Xs{on, t, defer, root, bad, slash, at}
 
 def xs_push(+x: Xs, +n: String, +fd: U32) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
-      Xs{on, Pd{n, fd} <> stk, defer, root, bad, slash}
+    case Xs{on, stk, defer, root, bad, slash, at}:
+      Xs{on, Pd{n, fd} <> stk, defer, root, bad, slash, at}
 
 def xs_defer(+x: Xs, +d: Dm) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
-      Xs{on, stk, d <> defer, root, bad, slash}
+    case Xs{on, stk, defer, root, bad, slash, at}:
+      Xs{on, stk, d <> defer, root, bad, slash, at}
+
+def xs_at(+x: Xs) -> U32:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at}:
+      at
+
+def xs_set_at(+x: Xs, +g: U32) -> Xs:
+  match x:
+    case Xs{on, stk, defer, root, bad, slash, at}:
+      Xs{on, stk, defer, root, bad, slash, g}
 
 def xs_root(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
+    case Xs{on, stk, defer, root, bad, slash, at}:
       root
 
 def xs_slash(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
+    case Xs{on, stk, defer, root, bad, slash, at}:
       slash
 
 def xs_set_slash(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
-      Xs{on, stk, defer, root, bad, True{}}
+    case Xs{on, stk, defer, root, bad, slash, at}:
+      Xs{on, stk, defer, root, bad, True{}, at}
 
 def xs_is_bad(+x: Xs) -> Bool:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
+    case Xs{on, stk, defer, root, bad, slash, at}:
       bad
 
 def xs_take_defer(+x: Xs) -> List<&2, Dm>:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
+    case Xs{on, stk, defer, root, bad, slash, at}:
       defer
 
 def xs_no_defer(+x: Xs) -> Xs:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
-      Xs{on, stk, [], root, bad, slash}
+    case Xs{on, stk, defer, root, bad, slash, at}:
+      Xs{on, stk, [], root, bad, slash, at}
 
 def xs_stk(+x: Xs) -> List<&2, Pd>:
   match x:
-    case Xs{on, stk, defer, root, bad, slash}:
+    case Xs{on, stk, defer, root, bad, slash, at}:
       stk
 
 # Names
@@ -2053,6 +2064,63 @@ def x_mh(+hs: String, +name: String, +size: U64.U64, +kind: U32) -> Hd.Mh:
   +maj = U64.low(num(hb(hs, 329n, 8n)))
   +min = U64.low(num(hb(hs, 337n, 8n)))
   Hd.Mh{name, x_kind(kind), mode, uid, gid, size, mt, 0, un, gn, ln, maj, min}
+
+# A pax header's records (in the window, before the member's header) for
+# the member: linkpath, uname, gname, uid, gid, mtime (seconds and
+# nanoseconds), SCHILY.devmajor and SCHILY.devminor (path and size are the
+# walk's)
+def pdec(+s: String) -> U32:
+  Ustar.unoctal_dec(s, 0, Ustar.head_digit_dec(s))
+
+def key_go(s: String, +acc: String, eq: Bool) -> String & String:
+  match s, eq:
+    case SNil{}, e:
+      (Ustar.srev(acc, ""), "")
+    case SCon{h, t}, True{}:
+      (Ustar.srev(acc, ""), t)
+    case SCon{h, t}, False{}:
+      +t2 = t
+      key_go(t2, SCon{h, acc}, Ustar.head_is(t2, 61))
+
+def fst64(r: U64.U64 & Bool) -> U64.U64:
+  (n, ov) = r
+  n
+
+def p_secs(+v: String) -> U64.U64:
+  fst64(Ustar.undec(v, U64.zero(), False{}, Ustar.head_digit_dec(v)))
+
+def p_ns(+v: String) -> U32:
+  +f = Ustar.sdrop_digits(v, Ustar.head_digit_dec(v))
+  +g = Ustar.sdrop(1n, f)
+  pick(Ustar.head_is(f, 46), Ustar.unoctal_dec(Ustar.stake(9n, Ustar.sdrop_digits(g, False{}) ++ "000000000"), 0, True{}), 0)
+
+def px_set(+k: String, +v: String, +m: Hd.Mh) -> Hd.Mh:
+  match m:
+    case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
+      +mt = String.eq(k, "mtime")
+      Hd.Mh{path, kind, mode, pick(String.eq(k, "uid"), pdec(v), uid), pick(String.eq(k, "gid"), pdec(v), gid), size, Bool.pick(U64.U64, mt, p_secs(v), mtime), pick(mt, p_ns(v), ns), Ustar.pick_s(String.eq(k, "uname"), v, uname), Ustar.pick_s(String.eq(k, "gname"), v, gname), Ustar.pick_s(String.eq(k, "linkpath"), v, link), pick(String.eq(k, "SCHILY.devmajor"), pdec(v), maj), pick(String.eq(k, "SCHILY.devminor"), pdec(v), min)}
+
+def rec_kv(r: String & String, +m: Hd.Mh) -> Hd.Mh:
+  (k, v) = r
+  +vv = v
+  px_set(k, Ustar.stake(U32.to_nat((Ustar.slen(vv, 0) - 1 : U32)), vv), m)
+
+def rec_go(fuel: Nat, +s: String, +m: Hd.Mh) -> Hd.Mh:
+  match fuel:
+    case 0n:
+      m
+    case 1n+p:
+      +len = U32.to_nat(pdec(s))
+      +body = Ustar.sdrop(1n, Ustar.sdrop_digits(Ustar.stake(len, s), Ustar.head_digit_dec(s)))
+      rec_go(p, Ustar.sdrop(len, s), rec_kv(key_go(body, "", Ustar.head_is(body, 61)), m))
+
+def pax_apply(isx: Bool, +gs: String, +m: Hd.Mh) -> Hd.Mh:
+  match isx:
+    case True{}:
+      +sz = U64.low(num(hb(gs, 124n, 12n)))
+      rec_go(U32.to_nat(((sz >> 3n : U32) + 1 : U32)), hb(gs, 512n, U32.to_nat(sz)), m)
+    case False{}:
+      m
 
 # The fs layer's moves
 # --------------------
@@ -2366,9 +2434,11 @@ def x_mem1(r: Fx, a: Array<U32>, +off: U32, +size: U64.U64, +n: U32, +v: Bool) -
     case _:
       die("tar: internal: a request expected")
 
-def x_begin(r: Array<U32> & String, +x: Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +v: Bool) -> Go:
-  (a, hs) = r
-  +m = x_mh(hs, name, size, kind)
+def x_begin(r: Array<U32> & String, +g: U32, +x: Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +v: Bool) -> Go:
+  (a, gs0) = r
+  +gs = gs0
+  +d = (off - g : U32)
+  +m = pax_apply(U32.is_lt(0, d) && U32.is_eq(Ustar.sat(gs, 156n), 120), gs, x_mh(Ustar.sdrop(U32.to_nat(d), gs), name, size, kind))
   +cs = comps(name)
   x_mem1(x_pick(lnil(cs), has_dd(cs), v, mc_plan(m, cs, ini(cs), lst(cs), off, False{}, name, xs_stk(x)), x), a, off, size, n, v)
 
@@ -2387,7 +2457,8 @@ def walk_emit(on: Bool, +extract: Xs, +kind: U32, verbose: Bool, p: Nat, a: Arra
     case False{}:
       Go{QPrint{u8text(name)}, SWalk{p, a, off, size, n, extract, verbose}}
     case True{}:
-      x_begin(Ustar.bytes_str(a, off, 512), extract, name, size, kind, off, n, verbose)
+      +g = pick(U32.is_le(xs_at(extract), off), xs_at(extract), off)
+      x_begin(Ustar.bytes_str(a, g, (off + 512 - g : U32)), g, extract, name, size, kind, off, n, verbose)
 
 # a header with a bad checksum stops the walk there
 def walk_sum(bad: Bool, +extract: Xs, +kind: U32, verbose: Bool, p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +off: U32, +n: U32) -> Go:
@@ -2883,7 +2954,7 @@ def mx_scanned(r: Ms & U32, src: Src) -> Act:
 def mt_member(+m: Mx, h: Ustar.Hdr, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match m, h:
     case Mx{md, left, pad, rl, dg, key, path, pl, hp, msize, hs, err}, Ustar.Hdr{a, name, size, kind, off, end}:
-      AcGo{wrap(walk_next(1n, Ustar.Hdr{a, Ustar.pick_s(hp, Ustar.srev(path, ""), name), Bool.pick(U64.U64, hs, msize, size), kind, off, False{}}, n, x, v), src, f, o)}
+      AcGo{wrap(walk_next(1n, Ustar.Hdr{a, Ustar.pick_s(hp, Ustar.srev(path, ""), name), Bool.pick(U64.U64, hs, msize, size), kind, off, False{}}, n, xs_set_at(x, 4294967295), v), src, f, o)}
 
 # a header read in the stream: the end, another pax or GNU header (its
 # data read from t + 512), or the member
@@ -3013,7 +3084,7 @@ def hd_live(h: Ustar.Hdr, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bo
 def hd_in(fits: Bool, far: Bool, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, +off: U32, end: Bool, +t: U32, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match fits, far:
     case True{}, k:
-      hd_live(Ustar.Hdr{a, name, size, kind, off, end}, n, src, f, o, x, v)
+      hd_live(Ustar.Hdr{a, name, size, kind, off, end}, n, src, f, o, xs_set_at(x, t), v)
     case False{}, True{}:
       refill(f, o, WHead{t}, t, a, src, x, v)
     case False{}, False{}:
@@ -3032,7 +3103,7 @@ def hd_fit(h: Ustar.Hdr, +t: U32, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs
 def hd_go(eof: Bool, room: Bool, a: Array<U32>, +t: U32, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match eof, room:
     case True{}, k:
-      hd_live(Ustar.header_at_x(a, t, n), n, src, f, o, x, v)
+      hd_live(Ustar.header_at_x(a, t, n), n, src, f, o, xs_set_at(x, t), v)
     case False{}, True{}:
       hd_fit(Ustar.header_at_x(a, t, n), t, n, src, f, o, x, v)
     case False{}, False{}:

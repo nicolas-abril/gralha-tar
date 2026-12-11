@@ -4446,7 +4446,7 @@ def under(+w: Fs.World, +i: Nat) -> Bool:
 def mut_at(dr: M.Dr, +w: Fs.World, +name: String) -> List<&2, Fs.Mut>:
   match dr:
     case M.DOk{+i}:
-      [Fs.Mut{i, name, under(w, i), Bool.not(Ft.safe_c(name))}]
+      [Fs.Mut{i, name, under(w, i), Bool.not(M.safe_c(name))}]
     case M.DBad{e}:
       []
 

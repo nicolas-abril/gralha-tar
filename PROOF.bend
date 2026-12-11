@@ -7,7 +7,7 @@
 # proofs (law, sf, xb/gb*, dd, clil/bs*, px*, gx*, ...: over the old List<Wf>
 # world and the old runners Wt/Xt) are kept in proof/ for reuse but no longer
 # check; the laws they proved are still to be proved here: tar_real,
-# tar_entries, tar_dies, tar_check, tar_dead_prefix, tar_total, tar_safe,
+# tar_entries, tar_dies, tar_check, tar_dead_prefix, tar_safe,
 # tar_gz_bad, tar_cli.
 import Base
 import ./LAWS.bend as Laws
@@ -16,6 +16,7 @@ import ./proof/tgz.bend as Tgz
 import ./proof/su5.bend as Su
 import ./proof/sx7.bend as Sa
 import ./proof/cr3.bend as Cr
+import ./proof/tm3.bend as Tm
 
 # A header whose checksum fails stops the walk there: proof/bh.bend. The
 # walk goes to the deferred directories' pass (x_fin), whose every move is
@@ -51,3 +52,13 @@ def Laws.tar_safe_any(bytes, gz, answers):
 # (OUTG, MONO). The prefix holds for every run (RUN, FIN); dead is not used.
 def Laws.tar_dead_prefix(w, roots, gz, level, threads, dead):
   Cr.DEADP(w, roots, gz, level, threads, dead)
+
+# tar x stops within its 2^112 steps: proof/tm1-tm3.bend. A potential per
+# state of tar x (tm2's sp: four times the walk's fuel f + 2^21 o, plus a
+# constant per state; the start 4 + 4 2^85) drops at every step: the walk
+# and the fs layer spend fuel or a unit of o on every request (tm2), each
+# step hands on a fine state of lower potential or a request that ends the
+# run (tm3's STEP, TURN), and tm1's run lemma stops a run whose potential
+# is below 2^depth (R, STOPS).
+def Laws.tar_total(bytes, gz, w):
+  Tm.TOTAL(bytes, gz, w)

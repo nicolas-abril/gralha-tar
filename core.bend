@@ -38,6 +38,9 @@ import ../bend2-libs/gzip-frame/reader.bend as Rr
 import ../bend2-libs/ustar/ustar.bend as Ustar
 import ../bend2-libs/u64/u64.bend as U64
 import ./hdr.bend as Hd
+import ./fs.bend as Fs
+import ./fsm.bend as M
+import ./fst.bend as Ft
 
 def pick(c: Bool, a: U32, b: U32) -> U32:
   match c:
@@ -303,6 +306,8 @@ def batch_new(+depth: U32, +cap: U32) -> Words.Sink:
 #     output) (AArr).
 #   QSay, QPrint: a line to stderr, stdout (AGo).
 #   QDie: exit 1 with the line; QDone: exit 0.
+#   QEntry: a member tar x is about to make (its header, pax values
+#     applied): no effect (AGo); the model's runs log it (run_list).
 type Req is Type:
   QArgs{}
   QEnv{name: String}
@@ -338,6 +343,7 @@ type Req is Type:
   QErrText{err: U32}
   QExit{code: U32, line: String}
   QLTime{t: U64.U64}
+  QEntry{m: Hd.Mh}
 
 type Ans is Type:
   AGo{}
@@ -356,43 +362,50 @@ type Ans is Type:
   AWho{euid: U32, egid: U32, umask: U32}
   AWords{ws: List<U32>}
 
-# a create's settings: out is the archive's path, payload a batch's bytes
+# a create's settings: out is the archive's path, payload a batch's bytes;
+# chk: tar c's limits checked (names and owner names of at most 65536
+# bytes, the archive at most 2^62; off only in the model's create_stream)
 type Cfg is Data:
-  Cfg{gz: Bool, verbose: Bool, out: String, level: U32, depth: U32, cap: U32, payload: U32}
+  Cfg{gz: Bool, verbose: Bool, out: String, level: U32, depth: U32, cap: U32, payload: U32, chk: Bool}
 
 def cfg_gz(+c: Cfg) -> Bool:
   match c:
-    case Cfg{gz, verbose, out, level, depth, cap, payload}:
+    case Cfg{gz, verbose, out, level, depth, cap, payload, chk}:
       gz
 
 def cfg_verbose(+c: Cfg) -> Bool:
   match c:
-    case Cfg{gz, verbose, out, level, depth, cap, payload}:
+    case Cfg{gz, verbose, out, level, depth, cap, payload, chk}:
       verbose
 
 def cfg_out(+c: Cfg) -> String:
   match c:
-    case Cfg{gz, verbose, out, level, depth, cap, payload}:
+    case Cfg{gz, verbose, out, level, depth, cap, payload, chk}:
       out
 
 def cfg_level(+c: Cfg) -> U32:
   match c:
-    case Cfg{gz, verbose, out, level, depth, cap, payload}:
+    case Cfg{gz, verbose, out, level, depth, cap, payload, chk}:
       level
 
 def cfg_depth(+c: Cfg) -> U32:
   match c:
-    case Cfg{gz, verbose, out, level, depth, cap, payload}:
+    case Cfg{gz, verbose, out, level, depth, cap, payload, chk}:
       depth
 
 def cfg_cap(+c: Cfg) -> U32:
   match c:
-    case Cfg{gz, verbose, out, level, depth, cap, payload}:
+    case Cfg{gz, verbose, out, level, depth, cap, payload, chk}:
       cap
+
+def cfg_chk(+c: Cfg) -> Bool:
+  match c:
+    case Cfg{gz, verbose, out, level, depth, cap, payload, chk}:
+      chk
 
 def cfg_payload(+c: Cfg) -> U32:
   match c:
-    case Cfg{gz, verbose, out, level, depth, cap, payload}:
+    case Cfg{gz, verbose, out, level, depth, cap, payload, chk}:
       payload
 
 # what follows a gzip batch's parts: the trailer (the last batch), or the
@@ -490,10 +503,11 @@ type Nm is Data:
 # The scan: the roots left (as given), the directories open (innermost
 # first), the descriptor of the member last archived (closed before the
 # next; 2^32 - 1 none), the hard links seen, the name caches, whether the
-# leading-'/' warning was given, and the output file's device and inode
-# (not archived into itself)
+# leading-'/' warning was given, the output file's device and inode
+# (not archived into itself), and a bound on the archive's bytes so far
+# (each member's mcost)
 type Sc is Data:
-  Sc{roots: List<&2, String>, frames: List<&2, Fr>, open: U32, links: List<&2, Hl>, users: List<&2, Nm>, groups: List<&2, Nm>, warned: Bool, odev: U64.U64, oino: U64.U64}
+  Sc{roots: List<&2, String>, frames: List<&2, Fr>, open: U32, links: List<&2, Hl>, users: List<&2, Nm>, groups: List<&2, Nm>, warned: Bool, odev: U64.U64, oino: U64.U64, tot: U64.U64}
 
 # A batch's context: the dictionary bytes at its head, the payload's CRC
 # and size so far (mod 2^32), the stream's bytes before the batch, whether
@@ -630,6 +644,8 @@ type St is Type:
   SLv{pre: String, t: U64.U64, post: String, k: St}
   SOArr{w: Want, src: Src, f: Nat, o: U64.U64, extract: Xs, verbose: Bool}
   SXa{mc: Mc, xo: Xo, x: Xs, a: Array<U32>, off: U32, size: U64.U64, n: U32, v: Bool}
+  SXEnt{r: Fx, a: Array<U32>, off: U32, size: U64.U64, n: U32, v: Bool}
+  SXEntW{r: Fx, k: Cx}
   SX{mc: Mc, xo: Xo, x: Xs, k: Cx}
   SXMeta{fd: U32, w: Want, a: Array<U32>, src: Src, f: Nat, o: U64.U64, x: Xs, v: Bool}
   SXClose{w: Want, a: Array<U32>, src: Src, f: Nat, o: U64.U64, x: Xs, v: Bool}
@@ -996,7 +1012,7 @@ def man_got(verbose: Bool, +name: String, +size: U64.U64, rest: List<&2, String>
 def create_cfg(names: List<&2, String>, gz: Bool, verbose: Bool, +out: String, +level: U32, +threads: U32) -> Go:
   +chunks = batch_chunk_budget(threads)
   +depth = batch_depth(chunks)
-  man_next(names, [], Cfg{gz, verbose, out, level, depth, batch_cap(depth), (chunks * 253952 : U32)})
+  man_next(names, [], Cfg{gz, verbose, out, level, depth, batch_cap(depth), (chunks * 253952 : U32), True{}})
 
 # tar c into out (a path; "/dev/stdout" for the standard output)
 def create_start(names: List<&2, String>, gz: Bool, verbose: Bool, +out: String, +level: U32) -> Go:
@@ -1138,48 +1154,48 @@ def s_nil(xs: List<&2, String>) -> Bool:
 
 def sc_done(+sc: Sc) -> Bool:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
       U32.is_eq(open, no_fd()) && fr_nil(frames) && s_nil(roots)
 
 def sc_open(+sc: Sc) -> U32:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
       open
 
 def sc_frames_of(+sc: Sc) -> List<&2, Fr>:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
       frames
 
 def sc_roots_of(+sc: Sc) -> List<&2, String>:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
       roots
 
 def sc_warned(+sc: Sc) -> Bool:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
       warned
 
 def sc_set_open(+sc: Sc, +fd: U32) -> Sc:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
-      Sc{roots, frames, fd, links, users, groups, warned, odev, oino}
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      Sc{roots, frames, fd, links, users, groups, warned, odev, oino, tot}
 
 def sc_set_frames(+sc: Sc, fs: List<&2, Fr>) -> Sc:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
-      Sc{roots, fs, open, links, users, groups, warned, odev, oino}
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      Sc{roots, fs, open, links, users, groups, warned, odev, oino, tot}
 
 def sc_set_roots(+sc: Sc, rs: List<&2, String>) -> Sc:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
-      Sc{rs, frames, open, links, users, groups, warned, odev, oino}
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      Sc{rs, frames, open, links, users, groups, warned, odev, oino, tot}
 
 def sc_set_warned(+sc: Sc) -> Sc:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
-      Sc{roots, frames, open, links, users, groups, True{}, odev, oino}
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      Sc{roots, frames, open, links, users, groups, True{}, odev, oino, tot}
 
 # a root's path in the archive: leading '/'s dropped (bsdtar warns), a
 # trailing '/' dropped ("d/" archives as "d/" and "d/f")
@@ -1442,33 +1458,33 @@ def hl_look(xs: List<&2, Hl>, +dev: U64.U64, +ino: U64.U64, hit: Bool) -> Fnd:
 
 def sc_users(+sc: Sc) -> List<&2, Nm>:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
       users
 
 def sc_groups(+sc: Sc) -> List<&2, Nm>:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
       groups
 
 def sc_links(+sc: Sc) -> List<&2, Hl>:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
       links
 
 def sc_add_user(+sc: Sc, +id: U32, +n: String) -> Sc:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
-      Sc{roots, frames, open, links, Nm{id, n} <> users, groups, warned, odev, oino}
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      Sc{roots, frames, open, links, Nm{id, n} <> users, groups, warned, odev, oino, tot}
 
 def sc_add_group(+sc: Sc, +id: U32, +n: String) -> Sc:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
-      Sc{roots, frames, open, links, users, Nm{id, n} <> groups, warned, odev, oino}
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      Sc{roots, frames, open, links, users, Nm{id, n} <> groups, warned, odev, oino, tot}
 
 def sc_add_link(+sc: Sc, +dev: U64.U64, +ino: U64.U64, +p: String, +left: U32) -> Sc:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
-      Sc{roots, frames, open, Hl{dev, ino, p, left} <> links, users, groups, warned, odev, oino}
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      Sc{roots, frames, open, Hl{dev, ino, p, left} <> links, users, groups, warned, odev, oino, tot}
 
 # a recorded link used once more: its count of links still to come drops,
 # and at zero it is forgotten (libarchive's tar link resolver: a name
@@ -1487,17 +1503,17 @@ def hl_use(xs: List<&2, Hl>, +dev: U64.U64, +ino: U64.U64, hit: Bool) -> List<&2
 
 def sc_use_link(+sc: Sc, +dev: U64.U64, +ino: U64.U64) -> Sc:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
-      Sc{roots, frames, open, hl_use(links, dev, ino, hl_head_is(links, dev, ino)), users, groups, warned, odev, oino}
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      Sc{roots, frames, open, hl_use(links, dev, ino, hl_head_is(links, dev, ino)), users, groups, warned, odev, oino, tot}
 
 def sc_push(+sc: Sc, +f: Fr) -> Sc:
   match sc:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}:
-      Sc{roots, f <> frames, open, links, users, groups, warned, odev, oino}
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      Sc{roots, f <> frames, open, links, users, groups, warned, odev, oino, tot}
 
 def sc_self(+sc: Sc, +st: Stt) -> Bool:
   match sc, st:
-    case Sc{roots, frames, open, links, users, groups, warned, odev, oino}, Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
       U64.eq(dev, odev) && U64.eq(ino, oino)
 
 def pm_uid(+pm: Pm) -> U32:
@@ -1525,6 +1541,43 @@ def pm_out(v: Bool, +h: String, +fd: U32, +size: U64.U64, +path: String, +sc: Sc
     case False{}:
       cr_emit(h, fd, size, path, sc, fuel, ob, bx)
 
+# A member's bytes in the archive, bounded from the lengths of its path,
+# link, owner names (each at most 65536 here) and its size: at most 4096
+# bytes of headers (the pax header block, the records past those strings'
+# bytes, padding, the ustar header) and the data with its padding
+def mcost(+lp: U32, +ll: U32, +lu: U32, +lg: U32, +size: U64.U64) -> U64.U64:
+  U64.add(U64.from_u32((4096 + lp + ll + lu + lg : U32)), U64.add_u32(size, 511))
+
+# the bound so far with one more member, saturated at 2^62 + 1
+def tot_next(+tot: U64.U64, +size: U64.U64, +cost: U64.U64) -> U64.U64:
+  Bool.pick(U64.U64, Bool.or(U64.lt(arch_cap(), tot), U64.lt(arch_cap(), size)), U64.add_u32(arch_cap(), 1), U64.add(tot, cost))
+
+# tar c's limits: a path, link, or owner name past 65536 bytes (tar x
+# would refuse it), or an archive past 2^62 bytes, kills the run (its
+# output so far left behind)
+def pm_check(chk: Bool, ok: Bool, rm: Bool, +h: String, +ff: U32, +sz: U64.U64, +ph: String, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
+  match chk, ok, rm:
+    case True{}, False{}, r:
+      die("tar: " ++ ph ++ ": a name, link or owner name longer than 65536 bytes")
+    case True{}, True{}, False{}:
+      die("tar: the archive would be larger than 2^62 bytes")
+    case c, o, r:
+      pm_out(cfg_verbose(bx_cfg(bx)), h, ff, sz, ph, sc, fuel, ob, bx)
+
+def sc_tot(+sc: Sc) -> U64.U64:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      tot
+
+def sc_set_tot(+sc: Sc, +t: U64.U64) -> Sc:
+  match sc:
+    case Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}:
+      Sc{roots, frames, open, links, users, groups, warned, odev, oino, t}
+
+# whether the four strings are at most 65536 bytes each
+def str4_ok(+a: String, +b: String, +c: String, +d: String) -> Bool:
+  fits(65536n, a) && fits(65536n, b) && fits(65536n, c) && fits(65536n, d)
+
 def pm_emit(pm: Pm, +un: String, +gn: String, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
   match pm:
     case Pm{st, path, link, kind, fd}:
@@ -1533,8 +1586,10 @@ def pm_emit(pm: Pm, +un: String, +gn: String, +sc: Sc, fuel: Nat, ob: Words.Sink
           +k = kind
           +sz = Bool.pick(U64.U64, U32.is_eq(k, 48), size, U64.zero())
           +ph = path
+          +lk = link
           +ff = fd
-          pm_out(cfg_verbose(bx_cfg(bx)), Hd.head(Hd.Mh{ph, k, mode, uid, gid, sz, mtime, ns, un, gn, link, maj, min}), ff, sz, ph, sc_set_open(sc, ff), fuel, ob, bx)
+          +t2 = tot_next(sc_tot(sc), sz, mcost(Hd.slen(ph), Hd.slen(lk), Hd.slen(un), Hd.slen(gn), sz))
+          pm_check(cfg_chk(bx_cfg(bx)), str4_ok(ph, lk, un, gn), room(t2), Hd.head(Hd.Mh{ph, k, mode, uid, gid, sz, mtime, ns, un, gn, lk, maj, min}), ff, sz, ph, sc_set_open(sc_set_tot(sc, t2), ff), fuel, ob, bx)
 
 # the owner's names, from the caches or asked
 def pm_ids(fu: Fnd, fg: Fnd, +pm: Pm, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
@@ -1681,7 +1736,7 @@ def cr_body(gz: Bool, +sc: Sc, +cfg: Cfg) -> Go:
       cr_resume(CsNext{}, batch_new(cfg_depth(cfg), cfg_cap(cfg)), sc, Bx{0, 0, 0, U64.zero(), False{}, cfg})
 
 def sc_new(rs: List<&2, String>, +dev: U64.U64, +ino: U64.U64) -> Sc:
-  Sc{rs, [], no_fd(), [], [], [], False{}, dev, ino}
+  Sc{rs, [], no_fd(), [], [], [], False{}, dev, ino, U64.zero()}
 
 def roots_bytes(xs: List<&2, String>) -> List<&2, String>:
   match xs:
@@ -1700,7 +1755,7 @@ def cr_begin(stdout: Bool, rs: List<&2, String>, +cfg: Cfg) -> Go:
 def cr_cfg(names: List<&2, String>, gz: Bool, verbose: Bool, +out: String, +level: U32, +threads: U32) -> Go:
   +chunks = batch_chunk_budget(threads)
   +depth = batch_depth(chunks)
-  cr_begin(String.eq(out, "/dev/stdout"), roots_bytes(names), Cfg{gz, verbose, out, level, depth, batch_cap(depth), (chunks * 253952 : U32)})
+  cr_begin(String.eq(out, "/dev/stdout"), roots_bytes(names), Cfg{gz, verbose, out, level, depth, batch_cap(depth), (chunks * 253952 : U32), True{}})
 
 def cr_out_st(st: Stt, rs: List<&2, String>, +cfg: Cfg) -> Go:
   match st:
@@ -2659,7 +2714,7 @@ def x_begin(r: Array<U32> & String, +g: U32, +x: Xs, +name: String, +size: U64.U
   +d = (off - g : U32)
   +m = x_meta(gs, d, x, name, size, kind)
   +cs = comps(name)
-  x_mem1(x_pick(lnil(cs), has_dd(cs), v, mc_plan(m, cs, ini(cs), lst(cs), off, False{}, name, xs_stk(x)), x), a, off, size, n, v)
+  Go{QEntry{m}, SXEnt{x_pick(lnil(cs), has_dd(cs), v, mc_plan(m, cs, ini(cs), lst(cs), off, False{}, name, xs_stk(x)), x), a, off, size, n, v}}
 
 # a regular file's data written: its metadata, then closed
 def x_fmeta(+fd: U32, +m: Hd.Mh, w: Want, a: Array<U32>, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Go:
@@ -3010,6 +3065,8 @@ def wrap(g: Go, src: Src, f: Nat, +o: U64.U64) -> Go:
   match g:
     case Go{q, SXa{mc, xo, x, a, off, size, n, v}}:
       Go{q, SX{mc, xo, x, CxWalk{a, src, f, o, v, off, size, n}}}
+    case Go{q, SXEnt{r, a, off, size, n, v}}:
+      Go{q, SXEntW{r, CxWalk{a, src, f, o, v, off, size, n}}}
     case Go{q, SXPut{p, off, size, n, x, v}}:
       cut(q, off, size, n, src, f, o, x, v)
     case Go{q, SWalk{p, a, off, size, n, x, v}}:
@@ -3978,6 +4035,8 @@ def step(st: St, ans: Ans) -> Go:
     case SOArr{w, src, f, o, x, v}, AWr{a, err}:
       +e = err
       x_wrote(U32.is_eq(e, 0), e, w, a, src, f, o, x, v)
+    case SXEntW{r, k}, AGo{}:
+      x_q(r, k)
     case SX{mc, xo, x, k}, ans:
       x_out(x_ans(mc, xo, x, ans), k)
     case SXMeta{fd, w, a, src, f, o, x, v}, ANum{e}:
@@ -4015,30 +4074,25 @@ def step(st: St, ans: Ans) -> Go:
     case s, x:
       die("tar: internal: an answer the machine did not ask for")
 
-# A pure world
-# ------------
-# The same step against files given as (name, bytes): a size is the
-# length, a fill writes the bytes into the array, an append collects the
-# output. run_create is tar c (or cz) of names; run_extract is tar x of an
-# archive's bytes, answering the files it writes, in order.
-
-type Wf is Data:
-  Wf{name: String, bytes: List<&2, U32>}
-
-def lsel(c: Bool, x: List<&2, U32>, y: List<&2, U32>) -> List<&2, U32>:
-  match c:
-    case True{}:
-      x
-    case False{}:
-      y
-
-# the bytes of the first file named name ([] for none)
-def look(ws: List<&2, Wf>, +name: String) -> List<&2, U32>:
-  match ws:
-    case Nil{}:
-      []
-    case Con{Wf{n, b}, t}:
-      lsel(String.eq(n, name), b, look(t, name))
+# The model's runs
+# ----------------
+# The same step against the filesystem model: fs.bend's World and
+# fsm.bend's calls (the *at() family, by descriptor numbers that are the
+# model's descriptor indices). Each request is answered as the C effects
+# answer it, with the error kinds of posix-at; the archive's own reads and
+# writes by name (QSize, QFill, QPut, QAppend) go to the world's files
+# (names UTF-8 encoded, as the driver's C strings are), "/dev/stdout" to
+# the output stream, and the standard input is a byte list.
+#
+# Who answers the extraction's calls (fst.bend's requests, logged with
+# their answers, last first, as fst.trace_ok reads them): the model
+# (OqM), any list of answers (OqL: a hostile or racing filesystem; an
+# empty list answers kind 6), or a filesystem that accepts every call
+# (OqY: descriptors 0, 1, .. handed out; the log of entries made, with
+# the data written, is run_list). The model's runs also log every name a
+# successful call changed (Fs.Mut: its directory, whether that directory
+# is reached from the current one through directories, whether the name
+# could have led elsewhere: not a single safe component).
 
 def llen(xs: List<&2, U32>, +acc: U32) -> U32:
   match xs:
@@ -4047,19 +4101,9 @@ def llen(xs: List<&2, U32>, +acc: U32) -> U32:
     case Con{h, t}:
       llen(t, (acc + 1 : U32))
 
-# whether a file is named name
-def found(ws: List<&2, Wf>, +name: String) -> Bool:
-  match ws:
-    case Nil{}:
-      False{}
-    case Con{Wf{n, b}, t}:
-      String.eq(n, name) || found(t, name)
-
-# one more, but 2^64 - 1 stays (the one value whose successor carries)
 def inc_sat(+c: U64.U64) -> U64.U64:
   Bool.pick(U64.U64, U64.carry(c, U64.from_u32(1)), c, U64.add(c, U64.from_u32(1)))
 
-# xs's length counted on from acc, at most 2^64 - 1
 def len64(xs: List<&2, U32>, +acc: U64.U64) -> U64.U64:
   match xs:
     case Nil{}:
@@ -4067,17 +4111,13 @@ def len64(xs: List<&2, U32>, +acc: U64.U64) -> U64.U64:
     case Con{h, t}:
       len64(t, inc_sat(acc))
 
-# a file's size as tar is told it: its length (2^64 - 1 for a longer
-# one; tar c refuses an archive over 2^62 bytes)
 def fsize(+xs: List<&2, U32>) -> U64.U64:
   len64(xs, U64.zero())
 
-# the byte at j set to b, in a's packed words
 def wb_set(r: Array<U32> & U32, +q: U32, +sh: U32, +b: U32) -> Array<U32>:
   (a, w) = r
   Array.set(U32, a, q, ((w .&. (U32.shln(255, U32.to_nat(sh)) .^. 4294967295)) .|. U32.shln((b .&. 255 : U32), U32.to_nat(sh)) : U32))
 
-# the bytes xs into a from byte j
 def wb_go(xs: List<&2, U32>, a: Array<U32>, +j: U32) -> Array<U32>:
   match xs:
     case Nil{}:
@@ -4085,7 +4125,6 @@ def wb_go(xs: List<&2, U32>, a: Array<U32>, +j: U32) -> Array<U32>:
     case Con{h, t}:
       wb_go(t, wb_set(Array.get(U32, a, (j >> 2n : U32)), (j >> 2n : U32), ((j .&. 3) << 3n : U32), h), (j + 1 : U32))
 
-# n bytes of a from byte j, reversed onto out
 type Rb is Type:
   Rb{a: Array<U32>, out: List<&2, U32>}
 
@@ -4100,66 +4139,6 @@ def rb_go(n: Nat, st: Rb, +j: U32) -> Rb:
     case 1n+p, Rb{a, out}:
       rb_go(p, rb_cons(Words.byte_at(a, j), out), (j + 1 : U32))
 
-# an answer, the output so far (reversed), and whether the run is over
-type Wr is Type:
-  Wr{ans: Ans, out: List<&2, U32>, stop: Bool}
-
-type Wt is Type:
-  Wt{st: St, r: Wr}
-
-def wr_app(r: Rb) -> Wr:
-  match r:
-    case Rb{a, o}:
-      Wr{AArr{a}, o, False{}}
-
-# a size asked for: a missing file ends the run (the real tar dies)
-def wc_size(here: Bool, +n: U64.U64, out: List<&2, U32>) -> Wr:
-  match here:
-    case True{}:
-      Wr{ASize{n}, out, False{}}
-    case False{}:
-      Wr{AGo{}, out, True{}}
-
-def wc_qsize(+world: List<&2, Wf>, +name: String, out: List<&2, U32>) -> Wr:
-  wc_size(found(world, name), fsize(look(world, name)), out)
-
-def wc_answer(q: Req, out: List<&2, U32>, +world: List<&2, Wf>, +threads: U32) -> Wr:
-  match q:
-    case QThreads{}:
-      Wr{ANum{threads}, out, False{}}
-    case QSize{name}:
-      wc_qsize(world, name, out)
-    case QFill{name, off, a, start, n}:
-      Wr{AArr{wb_go(List.take(&2, U32, List.drop(&2, U32, look(world, name), U64.to_nat(off)), U32.to_nat(n)), a, start)}, out, False{}}
-    case QAppend{name, a, start, n}:
-      wr_app(rb_go(U32.to_nat(n), Rb{a, out}, start))
-    case QPut{name, a, start, n}:
-      Wr{AArr{a}, out, False{}}
-    case QSay{line}:
-      Wr{AGo{}, out, False{}}
-    case QPrint{line}:
-      Wr{AGo{}, out, False{}}
-    case _:
-      Wr{AGo{}, out, True{}}
-
-def wc_turn(g: Go, out: List<&2, U32>, +world: List<&2, Wf>, +threads: U32) -> Wt:
-  match g:
-    case Go{q, st}:
-      Wt{st, wc_answer(q, out, world, threads)}
-
-# 2^d steps (one at d = 0), or fewer if the run stops first
-def wc_run(+d: Nat, t: Wt, +world: List<&2, Wf>, +threads: U32) -> Wt:
-  match d, t:
-    case 0n, Wt{st, Wr{ans, out, True{}}}:
-      Wt{st, Wr{ans, out, True{}}}
-    case 0n, Wt{st, Wr{ans, out, False{}}}:
-      wc_turn(step(st, ans), out, world, threads)
-    case 1n+p, Wt{st, Wr{ans, out, True{}}}:
-      Wt{st, Wr{ans, out, True{}}}
-    case 1n+(+p), Wt{st, Wr{ans, out, False{}}}:
-      wc_run(p, wc_run(p, Wt{st, Wr{ans, out, False{}}}, world, threads), world, threads)
-
-# whether a run ended well: stopped at the end (not dead, not cut short)
 def ended(stop: Bool, st: St) -> Bool:
   match stop, st:
     case True{}, SEnd{}:
@@ -4167,217 +4146,6 @@ def ended(stop: Bool, st: St) -> Bool:
     case _, _:
       False{}
 
-# the archive a run wrote: empty unless it ended well
-def wc_keep(ok: Bool, out: List<&2, U32>) -> List<&2, U32>:
-  match ok:
-    case True{}:
-      List.reverse(&2, U32, out)
-    case False{}:
-      []
-
-def wc_out(t: Wt) -> List<&2, U32>:
-  match t:
-    case Wt{st, Wr{ans, out, stop}}:
-      wc_keep(ended(stop, st), out)
-
-# whether a run died (or was cut short)
-def wc_died(t: Wt) -> Bool:
-  match t:
-    case Wt{st, Wr{ans, out, stop}}:
-      Bool.not(ended(stop, st))
-
-# the run one step at a time, for at most fuel steps
-def wc_go(fuel: Nat, t: Wt, +world: List<&2, Wf>, +threads: U32) -> List<&2, U32>:
-  match fuel, t:
-    case 0n, Wt{st, Wr{ans, out, stop}}:
-      wc_keep(ended(stop, st), out)
-    case 1n+p, Wt{st, Wr{ans, out, True{}}}:
-      wc_keep(ended(True{}, st), out)
-    case 1n+p, Wt{st, Wr{ans, out, False{}}}:
-      wc_go(p, wc_turn(step(st, ans), out, world, threads), world, threads)
-
-# tar c, verbose (vb) or not, into the file out
-def create_run_v(+world: List<&2, Wf>, names: List<&2, String>, gz: Bool, vb: Bool, +out: String, +level: U32, +threads: U32) -> Wt:
-  wc_run(depth(), wc_turn(create_start(names, gz, vb, out, level), [], world, threads), world, threads)
-
-def run_create_v(+world: List<&2, Wf>, names: List<&2, String>, gz: Bool, vb: Bool, +out: String, +level: U32, +threads: U32) -> List<&2, U32>:
-  wc_out(create_run_v(world, names, gz, vb, out, level, threads))
-
-def create_died_v(+world: List<&2, Wf>, names: List<&2, String>, gz: Bool, vb: Bool, +out: String, +level: U32, +threads: U32) -> Bool:
-  wc_died(create_run_v(world, names, gz, vb, out, level, threads))
-
-def create_run(+world: List<&2, Wf>, names: List<&2, String>, gz: Bool, +level: U32, +threads: U32) -> Wt:
-  create_run_v(world, names, gz, False{}, "out", level, threads)
-
-# tar c (gz: tar cz at level) of the named files of world, with threads
-# workers (the batch size follows it), as the archive's bytes (none if
-# the run died)
-def run_create(+world: List<&2, Wf>, names: List<&2, String>, gz: Bool, +level: U32, +threads: U32) -> List<&2, U32>:
-  run_create_v(world, names, gz, False{}, "out", level, threads)
-
-# whether that run died
-def create_died(+world: List<&2, Wf>, names: List<&2, String>, gz: Bool, +level: U32, +threads: U32) -> Bool:
-  create_died_v(world, names, gz, False{}, "out", level, threads)
-
-# an answer, the files written so far (reversed), and whether the run is over
-type Xr is Type:
-  Xr{ans: Ans, files: List<&2, Wf>, stop: Bool}
-
-# a run's state, its last answer, and the files it reads
-type Xt is Type:
-  Xt{st: St, r: Xr, world: List<&2, Wf>}
-
-def xr_put(+name: String, r: Rb, files: List<&2, Wf>) -> Xr:
-  match r:
-    case Rb{a, o}:
-      Xr{AArr{a}, Wf{name, List.reverse(&2, U32, o)} <> files, False{}}
-
-# whether the latest file written is named name
-def named(+name: String, fs: List<&2, Wf>) -> Bool:
-  match fs:
-    case Nil{}:
-      False{}
-    case Con{Wf{n, b}, t}:
-      String.eq(n, name)
-
-# bytes appended to the latest file named name (hit: the first of fs is)
-def xr_app(fs: List<&2, Wf>, +name: String, +bytes: List<&2, U32>, hit: Bool) -> List<&2, Wf>:
-  match fs, hit:
-    case Nil{}, h:
-      [Wf{name, bytes}]
-    case Con{Wf{n, b}, t}, True{}:
-      Wf{n, List.append(&2, U32, b, bytes)} <> t
-    case Con{w, t}, False{}:
-      +t2 = t
-      w <> xr_app(t2, name, bytes, named(name, t2))
-
-def xr_append(+name: String, r: Rb, +files: List<&2, Wf>) -> Xr:
-  match r:
-    case Rb{a, o}:
-      Xr{AArr{a}, xr_app(files, name, List.reverse(&2, U32, o), named(name, files)), False{}}
-
-# a size asked for: a missing file ends the run (the real tar dies)
-def xr_size(here: Bool, +n: U64.U64, files: List<&2, Wf>) -> Xr:
-  match here:
-    case True{}:
-      Xr{ASize{n}, files, False{}}
-    case False{}:
-      Xr{AGo{}, files, True{}}
-
-# the bytes b read into a from byte start, and their count
-def xr_in(+b: List<&2, U32>, a: Array<U32>, +start: U32, files: List<&2, Wf>) -> Xr:
-  Xr{AData{(wb_go(b, a, start), llen(b, 0))}, files, False{}}
-
-# the answer to q from the world's files; a put writes a file, an append
-# extends the latest file of its name
-def xr_answer(q: Req, +files: List<&2, Wf>, +world: List<&2, Wf>) -> Xr:
-  match q:
-    case QPut{name, a, start, n}:
-      xr_put(name, rb_go(U32.to_nat(n), Rb{a, []}, start), files)
-    case QAppend{name, a, start, n}:
-      xr_append(name, rb_go(U32.to_nat(n), Rb{a, []}, start), files)
-    case QSize{+name}:
-      xr_size(found(world, name), fsize(look(world, name)), files)
-    case QFill{name, off, a, start, n}:
-      Xr{AArr{wb_go(List.take(&2, U32, List.drop(&2, U32, look(world, name), U64.to_nat(off)), U32.to_nat(n)), a, start)}, files, False{}}
-    case QFillIn{name, off, a, start, n}:
-      xr_in(List.take(&2, U32, List.drop(&2, U32, look(world, name), U64.to_nat(off)), U32.to_nat(n)), a, start, files)
-    case QThreads{}:
-      Xr{ANum{1}, files, False{}}
-    case QSay{line}:
-      Xr{AGo{}, files, False{}}
-    case QPrint{line}:
-      Xr{AGo{}, files, False{}}
-    case _:
-      Xr{AGo{}, files, True{}}
-
-# a request answered from the world
-def xt_turn_w(g: Go, files: List<&2, Wf>, +world: List<&2, Wf>) -> Xt:
-  match g:
-    case Go{q, st}:
-      Xt{st, xr_answer(q, files, world), world}
-
-# a request answered from an empty world
-def xt_turn(g: Go, files: List<&2, Wf>) -> Xt:
-  xt_turn_w(g, files, [])
-
-# 2^d steps (one at d = 0), or fewer if the run stops first
-def xt_run(+d: Nat, t: Xt) -> Xt:
-  match d, t:
-    case 0n, Xt{st, Xr{ans, files, True{}}, w}:
-      Xt{st, Xr{ans, files, True{}}, w}
-    case 0n, Xt{st, Xr{ans, files, False{}}, w}:
-      xt_turn_w(step(st, ans), files, w)
-    case 1n+p, Xt{st, Xr{ans, files, True{}}, w}:
-      Xt{st, Xr{ans, files, True{}}, w}
-    case 1n+(+p), Xt{st, Xr{ans, files, False{}}, w}:
-      xt_run(p, xt_run(p, Xt{st, Xr{ans, files, False{}}, w}))
-
-# the files written so far, in order
-def xt_out(t: Xt) -> List<&2, Wf>:
-  match t:
-    case Xt{st, Xr{ans, files, stop}, w}:
-      List.reverse(&2, Wf, files)
-
-# the run one step at a time, for at most fuel steps
-def xt_go(fuel: Nat, t: Xt) -> List<&2, Wf>:
-  match fuel, t:
-    case 0n, Xt{st, Xr{ans, files, stop}, w}:
-      List.reverse(&2, Wf, files)
-    case 1n+p, Xt{st, Xr{ans, files, True{}}, w}:
-      List.reverse(&2, Wf, files)
-    case 1n+p, Xt{st, Xr{ans, files, False{}}, w}:
-      xt_go(p, xt_turn_w(step(st, ans), files, w))
-
-def xt_done(t: Xt) -> Bool:
-  match t:
-    case Xt{st, Xr{ans, files, stop}, w}:
-      stop
-
-def st_dead(st: St) -> Bool:
-  match st:
-    case SDie{}:
-      True{}
-    case _:
-      False{}
-
-# whether a run died (its last request was QDie)
-def xt_died(t: Xt) -> Bool:
-  match t:
-    case Xt{st, r, w}:
-      st_dead(st)
-
-# tar x (verbose: vb) of an archive's bytes, the file "in" of a world
-def extract_run_v(+bytes: List<&2, U32>, gz: Bool, vb: Bool) -> Xt:
-  xt_run(xdepth(), xt_turn_w(x_start(gz, xs_new(False{}), vb, "in"), [], [Wf{"in", bytes}]))
-
-def extract_run(+bytes: List<&2, U32>, gz: Bool) -> Xt:
-  extract_run_v(bytes, gz, False{})
-
-def run_extract_v(+bytes: List<&2, U32>, gz: Bool, vb: Bool) -> List<&2, Wf>:
-  xt_out(extract_run_v(bytes, gz, vb))
-
-# tar x (gz: tar xz; gzip'd input is detected either way) of an archive's
-# bytes: the files it writes, in order, as (name, bytes)
-def run_extract(+bytes: List<&2, U32>, gz: Bool) -> List<&2, Wf>:
-  xt_out(extract_run(bytes, gz))
-
-# whether that run ended (within its 2^32 requests)
-def extract_done(+bytes: List<&2, U32>, gz: Bool) -> Bool:
-  xt_done(extract_run(bytes, gz))
-
-# whether that run died (damage found: a bad gzip member, a bad header, a
-# cut archive)
-def extract_died(+bytes: List<&2, U32>, gz: Bool) -> Bool:
-  xt_died(extract_run(bytes, gz))
-
-# The command line
-# ----------------
-# A run from its args (the program's name first): the machine's first
-# answer is the args (boot's QArgs). tar c writes its archive into the
-# world under the file the args name; tar x reads that file from the world.
-
-# the args as the machine gets them
 def strs(xs: List<&2, String>) -> List<String>:
   match xs:
     case Nil{}:
@@ -4385,33 +4153,776 @@ def strs(xs: List<&2, String>) -> List<String>:
     case Con{h, t}:
       h <> strs(t)
 
-# tar c from args with threads workers
-def cli_create_run(+world: List<&2, Wf>, +args: List<&2, String>, +threads: U32) -> Wt:
-  wc_run(depth(), wc_turn(step(SArgs{}, AArgs{strs(args)}), [], world, threads), world, threads)
+# a call's directory argument (4294967295: the current directory)
+def m_dir(+d: U32) -> M.Dir:
+  Bool.pick(M.Dir, U32.is_eq(d, 4294967295), M.DCwd{}, M.DFd{U32.to_nat(d)})
 
-def opts_file(p: Opts & List<&2, String>) -> String:
-  (o, ms) = p
-  match o:
-    case Opts{mode, gz, verbose, file, level}:
-      path_out(file)
+def m_bit(+f: U32, +b: U32) -> Bool:
+  Bool.not(U32.is_eq((f .&. b : U32), 0))
 
-# the archive file the args name ("/dev/stdout" for "-")
-def cli_file(args: List<&2, String>) -> String:
-  match args:
-    case Con{prog, Con{h, t}}:
-      opts_file(parse(h <> t))
+# posix-at's open flags: read 1, write 2, create 4, exclusive 8, no-follow
+# 16, directory 32 (non-blocking 64 and truncate 128 mean nothing here)
+def m_fl(+f: U32) -> M.Fl:
+  M.Fl{m_bit(f, 1), m_bit(f, 2), m_bit(f, 4), m_bit(f, 8), m_bit(f, 16), m_bit(f, 32)}
+
+def m_nk(+t: U32) -> M.Nk:
+  Bool.pick(M.Nk, U32.is_eq(t, 4), M.NkFifo{}, Bool.pick(M.Nk, U32.is_eq(t, 5), M.NkChr{}, M.NkBlk{}))
+
+def u_nz(+v: U32) -> Bool:
+  Bool.not(U32.is_eq(v, 0))
+
+# posix-at's error kinds, and errnos for the messages
+def er_kind(e: M.Er) -> U32:
+  match e:
+    case M.ENoEnt{}:
+      1
+    case M.EExist{}:
+      2
+    case M.ENotDir{}:
+      3
+    case M.ENotEmpty{}:
+      4
+    case M.EIsDir{}:
+      5
+    case M.EOther{}:
+      6
+
+def er_no(e: M.Er) -> U32:
+  match e:
+    case M.ENoEnt{}:
+      2
+    case M.EExist{}:
+      17
+    case M.ENotDir{}:
+      20
+    case M.ENotEmpty{}:
+      66
+    case M.EIsDir{}:
+      21
+    case M.EOther{}:
+      1
+
+def kind_er(+k: U32) -> M.Er:
+  Bool.pick(M.Er, U32.is_eq(k, 1), M.ENoEnt{}, Bool.pick(M.Er, U32.is_eq(k, 2), M.EExist{}, Bool.pick(M.Er, U32.is_eq(k, 3), M.ENotDir{}, Bool.pick(M.Er, U32.is_eq(k, 4), M.ENotEmpty{}, Bool.pick(M.Er, U32.is_eq(k, 5), M.EIsDir{}, M.EOther{})))))
+
+def rs_kv(r: M.Rs) -> Ans:
+  match r:
+    case M.ROk{v}:
+      AKv{0, U32.from_nat(v)}
+    case M.RErr{+e}:
+      AKv{er_kind(e), er_no(e)}
+
+def rs_err(r: M.Rs) -> U32:
+  match r:
+    case M.ROk{v}:
+      0
+    case M.RErr{e}:
+      er_no(e)
+
+def kv_rs(+k: U32, +v: U32) -> M.Rs:
+  Bool.pick(M.Rs, U32.is_eq(k, 0), M.ROk{U32.to_nat(v)}, M.RErr{kind_er(k)})
+
+def e_rs(+e: U32) -> M.Rs:
+  Bool.pick(M.Rs, U32.is_eq(e, 0), M.ROk{0n}, M.RErr{M.EOther{}})
+
+# the extraction's fs requests as fst's (a write's bytes taken from its
+# array, which goes back with them), or another request
+type Fq is Type:
+  FqRq{r: Ft.Rq}
+  FqWrite{r: Ft.Rq, a: Array<U32>}
+  FqNo{q: Req}
+
+def fq_write(+fd: U32, r: Rb) -> Fq:
+  match r:
+    case Rb{a, o}:
+      FqWrite{Ft.QWrite{U32.to_nat(fd), List.reverse(&2, U32, o)}, a}
+
+def fs_rq(q: Req) -> Fq:
+  match q:
+    case QOpenAt{d, name, fl, mode}:
+      FqRq{Ft.QOpen{m_dir(d), name, m_fl(fl), mode}}
+    case QMkdirAt{d, name, mode}:
+      FqRq{Ft.QMkdir{m_dir(d), name, mode}}
+    case QUnlinkAt{d, name, rmdir}:
+      FqRq{Ft.QUnlink{m_dir(d), name, u_nz(rmdir)}}
+    case QSymlinkAt{target, d, name}:
+      FqRq{Ft.QSymlink{target, m_dir(d), name}}
+    case QLinkAt{od, oname, d, name}:
+      FqRq{Ft.QLink{m_dir(od), oname, m_dir(d), name}}
+    case QMknodAt{d, name, t, mode, maj, min}:
+      FqRq{Ft.QMknod{m_dir(d), name, m_nk(t), mode, maj, min}}
+    case QWrite{fd, a, start, n}:
+      fq_write(fd, rb_go(U32.to_nat(n), Rb{a, []}, start))
+    case QClose{fd}:
+      FqRq{Ft.QClose{U32.to_nat(fd)}}
+    case QFMeta{fd, own, uid, gid, mode, mtime, ns}:
+      FqRq{Ft.QFMeta{U32.to_nat(fd), u_nz(own), uid, gid, mode, mtime, ns}}
+    case QLMetaAt{d, name, own, uid, gid, setmode, mode, mtime, ns}:
+      FqRq{Ft.QLMeta{m_dir(d), name, u_nz(own), uid, gid, u_nz(setmode), mode, mtime, ns}}
+    case QWho{}:
+      FqRq{Ft.QWho{}}
+    case QUserId{name}:
+      FqRq{Ft.QUid{name}}
+    case QGroupId{name}:
+      FqRq{Ft.QGid{name}}
+    case q2:
+      FqNo{q2}
+
+# The model's answer to an fs request, as the machine reads it
+def id_kv(m: Maybe<&2, U32>) -> Ans:
+  match m:
+    case Some{v}:
+      AKv{1, v}
+    case None{}:
+      AKv{0, 0}
+
+def m_ans(+r: Ft.Rq, +fa: Ft.Ans, +w: Fs.World) -> Ans:
+  match r:
+    case Ft.QWho{}:
+      AWho{Fs.euid(w), Fs.egid(w), Fs.umask(w)}
+    case Ft.QUid{n}:
+      id_kv(Ft.a_id(fa))
+    case Ft.QGid{n}:
+      id_kv(Ft.a_id(fa))
+    case Ft.QClose{fd}:
+      ANum{rs_err(Ft.a_rs(fa))}
+    case Ft.QFMeta{fd, ch, u, g, md, t, x}:
+      ANum{rs_err(Ft.a_rs(fa))}
+    case Ft.QLMeta{d, n, ch, u, g, cm, md, t, x}:
+      ANum{rs_err(Ft.a_rs(fa))}
     case _:
-      "/dev/stdout"
+      rs_kv(Ft.a_rs(fa))
 
-# the world after tar c from args: the archive written (none if the run
-# died) as the file the args name, in front of the files there were
-def cli_create(+world: List<&2, Wf>, +args: List<&2, String>, +threads: U32) -> List<&2, Wf>:
-  Wf{cli_file(args), wc_out(cli_create_run(world, args, threads))} <> world
+# a hostile answer as fst reads it (the machine reads it as it is): its
+# kind and numbers
+type Av is Data:
+  VKv{k: U32, v: U32}
+  VNum{e: U32}
+  VWho{u: U32}
+  VWr{e: U32}
+  VNo{}
 
-# whether that run died
-def cli_create_died(+world: List<&2, Wf>, +args: List<&2, String>, +threads: U32) -> Bool:
-  wc_died(cli_create_run(world, args, threads))
+def ans_split(a: Ans) -> Ans & Av:
+  match a:
+    case AKv{+k, +v}:
+      (AKv{k, v}, VKv{k, v})
+    case ANum{+e}:
+      (ANum{e}, VNum{e})
+    case AWho{+u, g, m}:
+      (AWho{u, g, m}, VWho{u})
+    case AWr{arr, +e}:
+      (AWr{arr, e}, VWr{e})
+    case a2:
+      (a2, VNo{})
 
-# tar x from args, reading the world: the files it writes, in order
-def cli_extract(+world: List<&2, Wf>, args: List<&2, String>) -> List<&2, Wf>:
-  xt_out(xt_run(xdepth(), xt_turn_w(step(SArgs{}, AArgs{strs(args)}), [], world)))
+def av_kv(v: Av) -> M.Rs:
+  match v:
+    case VKv{k, x}:
+      kv_rs(k, x)
+    case _:
+      M.RErr{M.EOther{}}
+
+def av_wr(v: Av) -> M.Rs:
+  match v:
+    case VWr{e}:
+      e_rs(e)
+    case _:
+      M.RErr{M.EOther{}}
+
+def av_num(v: Av) -> M.Rs:
+  match v:
+    case VNum{e}:
+      e_rs(e)
+    case _:
+      M.RErr{M.EOther{}}
+
+def av_root(v: Av) -> Bool:
+  match v:
+    case VWho{u}:
+      U32.is_eq(u, 0)
+    case _:
+      False{}
+
+def av_id(v: Av) -> Maybe<&2, U32>:
+  match v:
+    case VKv{+k, x}:
+      Bool.pick(Maybe<&2, U32>, U32.is_eq(k, 1), Some{x}, None{})
+    case _:
+      None{}
+
+def ft_of(+r: Ft.Rq, v: Av) -> Ft.Ans:
+  match r:
+    case Ft.QWrite{fd, bs}:
+      Ft.ARs{av_wr(v)}
+    case Ft.QClose{fd}:
+      Ft.ARs{av_num(v)}
+    case Ft.QFMeta{fd, ch, u, g, md, t, x}:
+      Ft.ARs{av_num(v)}
+    case Ft.QLMeta{d, n, ch, u, g, cm, md, t, x}:
+      Ft.ARs{av_num(v)}
+    case Ft.QWho{}:
+      Ft.AWho{av_root(v)}
+    case Ft.QUid{n}:
+      Ft.AId{av_id(v)}
+    case Ft.QGid{n}:
+      Ft.AId{av_id(v)}
+    case _:
+      Ft.ARs{av_kv(v)}
+
+# The mutation log: dir reached from the current directory through
+# directories (fuel: the node count)
+def under_ks(fuel: Nat, ks: List<&2, Fs.Kid>, +ns: List<&2, Fs.Node>, +i: Nat) -> Bool:
+  match fuel, ks:
+    case 0n, k:
+      False{}
+    case 1n+f, Nil{}:
+      False{}
+    case 1n+(+f), Con{Fs.Kid{n, +j}, t}:
+      +nd = M.nget(ns, j)
+      (Nat.is_eq(j, i) && M.is_dir(nd)) || (M.is_dir(nd) && under_ks(f, M.kids_of(nd), ns, i)) || under_ks(1n+f, t, ns, i)
+
+def under(+w: Fs.World, +i: Nat) -> Bool:
+  +ns = Fs.nodes(w)
+  Nat.is_eq(i, Fs.cwd(w)) || under_ks(M.nlen(ns), M.kids_of(M.nget(ns, Fs.cwd(w))), ns, i)
+
+def mut_at(dr: M.Dr, +w: Fs.World, +name: String) -> List<&2, Fs.Mut>:
+  match dr:
+    case M.DOk{+i}:
+      [Fs.Mut{i, name, under(w, i), Bool.not(Ft.safe_c(name))}]
+    case M.DBad{e}:
+      []
+
+def fl_creat(fl: M.Fl) -> Bool:
+  match fl:
+    case M.Fl{rd, wr, cr, ex, nf, dr}:
+      cr
+
+def mut_if(c: Bool, +ps: M.Ps, d: M.Dir, +name: String) -> List<&2, Fs.Mut>:
+  match c:
+    case True{}:
+      mut_at(M.dres(ps, d), M.ps_w(ps), name)
+    case False{}:
+      []
+
+def mut_rq(+r: Ft.Rq, +ps: M.Ps) -> List<&2, Fs.Mut>:
+  match r:
+    case Ft.QOpen{d, n, fl, md}:
+      mut_if(fl_creat(fl), ps, d, n)
+    case Ft.QMkdir{d, n, md}:
+      mut_if(True{}, ps, d, n)
+    case Ft.QUnlink{d, n, rm}:
+      mut_if(True{}, ps, d, n)
+    case Ft.QSymlink{t, d, n}:
+      mut_if(True{}, ps, d, n)
+    case Ft.QLink{od, on, d, n}:
+      mut_if(True{}, ps, d, n)
+    case Ft.QMknod{d, n, k, md, x, y}:
+      mut_if(True{}, ps, d, n)
+    case Ft.QLMeta{d, n, ch, u, g, cm, md, t, x}:
+      mut_if(True{}, ps, d, n)
+    case _:
+      []
+
+def fa_ok(fa: Ft.Ans) -> Bool:
+  match fa:
+    case Ft.ARs{M.ROk{v}}:
+      True{}
+    case _:
+      False{}
+
+def mut_of(ok: Bool, +r: Ft.Rq, +ps: M.Ps) -> List<&2, Fs.Mut>:
+  match ok:
+    case True{}:
+      mut_rq(r, ps)
+    case False{}:
+      []
+
+# The entry log: a member's header as the entry it makes (a directory's
+# path without its '/'; a symlink's mode shown 0777, as fsm's views do)
+def ek_of(+k: U32, +m: Fs.Meta, +link: String, +maj: U32, +min: U32) -> Fs.EKind:
+  Bool.pick(Fs.EKind, U32.is_eq(k, 53), Fs.EDir{m}, Bool.pick(Fs.EKind, U32.is_eq(k, 50), Fs.ESym{M.m_sym(m), link}, Bool.pick(Fs.EKind, U32.is_eq(k, 54), Fs.EFifo{m}, Bool.pick(Fs.EKind, U32.is_eq(k, 51), Fs.EDev{m, False{}, maj, min}, Bool.pick(Fs.EKind, U32.is_eq(k, 52), Fs.EDev{m, True{}, maj, min}, Bool.pick(Fs.EKind, U32.is_eq(k, 49), Fs.ELink{link}, Fs.EReg{m, []}))))))
+
+def xe_of(+m: Hd.Mh) -> Fs.Xe:
+  match m:
+    case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
+      Fs.Xe{Fs.Ent{Ustar.srev(M.drop_sl(Ustar.srev(path, "")), ""), ek_of(kind, Fs.Meta{mode, mtime, ns, uid, gid}, link, maj, min)}, uname, gname}
+
+# bytes written go to the latest entry, if a regular file
+def xe_data(x: Fs.Xe, +bs: List<&2, U32>) -> Fs.Xe:
+  match x:
+    case Fs.Xe{Fs.Ent{p, Fs.EReg{m, d}}, u, g}:
+      Fs.Xe{Fs.Ent{p, Fs.EReg{m, List.append(&2, U32, d, bs)}}, u, g}
+    case x2:
+      x2
+
+def log_write(log: List<&2, Fs.Xe>, +r: Ft.Rq) -> List<&2, Fs.Xe>:
+  match log, r:
+    case Con{x, t}, Ft.QWrite{fd, bs}:
+      xe_data(x, bs) <> t
+    case l, r2:
+      l
+
+# Files by name (the archive's reads and writes; followed like fopen's)
+def node_bytes(n: Fs.Node) -> Maybe<&2, List<&2, U32>>:
+  match n:
+    case Fs.NReg{m, d}:
+      Some{d}
+    case _:
+      None{}
+
+def wf_rv(rv: M.Rv, +ns: List<&2, Fs.Node>) -> Maybe<&2, List<&2, U32>>:
+  match rv:
+    case M.VHit{d, n, i}:
+      node_bytes(M.nget(ns, i))
+    case _:
+      None{}
+
+def wfile(+w: Fs.World, +nm: String) -> Maybe<&2, List<&2, U32>>:
+  wf_rv(M.res(w, Fs.cwd(w), nm, True{}), Fs.nodes(w))
+
+def mbytes(m: Maybe<&2, List<&2, U32>>) -> List<&2, U32>:
+  match m:
+    case Some{d}:
+      d
+    case None{}:
+      []
+
+def wp_node(n: Fs.Node, +w: Fs.World, +i: Nat, +bs: List<&2, U32>, app: Bool) -> Fs.World:
+  match n, app:
+    case Fs.NReg{m, d}, True{}:
+      M.w_nodes(w, M.nset(Fs.nodes(w), i, Fs.NReg{m, List.append(&2, U32, d, bs)}))
+    case Fs.NReg{m, d}, False{}:
+      M.w_nodes(w, M.nset(Fs.nodes(w), i, Fs.NReg{m, bs}))
+    case n2, a:
+      w
+
+def wp_rv(rv: M.Rv, +w: Fs.World, +bs: List<&2, U32>, app: Bool) -> Fs.World:
+  match rv:
+    case M.VHit{d, n, +i}:
+      wp_node(M.nget(Fs.nodes(w), i), w, i, bs, app)
+    case M.VMiss{d, n}:
+      M.mknode(w, d, n, Fs.NReg{M.new_meta(w, 438), bs})
+    case M.VErr{e}:
+      w
+
+def wput(+w: Fs.World, +nm: String, +bs: List<&2, U32>, app: Bool) -> Fs.World:
+  wp_rv(M.res(w, Fs.cwd(w), nm, True{}), w, bs, app)
+
+def ps_put(ps: M.Ps, +nm: String, +bs: List<&2, U32>, app: Bool) -> M.Ps:
+  match ps:
+    case M.Ps{w, fds}:
+      M.Ps{wput(w, nm, bs, app), fds}
+
+# Reading calls (tar c's)
+def st_words(st: M.St) -> List<U32>:
+  match st:
+    case M.St{t, m, size, ino, nl, ma, mi}:
+      match m:
+        case Fs.Meta{mode, +mt, ns, uid, gid}:
+          +sz = U64.from_nat(size)
+          +io = U64.from_nat(ino)
+          [t, mode, uid, gid, U64.high(sz), U64.low(sz), U64.high(mt), U64.low(mt), ns, 0, 1, U64.high(io), U64.low(io), U32.from_nat(nl), ma, mi]
+
+def st_ans(r: M.Sr) -> Ans:
+  match r:
+    case M.SOk{st}:
+      AStat{0, 0, st_words(st)}
+    case M.SErr{+e}:
+      AStat{er_kind(e), er_no(e), []}
+
+def rl_ans(r: M.Rl) -> Ans:
+  match r:
+    case M.LOk{t}:
+      AStr{0, t}
+    case M.LErr{e}:
+      AStr{er_no(e), ""}
+
+# fstat(fd) (the empty name on a descriptor): the descriptor's inode,
+# whatever its kind (fsm's statat reads "" as "." from the descriptor,
+# which must then be a directory); else fsm's statat
+def fd_stat(f: M.Fd, +ns: List<&2, Fs.Node>) -> M.Sr:
+  match f:
+    case M.FdOpen{+i, wr, off}:
+      M.st_node(M.nget(ns, i), i, M.nlink(ns, i))
+    case M.FdNone{}:
+      M.SErr{M.EOther{}}
+
+def m_stat(fst: Bool, +ps: M.Ps, +d: U32, +name: String, +follow: Bool) -> M.Sr:
+  match fst:
+    case True{}:
+      fd_stat(M.fget(M.ps_fds(ps), U32.to_nat(d)), Fs.nodes(M.ps_w(ps)))
+    case False{}:
+      M.statat(ps, m_dir(d), name, follow)
+
+# localtime's words for t: the model's clock is UTC ([ok, year, month
+# 0-11, day, hour, minute, now hi, now lo]; ok 0 for t < 0 or t >= 2^39)
+def lt_civil(+days: U32, +hour: U32, +min: U32, +now: U64.U64) -> List<U32>:
+  +z = (days + 719468 : U32)
+  +era = (z / 146097 : U32)
+  +doe = (z - (era * 146097) : U32)
+  +yoe = ((((doe - (doe / 1460)) + (doe / 36524)) - (doe / 146096)) / 365 : U32)
+  +doy = (doe - (((365 * yoe) + (yoe / 4)) - (yoe / 100)) : U32)
+  +mp = (((5 * doy) + 2) / 153 : U32)
+  +d = ((doy - (((153 * mp) + 2) / 5)) + 1 : U32)
+  +m = pick(U32.is_lt(mp, 10), (mp + 3 : U32), (mp - 9 : U32))
+  +y = ((yoe + (era * 400)) + pick(U32.is_le(m, 2), 1, 0) : U32)
+  [1, y, (m - 1 : U32), d, hour, min, U64.high(now), U64.low(now)]
+
+def lt_words(t: U64.U64, +now: U64.U64) -> List<U32>:
+  match t:
+    case U64.U64{+hi, +lo}:
+      +x = ((hi << 25n) .|. (lo >> 7n) : U32)
+      +sod = (((x % 675) * 128) + (lo .&. 127) : U32)
+      Bool.pick(List<U32>, U32.is_lt(hi, 128), lt_civil((x / 675 : U32), (sod / 3600 : U32), ((sod % 3600) / 60 : U32), now), [0, 0, 0, 0, 0, 0, U64.high(now), U64.low(now)])
+
+# The runs
+# --------
+
+# who answers the extraction's calls
+type Oq is Type:
+  OqM{}
+  OqL{as: List<&1, Ans>}
+  OqY{n: U32}
+
+# a run's world (as a process: the model's descriptors too), standard
+# input, output so far (reversed), threads, trace of fs requests (last
+# first), mutation log, entry log (latest first)
+type Mw is Type:
+  Mw{os: Oq, ps: M.Ps, inp: List<&2, U32>, out: List<&2, U32>, th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>}
+
+type Mr is Type:
+  Mr{ans: Ans, mw: Mw, stop: Bool}
+
+type Mt is Type:
+  Mt{st: St, r: Mr}
+
+def mw_go(a: Ans, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  Mr{a, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
+
+# the model answers
+def m_om(mn: Ft.Man, +r: Ft.Rq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  match mn:
+    case Ft.Man{+ps2, +fa}:
+      Mr{m_ans(r, fa, M.ps_w(ps2)), Mw{OqM{}, ps2, inp, out, th, Ft.Ev{r, fa} <> tr, List.append(&2, Fs.Mut, mut_of(fa_ok(fa), r, ps), ms), log_write(log, r)}, False{}}
+
+def m_omw(mn: Ft.Man, a: Array<U32>, +r: Ft.Rq, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  match mn:
+    case Ft.Man{ps2, +fa}:
+      Mr{AWr{a, rs_err(Ft.a_rs(fa))}, Mw{OqM{}, ps2, inp, out, th, Ft.Ev{r, fa} <> tr, ms, log_write(log, r)}, False{}}
+
+# a listed answer (none left: kind 6)
+def l_pop(as: List<&1, Ans>) -> Ans & List<&1, Ans>:
+  match as:
+    case Nil{}:
+      (AKv{6, 1}, [])
+    case Con{a, t}:
+      (a, t)
+
+def m_ol2(s: Ans & Av, rest: List<&1, Ans>, +r: Ft.Rq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  (a, v) = s
+  +fa = ft_of(r, v)
+  Mr{a, Mw{OqL{rest}, ps, inp, out, th, Ft.Ev{r, fa} <> tr, ms, log_write(log, r)}, False{}}
+
+def m_ol(p: Ans & List<&1, Ans>, +r: Ft.Rq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  (a, rest) = p
+  m_ol2(ans_split(a), rest, r, ps, inp, out, th, tr, ms, log)
+
+# every call accepted
+def oy_ans(+r: Ft.Rq, +n: U32) -> Ans:
+  match r:
+    case Ft.QOpen{d, nm, fl, md}:
+      AKv{0, n}
+    case Ft.QClose{fd}:
+      ANum{0}
+    case Ft.QFMeta{fd, ch, u, g, md, t, x}:
+      ANum{0}
+    case Ft.QLMeta{d, nm, ch, u, g, cm, md, t, x}:
+      ANum{0}
+    case Ft.QWho{}:
+      AWho{1, 1, 18}
+    case _:
+      AKv{0, 0}
+
+def oy_next(+r: Ft.Rq, +n: U32) -> U32:
+  match r:
+    case Ft.QOpen{d, nm, fl, md}:
+      (n + 1 : U32)
+    case _:
+      n
+
+# a file's size asked for: a missing file ends the run
+def m_size(f: Maybe<&2, List<&2, U32>>, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  match f:
+    case Some{bs}:
+      mw_go(ASize{fsize(bs)}, os, ps, inp, out, th, tr, ms, log)
+    case None{}:
+      Mr{AGo{}, Mw{os, ps, inp, out, th, tr, ms, log}, True{}}
+
+# bytes put (or appended) to the output stream or a file
+def m_wr(so: Bool, app: Bool, +nm: String, r: Rb, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  match so, r:
+    case True{}, Rb{a, o}:
+      Mr{AArr{a}, Mw{os, ps, inp, List.append(&2, U32, o, out), th, tr, ms, log}, False{}}
+    case False{}, Rb{a, o}:
+      Mr{AArr{a}, Mw{os, ps_put(ps, nm, List.reverse(&2, U32, o), app), inp, out, th, tr, ms, log}, False{}}
+
+# The other requests: tar's own input and output, tar c's reading calls,
+# names, messages, the clock
+def m_other(q: Req, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  match q:
+    case QThreads{}:
+      mw_go(ANum{th}, os, ps, inp, out, th, tr, ms, log)
+    case QFillIn{name, off, a, start, n}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, inp, U64.to_nat(off)), U32.to_nat(n))
+      Mr{AData{(wb_go(bs, a, start), llen(bs, 0))}, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
+    case QSize{name}:
+      m_size(wfile(M.ps_w(ps), Hd.utf8(name)), os, ps, inp, out, th, tr, ms, log)
+    case QFill{name, off, a, start, n}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, mbytes(wfile(M.ps_w(ps), Hd.utf8(name))), U64.to_nat(off)), U32.to_nat(n))
+      Mr{AArr{wb_go(bs, a, start)}, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
+    case QPut{+name, a, start, n}:
+      m_wr(String.eq(name, "/dev/stdout"), False{}, Hd.utf8(name), rb_go(U32.to_nat(n), Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log)
+    case QAppend{+name, a, start, n}:
+      m_wr(String.eq(name, "/dev/stdout"), True{}, Hd.utf8(name), rb_go(U32.to_nat(n), Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log)
+    case QSay{line}:
+      mw_go(AGo{}, os, ps, inp, out, th, tr, ms, log)
+    case QPrint{line}:
+      mw_go(AGo{}, os, ps, inp, out, th, tr, ms, log)
+    case QEntry{m}:
+      mw_go(AGo{}, os, ps, inp, out, th, tr, ms, xe_of(m) <> log)
+    case QStatAt{+d, +name, follow}:
+      mw_go(st_ans(m_stat(String.is_empty(name) && Bool.not(U32.is_eq(d, 4294967295)), ps, d, name, u_nz(follow))), os, ps, inp, out, th, tr, ms, log)
+    case QReadDir{fd}:
+      mw_go(ANames{0, strs(M.readdir(ps, U32.to_nat(fd)))}, os, ps, inp, out, th, tr, ms, log)
+    case QReadLinkAt{d, name}:
+      mw_go(rl_ans(M.readlinkat(ps, m_dir(d), name)), os, ps, inp, out, th, tr, ms, log)
+    case QPread{fd, off, a, start, n}:
+      +bs = M.pread(ps, U32.to_nat(fd), U64.to_nat(off), U32.to_nat(n))
+      Mr{ARead{wb_go(bs, a, start), 0, llen(bs, 0)}, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
+    case QUserName{id}:
+      mw_go(AStr{0, M.acct_name(Fs.users(M.ps_w(ps)), id)}, os, ps, inp, out, th, tr, ms, log)
+    case QGroupName{id}:
+      mw_go(AStr{0, M.acct_name(Fs.groups(M.ps_w(ps)), id)}, os, ps, inp, out, th, tr, ms, log)
+    case QErrText{err}:
+      mw_go(AStr{0, "error " ++ Ustar.dec(err, "")}, os, ps, inp, out, th, tr, ms, log)
+    case QLTime{t}:
+      mw_go(AWords{lt_words(t, Fs.now(M.ps_w(ps)))}, os, ps, inp, out, th, tr, ms, log)
+    case _:
+      Mr{AGo{}, Mw{os, ps, inp, out, th, tr, ms, log}, True{}}
+
+def m_q(f: Fq, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  match f, os:
+    case FqRq{+r}, OqM{}:
+      m_om(Ft.mans(ps, r), r, ps, inp, out, th, tr, ms, log)
+    case FqWrite{+r, a}, OqM{}:
+      m_omw(Ft.mans(ps, r), a, r, inp, out, th, tr, ms, log)
+    case FqRq{+r}, OqL{as}:
+      m_ol(l_pop(as), r, ps, inp, out, th, tr, ms, log)
+    case FqWrite{+r, a}, OqL{as}:
+      m_ol(l_pop(as), r, ps, inp, out, th, tr, ms, log)
+    case FqRq{+r}, OqY{+n}:
+      Mr{oy_ans(r, n), Mw{OqY{oy_next(r, n)}, ps, inp, out, th, tr, ms, log}, False{}}
+    case FqWrite{+r, a}, OqY{n}:
+      Mr{AWr{a, 0}, Mw{OqY{n}, ps, inp, out, th, tr, ms, log_write(log, r)}, False{}}
+    case FqNo{q}, o:
+      m_other(q, o, ps, inp, out, th, tr, ms, log)
+
+def m_answer(q: Req, mw: Mw) -> Mr:
+  match mw:
+    case Mw{os, ps, inp, out, th, tr, ms, log}:
+      m_q(fs_rq(q), os, ps, inp, out, th, tr, ms, log)
+
+def m_turn(g: Go, mw: Mw) -> Mt:
+  match g:
+    case Go{q, st}:
+      Mt{st, m_answer(q, mw)}
+
+# 2^d steps (one at d = 0), or fewer if the run stops first
+def m_run(+d: Nat, t: Mt) -> Mt:
+  match d, t:
+    case 0n, Mt{st, Mr{ans, mw, True{}}}:
+      Mt{st, Mr{ans, mw, True{}}}
+    case 0n, Mt{st, Mr{ans, mw, False{}}}:
+      m_turn(step(st, ans), mw)
+    case 1n+p, Mt{st, Mr{ans, mw, True{}}}:
+      Mt{st, Mr{ans, mw, True{}}}
+    case 1n+(+p), Mt{st, Mr{ans, mw, False{}}}:
+      m_run(p, m_run(p, Mt{st, Mr{ans, mw, False{}}}))
+
+# at most fuel steps, one at a time
+def m_steps(fuel: Nat, t: Mt) -> Mt:
+  match fuel, t:
+    case 0n, t2:
+      t2
+    case 1n+p, Mt{st, Mr{ans, mw, True{}}}:
+      Mt{st, Mr{ans, mw, True{}}}
+    case 1n+p, Mt{st, Mr{ans, mw, False{}}}:
+      m_steps(p, m_turn(step(st, ans), mw))
+
+# a run's parts
+def mt_ended(t: Mt) -> Bool:
+  match t:
+    case Mt{st, Mr{ans, mw, stop}}:
+      ended(stop, st)
+
+def mt_stop(t: Mt) -> Bool:
+  match t:
+    case Mt{st, Mr{ans, mw, stop}}:
+      stop
+
+def mt_dead(t: Mt) -> Bool:
+  match t:
+    case Mt{SDie{}, r}:
+      True{}
+    case _:
+      False{}
+
+def mt_out(t: Mt) -> List<&2, U32>:
+  match t:
+    case Mt{st, Mr{ans, Mw{os, ps, inp, out, th, tr, ms, log}, stop}}:
+      List.reverse(&2, U32, out)
+
+def mt_world(t: Mt) -> Fs.World:
+  match t:
+    case Mt{st, Mr{ans, Mw{os, ps, inp, out, th, tr, ms, log}, stop}}:
+      M.ps_w(ps)
+
+def mt_tr(t: Mt) -> List<&2, Ft.Ev>:
+  match t:
+    case Mt{st, Mr{ans, Mw{os, ps, inp, out, th, tr, ms, log}, stop}}:
+      tr
+
+def mt_ms(t: Mt) -> List<&2, Fs.Mut>:
+  match t:
+    case Mt{st, Mr{ans, Mw{os, ps, inp, out, th, tr, ms, log}, stop}}:
+      ms
+
+def mt_log(t: Mt) -> List<&2, Fs.Xe>:
+  match t:
+    case Mt{st, Mr{ans, Mw{os, ps, inp, out, th, tr, ms, log}, stop}}:
+      List.reverse(&2, Fs.Xe, log)
+
+def mw_new(os: Oq, +w: Fs.World, +inp: List<&2, U32>, +th: U32) -> Mw:
+  Mw{os, M.Ps{w, []}, inp, [], th, [], [], []}
+
+# a world with nothing but its root directory (the runs whose calls the
+# model does not answer)
+def w_empty() -> Fs.World:
+  Fs.World{[Fs.NDir{Fs.Meta{493, U64.zero(), 0, 0, 0}, []}], 0n, 0n, [], [], 1, 1, 18, U64.zero()}
+
+# tar c
+# -----
+
+# tar c's settings for the standard output (checked: chk)
+def m_cfg(gz: Bool, +level: U32, +threads: U32, chk: Bool) -> Cfg:
+  +chunks = batch_chunk_budget(threads)
+  +depth = batch_depth(chunks)
+  Cfg{gz, False{}, "/dev/stdout", level, depth, batch_cap(depth), (chunks * 253952 : U32), chk}
+
+# tar c (gz: tar cz at level, with threads workers) of roots (their
+# bytes, as names in the current directory) to the standard output, in
+# the world w
+def create_run(+w: Fs.World, roots: List<&2, String>, gz: Bool, +level: U32, +threads: U32, chk: Bool) -> Mt:
+  m_run(depth(), m_turn(cr_begin(True{}, roots, m_cfg(gz, level, threads, chk)), mw_new(OqM{}, w, [], threads)))
+
+# its output (what it wrote before it ended or died)
+def run_create(+w: Fs.World, roots: List<&2, String>, gz: Bool, +level: U32, +threads: U32) -> List<&2, U32>:
+  mt_out(create_run(w, roots, gz, level, threads, True{}))
+
+# whether it died (exit status not 0: a limit, a name it could not read)
+def create_died(+w: Fs.World, roots: List<&2, String>, gz: Bool, +level: U32, +threads: U32) -> Bool:
+  Bool.not(mt_ended(create_run(w, roots, gz, level, threads, True{})))
+
+# the same with tar c's limits off: the stream it would write
+def create_stream(+w: Fs.World, roots: List<&2, String>, gz: Bool, +level: U32, +threads: U32) -> List<&2, U32>:
+  mt_out(create_run(w, roots, gz, level, threads, False{}))
+
+# tar x
+# -----
+
+# tar x (gz: xz; gzip'd input is detected either way) of bytes on the
+# standard input into the world w, from its start (the probe of ".")
+def extract_run(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Mt:
+  m_run(xdepth(), m_turn(Go{QOpenAt{4294967295, ".", 33, 0}, SXChk{gz, False{}, "-"}}, mw_new(OqM{}, w, bytes, 1)))
+
+# the world it leaves
+def run_extract(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Fs.World:
+  mt_world(extract_run(bytes, gz, w))
+
+# whether it stopped within its bound
+def extract_done(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Bool:
+  mt_stop(extract_run(bytes, gz, w))
+
+# whether it died (exit status not 0)
+def extract_died(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Bool:
+  mt_dead(extract_run(bytes, gz, w))
+
+# the names it changed
+def extract_muts(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> List<&2, Fs.Mut>:
+  mt_ms(extract_run(bytes, gz, w))
+
+# its fs requests and their answers (last first), from its QWho on (the
+# probe before it, a read-only open of "." closed at once, is not in the
+# trace), answered by the list (x_trace) or by the model (x_trace_w)
+def x_trace(+bytes: List<&2, U32>, gz: Bool, answers: List<&1, Ans>) -> List<&2, Ft.Ev>:
+  mt_tr(m_run(xdepth(), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqL{answers}, w_empty(), bytes, 1))))
+
+def x_trace_w(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> List<&2, Ft.Ev>:
+  mt_tr(m_run(xdepth(), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqM{}, w, bytes, 1))))
+
+# A run whose calls all succeed, logging the entries it makes (each
+# member's header with its pax values, and a regular file's data as
+# written): xt_turn answers g's request, files the log so far (latest
+# first); xt_go runs it fuel steps and gives the log in order
+def xt_turn(g: Go, files: List<&2, Fs.Xe>) -> Mt:
+  m_turn(g, Mw{OqY{0}, M.Ps{w_empty(), []}, [], [], 1, [], [], files})
+
+def xt_go(fuel: Nat, t: Mt) -> List<&2, Fs.Xe>:
+  mt_log(m_steps(fuel, t))
+
+# tar t, as the entries tar x makes of the archive: their paths, kinds,
+# metadata, data, links and owner names
+def run_list(+bytes: List<&2, U32>, gz: Bool) -> List<&2, Fs.Xe>:
+  mt_log(m_run(xdepth(), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqY{0}, w_empty(), bytes, 1))))
+
+# The command line
+# ----------------
+# A run from its args (the program's name first; the machine's first
+# answer is the args). tar c writes its archive into the world's file
+# the args name, or to the standard output for "-"; tar x reads that file
+# from the world, or the standard input for "-".
+
+# a create's world and standard output, and whether it died
+type Cr is Data:
+  Cr{w: Fs.World, out: List<&2, U32>, died: Bool}
+
+def mt_cr(t: Mt) -> Cr:
+  match t:
+    case Mt{st, Mr{ans, Mw{os, ps, inp, out, th, tr, ms, log}, stop}}:
+      Cr{M.ps_w(ps), List.reverse(&2, U32, out), Bool.not(ended(stop, st))}
+
+def cli_create(+w: Fs.World, +args: List<&2, String>, +threads: U32) -> Cr:
+  mt_cr(m_run(depth(), m_turn(step(SArgs{}, AArgs{strs(args)}), mw_new(OqM{}, w, [], threads))))
+
+def cli_world(c: Cr) -> Fs.World:
+  match c:
+    case Cr{w, out, died}:
+      w
+
+def cli_out(c: Cr) -> List<&2, U32>:
+  match c:
+    case Cr{w, out, died}:
+      out
+
+def cr_died(c: Cr) -> Bool:
+  match c:
+    case Cr{w, out, died}:
+      died
+
+def cli_create_died(+w: Fs.World, +args: List<&2, String>, +threads: U32) -> Bool:
+  cr_died(cli_create(w, args, threads))
+
+# tar x from args, in the world w with stdin on the standard input: the
+# world it leaves
+def cli_extract(+w: Fs.World, +stdin: List<&2, U32>, args: List<&2, String>) -> Fs.World:
+  mt_world(m_run(xdepth(), m_turn(step(SArgs{}, AArgs{strs(args)}), mw_new(OqM{}, w, stdin, 1))))

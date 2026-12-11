@@ -1,112 +1,144 @@
-# The worlds tar's round trip covers (LAWS.bend, tar_real): files
-# as (name, bytes) for Tar.run_create and Tar.run_extract (core.bend).
+# The world tar's laws (LAWS.bend) are about: fs.bend's World as fsm.bend
+# sees it (its views, the well-formed worlds, the trees tar c archives),
+# fst.bend's checks on the extraction's requests, tar c's limits
+# (create_ok), and the command lines.
 import Base
 import ./core.bend as Tar
-import ../bend2-libs/ustar/tar.bend as T
+import ./hdr.bend as Hd
+import ./fs.bend as Fs
+import ./fsm.bend as M
+import ./fst.bend as Ft
 import ../bend2-libs/gzip-frame/SPEC.bend as G
-import ../bend2-libs/crc32/crc32.bend as Crc32
-import ../bend2-libs/byte-words/lists.bend as BL
 import ../bend2-libs/u64/u64.bend as U64
 
-# the files' names, in order: what tar c is given
-def names(ws: List<&2, Tar.Wf>) -> List<&2, String>:
-  match ws:
-    case Nil{}:
-      []
-    case Con{Tar.Wf{n, b}, t}:
-      n <> names(t)
+# The model's views and checks (fsm.bend, fst.bend)
+# --------------------------------------------------
 
-# the files as the archive's members
-def members(ws: List<&2, Tar.Wf>) -> List<&1, T.Member>:
-  match ws:
-    case Nil{}:
-      []
-    case Con{Tar.Wf{n, b}, t}:
-      T.Member{n, b} <> members(t)
+def fs_ok(+w: Fs.World) -> Bool:
+  M.fs_ok(w)
 
-# n is none of xs
-def fresh(+n: String, xs: List<&2, String>) -> Bool:
-  match xs:
-    case Nil{}:
-      True{}
-    case Con{x, t}:
-      Bool.and(Bool.not(String.eq(n, x)), fresh(n, t))
+def rt_ok(+w: Fs.World, roots: List<&2, String>) -> Bool:
+  M.rt_ok(w, roots)
 
-# no name twice: tar c reads each name's file by its name
-def distinct(ws: List<&2, Tar.Wf>) -> Bool:
-  match ws:
-    case Nil{}:
-      True{}
-    case Con{Tar.Wf{+n, b}, +t}:
-      Bool.and(fresh(n, names(t)), distinct(t))
+def view(+w: Fs.World, roots: List<&2, String>) -> List<&2, Fs.Ent>:
+  M.view(w, roots)
 
-# a name that does not start with gzip's magic 1f 8b (tar x reads an
-# archive that does as gzip'd; tar c puts such a name in a pax header)
-def unmagic(s: String) -> Bool:
-  match s:
-    case SCon{Chr{a}, SCon{Chr{b}, t}}:
-      Bool.not(Bool.and(U32.is_eq(a, 31), U32.is_eq(b, 139)))
+def entries(+w: Fs.World, roots: List<&2, String>) -> List<&2, Fs.Xe>:
+  M.entries(w, roots)
+
+def expect(+w: Fs.World, roots: List<&2, String>) -> List<&2, Fs.Ent>:
+  M.expect(w, roots)
+
+def clear(+w: Fs.World, roots: List<&2, String>) -> Fs.World:
+  M.clear(w, roots)
+
+def is_prefix(xs: List<&2, U32>, ys: List<&2, U32>) -> Bool:
+  M.is_prefix(xs, ys)
+
+def trace_ok(tr: List<&2, Ft.Ev>) -> Bool:
+  Ft.trace_ok(tr)
+
+def unpriv(tr: List<&2, Ft.Ev>) -> Bool:
+  Ft.unpriv(tr)
+
+def all_inside(ms: List<&2, Fs.Mut>) -> Bool:
+  Ft.all_inside(ms)
+
+# tar c's limits
+# --------------
+# tar c dies when a root is missing (it cannot stat it), or at the first
+# member whose path (a directory's with its '/'), link, or owner names
+# pass 65536 bytes (tar x refuses longer values), or once the archive's
+# bound (Tar.mcost per member: the strings' bytes, 4096 bytes of headers,
+# the data and its padding) with the two zero blocks would pass 2^62
+# bytes (Tar.room). create_ok is that check over the entries it archives
+# (Wo.entries: its walk).
+
+def root_node(n: Fs.Node) -> Bool:
+  match n:
+    case Fs.NFree{}:
+      False{}
     case _:
       True{}
 
-# names of at most 4096 bytes (a pax record's limit)
-def nl_ok(ms: List<&1, T.Member>) -> Bool:
-  match ms:
+def root_rv(rv: M.Rv, +ns: List<&2, Fs.Node>) -> Bool:
+  match rv:
+    case M.VHit{d, nm, i}:
+      root_node(M.nget(ns, i))
+    case _:
+      False{}
+
+# every root names something from the current directory (its last
+# component not followed, as tar c's fstatat)
+def roots_hit(+w: Fs.World, roots: List<&2, String>) -> Bool:
+  match roots:
     case Nil{}:
       True{}
-    case Con{T.Member{name, data}, t}:
-      Bool.and(Nat.is_lt(String.length(name), 4097n), nl_ok(t))
+    case Con{+b, t}:
+      Bool.and(root_rv(M.res(w, Fs.cwd(w), b, False{}), Fs.nodes(w)), roots_hit(w, t))
 
-# every file's name is one tar x writes as it is: relative, not empty, no
-# ".." component (Tar.name_ok)
-def safe_all(fs: List<&2, Tar.Wf>) -> Bool:
-  match fs:
-    case Nil{}:
-      True{}
-    case Con{Tar.Wf{n, b}, t}:
-      Bool.and(Tar.name_ok(n), safe_all(t))
+# an entry's path, link and size in its header
+def e_path(+p: String, k: Fs.EKind) -> String:
+  match k:
+    case Fs.EDir{m}:
+      String.append(p, "/")
+    case _:
+      p
 
-# What tar c checks before it writes anything (Tar.ck_go); it dies on a
-# world that fails it. size_of is the size tar c is told for a name: the
-# first file of that name, its length (2^64 - 1 for a longer one,
-# Tar.fsize).
-def size_of(+ws: List<&2, Tar.Wf>, +n: String) -> U64.U64:
-  Tar.fsize(Tar.look(ws, n))
+def e_link(k: Fs.EKind) -> String:
+  match k:
+    case Fs.ESym{m, t}:
+      t
+    case Fs.ELink{t}:
+      t
+    case _:
+      ""
 
-# each name safe (Tar.name_ok) and at most 4096 bytes (Tar.tm_ok), and
-# none of the later names (Tar.unseen)
-def good(xs: List<&2, String>) -> Bool:
-  match xs:
-    case Nil{}:
-      True{}
-    case Con{h, +t}:
-      +nm = h
-      Bool.and(Bool.and(Tar.tm_ok(nm), Tar.unseen(nm, t)), good(t))
-
-# the archive's members' bytes (a head, the data, its padding each),
-# summed from the last name, saturated at 2^62 + 1 (Tar.tot_add)
-def total(+ws: List<&2, Tar.Wf>, xs: List<&2, String>) -> U64.U64:
-  match xs:
-    case Nil{}:
+def e_size(k: Fs.EKind) -> U64.U64:
+  match k:
+    case Fs.EReg{m, d}:
+      U64.from_nat(List.length(&2, U32, d))
+    case _:
       U64.zero()
+
+def ents_fit(xs: List<&2, Fs.Xe>, +tot: U64.U64) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{Fs.Xe{Fs.Ent{p, +k}, +u, +g}, t}:
+      +ph = e_path(p, k)
+      +lk = e_link(k)
+      +sz = e_size(k)
+      +t2 = Tar.tot_next(tot, sz, Tar.mcost(Hd.slen(ph), Hd.slen(lk), Hd.slen(u), Hd.slen(g), sz))
+      Bool.and(Bool.and(Tar.str4_ok(ph, lk, u, g), Tar.room(t2)), ents_fit(t, t2))
+
+def create_ok(+w: Fs.World, +roots: List<&2, String>) -> Bool:
+  Bool.and(roots_hit(w, roots), ents_fit(M.entries(w, roots), U64.zero()))
+
+# tar's archive name on the command line (fsm's arch_ok: "-", or a new
+# single name in the current directory that is not a root), and the names
+# can be typed: the roots and it are valid UTF-8 (the command line's
+# strings are code points, which tar encodes as UTF-8 bytes)
+def u8_all(xs: List<&2, String>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{+h, t}:
+      Bool.and(Hd.utf8_ok(h), u8_all(t))
+
+def arch_ok(+w: Fs.World, +roots: List<&2, String>, +f: String) -> Bool:
+  Bool.and(M.arch_ok(w, roots, f), Bool.and(Hd.utf8_ok(f), u8_all(roots)))
+
+# a name as typed: its bytes decoded as UTF-8
+def typed(+s: String) -> String:
+  Tar.u8text(s)
+
+def typed_all(xs: List<&2, String>) -> List<&2, String>:
+  match xs:
+    case Nil{}:
+      []
     case Con{h, t}:
-      +nm = h
-      Tar.tot_add(total(ws, t), nm, size_of(ws, nm))
-
-# tar c of the world's names goes ahead: every name good (a long name,
-# or one with gzip's magic, goes in a pax header), and the archive
-# (members and two zero blocks) at most 2^62 bytes
-def create_ok(+ws: List<&2, Tar.Wf>) -> Bool:
-  +ns = names(ws)
-  Bool.and(good(ns), Tar.room(total(ws, ns)))
-
-# distinct names of at most 4096 bytes, no NUL, characters and data bytes
-# below 256 (T.xmembers_ok), and a world tar c goes ahead on (create_ok:
-# the archive it writes is at most 2^62 bytes). (Used by the proofs only;
-# the bound stays a U64 comparison, so no proof ever unfolds a closed
-# 2^62.)
-def world_ok(+ws: List<&2, Tar.Wf>) -> Bool:
-  Bool.and(distinct(ws), Bool.and(T.xmembers_ok(members(ws)), Bool.and(nl_ok(members(ws)), create_ok(ws))))
+      typed(h) <> typed_all(t)
 
 # Command lines
 # -------------
@@ -214,13 +246,13 @@ def lvl(k: Nat) -> U32:
                                         case 1n+k10:
                                           6
 
-# tar -c[z][v][0-9]f F names
+# tar -c[z][v][0-9]f F names (F and the names: byte strings, typed)
 def c_args(z: Bool, v: Bool, k: Nat, +f: String, ns: List<&2, String>) -> List<&2, String>:
-  "tar" <> String.append("-c", String.append(zs(z), String.append(vs(v), String.append(ds(k), "f")))) <> f <> ns
+  "tar" <> String.append("-c", String.append(zs(z), String.append(vs(v), String.append(ds(k), "f")))) <> typed(f) <> typed_all(ns)
 
 # tar -x[z][v]f F
 def x_args(z: Bool, v: Bool, +f: String) -> List<&2, String>:
-  "tar" <> String.append("-x", String.append(zs(z), String.append(vs(v), "f"))) <> f <> []
+  "tar" <> String.append("-x", String.append(zs(z), String.append(vs(v), "f"))) <> typed(f) <> []
 
 # gzip'd input: tar x takes its input as gzip'd when asked to (z) or when
 # its first two bytes are gzip's magic 31, 139 (gralha-gzip-frame's

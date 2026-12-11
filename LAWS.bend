@@ -108,7 +108,7 @@ law tar_safe:
 law tar_safe_any:
   for bytes: List<&2, U32>
   for gz: Bool
-  for answers: List<&2, Tar.Ans>
+  for answers: List<&1, Tar.Ans>
   {Wo.trace_ok(Tar.x_trace(bytes, gz, answers)) == True{} : Bool}
 
 # ... and as non-root it makes no device and changes no owner.

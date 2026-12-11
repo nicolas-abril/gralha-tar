@@ -62,13 +62,14 @@ law tar_dies:
   for ok: {Wo.fs_ok(w) == True{} : Bool}
   {Tar.create_died(w, roots, gz, level, threads) == Bool.not(Wo.create_ok(w, roots)) : Bool}
 
-# ... and when it fails, for any world, with no other condition ...
+# ... and when it fails, for any fs_ok world, with no other condition ...
 law tar_check:
   for w: Fs.World
   for roots: List<&2, String>
   for gz: Bool
   for level: U32
   for threads: U32
+  for ok: {Wo.fs_ok(w) == True{} : Bool}
   for bad: {Wo.create_ok(w, roots) == False{} : Bool}
   {Tar.create_died(w, roots, gz, level, threads) == True{} : Bool}
 

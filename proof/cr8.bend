@@ -18,6 +18,13 @@ import ../small.bend as Sm
 import ./cr4.bend as C4
 import ./cr7.bend as C7
 import ../../bend2-libs/u64/u64.bend as U64
+import ../../bend2-libs/byte-words/words.bend as Words
+import ../../bend2-libs/proof-kit/nat.bend as Nt
+import ../../bend2-libs/proof-kit/array.bend as Arr
+import ./cr5.bend as C5
+import ./fsm1.bend as F1
+import ./fsm3.bend as F3
+import ../fst.bend as Ft
 
 # a model answer's parts
 def mr_ans(r: Tar.Mr) -> Tar.Ans:
@@ -217,3 +224,49 @@ def FIN(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, 
         case Tar.OqY{n}:
           %Equal.sym(Bool, Wo.create_ok(w, roots0), True{}, h) : {imp(True{}, _) == True{} : Bool}
           {==}
+
+# Scan moves
+# ----------
+
+# the last member's descriptor closed (sc_next with sc.open set): the
+# frames keep theirs (FR_CLOSE: it is at or above their bound)
+def SC_CLOSE(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
+    +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
+    +hc: {U32.is_eq(open, Tar.no_fd()) == False{} : Bool}, h: SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds))
+    -> G(w, roots0, U, B40, B64, Tar.sc_next_go(False{}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
+  match h:
+    case (+mfs, h1):
+      match h1:
+        case (+xs, h2):
+          match h2:
+            case (+hl, h3):
+              match h3:
+                case (ci, chk):
+                  match ci:
+                    case (cw, ci2):
+                      match ci2:
+                        case (+B, ci3):
+                          match ci3:
+                            case (cm, bh):
+                              match cm:
+                                case (hB, c1):
+                                  match c1:
+                                    case (fr, c2):
+                                      match c2:
+                                        case (op, c3):
+                                          match op:
+                                            case Inl{e}:
+                                              +hcx = Equal.trans(Bool, True{}, U32.is_eq(open, Tar.no_fd()), False{}, Equal.cong(U32, Bool, z => U32.is_eq(z, Tar.no_fd()), Tar.no_fd(), open, Equal.sym(U32, open, Tar.no_fd(), e)), hc)
+                                              Arr.C1.Bool.clash.ft(G(w, roots0, U, B40, B64, Tar.sc_next_go(False{}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), Equal.sym(Bool, True{}, False{}, hcx))
+                                            case Inr{oq}:
+                                              match oq:
+                                                case (+o, oq2):
+                                                  match oq2:
+                                                    case (eo, +hb):
+                                                      +hU = F1.andr(Bool.and(Nat.is_lt(B, 1n+o), Nat.is_lt(o, M.flen(fds))), Nat.is_lt(1n+o, U), hb)
+                                                      +hBo = F1.andl(Nat.is_lt(B, 1n+o), Nat.is_lt(o, M.flen(fds)), F1.andl(Bool.and(Nat.is_lt(B, 1n+o), Nat.is_lt(o, M.flen(fds))), Nat.is_lt(1n+o, U), hb))
+                                                      +ek = Equal.trans(Nat, U32.to_nat(open), U32.to_nat(U32.from_nat(o)), o, Equal.cong(U32, Nat, z => U32.to_nat(z), open, U32.from_nat(o), eo), C5.TN(o, U, eU, hU))
+                                                      +k = U32.to_nat(open)
+                                                      +hBk = Nt.le.rwr(k, o, B, ek, hBo)
+                                                      +hB2 = Nt.le.rwb(B, M.flen(fds), M.flen(M.fset(fds, k, M.FdNone{})), Equal.sym(Nat, M.flen(M.fset(fds, k, M.FdNone{})), M.flen(fds), F3.FLS(fds, k, M.FdNone{})), hB)
+                                                      (M.fset(fds, k, M.FdNone{}), ({==}, ({==}, (mfs, (xs, (hl, ((cw, (B, ((hB2, (C7.FR_CLOSE(frames, mfs, w, fds, k, B, U, hBk, fr), (Inl{{==}}, c3))), bh))), chk)))))))

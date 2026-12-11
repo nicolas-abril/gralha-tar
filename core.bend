@@ -1695,6 +1695,55 @@ def cr_out_id(ok: Bool, rs: List<&2, String>, ws: List<U32>, +cfg: Cfg) -> Go:
     case False{}:
       cr_body(cfg_gz(cfg), sc_new(rs, U64.zero(), U64.zero()), cfg)
 
+# A name's bytes decoded as UTF-8 for printing (a byte that starts no
+# valid sequence stays a character of its own)
+def u8cont(+s: String, +i: Nat) -> Bool:
+  +c = Ustar.sat(s, i)
+  (c >= 128 : U32) && (c <= 191 : U32)
+
+def u8in(+c: U32, +lo: U32, +hi: U32) -> Bool:
+  (c >= lo : U32) && (c <= hi : U32)
+
+def u8two(+s: String) -> Bool:
+  u8in(Ustar.sat(s, 0n), 194, 223) && u8cont(s, 1n)
+
+def u8three(+s: String) -> Bool:
+  u8in(Ustar.sat(s, 0n), 224, 239) && u8cont(s, 1n) && u8cont(s, 2n)
+
+def u8four(+s: String) -> Bool:
+  u8in(Ustar.sat(s, 0n), 240, 244) && u8cont(s, 1n) && u8cont(s, 2n) && u8cont(s, 3n)
+
+def u8d(fuel: Nat, s: String, +acc: String, two: Bool, three: Bool, four: Bool) -> String:
+  match fuel, s, two, three, four:
+    case 0n, z, a, b, c:
+      Ustar.srev(acc, "")
+    case 1n+q, SNil{}, a, b, c:
+      Ustar.srev(acc, "")
+    case 1n+q, SCon{Chr{c0}, t0}, True{}, b, d:
+      +c = c0
+      +t = t0
+      +r = Ustar.sdrop(1n, t)
+      +cp = (((c .&. 31 : U32) << 6n : U32) .|. (Ustar.sat(t, 0n) .&. 63 : U32) : U32)
+      u8d(q, r, SCon{Chr{cp}, acc}, u8two(r), u8three(r), u8four(r))
+    case 1n+q, SCon{Chr{c0}, t0}, False{}, True{}, d:
+      +c = c0
+      +t = t0
+      +r = Ustar.sdrop(2n, t)
+      +cp = ((((c .&. 15 : U32) << 12n : U32) .|. ((Ustar.sat(t, 0n) .&. 63 : U32) << 6n : U32) : U32) .|. (Ustar.sat(t, 1n) .&. 63 : U32) : U32)
+      u8d(q, r, SCon{Chr{cp}, acc}, u8two(r), u8three(r), u8four(r))
+    case 1n+q, SCon{Chr{c0}, t0}, False{}, False{}, True{}:
+      +c = c0
+      +t = t0
+      +r = Ustar.sdrop(3n, t)
+      +cp = (((((c .&. 7 : U32) << 18n : U32) .|. ((Ustar.sat(t, 0n) .&. 63 : U32) << 12n : U32) : U32) .|. ((Ustar.sat(t, 1n) .&. 63 : U32) << 6n : U32) : U32) .|. (Ustar.sat(t, 2n) .&. 63 : U32) : U32)
+      u8d(q, r, SCon{Chr{cp}, acc}, u8two(r), u8three(r), u8four(r))
+    case 1n+q, SCon{Chr{c0}, t0}, False{}, False{}, False{}:
+      +t2 = t0
+      u8d(q, t2, SCon{Chr{c0}, acc}, u8two(t2), u8three(t2), u8four(t2))
+
+def u8text(+s: String) -> String:
+  u8d(U32.to_nat((Ustar.slen(s, 0) + 1 : U32)), s, "", u8two(s), u8three(s), u8four(s))
+
 # Extract: the filesystem
 # -----------------------
 # tar x creates each member below the current directory without ever
@@ -2026,7 +2075,7 @@ def mc_last(+mc: Mc) -> String:
 def mc_raw(+mc: Mc) -> String:
   match mc:
     case Mc{m, todo, last, comps, pops, off, fin, raw}:
-      raw
+      u8text(raw)
 
 def mc_comps(+mc: Mc) -> List<&2, String>:
   match mc:
@@ -2336,7 +2385,7 @@ def x_fmeta(+fd: U32, +m: Hd.Mh, w: Want, a: Array<U32>, src: Src, f: Nat, +o: U
 def walk_emit(on: Bool, +extract: Xs, +kind: U32, verbose: Bool, p: Nat, a: Array<U32>, +name: String, +size: U64.U64, +off: U32, +n: U32) -> Go:
   match on:
     case False{}:
-      Go{QPrint{name}, SWalk{p, a, off, size, n, extract, verbose}}
+      Go{QPrint{u8text(name)}, SWalk{p, a, off, size, n, extract, verbose}}
     case True{}:
       x_begin(Ustar.bytes_str(a, off, 512), extract, name, size, kind, off, n, verbose)
 
@@ -3212,7 +3261,7 @@ def ls_print(long: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U6
     case True{}:
       die("tar: a name longer than 65536 bytes")
     case False{}:
-      Go{QPrint{name}, SLNext{o, U64.add_u32(U64.add(U64.add_u32(off, (hoff + 512 : U32)), size), Ustar.padding(size)), path, n}}
+      Go{QPrint{u8text(name)}, SLNext{o, U64.add_u32(U64.add(U64.add_u32(off, (hoff + 512 : U32)), size), Ustar.padding(size)), path, n}}
 
 def ls_live(end: Bool, pax: Bool, meta: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U64, +hoff: U32, +path: String, +n: U64.U64) -> Go:
   match end, pax, meta:

@@ -120,7 +120,8 @@ def cxok(k: Tar.Cx) -> Bool:
       dms_ok(rest)
 
 # an fs-layer move's state: the handles its answer leaves open above
-# Xs.stk's (R) are the trace's (H), and its names are safe
+# Xs.stk's (R) are the trace's (H), and its names are safe (a parent's
+# open or mkdir: the parent it is for, mc_head, too)
 def sbx(xo: Tar.Xo, +mc: Tar.Mc, v: Tar.Av, +R: List<&2, T.Hd>, +H: List<&2, T.Hd>) -> Bool:
   match xo:
     case Tar.XoSay{}:
@@ -128,9 +129,9 @@ def sbx(xo: Tar.Xo, +mc: Tar.Mc, v: Tar.Av, +R: List<&2, T.Hd>, +H: List<&2, T.H
     case Tar.XoClose{}:
       Bool.and(S.sub(H, List.append(&2, T.Hd, [], R)), mok(mc))
     case Tar.XoOpenP{again}:
-      Bool.and(S.sub(H, List.append(&2, T.Hd, hk(True{}, v), R)), mok(mc))
+      Bool.and(S.sub(H, List.append(&2, T.Hd, hk(True{}, v), R)), Bool.and(mok(mc), M.safe_c(Tar.mc_head(mc))))
     case Tar.XoMkdirP{}:
-      Bool.and(S.sub(H, List.append(&2, T.Hd, [], R)), mok(mc))
+      Bool.and(S.sub(H, List.append(&2, T.Hd, [], R)), Bool.and(mok(mc), M.safe_c(Tar.mc_head(mc))))
     case Tar.XoFinal{}:
       Bool.and(S.sub(H, List.append(&2, T.Hd, hreg(U32.is_eq(Tar.mh_kind(Tar.mc_m(mc)), 48), v), R)), mok(mc))
     case Tar.XoUnlink{rmdir}:

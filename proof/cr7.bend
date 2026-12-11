@@ -2,28 +2,26 @@
 # model-side facts at its ends.
 #
 # A run of tar c (chk on) on w with roots0 is tracked against the model's
-# walk (M.vroots / M.vw as cr4's frame list). CI(w, roots0, .., sc, bad,
-# fds, mfs, va) says of the scan state sc (and the batch's bad flag, the
-# model's descriptors fds) with the model frames mfs and the walk so far va:
-#   (V) the walk left (roots left, then the frames' kids) completes va to
-#       the whole walk M.vroots(roots0, .., Va{[], []});
-#   (MF) every model frame's walk ends (mfull);
-#   (F) the machine's frames match mfs one for one (FR: the descriptor
-#       word of an open directory d of the model, below a bound B, the same
-#       prefix, names == knames of the kids left, each found by its name in
-#       d (cr4 kin), d's kids well formed), innermost first, descriptors
-#       falling, B <= flen(fds);
-#   (O) the member's descriptor sc.open: none, or one at or above B;
-#   (L) the hard-link table is rl2's hmap of the model's, within bounds;
-#   (N) the name caches hold the world's names (nmok);
-#   (T) sc.tot is the bound ents_fit has after va's entries (rtot), and
-#       they all passed (rfit);
-#   (B) with no error reported, every root taken was found (BH);
-#   (D) the output's device is 0 (tar c to stdout: no member is "the
-#       archive itself").
-# rtot/rfit read va's entries newest first; EF turns Wo.ents_fit of their
-# reverse into them, so at the end (FIN_OK: no roots, no frames, no error)
-# Wo.create_ok holds. NMF: a name found in a cache is the world's.
+# walk (M.vroots / M.vw as cr4's frame list). At a scan point,
+# CI(w, roots0, U, B40, B64, sc, bad, fds, mfs, va) = CW x CM x BH:
+#   CW (the walk): the roots left, then the model frames mfs, complete the
+#       walk so far va to the whole walk M.vroots(roots0, .., Va{[], []});
+#       every frame's walk ends (mfull); small's name bound (kb_w/kb_roots)
+#       along the walk left. (While a member is pending, CW is stated over
+#       the member's own frame and vemit: cr4's VK_KID / VR_HIT shapes.)
+#   CM (the machine): its frames match mfs one for one (FR: an open
+#       directory's descriptor word below a bound B, falling down the stack,
+#       B <= flen fds; the same prefix; names == knames of the kids left,
+#       each found by name in the directory; its kids well formed); the
+#       member's descriptor (OP: none, or at or above B); the hard-link
+#       table is rl2's hmap of the model's (in bounds); the name caches hold
+#       the world's names (nmok); sc.tot is ents_fit's bound after va's
+#       entries (rtot) and all passed (rfit); the output's device is 0.
+#   BH: with no error reported, every root taken was found.
+# U = 2^32, B40, B64 stay parameters. EF turns Wo.ents_fit of the entries
+# (kept newest first) into rfit/rtot; FIN_OK: at the end create_ok holds;
+# NMF: a name found in a cache is the world's; FR_ADD / FR_CLOSE: FR over
+# a descriptor opened, or one at or above B closed.
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -32,6 +30,10 @@ import ../world.bend as Wo
 import ../hdr.bend as Hd
 import ./cr4.bend as C4
 import ./rl2.bend as R2
+import ./fsm1.bend as F1
+import ./fsm3.bend as F3
+import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../small.bend as Sm
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 
@@ -182,19 +184,104 @@ def FR(frs: List<&2, Tar.Fr>, mfs: List<&2, C4.Mf>, +w: Fs.World, +fds: List<&2,
     case Con{f, ft}, Nil{}:
       Empty
 
+# FR over a descriptor added (frames below B <= flen fds keep theirs)
+def FR_ADD(frs: List<&2, Tar.Fr>, mfs: List<&2, C4.Mf>, +w: Fs.World, +fds: List<&2, M.Fd>, +x: M.Fd, +B: Nat, +U: Nat,
+    +hB: {Nat.is_lt(B, 1n+M.flen(fds)) == True{} : Bool}, h: FR(frs, mfs, w, fds, B, U)) -> FR(frs, mfs, w, M.fadd(fds, x), B, U):
+  match frs, mfs:
+    case Nil{}, Nil{}:
+      Unit{}
+    case Con{Tar.Fr{fdw, pre, names}, ft}, Con{C4.Mf{pre2, ks, f}, mt}:
+      match h:
+        case (+n, q):
+          match q:
+            case (+d, q2):
+              match q2:
+                case (h1, ht):
+                  match h1:
+                    case (efd, r1):
+                      match r1:
+                        case (eget, r2):
+                          match r2:
+                            case (epre, r3):
+                              match r3:
+                                case (enm, +hb):
+                                  +hn = F1.andl(Nat.is_lt(n, B), Nat.is_lt(1n+n, U), F1.andl(Bool.and(Nat.is_lt(n, B), Nat.is_lt(1n+n, U)), Bool.and(M.is_dir(M.nget(Fs.nodes(w), d)), Bool.and(C4.kin(ks, M.kids_of(M.nget(Fs.nodes(w), d))), M.kids_ok(M.kids_of(M.nget(Fs.nodes(w), d)), Fs.nodes(w)))), hb))
+                                  +hl = Nt.lt.le(B, n, M.flen(fds), hn, hB)
+                                  +eg = Equal.trans(M.Fd, M.fget(M.fadd(fds, x), n), M.fget(fds, n), M.FdOpen{d, False{}, 0n}, F3.FGA_LT(fds, n, x, hl), eget)
+                                  (n, (d, ((efd, (eg, (epre, (enm, hb)))), FR_ADD(ft, mt, w, fds, x, n, U, Nt.lt.le1(n, M.flen(fds), hl), ht))))
+    case Nil{}, Con{m, mt}:
+      Empty.absurd(FR(Nil{}, Con{m, mt}, w, M.fadd(fds, x), B, U), h)
+    case Con{fr, ft}, Nil{}:
+      Empty.absurd(FR(Con{fr, ft}, Nil{}, w, M.fadd(fds, x), B, U), h)
+
+# n < o: o is not n
+def LTNE(n: Nat, o: Nat, +h: {Nat.is_lt(n, o) == True{} : Bool}) -> {Nat.is_eq(o, n) == False{} : Bool}:
+  match n, o:
+    case 0n, 0n:
+      Arr.C1.Bool.clash.ft({Nat.is_eq(0n, 0n) == False{} : Bool}, h)
+    case 0n, 1n+p:
+      {==}
+    case 1n+m, 0n:
+      Arr.C1.Bool.clash.ft({Nat.is_eq(0n, 1n+m) == False{} : Bool}, h)
+    case 1n+m, 1n+p:
+      LTNE(m, p, h)
+
+# FR over descriptor o closed, o at or above B
+def FR_CLOSE(frs: List<&2, Tar.Fr>, mfs: List<&2, C4.Mf>, +w: Fs.World, +fds: List<&2, M.Fd>, +o: Nat, +B: Nat, +U: Nat,
+    +hB: {Nat.is_lt(B, 1n+o) == True{} : Bool}, h: FR(frs, mfs, w, fds, B, U)) -> FR(frs, mfs, w, M.fset(fds, o, M.FdNone{}), B, U):
+  match frs, mfs:
+    case Nil{}, Nil{}:
+      Unit{}
+    case Con{Tar.Fr{fdw, pre, names}, ft}, Con{C4.Mf{pre2, ks, f}, mt}:
+      match h:
+        case (+n, q):
+          match q:
+            case (+d, q2):
+              match q2:
+                case (h1, ht):
+                  match h1:
+                    case (efd, r1):
+                      match r1:
+                        case (eget, r2):
+                          match r2:
+                            case (epre, r3):
+                              match r3:
+                                case (enm, +hb):
+                                  +hn = F1.andl(Nat.is_lt(n, B), Nat.is_lt(1n+n, U), F1.andl(Bool.and(Nat.is_lt(n, B), Nat.is_lt(1n+n, U)), Bool.and(M.is_dir(M.nget(Fs.nodes(w), d)), Bool.and(C4.kin(ks, M.kids_of(M.nget(Fs.nodes(w), d))), M.kids_ok(M.kids_of(M.nget(Fs.nodes(w), d)), Fs.nodes(w)))), hb))
+                                  +hl = Nt.lt.le(B, n, o, hn, hB)
+                                  +eg = Equal.trans(M.Fd, M.fget(M.fset(fds, o, M.FdNone{}), n), M.fget(fds, n), M.FdOpen{d, False{}, 0n}, F3.FGS_NE(fds, o, n, M.FdNone{}, LTNE(n, o, hl)), eget)
+                                  (n, (d, ((efd, (eg, (epre, (enm, hb)))), FR_CLOSE(ft, mt, w, fds, o, n, U, Nt.lt.le1(n, o, hl), ht))))
+    case Nil{}, Con{m, mt}:
+      Empty.absurd(FR(Nil{}, Con{m, mt}, w, M.fset(fds, o, M.FdNone{}), B, U), h)
+    case Con{fr, ft}, Nil{}:
+      Empty.absurd(FR(Con{fr, ft}, Nil{}, w, M.fset(fds, o, M.FdNone{}), B, U), h)
+
 # the member's descriptor: none, or o with B <= o < flen(fds), o + 1 < U
 def OP(+open: U32, +B: Nat, +fds: List<&2, M.Fd>, +U: Nat) -> Type:
-  Either<&1, &1, {open == Tar.no_fd() : U32}, Sigma<&1, &1, Nat, o => Sigma<&1, &1, {open == U32.from_nat(o) : U32}, _ => {Bool.and(Bool.and(Nat.is_le(B, o), Nat.is_lt(o, M.flen(fds))), Nat.is_lt(1n+o, U)) == True{} : Bool}>>>
+  Either<&1, &1, {open == Tar.no_fd() : U32}, Sigma<&1, &1, Nat, o => Sigma<&1, &1, {open == U32.from_nat(o) : U32}, _ => {Bool.and(Bool.and(Nat.is_lt(B, 1n+o), Nat.is_lt(o, M.flen(fds))), Nat.is_lt(1n+o, U)) == True{} : Bool}>>>
 
-def CI(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B64: Nat, sc: Tar.Sc, +bad: Bool, +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, va: M.Va) -> Type:
+# every frame's walk left meets only directories of at most B40 names
+def kbs(mfs: List<&2, C4.Mf>, +ns: List<&2, Fs.Node>, +B40: Nat) -> Bool:
+  match mfs:
+    case Nil{}:
+      True{}
+    case Con{C4.Mf{pre, ks, +f}, t}:
+      Bool.and(Sm.kb_w(f, ks, ns, B40), kbs(t, ns, B40))
+
+# the walk's part: the roots left, then the frames (innermost first), take
+# va to the whole walk; each frame's walk ends; small's name bound along it
+def CW(+w: Fs.World, +roots0: List<&2, String>, +B40: Nat, +roots: List<&2, String>, +mfs: List<&2, C4.Mf>, +va: M.Va) -> Type:
+  Sigma<&1, &1, {M.vroots(roots, True{}, w, C4.vks(mfs, w, va)) == M.vroots(roots0, True{}, w, M.Va{[], []}) : M.Va}, _ =>
+  {Bool.and(C4.mfull(mfs, Fs.nodes(w)), Bool.and(kbs(mfs, Fs.nodes(w), B40), Sm.kb_roots(roots, w, B40))) == True{} : Bool}>
+
+# the machine's part against the model frames mfs and the walk so far va
+def CM(+w: Fs.World, +U: Nat, +B64: Nat, sc: Tar.Sc, +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, va: M.Va) -> Type:
   match sc:
-    case Tar.Sc{+roots, frames, +open, links, users, groups, warned, odev, oino, +tot}:
+    case Tar.Sc{roots, frames, +open, links, users, groups, warned, odev, oino, +tot}:
       match va:
         case M.Va{+xs, +hl}:
-          Sigma<&1, &1, {M.vroots(roots, True{}, w, C4.vks(mfs, w, M.Va{xs, hl})) == M.vroots(roots0, True{}, w, M.Va{[], []}) : M.Va}, _ =>
-          Sigma<&1, &1, {C4.mfull(mfs, Fs.nodes(w)) == True{} : Bool}, _ =>
           Sigma<&1, &1, Nat, B =>
-          Sigma<&1, &1, {Nat.is_le(B, M.flen(fds)) == True{} : Bool}, _ =>
+          Sigma<&1, &1, {Nat.is_lt(B, 1n+M.flen(fds)) == True{} : Bool}, _ =>
           Sigma<&1, &1, FR(frames, mfs, w, fds, B, U), _ =>
           Sigma<&1, &1, OP(open, B, fds, U), _ =>
           Sigma<&1, &1, {links == R2.hmap(hl) : List<&2, Tar.Hl>}, _ =>
@@ -203,9 +290,16 @@ def CI(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B64: Nat, sc: Tar.Sc, 
           Sigma<&1, &1, nmok(groups, Fs.groups(w)), _ =>
           Sigma<&1, &1, {tot == rtot(xs) : U64.U64}, _ =>
           Sigma<&1, &1, {rfit(xs) == True{} : Bool}, _ =>
-          Sigma<&1, &1, BH(bad, Wo.roots_hit(w, roots0), Wo.roots_hit(w, roots)), _ =>
-          {odev == U64.zero() : U64.U64}>>>>>>>>>>>>>
+          {odev == U64.zero() : U64.U64}>>>>>>>>>>
+
+# a scan point: the walk's part, the machine's, and the error flag's
+def CI(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bad: Bool, +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, +va: M.Va) -> Type:
+  Sigma<&1, &1, CW(w, roots0, B40, Tar.sc_roots_of(sc), mfs, va), _ =>
+  Sigma<&1, &1, CM(w, U, B64, sc, fds, mfs, va), _ =>
+  BH(bad, Wo.roots_hit(w, roots0), Wo.roots_hit(w, Tar.sc_roots_of(sc)))>>
 
 # the start: tar c to stdout, nothing taken
-def INIT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B64: Nat) -> CI(w, roots0, U, B64, Tar.sc_new(roots0, U64.zero(), U64.zero()), False{}, [], [], M.Va{[], []}):
-  ({==}, ({==}, (0n, ({==}, (Unit{}, (Inl{{==}}, ({==}, ({==}, (Unit{}, (Unit{}, ({==}, ({==}, ({==}, {==})))))))))))))
+def INIT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +hk: {Sm.kb_roots(roots0, w, B40) == True{} : Bool})
+    -> CI(w, roots0, U, B40, B64, Tar.sc_new(roots0, U64.zero(), U64.zero()), False{}, [], [], M.Va{[], []}):
+  +hw = Equal.cong(Bool, Bool, z => Bool.and(True{}, Bool.and(True{}, z)), Sm.kb_roots(roots0, w, B40), True{}, hk)
+  (({==}, hw), ((0n, ({==}, (Unit{}, (Inl{{==}}, ({==}, ({==}, (Unit{}, (Unit{}, ({==}, ({==}, {==})))))))))), {==}))

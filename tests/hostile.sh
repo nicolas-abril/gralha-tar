@@ -1,0 +1,86 @@
+#!/bin/bash
+# Hostile archives for tar x: nothing may be written or linked outside the
+# extraction directory, and skipped members make the exit status 2.
+# Cases: a symlink then a file (and a hard link) through it; a planted
+# symlink parent; an existing symlink at a member's name; '../' and
+# absolute names; hard links to ../x and /etc/x; a 65000-byte path more
+# than 64 levels deep; a FIFO; a device as non-root.
+# Usage: tests/hostile.sh TAR_BINARY
+set -u
+T=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+W=$(mktemp -d)
+trap 'rm -rf $W' EXIT
+mkdir -p $W/outside; echo secret > $W/outside/secret
+fail=0
+ok() { echo "ok   $1"; }
+bad() { echo "FAIL $1"; fail=1; }
+untouched() { [ "$(cat $W/outside/secret)" = secret ] && [ "$(ls $W/outside)" = secret ]; }
+mk() { # name python-body: builds $W/$1.tar with tarfile (t: the TarFile)
+  python3 -I - "$W/$1.tar" "$W/outside" <<PY
+import tarfile, io, sys
+out, outside = sys.argv[1], sys.argv[2]
+t = tarfile.open(out, 'w', format=tarfile.PAX_FORMAT)
+def reg(name, data=b'pwned\n'):
+    i = tarfile.TarInfo(name); i.size = len(data); i.mode = 0o644; t.addfile(i, io.BytesIO(data))
+def sym(name, target):
+    i = tarfile.TarInfo(name); i.type = tarfile.SYMTYPE; i.linkname = target; t.addfile(i)
+def hard(name, target):
+    i = tarfile.TarInfo(name); i.type = tarfile.LNKTYPE; i.linkname = target; t.addfile(i)
+def dev(name, kind):
+    i = tarfile.TarInfo(name); i.type = kind; i.devmajor = 1; i.devminor = 3; t.addfile(i)
+$2
+t.close()
+PY
+}
+run() { # case: extract $W/$1.tar in a fresh $W/x.$1 (after setup $2)
+  rm -rf $W/x.$1; mkdir $W/x.$1; (cd $W/x.$1 && eval "${2:-:}" && $T -xf $W/$1.tar 2> $W/err.$1); echo $?
+}
+
+mk symfile "sym('a', outside); reg('a/secret'); reg('a/new')"
+rc=$(run symfile)
+untouched && [ -L $W/x.symfile/a ] && [ $rc = 2 ] && ok "symlink then a file through it (rc $rc)" || bad "symlink then file (rc $rc)"
+
+mk symhard "sym('a', outside); reg('f'); hard('a/h', 'f'); hard('g', 'a/secret')"
+rc=$(run symhard)
+untouched && [ ! -e $W/x.symhard/g ] && [ $rc = 2 ] && ok "hard links through a symlink (rc $rc)" || bad "hard links through a symlink (rc $rc)"
+
+mk planted "reg('p/x'); reg('p/secret')"
+rc=$(run planted "ln -s $W/outside p")
+untouched && [ $rc = 2 ] && ok "planted symlink parent (rc $rc)" || bad "planted symlink parent (rc $rc)"
+
+mk atname "reg('s')"
+rc=$(run atname "ln -s $W/outside/secret s")
+untouched && [ -f $W/x.atname/s ] && [ ! -L $W/x.atname/s ] && [ "$(cat $W/x.atname/s)" = pwned ] && [ $rc = 0 ] && ok "symlink at the member's name replaced (rc $rc)" || bad "symlink at name (rc $rc)"
+
+mk dotdot "reg('../outside/secret'); reg('a/../../outside/new'); reg('/abs/x'); reg('ok')"
+rc=$(run dotdot)
+untouched && [ -f $W/x.dotdot/abs/x ] && [ -f $W/x.dotdot/ok ] && [ $rc = 2 ] && ok "'..' names skipped, '/' stripped (rc $rc)" || bad "dotdot/absolute (rc $rc)"
+
+mk hardout "hard('h1', '../outside/secret'); hard('h2', '/etc/passwd'); hard('h3', outside + '/secret'); reg('ok')"
+rc=$(run hardout)
+untouched && [ ! -e $W/x.hardout/h1 ] && [ ! -e $W/x.hardout/h2 ] && [ ! -e $W/x.hardout/h3 ] && [ $rc = 2 ] && ok "hard links to ../x and /etc/x refused (rc $rc)" || bad "hard links out (rc $rc)"
+
+mk deep "reg('/'.join(['d%03d' % i + 'x'*196 for i in range(325)]) + '/leaf', b'deep\n')"
+rc=$(run deep)
+leaf=$(python3 -I -c "
+import os, sys
+fd = os.open(sys.argv[1], os.O_RDONLY)
+for i in range(325): fd = os.open('d%03d' % i + 'x'*196, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+print(os.read(os.open('leaf', os.O_RDONLY, dir_fd=fd), 100).decode().strip())
+" $W/x.deep 2>/dev/null)
+[ "$leaf" = deep ] && [ $rc = 0 ] && ok "65000-byte path, 325 levels (rc $rc)" || bad "deep path (rc $rc)"
+
+mk fifo "i = tarfile.TarInfo('p'); i.type = tarfile.FIFOTYPE; i.mode = 0o600; t.addfile(i)"
+rc=$(run fifo)
+[ -p $W/x.fifo/p ] && [ $rc = 0 ] && ok "FIFO (rc $rc)" || bad "FIFO (rc $rc)"
+
+mk devs "dev('c', tarfile.CHRTYPE); dev('b', tarfile.BLKTYPE); reg('ok')"
+rc=$(run devs)
+if [ $(id -u) != 0 ]; then
+  [ ! -e $W/x.devs/c ] && [ -f $W/x.devs/ok ] && [ $rc = 2 ] && ok "devices as non-root skipped (rc $rc)" || bad "devices (rc $rc)"
+else
+  [ -c $W/x.devs/c ] && [ -b $W/x.devs/b ] && ok "devices as root" || bad "devices as root"
+fi
+untouched || bad "outside changed"
+for f in $W/err.*; do echo "--- ${f##*/}"; head -3 $f; done
+exit $fail

@@ -4207,6 +4207,17 @@ def depth() -> Nat:
 def xdepth() -> Nat:
   112n
 
+# xdepth() whatever the input, spelled as a match on the input so that,
+# for an unknown input, a checker unfolding a model run (extract_run,
+# x_trace(_w), run_list, cli_extract) stops at the depth instead of running
+# its 2^112 steps
+def xdepth_in(bytes: List<&2, U32>) -> Nat:
+  match bytes:
+    case []:
+      xdepth()
+    case h <> t:
+      xdepth()
+
 # a size as the effect answers it: (hi, lo)
 def ans_size(r: U32 & U32) -> Ans:
   (hi, lo) = r
@@ -5119,7 +5130,7 @@ def create_stream(+w: Fs.World, roots: List<&2, String>, gz: Bool, +level: U32, 
 # tar x (gz: xz; gzip'd input is detected either way) of bytes on the
 # standard input into the world w, from its start (the probe of ".")
 def extract_run(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Mt:
-  m_run(xdepth(), m_turn(Go{QOpenAt{4294967295, ".", 33, 0}, SXChk{gz, False{}, "-"}}, mw_new(OqM{}, w, bytes, 1)))
+  m_run(xdepth_in(bytes), m_turn(Go{QOpenAt{4294967295, ".", 33, 0}, SXChk{gz, False{}, "-"}}, mw_new(OqM{}, w, bytes, 1)))
 
 # the world it leaves
 def run_extract(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Fs.World:
@@ -5136,16 +5147,6 @@ def extract_died(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Bool:
 # its fs requests and their answers (last first), from its QWho on (the
 # probe before it, a read-only open of "." closed at once, is not in the
 # trace), answered by the list (x_trace) or by the model (x_trace_w).
-# Their depth is xdepth() whatever the input; xdepth_in spells it as a
-# match on the input so that, for an unknown input, a checker unfolding
-# x_trace(_w) stops at the depth instead of running 2^88 steps
-def xdepth_in(bytes: List<&2, U32>) -> Nat:
-  match bytes:
-    case []:
-      xdepth()
-    case h <> t:
-      xdepth()
-
 def x_trace(+bytes: List<&2, U32>, gz: Bool, answers: List<&1, Ans>) -> List<&2, Ft.Ev>:
   mt_tr(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqL{answers}, w_empty(), bytes, 1))))
 
@@ -5171,7 +5172,7 @@ def xt_go(fuel: Nat, t: Mt) -> List<&2, Fs.Xe>:
 # tar t, as the entries tar x makes of the archive: their paths, kinds,
 # metadata, data, links and owner names
 def run_list(+bytes: List<&2, U32>, gz: Bool) -> List<&2, Fs.Xe>:
-  mt_log(m_run(xdepth(), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqY{0}, w_empty(), bytes, 1))))
+  mt_log(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqY{0}, w_empty(), bytes, 1))))
 
 # The command line
 # ----------------
@@ -5213,4 +5214,4 @@ def cli_create_died(+w: Fs.World, +args: List<&2, String>, +threads: U32) -> Boo
 # tar x from args, in the world w with stdin on the standard input: the
 # world it leaves
 def cli_extract(+w: Fs.World, +stdin: List<&2, U32>, args: List<&2, String>) -> Fs.World:
-  mt_world(m_run(xdepth(), m_turn(step(SArgs{}, AArgs{strs(args)}), mw_new(OqM{}, w, stdin, 1))))
+  mt_world(m_run(xdepth_in(stdin), m_turn(step(SArgs{}, AArgs{strs(args)}), mw_new(OqM{}, w, stdin, 1))))

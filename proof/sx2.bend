@@ -182,6 +182,8 @@ def sb(st: Tar.St, v: Tar.Av, +H: List<&2, T.Hd>) -> Bool:
       Bool.and(S.sub(H, T.Hd{U32.to_nat(fd), False{}, True{}} <> List.append(&2, T.Hd, hw(w), hx(x))), xok(x))
     case Tar.SXClose{w, y, src, f, o, +x, vb}:
       rd(w, x, H)
+    case Tar.SXStop{+x, line}:
+      rd(Tar.WEnd{}, x, H)
     case Tar.SXIn{gz, +x, vb}:
       rd(Tar.WEnd{}, x, H)
     case Tar.SXSize{gz, +x, vb, path}:

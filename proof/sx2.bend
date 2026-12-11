@@ -23,6 +23,7 @@ import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as T
 import ../core.bend as Tar
+import ../hdr.bend as Hd
 import ./sx1.bend as S
 import ../../bend2-libs/u64/u64.bend as U64
 
@@ -141,7 +142,7 @@ def sbx(xo: Tar.Xo, +mc: Tar.Mc, v: Tar.Av, +R: List<&2, T.Hd>, +H: List<&2, T.H
     case Tar.XoSkip{}:
       Bool.and(S.sub(H, List.append(&2, T.Hd, [], R)), True{})
     case Tar.XoLinkT{todo, +tfds, tlast}:
-      Bool.and(S.sub(H, List.append(&2, T.Hd, List.append(&2, T.Hd, hk(True{}, v), htf(tfds)), R)), Bool.and(mok(mc), Bool.and(M.all_safe(todo), M.safe_c(tlast))))
+      Bool.and(S.sub(H, List.append(&2, T.Hd, hk(True{}, v), List.append(&2, T.Hd, htf(tfds), R))), Bool.and(mok(mc), Bool.and(M.all_safe(todo), M.safe_c(tlast))))
     case Tar.XoLink{tfds}:
       Bool.and(S.sub(H, List.append(&2, T.Hd, htf(tfds), R)), mok(mc))
     case Tar.XoTClose{tfds, ok, err}:
@@ -258,19 +259,31 @@ def gok(g: Tar.Go, +H: List<&2, T.Hd>) -> Type:
     case Tar.Go{q, st}:
       @+v: Tar.Av -> nxa(nh(q, v, H), st, v)
 
-# an fs-layer move (x_ans and its helpers) with its continuation k
-def fxk(r: Tar.Fx, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:
-  match r, k:
-    case Tar.FxQ{q, xo, mc, x}, c:
-      gx(q, mc, xo, x, c, H)
-    case Tar.FxSkip{x}, Tar.CxWalk{y, src, f, o, v, off, size, n}:
+# an fs-layer move (x_ans and its helpers) with its continuation k: a
+# request, the member done (skipped: x_out walks on, or the deferred pass
+# goes on), or a regular file's data to write
+def fxs(+x: Tar.Xs, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:
+  match k:
+    case Tar.CxWalk{y, src, f, o, v, off, size, n}:
       {rd(Tar.WEnd{}, x, H) == True{} : Bool}
-    case Tar.FxSkip{x}, Tar.CxFin{rest, code, line}:
+    case Tar.CxFin{rest, code, line}:
       {Bool.and(rd(Tar.WEnd{}, x, H), dms_ok(rest)) == True{} : Bool}
-    case Tar.FxData{x, fd, m}, Tar.CxWalk{y, src, f, o, v, off, size, n}:
+
+def fxd(+x: Tar.Xs, +fd: U32, +m: Hd.Mh, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:
+  match k:
+    case Tar.CxWalk{y, src, f, o, v, off, size, n}:
       {rd(Tar.WData{fd, m, U64.zero(), 0, 0}, x, H) == True{} : Bool}
-    case Tar.FxData{x, fd, m}, Tar.CxFin{rest, code, line}:
+    case Tar.CxFin{rest, code, line}:
       Unit
+
+def fxk(r: Tar.Fx, k: Tar.Cx, +H: List<&2, T.Hd>) -> Type:
+  match r:
+    case Tar.FxQ{q, xo, mc, x}:
+      gx(q, mc, xo, x, k, H)
+    case Tar.FxSkip{x}:
+      fxs(x, k, H)
+    case Tar.FxData{x, fd, m}:
+      fxd(x, fd, m, k, H)
 
 # Small facts
 # -----------

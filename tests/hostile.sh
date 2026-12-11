@@ -130,6 +130,27 @@ reg('d/f')"
   vsb dirkeep "mkdir d && chmod 700 d && touch -t 200001010000 d/k" "directory member over an existing directory (kept)"
   mk filedir "reg('d'); i = tarfile.TarInfo('d'); i.type = tarfile.DIRTYPE; i.mode = 0o700; i.mtime = 1111111111; t.addfile(i)"
   vsb filedir "" "a file member, then a directory member of its name"
+  # the end pass sets a directory's metadata only if its name still holds
+  # the directory made: a file, a symlink or another directory made there
+  # later keeps its own
+  mk dirgone "i = tarfile.TarInfo('d'); i.type = tarfile.DIRTYPE; i.mode = 0o700; i.mtime = 1111111111; t.addfile(i)
+i = tarfile.TarInfo('d'); i.size = 3; i.mode = 0o640; i.mtime = 1000000000; t.addfile(i, io.BytesIO(b'hi\n'))
+i = tarfile.TarInfo('e'); i.type = tarfile.DIRTYPE; i.mode = 0o700; i.mtime = 1111111111; t.addfile(i)
+i = tarfile.TarInfo('e'); i.type = tarfile.SYMTYPE; i.linkname = 'tgt'; i.mtime = 1000000000; t.addfile(i)
+i = tarfile.TarInfo('g'); i.type = tarfile.DIRTYPE; i.mode = 0o700; i.mtime = 1111111111; t.addfile(i)
+reg('g')
+i = tarfile.TarInfo('g'); i.type = tarfile.DIRTYPE; i.mode = 0o750; i.mtime = 1222222222; t.addfile(i)"
+  vsb dirgone "mkdir tgt && chmod 755 tgt && touch -t 200001010000 tgt" "a directory replaced later by a file, a symlink, a new directory"
+  # the same, a new directory in place of the old one under a kept parent
+  mk dirgone2 "i = tarfile.TarInfo('p/d'); i.type = tarfile.DIRTYPE; i.mode = 0o700; i.mtime = 1111111111; t.addfile(i)
+i = tarfile.TarInfo('p/d'); i.size = 0; t.addfile(i, io.BytesIO(b''))
+i = tarfile.TarInfo('p/d'); i.type = tarfile.DIRTYPE; i.mode = 0o750; i.mtime = 1222222222; t.addfile(i)
+i = tarfile.TarInfo('p'); i.type = tarfile.DIRTYPE; i.mode = 0o755; i.mtime = 1333333333; t.addfile(i)"
+  vsb dirgone2 "" "a directory replaced by a new one, below a parent"
+  # a directory member twice (the second over the first: kept)
+  mk dirtwice "i = tarfile.TarInfo('d'); i.type = tarfile.DIRTYPE; i.mode = 0o700; i.mtime = 1111111111; t.addfile(i)
+i = tarfile.TarInfo('d'); i.type = tarfile.DIRTYPE; i.mode = 0o750; i.mtime = 1222222222; t.addfile(i)"
+  vsb dirtwice "" "a directory member twice"
 else
   echo "SKIP bsdtar comparisons (no bsdtar)"
 fi

@@ -34,7 +34,7 @@ def mh(+uid: U32, +gid: U32, +un: String, +gn: String) -> Hd.Mh:
   Hd.Mh{"d/f", 48, 420, uid, gid, U64.zero(), U64.zero(), 0, un, gn, "", 0, 0}
 
 def mc_of(+m: Hd.Mh) -> Tar.Mc:
-  Tar.mc_plan(m, ["d", "f"], [], "f", 0, False{}, "d/f", [])
+  Tar.mc_plan(m, ["d", "f"], [], "f", 0, False{}, "d/f", [], U64.zero(), U64.zero())
 
 def ids_are(+m: Hd.Mh, +u: U32, +g: U32) -> Bool:
   match m:
@@ -124,7 +124,7 @@ def dmh(+p: String, +k: U32) -> Hd.Mh:
   Hd.Mh{p, k, 384, 501, 20, U64.zero(), U64.zero(), 0, "", "", "", 1, 3}
 
 def dmc(+m: Hd.Mh) -> Tar.Mc:
-  Tar.mc_plan(m, ["d", "c"], ["d"], "c", 0, False{}, "d/c", [])
+  Tar.mc_plan(m, ["d", "c"], ["d"], "c", 0, False{}, "d/c", [], U64.zero(), U64.zero())
 
 # a skip: a message, the run marked bad, nothing asked of the fs
 def skipped(r: Tar.Fx) -> Bool:

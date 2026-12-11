@@ -553,9 +553,11 @@ type Sk is Type:
 type Pd is Data:
   Pd{name: String, fd: U32}
 
-# a directory whose metadata waits for the end: its components and header
+# a directory whose metadata waits for the end: its components, header,
+# and the device and inode it had when made (the end pass skips a name
+# that holds another file by then)
 type Dm is Data:
-  Dm{comps: List<&2, String>, m: Hd.Mh}
+  Dm{comps: List<&2, String>, m: Hd.Mh, dev: U64.U64, ino: U64.U64}
 
 # a user or group name looked up (as root): the name, whether this
 # system knows it, and its id
@@ -579,9 +581,10 @@ type Xs is Data:
 # (outermost first); its last component; all its components; the parents
 # held open to close first; its header's offset in the window; fin: a
 # deferred directory's metadata at the end (all components are parents);
-# raw: the name as archived (for messages)
+# raw: the name as archived (for messages); dev, ino: a deferred
+# directory's (fin), else 0
 type Mc is Data:
-  Mc{m: Hd.Mh, todo: List<&2, String>, last: String, comps: List<&2, String>, pops: Nat, off: U32, fin: Bool, raw: String}
+  Mc{m: Hd.Mh, todo: List<&2, String>, last: String, comps: List<&2, String>, pops: Nat, off: U32, fin: Bool, raw: String, dev: U64.U64, ino: U64.U64}
 
 # what to go on with: the walk (window, source, fuel), or the end's
 # deferred directories (the rest, then exit code and line)
@@ -607,6 +610,7 @@ type Xo is Type:
   XoGid{}
   XoDirSt{made: Bool}
   XoDir2{}
+  XoFinSt{}
 
 # the fs layer's next move: a request (and what its answer is for), the
 # member done (its data, if any, skipped), or a regular file open to take
@@ -1652,6 +1656,16 @@ def stt_t(+st: Stt) -> U32:
     case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
       t
 
+def stt_dev(+st: Stt) -> U64.U64:
+  match st:
+    case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+      dev
+
+def stt_ino(+st: Stt) -> U64.U64:
+  match st:
+    case Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+      ino
+
 def sk_stat(ok: Bool, +d: U32, +name: String, +path: String, +v: U32, ws: List<U32>, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
   match ok:
     case False{}:
@@ -2074,10 +2088,10 @@ def common(a: List<&2, String>, +b: List<&2, String>) -> Nat:
 
 # A member planned: the parents to close (those past the shared ones) and
 # to open
-def mc_plan(+m: Hd.Mh, +cs: List<&2, String>, +parents: List<&2, String>, +last: String, +off: U32, +fin: Bool, +raw: String, +stk: List<&2, Pd>) -> Mc:
+def mc_plan(+m: Hd.Mh, +cs: List<&2, String>, +parents: List<&2, String>, +last: String, +off: U32, +fin: Bool, +raw: String, +stk: List<&2, Pd>, +dev: U64.U64, +ino: U64.U64) -> Mc:
   +names = pd_names(stk, [])
   +c = common(names, parents)
-  Mc{m, ldrop(c, parents), last, cs, lnat(ldrop(c, names)), off, fin, raw}
+  Mc{m, ldrop(c, parents), last, cs, lnat(ldrop(c, names)), off, fin, raw, dev, ino}
 
 # Header fields
 # -------------
@@ -2367,32 +2381,32 @@ def x_meta(+gs: String, +d: U32, +x: Xs, +name: String, +size: U64.U64, +kind: U
 
 def mc_with(+mc: Mc, +todo: List<&2, String>, +pops: Nat) -> Mc:
   match mc:
-    case Mc{m, t0, last, comps, p0, off, fin, raw}:
-      Mc{m, todo, last, comps, pops, off, fin, raw}
+    case Mc{m, t0, last, comps, p0, off, fin, raw, dev, ino}:
+      Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}
 
 def mc_m(+mc: Mc) -> Hd.Mh:
   match mc:
-    case Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       m
 
 def mc_last(+mc: Mc) -> String:
   match mc:
-    case Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       last
 
 def mc_raw(+mc: Mc) -> String:
   match mc:
-    case Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       u8text(raw)
 
 def mc_comps(+mc: Mc) -> List<&2, String>:
   match mc:
-    case Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       comps
 
 def mc_todo(+mc: Mc) -> List<&2, String>:
   match mc:
-    case Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       todo
 
 # a failure: errno e's text, then "tar: NAME: what: text", the member
@@ -2491,7 +2505,7 @@ def x_create(+mc: Mc, +x: Xs) -> Fx:
 def x_final(fin: Bool, dir: Bool, +mc: Mc, +x: Xs) -> Fx:
   match fin, dir:
     case True{}, d:
-      x_lmeta(mc, x, 1)
+      FxQ{QStatAt{xs_top(x), mc_last(mc), 0}, XoFinSt{}, mc, x}
     case False{}, True{}:
       FxQ{QMkdirAt{xs_top(x), mc_last(mc), 448}, XoFinal{}, mc, x}
     case False{}, False{}:
@@ -2499,22 +2513,22 @@ def x_final(fin: Bool, dir: Bool, +mc: Mc, +x: Xs) -> Fx:
 
 def mc_fin(+mc: Mc) -> Bool:
   match mc:
-    case Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       fin
 
 # the next move: close the parents not shared with this member, open (or
 # make) the ones it still needs, then make the member
 def x_go(+mc: Mc, +x: Xs) -> Fx:
   match mc:
-    case Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       match todo, pops:
         case td, 1n+p:
-          FxQ{QClose{xs_top(x)}, XoClose{}, Mc{m, td, last, comps, p, off, fin, raw}, xs_pop(x)}
+          FxQ{QClose{xs_top(x)}, XoClose{}, Mc{m, td, last, comps, p, off, fin, raw, dev, ino}, xs_pop(x)}
         case Con{c, t}, 0n:
-          FxQ{QOpenAt{xs_top(x), c, 49, 0}, XoOpenP{False{}}, Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw}, x}
+          FxQ{QOpenAt{xs_top(x), c, 49, 0}, XoOpenP{False{}}, Mc{m, Con{c, t}, last, comps, 0n, off, fin, raw, dev, ino}, x}
         case Nil{}, 0n:
           +mm = m
-          x_final(fin, U32.is_eq(mh_kind(mm), 53), Mc{mm, [], last, comps, 0n, off, fin, raw}, x)
+          x_final(fin, U32.is_eq(mh_kind(mm), 53), Mc{mm, [], last, comps, 0n, off, fin, raw, dev, ino}, x)
 
 # Owners as root: from the archive's user and group names when this
 # system knows them (as GNU tar and bsdtar do), else its numeric ids. A
@@ -2548,8 +2562,8 @@ def mh_own(+u: Bool, +c: Ic, +m: Hd.Mh) -> Hd.Mh:
 
 def mc_own(+u: Bool, +c: Ic, +mc: Mc) -> Mc:
   match mc:
-    case Mc{m, todo, last, comps, pops, off, fin, raw}:
-      Mc{mh_own(u, c, m), todo, last, comps, pops, off, fin, raw}
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
+      Mc{mh_own(u, c, m), todo, last, comps, pops, off, fin, raw, dev, ino}
 
 # the group's name: none, the last looked up, or a lookup
 def x_og_c(none: Bool, hit: Bool, +n: String, +c: Ic, +mc: Mc, +x: Xs) -> Fx:
@@ -2609,12 +2623,12 @@ def x_own(root: Bool, +mc: Mc, +x: Xs) -> Fx:
 
 def mc_next(+mc: Mc) -> Mc:
   match mc:
-    case Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       match todo:
         case Nil{}:
-          Mc{m, [], last, comps, pops, off, fin, raw}
+          Mc{m, [], last, comps, pops, off, fin, raw, dev, ino}
         case Con{h, t}:
-          Mc{m, t, last, comps, pops, off, fin, raw}
+          Mc{m, t, last, comps, pops, off, fin, raw, dev, ino}
 
 def lhead(xs: List<&2, String>) -> String:
   match xs:
@@ -2628,7 +2642,7 @@ def lhead(xs: List<&2, String>) -> String:
 
 def mc_head(+mc: Mc) -> String:
   match mc:
-    case Mc{m, todo, last, comps, pops, off, fin, raw}:
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
       lhead(todo)
 
 def x_open_p(ok: Bool, noent: Bool, again: Bool, +v: U32, +mc: Mc, +x: Xs) -> Fx:
@@ -2676,14 +2690,30 @@ def x_final_ex(ok: Bool, ex: Bool, +v: U32, +mc: Mc, +x: Xs) -> Fx:
 # deferred; anything else (a file, a symlink, as bsdtar) is unlinked and
 # the directory made again (XoDir2: a second failure skips it); a
 # directory just made that is not one now gets no metadata
-def x_dir_st(made: Bool, dir: Bool, +mc: Mc, +x: Xs) -> Fx:
+def x_dir_st(made: Bool, dir: Bool, +st: Stt, +mc: Mc, +x: Xs) -> Fx:
   match made, dir:
     case m, True{}:
-      FxSkip{xs_defer(x, Dm{mc_comps(mc), mc_m(mc)})}
+      FxSkip{xs_defer(x, Dm{mc_comps(mc), mc_m(mc), stt_dev(st), stt_ino(st)})}
     case True{}, False{}:
       FxSkip{x}
     case False{}, False{}:
       FxQ{QUnlinkAt{xs_top(x), mc_last(mc), 0}, XoUnlink{False{}}, mc, x}
+
+# a deferred directory's name looked at, at the end (fstatat, not
+# following a symlink): its metadata is set only if the name still holds
+# the directory made (same device and inode, as GNU tar checks; bsdtar
+# checks it is a directory); else it is skipped without a word, as both do
+def mc_same(+st: Stt, +mc: Mc) -> Bool:
+  match mc:
+    case Mc{m, todo, last, comps, pops, off, fin, raw, dev, ino}:
+      U32.is_eq(stt_t(st), 2) && U64.eq(stt_dev(st), dev) && U64.eq(stt_ino(st), ino)
+
+def x_fin_st(same: Bool, +mc: Mc, +x: Xs) -> Fx:
+  match same:
+    case True{}:
+      x_lmeta(mc, x, 1)
+    case False{}:
+      FxSkip{x}
 
 # an old name unlinked (or none there); a directory there is removed if
 # empty
@@ -2766,7 +2796,10 @@ def x_ans(+mc: Mc, xo: Xo, +x: Xs, ans: Ans) -> Fx:
     case XoGid{}, AKv{k, v}:
       x_gid_ans(k, v, mc, x)
     case XoDirSt{made}, AStat{k, v, ws}:
-      x_dir_st(made, is_ok(k) && U32.is_eq(stt_t(stt_of(ws)), 2), mc, x)
+      +st = stt_of(ws)
+      x_dir_st(made, is_ok(k) && U32.is_eq(stt_t(st), 2), st, mc, x)
+    case XoFinSt{}, AStat{k, v, ws}:
+      x_fin_st(is_ok(k) && mc_same(stt_of(ws), mc), mc, x)
     case XoDir2{}, AKv{k, v}:
       x_final_ans(is_ok(k), v, mc, x)
     case o, a:
@@ -2799,10 +2832,10 @@ def x_fin_next(rest: List<&2, Dm>, +x: Xs, +line: String, f: Nat, +o: U64.U64) -
       x_end(String.eq(line, ""), xs_is_bad(x), line)
     case Con{d, t}:
       match d:
-        case Dm{cs, m}:
+        case Dm{cs, m, dev, ino}:
           +cs2 = cs
           +m2 = m
-          x_q(x_go(mc_plan(m2, cs2, ini(cs2), lst(cs2), 0, True{}, mh_path(m2), xs_stk(x)), x), CxFin{t, 0, line, f, o})
+          x_q(x_go(mc_plan(m2, cs2, ini(cs2), lst(cs2), 0, True{}, mh_path(m2), xs_stk(x), dev, ino), x), CxFin{t, 0, line, f, o})
 
 def x_fin(+x: Xs, +line: String, f: Nat, +o: U64.U64) -> Go:
   x_fin_next(xs_take_defer(x), xs_no_defer(x), line, f, o)
@@ -2850,7 +2883,7 @@ def x_begin(r: Array<U32> & String, +g: U32, +x: Xs, +name: String, +size: U64.U
   +x2 = xs_globals(gs, d, x)
   +m = x_meta(gs, d, x2, name, size, kind)
   +cs = comps(name)
-  Go{QEntry{m}, SXEnt{x_pick(lnil(cs), has_dd(cs), v, mc_plan(m, cs, ini(cs), lst(cs), off, False{}, name, xs_stk(x2)), x2), a, off, size, n, v}}
+  Go{QEntry{m}, SXEnt{x_pick(lnil(cs), has_dd(cs), v, mc_plan(m, cs, ini(cs), lst(cs), off, False{}, name, xs_stk(x2), U64.zero(), U64.zero()), x2), a, off, size, n, v}}
 
 # a regular file's data written: its metadata, then closed
 def x_fmeta(+fd: U32, +m: Hd.Mh, w: Want, a: Array<U32>, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Go:

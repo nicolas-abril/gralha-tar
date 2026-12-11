@@ -265,6 +265,10 @@ def all_safe(cs: List<&2, String>) -> Bool:
     case Con{+c, t}:
       Bool.and(safe_c(c), all_safe(t))
 
+# components fit for a name: some, each safe
+def cs_ok(+cs: List<&2, String>) -> Bool:
+  Bool.and(Bool.not(List.is_empty(&2, String, cs)), all_safe(cs))
+
 def tclean_go(ok: Bool, +cs: List<&2, String>) -> Maybe<&2, List<&2, String>>:
   match ok:
     case True{}:
@@ -276,7 +280,7 @@ def tclean_go(ok: Bool, +cs: List<&2, String>) -> Maybe<&2, List<&2, String>>:
 # nothing is left or a component is unsafe ('..', a NUL byte)
 def tclean(+path: String) -> Maybe<&2, List<&2, String>>:
   +cs = M.no_dots(M.comps(path))
-  tclean_go(Bool.and(Bool.not(List.is_empty(&2, String, cs)), all_safe(cs)), cs)
+  tclean_go(cs_ok(cs), cs)
 
 type Tx is Data:
   Tx{k: Kst, dfs: List<&2, M.Df>}

@@ -1933,12 +1933,23 @@ def comps_go(s: String, +cur: String, +acc: List<&2, String>, sl: Bool) -> List<
 def comps(+s: String) -> List<&2, String>:
   List.reverse(&2, String, comps_go(s, "", [], Ustar.head_is(s, 47)))
 
+# s holds a NUL byte (the C *at() calls would end the name there: "..\0x"
+# would act as "..")
+def has_nul(s: String) -> Bool:
+  match s:
+    case SNil{}:
+      False{}
+    case SCon{Chr{c}, t}:
+      U32.is_eq(c, 0) || has_nul(t)
+
+# some component is ".." or holds a NUL byte
 def has_dd(xs: List<&2, String>) -> Bool:
   match xs:
     case Nil{}:
       False{}
     case Con{h, t}:
-      String.eq(h, "..") || has_dd(t)
+      +c = h
+      String.eq(c, "..") || has_nul(c) || has_dd(t)
 
 def lnil(xs: List<&2, String>) -> Bool:
   match xs:
@@ -2310,13 +2321,22 @@ def x_link_start(bad: Bool, +tc: List<&2, String>, +mc: Mc, +x: Xs) -> Fx:
     case False{}:
       x_link_go(ini(tc), [], lst(tc), mc, x)
 
+# a symlink, unless its target holds a NUL byte (symlinkat would cut it
+# there: skipped, as an unsafe name)
+def x_sym(nul: Bool, +mc: Mc, +x: Xs) -> Fx:
+  match nul:
+    case True{}:
+      FxQ{QSay{"tar: skipping " ++ mc_raw(mc) ++ ": symlink target with a NUL byte"}, XoSkip{}, mc, xs_bad(x)}
+    case False{}:
+      FxQ{QSymlinkAt{mh_link(mc_m(mc)), xs_top(x), mc_last(mc)}, XoFinal{}, mc, x}
+
 # the last component made fresh, by kind
 def x_make(dir: Bool, sym: Bool, hl: Bool, nod: Bool, +mc: Mc, +x: Xs) -> Fx:
   match dir, sym, hl, nod:
     case True{}, s, h, n:
       FxQ{QMkdirAt{xs_top(x), mc_last(mc), 448}, XoFinal{}, mc, x}
     case False{}, True{}, h, n:
-      FxQ{QSymlinkAt{mh_link(mc_m(mc)), xs_top(x), mc_last(mc)}, XoFinal{}, mc, x}
+      x_sym(has_nul(mh_link(mc_m(mc))), mc, x)
     case False{}, False{}, True{}, n:
       +tc = comps(mh_link(mc_m(mc)))
       x_link_start(has_dd(tc) || lnil(tc), tc, mc, x)
@@ -2613,7 +2633,8 @@ def x_fin(+x: Xs, +line: String) -> Go:
   x_fin_next(xs_take_defer(x), xs_no_defer(x), line)
 
 # The start of a member: skipped if its name is empty ("." or "/": a
-# no-op request first) or holds "..", announced if verbose
+# no-op request first) or has a ".." component or a NUL byte, announced if
+# verbose
 def x_pick(empty: Bool, unsafe: Bool, v: Bool, +mc: Mc, +x: Xs) -> Fx:
   match empty, unsafe, v:
     case True{}, u, w:

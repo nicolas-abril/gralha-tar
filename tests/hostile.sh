@@ -4,7 +4,8 @@
 # Cases: a symlink then a file (and a hard link) through it; a planted
 # symlink parent; an existing symlink at a member's name; '../' and
 # absolute names; hard links to ../x and /etc/x; a 65000-byte path more
-# than 64 levels deep; a FIFO; a device as non-root.
+# than 64 levels deep; a FIFO; a device as non-root; pax path and linkpath
+# values with a NUL byte.
 # Usage: tests/hostile.sh TAR_BINARY
 set -u
 T=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
@@ -73,6 +74,20 @@ print(os.read(os.open('leaf', os.O_RDONLY, dir_fd=fd), 100).decode().strip())
 mk fifo "i = tarfile.TarInfo('p'); i.type = tarfile.FIFOTYPE; i.mode = 0o600; t.addfile(i)"
 rc=$(run fifo)
 [ -p $W/x.fifo/p ] && [ $rc = 0 ] && ok "FIFO (rc $rc)" || bad "FIFO (rc $rc)"
+
+# NUL bytes in pax values (C *at() calls end a name at NUL: "..\0x" would act as "..")
+mk nulname "i = tarfile.TarInfo('n1'); i.size = 6; i.pax_headers = {'path': '..\\x00x/secret'}; t.addfile(i, io.BytesIO(b'pwned\\n'))
+i = tarfile.TarInfo('n2'); i.size = 6; i.pax_headers = {'path': 'a/\\x00/../../outside/new'}; t.addfile(i, io.BytesIO(b'pwned\\n'))
+reg('ok')"
+rc=$(run nulname)
+untouched && [ -f $W/x.nulname/ok ] && [ "$(ls $W/x.nulname)" = ok ] && [ $rc = 2 ] && ok "pax path with a NUL byte skipped (rc $rc)" || bad "pax path with NUL (rc $rc)"
+
+mk nullink "reg('f')
+i = tarfile.TarInfo('h'); i.type = tarfile.LNKTYPE; i.pax_headers = {'linkpath': 'f\\x00/../../outside/secret'}; t.addfile(i)
+i = tarfile.TarInfo('s'); i.type = tarfile.SYMTYPE; i.pax_headers = {'linkpath': 'x\\x00y'}; t.addfile(i)
+reg('ok')"
+rc=$(run nullink)
+untouched && [ ! -e $W/x.nullink/h ] && [ ! -L $W/x.nullink/s ] && [ -f $W/x.nullink/ok ] && [ $rc = 2 ] && ok "linkpath with a NUL byte skipped (hard link, symlink) (rc $rc)" || bad "linkpath with NUL (rc $rc)"
 
 mk devs "dev('c', tarfile.CHRTYPE); dev('b', tarfile.BLKTYPE); reg('ok')"
 rc=$(run devs)

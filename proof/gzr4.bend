@@ -4,7 +4,8 @@
 # walk does next keeps both (aj): a look at the window holds the same array
 # and source; a refill asks the source for gz_next(toArr(T), gs, d), the
 # array handed back (gzr1's WS1 then gives the next request); a request's
-# state holds them (the fs layer's SX/SXEntW in CxWalk, the print's SOIn,
+# state holds them, and its request is one the model answers and goes on
+# with (gzr5's ns; the fs layer's SX/SXEntW in CxWalk, the print's SOIn,
 # SLv, the write's SOArr with QWrite of toArr(T), SXMeta); and a stop
 # carries a line that is not empty (the deferred pass's CxFin, SXStop), or
 # dies. The walk never asks finish(): its only x_fin(x, "") are end_go's
@@ -17,6 +18,7 @@ import Base
 import ../core.bend as Tar
 import ../hdr.bend as Hd
 import ./gzr3.bend as R3
+import ./gzr5.bend as R5
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/gzip-frame/reader.bend as Rr
 import ../../bend2-libs/proof-kit/array.bend as Arr
@@ -60,23 +62,23 @@ def gj(g: Tar.Go, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> Type:
         case Tar.SDie{}:
           Unit
         case Tar.SX{mc, xo, x, k}:
-          cj(k, T, gs, n0)
+          Pair({R5.ns(q) == True{} : Bool}, cj(k, T, gs, n0))
         case Tar.SXEntW{r, k}:
-          cj(k, T, gs, n0)
+          Pair({R5.ns(q) == True{} : Bool}, Pair({R5.fnk(r) == True{} : Bool}, cj(k, T, gs, n0)))
         case Tar.SOIn{s, src, f, o}:
-          ij(s, src, T, gs, n0)
+          Pair({R5.ns(q) == True{} : Bool}, ij(s, src, T, gs, n0))
         case Tar.SLv{pre, t, post, k}:
           match k:
             case Tar.SOIn{s, src, f, o}:
-              ij(s, src, T, gs, n0)
+              Pair({R5.ns(q) == True{} : Bool}, ij(s, src, T, gs, n0))
             case _:
               Empty
         case Tar.SOArr{w, src, f, o, x, v}:
-          Pair(wq(q, T), {src == Tar.CGz{gs, n0, False{}, "/dev/stdin"} : Tar.Src})
+          Pair({R5.ns(q) == True{} : Bool}, Pair(wq(q, T), {src == Tar.CGz{gs, n0, False{}, "/dev/stdin"} : Tar.Src}))
         case Tar.SXMeta{fd, w, a, src, f, o, x, v}:
-          wa(a, src, T, gs, n0)
+          Pair({R5.ns(q) == True{} : Bool}, wa(a, src, T, gs, n0))
         case Tar.SXStop{x, line, f, o}:
-          {String.eq(line, "") == False{} : Bool}
+          Pair({R5.ns(q) == True{} : Bool}, {String.eq(line, "") == False{} : Bool})
         case _:
           Empty
 
@@ -92,10 +94,10 @@ def aj(act: Tar.Act, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> Type:
 # The deferred pass with a line
 # -----------------------------
 
-def XQF(r: Tar.Fx, -t: List<&2, Tar.Dm>, +c: U32, +line: String, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hl: {String.eq(line, "") == False{} : Bool}) -> gj(Tar.x_q(r, Tar.CxFin{t, c, line, f, o}), T, gs, n0):
+def XQF(r: Tar.Fx, -t: List<&2, Tar.Dm>, +c: U32, +line: String, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hr: {R5.fnk(r) == True{} : Bool}, +hl: {String.eq(line, "") == False{} : Bool}) -> gj(Tar.x_q(r, Tar.CxFin{t, c, line, f, o}), T, gs, n0):
   match r:
     case Tar.FxQ{q, xo, mc, x}:
-      hl
+      (hr, hl)
     case Tar.FxSkip{x}:
       Unit{}
     case Tar.FxData{x, fd, m}:
@@ -109,16 +111,16 @@ def XFN(rest: List<&2, Tar.Dm>, +x: Tar.Xs, +line: String, +f: Nat, +o: U64.U64,
     case Con{d, +t}:
       match d:
         case Tar.Dm{+cs, +m, +dev, +ino}:
-          XQF(Tar.x_go(Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), 0, True{}, Tar.mh_path(m), Tar.xs_stk(x), dev, ino), x), t, 0, line, f, o, T, gs, n0, hl)
+          XQF(Tar.x_go(Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), 0, True{}, Tar.mh_path(m), Tar.xs_stk(x), dev, ino), x), t, 0, line, f, o, T, gs, n0, R5.XGO(Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), 0, True{}, Tar.mh_path(m), Tar.xs_stk(x), dev, ino), x), hl)
 
 def XF(+x: Tar.Xs, +line: String, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hl: {String.eq(line, "") == False{} : Bool}) -> gj(Tar.x_fin(x, line, f, o), T, gs, n0):
   XFN(Tar.xs_take_defer(x), Tar.xs_no_defer(x), line, f, o, T, gs, n0, hl)
 
 # the same under wrap (walk_next's x_fin: wrap gives it the walk's f, o)
-def XQW(r: Tar.Fx, -t: List<&2, Tar.Dm>, +c: U32, +line: String, -f0: Nat, -o0: U64.U64, -src: Tar.Src, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hl: {String.eq(line, "") == False{} : Bool}) -> gj(Tar.wrap(Tar.x_q(r, Tar.CxFin{t, c, line, f0, o0}), src, f, o), T, gs, n0):
+def XQW(r: Tar.Fx, -t: List<&2, Tar.Dm>, +c: U32, +line: String, -f0: Nat, -o0: U64.U64, -src: Tar.Src, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hr: {R5.fnk(r) == True{} : Bool}, +hl: {String.eq(line, "") == False{} : Bool}) -> gj(Tar.wrap(Tar.x_q(r, Tar.CxFin{t, c, line, f0, o0}), src, f, o), T, gs, n0):
   match r:
     case Tar.FxQ{q, xo, mc, x}:
-      hl
+      (hr, hl)
     case Tar.FxSkip{x}:
       Unit{}
     case Tar.FxData{x, fd, m}:
@@ -132,7 +134,7 @@ def XFNW(rest: List<&2, Tar.Dm>, +x: Tar.Xs, +line: String, -f0: Nat, -o0: U64.U
     case Con{d, +t}:
       match d:
         case Tar.Dm{+cs, +m, +dev, +ino}:
-          XQW(Tar.x_go(Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), 0, True{}, Tar.mh_path(m), Tar.xs_stk(x), dev, ino), x), t, 0, line, f0, o0, src, f, o, T, gs, n0, hl)
+          XQW(Tar.x_go(Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), 0, True{}, Tar.mh_path(m), Tar.xs_stk(x), dev, ino), x), t, 0, line, f0, o0, src, f, o, T, gs, n0, R5.XGO(Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), 0, True{}, Tar.mh_path(m), Tar.xs_stk(x), dev, ino), x), hl)
 
 def XFW(+x: Tar.Xs, +line: String, -f0: Nat, -o0: U64.U64, -src: Tar.Src, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hl: {String.eq(line, "") == False{} : Bool}) -> gj(Tar.wrap(Tar.x_fin(x, line, f0, o0), src, f, o), T, gs, n0):
   XFNW(Tar.xs_take_defer(x), Tar.xs_no_defer(x), line, f0, o0, src, f, o, T, gs, n0, hl)
@@ -141,7 +143,7 @@ def XFW(+x: Tar.Xs, +line: String, -f0: Nat, -o0: U64.U64, -src: Tar.Src, +f: Na
 def FMT(+fd: U32, +mh: Hd.Mh, -w: Tar.Want, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.x_fmeta(fd, mh, w, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
   match mh:
     case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
-      ({==}, {==})
+      ({==}, ({==}, {==}))
 
 # The member walk_next decides, wrapped
 # -------------------------------------
@@ -149,7 +151,7 @@ def FMT(+fd: U32, +mh: Hd.Mh, -w: Tar.Want, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v
 def LVG(r: Tar.Lv, +t: U64.U64, +p: Nat, +off: U32, +size: U64.U64, +n: U32, +x: Tar.Xs, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.lv_go(r, t, p, Arr.AR.toArr(T), off, size, n, x, v), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
   match r:
     case Tar.Lv{pre, post, uw, gw}:
-      ({==}, {==})
+      ({==}, ({==}, {==}))
 
 def LVB(+s: String, +g: U32, +x: Tar.Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +p: Nat, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.lv_begin((Arr.AR.toArr(T), s), g, x, name, size, kind, off, n, p, v), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
   +x2 = Tar.xs_globals(s, (off - g : U32), x)
@@ -159,14 +161,17 @@ def LVB(+s: String, +g: U32, +x: Tar.Xs, +name: String, +size: U64.U64, +kind: U
 def LEM(verbose: Bool, +x: Tar.Xs, +kind: U32, +p: Nat, +name: String, +size: U64.U64, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.list_emit(verbose, x, kind, p, Arr.AR.toArr(T), name, size, off, n), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
   match verbose:
     case False{}:
-      ({==}, {==})
+      ({==}, ({==}, {==}))
     case True{}:
       +g = Tar.pick(U32.is_le(Tar.xs_at(x), off), Tar.xs_at(x), off)
       %Equal.sym(Array<U32> & String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32)), (Arr.AR.toArr(T), Pair.snd(Array<U32>, String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32)))), R3.BSE(T, g, (off + 512 - g : U32))) : gj(Tar.wrap(Tar.lv_begin(_, g, x, name, size, kind, off, n, p, True{}), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0)
       LVB(Pair.snd(Array<U32>, String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32))), g, x, name, size, kind, off, n, p, True{}, f, o, T, gs, n0)
 
 def XBG(+s: String, +g: U32, +x: Tar.Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.x_begin((Arr.AR.toArr(T), s), g, x, name, size, kind, off, n, v), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
-  ({==}, {==})
+  +x2 = Tar.xs_globals(s, (off - g : U32), x)
+  +m = Tar.x_meta(s, (off - g : U32), x2, name, size, kind)
+  +cs = Tar.comps(name)
+  ({==}, (R5.XPICK(Tar.lnil(cs), Tar.has_dd(cs), v, Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), off, False{}, name, Tar.xs_stk(x2), U64.zero(), U64.zero()), x2), ({==}, {==})))
 
 def WEM(on: Bool, +x: Tar.Xs, +kind: U32, +v: Bool, +p: Nat, +name: String, +size: U64.U64, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.walk_emit(on, x, kind, v, p, Arr.AR.toArr(T), name, size, off, n), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
   match on:
@@ -256,7 +261,7 @@ def DT(done: Bool, none: Bool, +fd: U32, +mh: Hd.Mh, +left: U64.U64, +take: U32,
     case False{}:
       match none:
         case False{}:
-          ({==}, {==})
+          ({==}, ({==}, {==}))
         case True{}:
           RF(f, o, Tar.WData{fd, mh, left, t, pad}, t, x, v, T, gs, n0)
 

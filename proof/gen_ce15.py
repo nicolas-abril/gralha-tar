@@ -503,14 +503,15 @@ def KE(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +
   @e: EMT(w, roots0, C, D, L, """ + SKS + """, fuel, ob, fds, out) ->
   """ + OM(SKS) + """
 
-# the pm_link sites' step (bridge-emit): a scan point with J's JK (KStat,
-# KFstat, KReadD, KLink) whose move reaches pm_go (PGO) keeps O -- from J's
-# facts there, the member's KXP, then PGOK
+# the pm_link sites' step (bridge-emit): a scan point (KStat, KFstat,
+# KReadD, KLink) with its answer, J's JK and O's OSCN there keeps O -- the
+# whole step (its error / non-member branches and the pm_go one: from J's
+# facts the member's KXP, then PGOK); k, a, sc, fuel, ob, bx live
 def KEL(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +U: Nat, +B40: Nat, +B64: Nat) -> Type:
-  @-k: Tar.Sk -> @-sc: Tar.Sc -> @-fuel: Nat -> @-ob: Words.Sink -> @-bx: Tar.Bx -> @-a: Tar.Ans ->
+  @k: Tar.Sk -> @a: Tar.Ans -> @+sc: Tar.Sc -> @fuel: Nat -> @ob: Words.Sink -> @+bx: Tar.Bx ->
   @fds: List<&2, M.Fd> -> @inp: List<&2, U32> -> @out: List<&2, U32> -> @th: U32 -> @tr: List<&2, Ft.Ev> -> @mu: List<&2, Fs.Mut> -> @log: List<&2, Fs.Xe> ->
   @hak: {C8.sk_ok(k, a) == True{} : Bool} -> @j: C8.JK(""" + G5 + """, k, a, sc, bx, fds) ->
-  @p: PGO(w, roots0, C, D, L, """ + SKS + """, fuel, ob, out) ->
+  @o: CE9.OSCN(""" + CX + """, sc, ob, bx, out) ->
   """ + OM(SKS) + """
 
 # pm_go with the member's KXP keeps O, the emission (with its KXP) given
@@ -547,11 +548,7 @@ def dsp(kval, aval, lem, args, msc=False, pgo=True, extra=""):
             s += ind + "match sc:\n" + ind + "  case Tar.Sc{" + SCP + "}:\n"
             ind += "    "
             a2 = re.sub(r"\bsc\b", SCV, args)
-        g = "Tar.sk_step(" + kv + ", " + av + ", sc, fuel, ob, bx)"
-        if msc:
-            g = re.sub(r"\bsc\b", SCV, g)
-        s += (ind + ("DSPP(" if pgo else "DSP(") + g + ", fuel, ob, " + CX + ", " + MWA + ", L." + lem + "(" + a2 + ", " + CTXA + ", o" + extra + "),\n"
-              + ind + "  e => " + ("kel(" if pgo else "ke(") + kv + ", " + (SCV if msc else "sc") + ", fuel, ob, bx, " + av + ", " + MWA + ", hak, j, e))\n")
+        s += ind + "kel(" + kv + ", " + av + ", " + (SCV if msc else "sc") + ", fuel, ob, bx, " + MWA + ", hak, j, o)\n"
         return s
     return f
 
@@ -564,7 +561,7 @@ P(ks_case("Tar.KOpenF{+path}", None, "AKv", "Tar.AKv{k2, +v}", None,
 
 
 def fstat(ind, kv, av):
-    return ind + "+st = Tar.stt_of(ws)\n" + dsp(None, None, "sk_fstat", "U32.is_eq(k2, 0), Tar.sc_self(sc, st), fd, path, v, st, sc, fuel, ob, bx")(ind, kv, av)
+    return dsp(None, None, "sk_fstat", "U32.is_eq(k2, 0), Tar.sc_self(sc, st), fd, path, v, st, sc, fuel, ob, bx")(ind, kv, av)
 
 
 P(ks_case("Tar.KFstat{+fd, +path}", "Tar.KFstat{fd, path}", "AStat", "Tar.AStat{k2, +v, ws}", "Tar.AStat{k2, v, ws}", fstat))

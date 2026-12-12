@@ -635,14 +635,15 @@ def KE(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +
   @e: EMT(w, roots0, C, D, L, Tar.sk_step(k, a, sc, fuel, ob, bx), fuel, ob, fds, out) ->
   CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sk_step(k, a, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}))
 
-# the pm_link sites' step (bridge-emit): a scan point with J's JK (KStat,
-# KFstat, KReadD, KLink) whose move reaches pm_go (PGO) keeps O -- from J's
-# facts there, the member's KXP, then PGOK
+# the pm_link sites' step (bridge-emit): a scan point (KStat, KFstat,
+# KReadD, KLink) with its answer, J's JK and O's OSCN there keeps O -- the
+# whole step (its error / non-member branches and the pm_go one: from J's
+# facts the member's KXP, then PGOK); k, a, sc, fuel, ob, bx live
 def KEL(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +U: Nat, +B40: Nat, +B64: Nat) -> Type:
-  @-k: Tar.Sk -> @-sc: Tar.Sc -> @-fuel: Nat -> @-ob: Words.Sink -> @-bx: Tar.Bx -> @-a: Tar.Ans ->
+  @k: Tar.Sk -> @a: Tar.Ans -> @+sc: Tar.Sc -> @fuel: Nat -> @ob: Words.Sink -> @+bx: Tar.Bx ->
   @fds: List<&2, M.Fd> -> @inp: List<&2, U32> -> @out: List<&2, U32> -> @th: U32 -> @tr: List<&2, Ft.Ev> -> @mu: List<&2, Fs.Mut> -> @log: List<&2, Fs.Xe> ->
   @hak: {C8.sk_ok(k, a) == True{} : Bool} -> @j: C8.JK(w, roots0, U, B40, B64, k, a, sc, bx, fds) ->
-  @p: PGO(w, roots0, C, D, L, Tar.sk_step(k, a, sc, fuel, ob, bx), fuel, ob, out) ->
+  @o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out) ->
   CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sk_step(k, a, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}))
 
 # pm_go with the member's KXP keeps O, the emission (with its KXP) given
@@ -679,8 +680,7 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
         case Tar.AKv{x0, x1}:
           Unit{}
         case Tar.AStat{k2, +v, ws}:
-          DSPP(Tar.sk_step(Tar.KStat{d, name, path}, Tar.AStat{k2, v, ws}, sc, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.sk_stat(U32.is_eq(k2, 0), d, name, path, v, ws, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
-            e => kel(Tar.KStat{d, name, path}, sc, fuel, ob, bx, Tar.AStat{k2, v, ws}, fds, inp, out, th, tr, mu, log, hak, j, e))
+          kel(Tar.KStat{d, name, path}, Tar.AStat{k2, v, ws}, sc, fuel, ob, bx, fds, inp, out, th, tr, mu, log, hak, j, o)
         case Tar.ANames{x0, x1}:
           Unit{}
         case Tar.AStr{x0, x1}:
@@ -744,9 +744,7 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
         case Tar.AKv{x0, x1}:
           Unit{}
         case Tar.AStat{k2, +v, ws}:
-          +st = Tar.stt_of(ws)
-          DSPP(Tar.sk_step(Tar.KFstat{fd, path}, Tar.AStat{k2, v, ws}, sc, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(sc, st), fd, path, v, st, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
-            e => kel(Tar.KFstat{fd, path}, sc, fuel, ob, bx, Tar.AStat{k2, v, ws}, fds, inp, out, th, tr, mu, log, hak, j, e))
+          kel(Tar.KFstat{fd, path}, Tar.AStat{k2, v, ws}, sc, fuel, ob, bx, fds, inp, out, th, tr, mu, log, hak, j, o)
         case Tar.ANames{x0, x1}:
           Unit{}
         case Tar.AStr{x0, x1}:
@@ -814,8 +812,7 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
         case Tar.ANames{err, names}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-              DSPP(Tar.sk_step(Tar.KReadD{st, fd, path}, Tar.ANames{err, names}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.pm_link(st, path ++ "/", "", 53, Tar.no_fd(), Tar.sc_push(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, Tar.Fr{fd, path ++ "/", Hs.sort(names)}), fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
-                e => kel(Tar.KReadD{st, fd, path}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx, Tar.ANames{err, names}, fds, inp, out, th, tr, mu, log, hak, j, e))
+              kel(Tar.KReadD{st, fd, path}, Tar.ANames{err, names}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx, fds, inp, out, th, tr, mu, log, hak, j, o)
         case Tar.AStr{x0, x1}:
           Unit{}
         case Tar.ARead{x0, x1, x2}:
@@ -849,8 +846,7 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
         case Tar.ANames{x0, x1}:
           Unit{}
         case Tar.AStr{+err, +s}:
-          DSPP(Tar.sk_step(Tar.KLink{st, path}, Tar.AStr{err, s}, sc, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.sk_link(U32.is_eq(err, 0), st, path, s, err, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
-            e => kel(Tar.KLink{st, path}, sc, fuel, ob, bx, Tar.AStr{err, s}, fds, inp, out, th, tr, mu, log, hak, j, e))
+          kel(Tar.KLink{st, path}, Tar.AStr{err, s}, sc, fuel, ob, bx, fds, inp, out, th, tr, mu, log, hak, j, o)
         case Tar.ARead{x0, x1, x2}:
           Unit{}
         case Tar.AWr{x0, x1}:

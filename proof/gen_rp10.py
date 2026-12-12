@@ -295,4 +295,16 @@ def SPHX(+h: Hd.Mh, +Q: List<&2, U32>, {MEMF}, +pc: Nat, +inp: List<&2, U32>, +o
   f => o => T => t => n => base => x => ps => tr => ms => log => j => rd => q => eq => na => nf => hon => hg => hf =>
     SPHB(h, Q, {MEMFA}, pc, inp, out, th, hI, h8, spx, f, o, T, t, n, base, x, ps, tr, ms, log, j, rd, q, eq, na, nf, hon, hg, hf)
 """)
-print("\n".join(out))
+# rp7 landed (6df2637): its PX / SPXT are this file's PXL / SPXT word for word, but converting
+# between the two copies overflows the checker (it unfolds both and expands U64.up(64n, 1n)),
+# so the definitions here are dropped and RP7's names are used.
+import re
+txt = "\n".join(out)
+a = txt.index("# RP7.PX (bridge-paxrs, posted)")
+b = txt.index("# RP7.SPX (bridge-paxrs, posted)")
+c = txt.index("\n\n", txt.index("def SPXT(", b))
+txt = txt[:a] + txt[c+2:]
+txt = re.sub(r"(?<![A-Za-z0-9_.])PXL\(", "RP7.PX(", txt)
+txt = re.sub(r"(?<![A-Za-z0-9_.])SPXT\(", "RP7.SPXT(", txt)
+txt = txt.replace("import ./rp9.bend as RP9\n", "import ./rp9.bend as RP9\nimport ./rp7.bend as RP7\n")
+print(txt)

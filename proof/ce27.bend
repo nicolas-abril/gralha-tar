@@ -202,36 +202,36 @@ def PLD(done: Bool, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U3
 
 def EWT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +U: Nat, +B40: Nat, +B64: Nat) -> Type:
   @k: Tar.Sk -> @a: Tar.Ans -> @+sc0: Tar.Sc -> @+fuel0: Nat -> @-ob0: Words.Sink -> @+bx0: Tar.Bx -> @+out: List<&2, U32> -> @+fds: List<&2, M.Fd> ->
-  @osc: CE9.OSCN(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc0, ob0, bx0, out) -> @kx: CE9.KXS(w, roots0, fds, Tar.sc_tot(sc0), k) -> @jk: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds) ->
+  @osc: CE9.OSCN(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc0, ob0, bx0, out) -> @kx: CE9.KXS(w, roots0, fds, Tar.sc_tot(sc0), k) -> @jk: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds) -> @jk2: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds) ->
   @+fu: Nat -> @-ob: Words.Sink -> @+sc: Tar.Sc -> @+bx: Tar.Bx -> @e: {C22.sk_step(k, a, sc0, fuel0, ob0, bx0) == C22.TAt{fu, ob, sc, bx} : C22.Tp} -> CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, out)
 
 
 def SKW(k: Tar.Sk, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +U: Nat, +B40: Nat, +B64: Nat, +sc0: Tar.Sc, +fuel0: Nat, -ob0: Words.Sink, +bx0: Tar.Bx, +out: List<&2, U32>, +fds: List<&2, M.Fd>,
-    osc: CE9.OSCN(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc0, ob0, bx0, out), kx: CE9.KXS(w, roots0, fds, Tar.sc_tot(sc0), k), jk: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds),
+    osc: CE9.OSCN(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc0, ob0, bx0, out), kx: CE9.KXS(w, roots0, fds, Tar.sc_tot(sc0), k), jk: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds), jk2: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds),
     ew: EWT(w, roots0, C, L, U, B40, B64), +fu: Nat, -ob: Words.Sink, +sc: Tar.Sc, +bx: Tar.Bx, e: {C22.sk_step(k, a, sc0, fuel0, ob0, bx0) == C22.TAt{fu, ob, sc, bx} : C22.Tp}) -> CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, out):
   match k:
     case Tar.KGo{}:
       LEAF(Tar.sc_done(sc0), w, roots0, C, L, U, B40, B64, sc0, fuel0, ob0, bx0, out, fds, {==}, osc, jk, fu, ob, sc, bx, e)
     case Tar.KStat{+k0, +k1, +k2}:
-      ew(Tar.KStat{k0, k1, k2}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, fu, ob, sc, bx, e)
+      ew(Tar.KStat{k0, k1, k2}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, fu, ob, sc, bx, e)
     case Tar.KOpenF{+k0}:
-      ew(Tar.KOpenF{k0}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, fu, ob, sc, bx, e)
+      ew(Tar.KOpenF{k0}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, fu, ob, sc, bx, e)
     case Tar.KFstat{+k0, +k1}:
-      ew(Tar.KFstat{k0, k1}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, fu, ob, sc, bx, e)
+      ew(Tar.KFstat{k0, k1}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, fu, ob, sc, bx, e)
     case Tar.KOpenD{+k0, +k1}:
-      ew(Tar.KOpenD{k0, k1}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, fu, ob, sc, bx, e)
+      ew(Tar.KOpenD{k0, k1}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, fu, ob, sc, bx, e)
     case Tar.KReadD{+k0, +k1, +k2}:
-      ew(Tar.KReadD{k0, k1, k2}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, fu, ob, sc, bx, e)
+      ew(Tar.KReadD{k0, k1, k2}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, fu, ob, sc, bx, e)
     case Tar.KLink{+k0, +k1}:
-      ew(Tar.KLink{k0, k1}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, fu, ob, sc, bx, e)
+      ew(Tar.KLink{k0, k1}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, fu, ob, sc, bx, e)
     case Tar.KErr{+k0}:
-      ew(Tar.KErr{k0}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, fu, ob, sc, bx, e)
+      ew(Tar.KErr{k0}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, fu, ob, sc, bx, e)
     case Tar.KUser{+k0}:
-      ew(Tar.KUser{k0}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, fu, ob, sc, bx, e)
+      ew(Tar.KUser{k0}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, fu, ob, sc, bx, e)
     case Tar.KGroup{+k0, +k1}:
-      ew(Tar.KGroup{k0, k1}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, fu, ob, sc, bx, e)
+      ew(Tar.KGroup{k0, k1}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, fu, ob, sc, bx, e)
     case Tar.KEmit{+k0, +k1, +k2, +k3}:
-      ew(Tar.KEmit{k0, k1, k2, k3}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, fu, ob, sc, bx, e)
+      ew(Tar.KEmit{k0, k1, k2, k3}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, fu, ob, sc, bx, e)
 
 def RDW(a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +U: Nat, +B40: Nat, +B64: Nat, +fuel0: Nat, +more: Bool, src: Tar.Cs, +cap0: U32, +pos0: U32, +n: U32, +path: String, +sc0: Tar.Sc, +bx0: Tar.Bx, +out: List<&2, U32>, +fds: List<&2, M.Fd>,
     os2: CE9.OS(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, Tar.SCRead{fuel0, more, src, cap0, pos0, n, path, sc0, bx0}, a, out, fds),
@@ -362,7 +362,7 @@ def PLW(a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U3
       CE26.NAT(CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, out), fu, ob, sc, bx, e)
 
 def SWS(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +U: Nat, +B40: Nat, +B64: Nat, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, +hcap: {Tar.cfg_cap(C) == U32.shln(1, U32.to_nat(Tar.cfg_depth(C))) : U32}, +out: List<&2, U32>, +fds: List<&2, M.Fd>,
-    os2: CE9.OS(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, st, a, out, fds), js: C8.JS(w, roots0, U, B40, B64, st, a, fds),
+    os2: CE9.OS(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, st, a, out, fds), js: C8.JS(w, roots0, U, B40, B64, st, a, fds), js2: C8.JS(w, roots0, U, B40, B64, st, a, fds),
     ew: EWT(w, roots0, C, L, U, B40, B64), +fu: Nat, -ob: Words.Sink, +sc: Tar.Sc, +bx: Tar.Bx, e: {C22.step(st, a) == C22.TAt{fu, ob, sc, bx} : C22.Tp}) -> CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, out):
   match st:
     case Tar.SArgs{}:
@@ -452,7 +452,7 @@ def SWS(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +C: Tar
     case Tar.SScan{k, +sc0, +fuel0, ob0, +bx0}:
       match os2:
         case (osc, kx):
-          SKW(k, a, w, roots0, C, L, U, B40, B64, sc0, fuel0, ob0, bx0, out, fds, osc, kx, js, ew, fu, ob, sc, bx, e)
+          SKW(k, a, w, roots0, C, L, U, B40, B64, sc0, fuel0, ob0, bx0, out, fds, osc, kx, js, js2, ew, fu, ob, sc, bx, e)
     case Tar.SCRead{+fuel0, +more, src, +cap0, +pos0, +n, +path, +sc0, +bx0}:
       RDW(a, w, roots0, C, L, U, B40, B64, fuel0, more, src, cap0, pos0, n, path, sc0, bx0, out, fds, os2, js, fu, ob, sc, bx, e)
     case Tar.SCRd{f0, f1, f2, f3, f4, f5, f6, f7}:
@@ -468,9 +468,13 @@ def SWS(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +C: Tar
     case Tar.SDie{}:
       Empty.absurd(CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, out), os2)
 
+def TFD(-a: List<&2, M.Fd>, -b: List<&2, M.Fd>, e: {a == b : List<&2, M.Fd>}, -P: List<&2, M.Fd> -> Type, x: P(a)) -> P(b):
+  %e : P(_)
+  x
+
 # the walk at a running state: O's and J's descriptors agree (ce10 OSTEP's)
 def SWM(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +U: Nat, +B40: Nat, +B64: Nat, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, +hcap: {Tar.cfg_cap(C) == U32.shln(1, U32.to_nat(Tar.cfg_depth(C))) : U32},
-    o: CE9.O(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, st, a, mw), j: C8.J(w, roots0, U, B40, B64, st, a, mw), ew: EWT(w, roots0, C, L, U, B40, B64),
+    o: CE9.O(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, st, a, mw), j: C8.J(w, roots0, U, B40, B64, st, a, mw), jb: C8.J(w, roots0, U, B40, B64, st, a, mw), ew: EWT(w, roots0, C, L, U, B40, B64),
     +fu: Nat, -ob: Words.Sink, +sc: Tar.Sc, +bx: Tar.Bx, e: {C22.step(st, a) == C22.TAt{fu, ob, sc, bx} : C22.Tp}) -> CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, CE26.mwo(mw)):
   match mw:
     case Tar.Mw{os, +ps, +inp, +out, +th, +tr, +mu, +log}:
@@ -484,12 +488,20 @@ def SWM(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, +w: Fs.World, +roots0: List<&2, Stri
                     case (+hps, j2):
                       match j2:
                         case (+hos, js):
-                          +ef = Equal.cong(M.Ps, List<&2, M.Fd>, z => CE10.PF(z), M.Ps{w, fds2}, M.Ps{w, fds}, Equal.trans(M.Ps, M.Ps{w, fds2}, ps, M.Ps{w, fds}, Equal.sym(M.Ps, ps, M.Ps{w, fds2}, hps2), hps))
-                          SWS(st, a, w, roots0, C, L, U, B40, B64, hd, h2, hBL, hcap, out, fds, CE10.ODF(w, roots0, C, L, st, a, out, fds2, fds, ef, os2), js, ew, fu, ob, sc, bx, e)
+                          match jb:
+                            case (+fdsb, jb1):
+                              match jb1:
+                                case (+hpsb, jb2):
+                                  match jb2:
+                                    case (+hosb, jsb):
+                                      +ef = Equal.cong(M.Ps, List<&2, M.Fd>, z => CE10.PF(z), M.Ps{w, fds2}, M.Ps{w, fds}, Equal.trans(M.Ps, M.Ps{w, fds2}, ps, M.Ps{w, fds}, Equal.sym(M.Ps, ps, M.Ps{w, fds2}, hps2), hps))
+                                      +efb = Equal.cong(M.Ps, List<&2, M.Fd>, z => CE10.PF(z), M.Ps{w, fdsb}, M.Ps{w, fds}, Equal.trans(M.Ps, M.Ps{w, fdsb}, ps, M.Ps{w, fds}, Equal.sym(M.Ps, ps, M.Ps{w, fdsb}, hpsb), hps))
+                                      SWS(st, a, w, roots0, C, L, U, B40, B64, hd, h2, hBL, hcap, out, fds, CE10.ODF(w, roots0, C, L, st, a, out, fds2, fds, ef, os2), js,
+                                        TFD(fdsb, fds, efb, z => C8.JS(w, roots0, U, B40, B64, st, a, z), jsb), ew, fu, ob, sc, bx, e)
 
 # EXPORT: the walk, given the emission walk
 def SW(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +U: Nat, +B40: Nat, +B64: Nat, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, +hcap: {Tar.cfg_cap(C) == U32.shln(1, U32.to_nat(Tar.cfg_depth(C))) : U32}, ew: EWT(w, roots0, C, L, U, B40, B64)) -> CE26.SWT(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, U, B40, B64):
-  st => a => mw => o => j => fu => ob => sc => bx => e => SWM(st, a, mw, w, roots0, C, L, U, B40, B64, hd, h2, hBL, hcap, o, j, ew, fu, ob, sc, bx, e)
+  st => a => mw => o => j => jb => fu => ob => sc => bx => e => SWM(st, a, mw, w, roots0, C, L, U, B40, B64, hd, h2, hBL, hcap, o, j, jb, ew, fu, ob, sc, bx, e)
 
 # EWT at the law's world and settings
 def EWA() -> Type:

@@ -108,6 +108,7 @@ def WR(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +
 # the walk: a running state with O and J whose step's shadow is a fill point
 def SWT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +U: Nat, +B40: Nat, +B64: Nat) -> Type:
   @st: Tar.St -> @a: Tar.Ans -> @mw: Tar.Mw -> @o: CE9.O(w, roots0, C, D, L, st, a, mw) -> @j: C8.J(w, roots0, U, B40, B64, st, a, mw) ->
+  @j2: C8.J(w, roots0, U, B40, B64, st, a, mw) ->
   @+fu: Nat -> @-ob: Words.Sink -> @+sc: Tar.Sc -> @+bx: Tar.Bx -> @e: {C22.step(st, a) == C22.TAt{fu, ob, sc, bx} : C22.Tp} ->
   WR(w, roots0, C, D, L, sc, ob, bx, mwo(mw))
 
@@ -277,7 +278,7 @@ def PZW(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, +ns: List<&2, Fs.Node>, +wr: Nat, +w
     +roots: List<&2, String>, +k: Nat, +th: U32, +fuel: Nat, +t: Arr.D.BT, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx,
     +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +U: Nat, +B40: Nat, +B64: Nat,
     om: CE9.O(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, CL31.C0(k, th), CL31.D0(k, th), CL31.L0(k, th), st, a, mw),
-    qy: C8.J(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U, B40, B64, st, a, mw),
+    qy: C8.J(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U, B40, B64, st, a, mw), qy2: C8.J(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U, B40, B64, st, a, mw),
     hsh: {C22.step(st, a) == C22.TAt{fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, C21.ps(sc), C21.pb(bx, False{})} : C22.Tp},
     hmw: {mw == C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log) : Tar.Mw},
     sw: SWT(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, CL31.C0(k, th), CL31.D0(k, th), CL31.L0(k, th), U, B40, B64))
@@ -285,14 +286,14 @@ def PZW(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, +ns: List<&2, Fs.Node>, +wr: Nat, +w
   match mw:
     case Tar.Mw{os, +ps, +inp, +out, +th2, +tr2, +mu, +log2}:
       PZL(ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, th, t, cap, pos, sc, bx, o, out,
-        sw(st, a, Tar.Mw{os, ps, inp, out, th2, tr2, mu, log2}, om, qy, fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, C21.ps(sc), C21.pb(bx, False{}), hsh),
+        sw(st, a, Tar.Mw{os, ps, inp, out, th2, tr2, mu, log2}, om, qy, qy2, fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, C21.ps(sc), C21.pb(bx, False{}), hsh),
         Equal.cong(Tar.Mw, List<&2, U32>, m => mwo(m), Tar.Mw{os, ps, inp, out, th2, tr2, mu, log2}, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log), hmw))
 
 def PZY(y: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64,
     +roots: List<&2, String>, +k: Nat, +th: U32, +fuel: Nat, +t: Arr.D.BT, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx,
     +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +U: Nat, +B40: Nat, +B64: Nat,
     b: BB(y, ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, th, fuel, t, cap, pos, sc, bx, o, fds, tr, ms, log),
-    qy: C8.Q(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U, B40, B64, y),
+    qy: C8.Q(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U, B40, B64, y), qy2: C8.Q(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U, B40, B64, y),
     sw: SWT(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, CL31.C0(k, th), CL31.D0(k, th), CL31.L0(k, th), U, B40, B64))
     -> CL31.PZR(ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, th, t, pos, bx, o):
   match y:
@@ -307,13 +308,21 @@ def PZY(y: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.
         case (om, b1):
           match b1:
             case (hsh, hmw):
-              PZW(st, a, mw, ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, th, fuel, t, cap, pos, sc, bx, o, fds, tr, ms, log, U, B40, B64, om, qy, hsh, hmw, sw)
+              PZW(st, a, mw, ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, th, fuel, t, cap, pos, sc, bx, o, fds, tr, ms, log, U, B40, B64, om, qy, qy2, hsh, hmw, sw)
+
+# a second copy of J at the state (the member step's O and J each take one)
+def Q2(-T: Tar.Mt, -y: Tar.Mt, e: {T == y : Tar.Mt}, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, q2: C8.MQ(w, roots0, U, B40, B64, T)) -> C8.Q(w, roots0, U, B40, B64, y):
+  match q2:
+    case (y2, r):
+      match r:
+        case (e2, qy2):
+          CE17.TR(y2, y, Equal.trans(Tar.Mt, y2, T, y, Equal.sym(Tar.Mt, T, y2, e2), e), z => C8.Q(w, roots0, U, B40, B64, z), qy2)
 
 def PZT(-T: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64,
     +roots: List<&2, String>, +k: Nat, +th: U32, +fuel: Nat, +t: Arr.D.BT, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx,
     +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +U: Nat, +B40: Nat, +B64: Nat,
     om: CE9.OM(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, CL31.C0(k, th), CL31.D0(k, th), CL31.L0(k, th), T),
-    q: C8.MQ(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U, B40, B64, T),
+    q: C8.MQ(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U, B40, B64, T), q2: C8.MQ(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U, B40, B64, T),
     hsh: {C22.shm(T) == C22.TAt{fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, C21.ps(sc), C21.pb(bx, False{})} : C22.Tp},
     hmw: {C22.mwm(T) == C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log) : Tar.Mw},
     sw: SWT(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, CL31.C0(k, th), CL31.D0(k, th), CL31.L0(k, th), U, B40, B64))
@@ -321,9 +330,9 @@ def PZT(-T: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs
   match q:
     case (y, q1):
       match q1:
-        case (e, qy):
+        case (+e, qy):
           PZY(y, ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, th, fuel, t, cap, pos, sc, bx, o, fds, tr, ms, log, U, B40, B64,
-            CE17.TR(T, y, e, z => BB(z, ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, th, fuel, t, cap, pos, sc, bx, o, fds, tr, ms, log), (om, (hsh, hmw))), qy, sw)
+            CE17.TR(T, y, e, z => BB(z, ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, th, fuel, t, cap, pos, sc, bx, o, fds, tr, ms, log), (om, (hsh, hmw))), qy, Q2(T, y, e, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U, B40, B64, q2), sw)
 
 # PZST by kk
 def PZK(+kk: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64,
@@ -344,7 +353,7 @@ def PZK(+kk: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.A
           PZT(Tar.m_steps(p, CE17.SD([], Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, th, fuel, t, cap, pos, sc, bx, o, fds, tr, ms, log, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n),
             CE25.OSDKU(p, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n), {==}, {==}, {==}, 1n+Lk.Bd(14n), {==},
               ok, CE25.SMLG(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n), sm)),
-            QSDK(p, ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, f, th, ok, sm), hsh, hmw,
+            QSDK(p, ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, f, th, ok, sm), QSDK(p, ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, f, th, ok, sm), hsh, hmw,
             sw(ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, th, ok, sm))
 
 # EXPORT: PZSX from the step walk SW (ce27+)

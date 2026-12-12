@@ -239,14 +239,14 @@ def PLD(done: Bool, {HP}, {HY}, src: Tar.Cs, +sc0: Tar.Sc, +bx0: Tar.Bx, +out: L
 
 def EWT({HP}) -> Type:
   @k: Tar.Sk -> @a: Tar.Ans -> @+sc0: Tar.Sc -> @+fuel0: Nat -> @-ob0: Words.Sink -> @+bx0: Tar.Bx -> @+out: List<&2, U32> -> @+fds: List<&2, M.Fd> ->
-  @osc: {OSCN} -> @kx: CE9.KXS(w, roots0, fds, Tar.sc_tot(sc0), k) -> @jk: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds) ->
+  @osc: {OSCN} -> @kx: CE9.KXS(w, roots0, fds, Tar.sc_tot(sc0), k) -> @jk: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds) -> @jk2: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds) ->
   @+fu: Nat -> @-ob: Words.Sink -> @+sc: Tar.Sc -> @+bx: Tar.Bx -> @e: {{C22.sk_step(k, a, sc0, fuel0, ob0, bx0) == {TA} : C22.Tp}} -> {WRG}
 
 """)
 
 # SScan: KGo here, the rest to ew
 P(f"""def SKW(k: Tar.Sk, a: Tar.Ans, {HP}, +sc0: Tar.Sc, +fuel0: Nat, -ob0: Words.Sink, +bx0: Tar.Bx, +out: List<&2, U32>, +fds: List<&2, M.Fd>,
-    osc: {OSCN}, kx: CE9.KXS(w, roots0, fds, Tar.sc_tot(sc0), k), jk: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds),
+    osc: {OSCN}, kx: CE9.KXS(w, roots0, fds, Tar.sc_tot(sc0), k), jk: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds), jk2: C8.JK(w, roots0, U, B40, B64, k, a, sc0, bx0, fds),
     ew: EWT({HA}), {FP}, e: {{C22.sk_step(k, a, sc0, fuel0, ob0, bx0) == {TA} : C22.Tp}}) -> {WRG}:
   match k:""")
 for (n, ar) in SK:
@@ -257,7 +257,7 @@ for (n, ar) in SK:
     if n == "KGo":
         P(f"      LEAF(Tar.sc_done(sc0), {HA}, sc0, fuel0, ob0, bx0, out, fds, {{==}}, osc, jk, {FA}, e)")
     else:
-        P(f"      ew({kv}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, {FA}, e)")
+        P(f"      ew({kv}, a, sc0, fuel0, ob0, bx0, out, fds, osc, kx, jk, jk2, {FA}, e)")
 P("")
 
 # SCRead by answer
@@ -350,7 +350,7 @@ P("")
 
 # the step by state
 P(f"""def SWS(st: Tar.St, a: Tar.Ans, {HP}, {HY}, +out: List<&2, U32>, +fds: List<&2, M.Fd>,
-    os2: CE9.OS(w, roots0, C, {D}, L, st, a, out, fds), js: C8.JS(w, roots0, U, B40, B64, st, a, fds),
+    os2: CE9.OS(w, roots0, C, {D}, L, st, a, out, fds), js: C8.JS(w, roots0, U, B40, B64, st, a, fds), js2: C8.JS(w, roots0, U, B40, B64, st, a, fds),
     ew: EWT({HA}), {FP}, e: {{C22.step(st, a) == {TA} : C22.Tp}}) -> {WRG}:
   match st:""")
 for (n, ar) in ST:
@@ -358,7 +358,7 @@ for (n, ar) in ST:
         P("""    case Tar.SScan{k, +sc0, +fuel0, ob0, +bx0}:
       match os2:
         case (osc, kx):""")
-        P(f"          SKW(k, a, {HA}, sc0, fuel0, ob0, bx0, out, fds, osc, kx, js, ew, {FA}, e)")
+        P(f"          SKW(k, a, {HA}, sc0, fuel0, ob0, bx0, out, fds, osc, kx, js, js2, ew, {FA}, e)")
     elif n == "SCRead":
         P("    case Tar.SCRead{+fuel0, +more, src, +cap0, +pos0, +n, +path, +sc0, +bx0}:")
         P(f"      RDW(a, {HA}, fuel0, more, src, cap0, pos0, n, path, sc0, bx0, out, fds, os2, js, {FA}, e)")
@@ -370,9 +370,13 @@ for (n, ar) in ST:
         P(f"      Empty.absurd({WRG}, os2)")
 P("")
 
+P("""def TFD(-a: List<&2, M.Fd>, -b: List<&2, M.Fd>, e: {a == b : List<&2, M.Fd>}, -P: List<&2, M.Fd> -> Type, x: P(a)) -> P(b):
+  %e : P(_)
+  x
+""")
 P(f"""# the walk at a running state: O's and J's descriptors agree (ce10 OSTEP's)
 def SWM(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, {HP}, {HY},
-    o: CE9.O(w, roots0, C, {D}, L, st, a, mw), j: C8.J(w, roots0, U, B40, B64, st, a, mw), ew: EWT({HA}),
+    o: CE9.O(w, roots0, C, {D}, L, st, a, mw), j: C8.J(w, roots0, U, B40, B64, st, a, mw), jb: C8.J(w, roots0, U, B40, B64, st, a, mw), ew: EWT({HA}),
     {FP}, e: {{C22.step(st, a) == {TA} : C22.Tp}}) -> CE26.WR(w, roots0, C, {D}, L, sc, ob, bx, CE26.mwo(mw)):
   match mw:
     case Tar.Mw{{os, +ps, +inp, +out, +th, +tr, +mu, +log}}:
@@ -386,12 +390,20 @@ def SWM(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, {HP}, {HY},
                     case (+hps, j2):
                       match j2:
                         case (+hos, js):
-                          +ef = Equal.cong(M.Ps, List<&2, M.Fd>, z => CE10.PF(z), M.Ps{{w, fds2}}, M.Ps{{w, fds}}, Equal.trans(M.Ps, M.Ps{{w, fds2}}, ps, M.Ps{{w, fds}}, Equal.sym(M.Ps, ps, M.Ps{{w, fds2}}, hps2), hps))
-                          SWS(st, a, {HA}, {HYA}, out, fds, CE10.ODF(w, roots0, C, L, st, a, out, fds2, fds, ef, os2), js, ew, {FA}, e)
+                          match jb:
+                            case (+fdsb, jb1):
+                              match jb1:
+                                case (+hpsb, jb2):
+                                  match jb2:
+                                    case (+hosb, jsb):
+                                      +ef = Equal.cong(M.Ps, List<&2, M.Fd>, z => CE10.PF(z), M.Ps{{w, fds2}}, M.Ps{{w, fds}}, Equal.trans(M.Ps, M.Ps{{w, fds2}}, ps, M.Ps{{w, fds}}, Equal.sym(M.Ps, ps, M.Ps{{w, fds2}}, hps2), hps))
+                                      +efb = Equal.cong(M.Ps, List<&2, M.Fd>, z => CE10.PF(z), M.Ps{{w, fdsb}}, M.Ps{{w, fds}}, Equal.trans(M.Ps, M.Ps{{w, fdsb}}, ps, M.Ps{{w, fds}}, Equal.sym(M.Ps, ps, M.Ps{{w, fdsb}}, hpsb), hps))
+                                      SWS(st, a, {HA}, {HYA}, out, fds, CE10.ODF(w, roots0, C, L, st, a, out, fds2, fds, ef, os2), js,
+                                        TFD(fdsb, fds, efb, z => C8.JS(w, roots0, U, B40, B64, st, a, z), jsb), ew, {FA}, e)
 
 # EXPORT: the walk, given the emission walk
 def SW({HP}, {HY}, ew: EWT({HA})) -> CE26.SWT(w, roots0, C, {D}, L, U, B40, B64):
-  st => a => mw => o => j => fu => ob => sc => bx => e => SWM(st, a, mw, {HA}, {HYA}, o, j, ew, fu, ob, sc, bx, e)
+  st => a => mw => o => j => jb => fu => ob => sc => bx => e => SWM(st, a, mw, {HA}, {HYA}, o, j, jb, ew, fu, ob, sc, bx, e)
 
 # EWT at the law's world and settings
 def EWA() -> Type:

@@ -32,6 +32,7 @@ import ./ce2.bend as CE2
 import ./ce21.bend as CE21
 import ./cr30.bend as C30
 import ./cr31.bend as C31
+import ./cr7.bend as C7
 import ./cg1.bend as CG1
 import ./cg3.bend as CG3
 import ./cg3f.bend as CG3F
@@ -85,8 +86,8 @@ def zka(k: Tar.Ka) -> Bool:
   match k:
     case Tar.KaNext{src, dw}:
       zcs(src)
-    case _:
-      False{}
+    case Tar.KaTrailer{}:
+      True{}
 
 def zss(st: Tar.St) -> Bool:
   match st:
@@ -179,13 +180,17 @@ def ZX(src: Tar.Cs, +acc0: List<&2, U32>, +vo0: List<&2, U32>, +w: Fs.World, +ro
       Sigma<&1, &1, List<&2, CE1.Mm>, ms => Sigma<&1, &1, List<&2, Fs.Xe>, xs => Sigma<&1, &1, Nat, k =>
       Sigma<&1, &1, CE9.TIE(w, roots0, ms, xs, Tar.sc_tot(sc)), _ =>
       Sigma<&1, &1, {Tar.sc_done(sc) == True{} : Bool}, _ =>
+      Sigma<&1, &1, {Tar.sc_tot(sc) == C7.rtot(CE9.F(w, roots0)) : U64.U64}, _ =>
+      Sigma<&1, &1, {C7.rfit(CE9.F(w, roots0)) == True{} : Bool}, _ =>
       Sigma<&1, &1, {Lk.rev_onto(List.append(&2, U32, acc0, vo0), []) == CE2.plain(ms, k) : List<&2, U32>}, _ =>
-      {Nat.add(k, U32.to_nat(left)) == 1024n : Nat}>>>>>>
+      {Nat.add(k, U32.to_nat(left)) == 1024n : Nat}>>>>>>>>
     case Tar.CsDone{}:
       Sigma<&1, &1, List<&2, CE1.Mm>, ms => Sigma<&1, &1, List<&2, Fs.Xe>, xs =>
       Sigma<&1, &1, CE9.TIE(w, roots0, ms, xs, Tar.sc_tot(sc)), _ =>
       Sigma<&1, &1, {Tar.sc_done(sc) == True{} : Bool}, _ =>
-      {Lk.rev_onto(List.append(&2, U32, acc0, vo0), []) == CE2.plain(ms, 1024n) : List<&2, U32>}>>>>
+      Sigma<&1, &1, {Tar.sc_tot(sc) == C7.rtot(CE9.F(w, roots0)) : U64.U64}, _ =>
+      Sigma<&1, &1, {C7.rfit(CE9.F(w, roots0)) == True{} : Bool}, _ =>
+      {Lk.rev_onto(List.append(&2, U32, acc0, vo0), []) == CE2.plain(ms, 1024n) : List<&2, U32>}>>>>>>
     case _:
       Unit
 
@@ -238,7 +243,9 @@ def PRE(+w: Fs.World, +roots0: List<&2, String>, +vo: List<&2, U32>, +acc: List<
   Sigma<&1, &1, List<&2, CE1.Mm>, ms => Sigma<&1, &1, List<&2, Fs.Xe>, xs =>
   Sigma<&1, &1, CE9.TIE(w, roots0, ms, xs, Tar.sc_tot(sc)), _ =>
   Sigma<&1, &1, {Tar.sc_done(sc) == True{} : Bool}, _ =>
-  {Lk.rev_onto(vo, Lk.rev_onto(acc, [])) == CE2.tarb(ms) : List<&2, U32>}>>>>
+  Sigma<&1, &1, {Lk.rev_onto(vo, Lk.rev_onto(acc, [])) == CE2.tarb(ms) : List<&2, U32>}, _ =>
+  Sigma<&1, &1, {Tar.sc_tot(sc) == C7.rtot(CE9.F(w, roots0)) : U64.U64}, _ =>
+  {C7.rfit(CE9.F(w, roots0)) == True{} : Bool}>>>>>>
 
 # (TL) cg8c LXEF True's conjuncts and PRE at its acc / sc
 def LXT(-tm: Tar.Mt, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat) -> Type:
@@ -248,7 +255,8 @@ def LXT(-tm: Tar.Mt, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: L
     Sigma<&1, &1, {Nat.is_lt(0n, fuel) == True{} : Bool}, _ =>
     Sigma<&1, &1, CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, Tar.m_turn(CG3.TG(fuel, Pk.packr(U32.to_nat(Tar.cfg_depth(C)), acc), U32.shln(1, U32.to_nat(Tar.cfg_depth(C))), pp, sc, CG3.nb(bx)), Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log})), _ =>
     Sigma<&1, &1, CG3F.FG(CG3.TG(fuel, Pk.packr(U32.to_nat(Tar.cfg_depth(C)), acc), U32.shln(1, U32.to_nat(Tar.cfg_depth(C))), pp, sc, CG3.nb(bx)), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), _ =>
-    PRE(w, roots0, vo, acc, sc)>>>>>>>>>>
+    Sigma<&1, &1, PRE(w, roots0, vo, acc, sc), _ =>
+    {Nat.is_lt(w0, 1n+Pk.q4(U32.to_nat(pp))) == True{} : Bool}>>>>>>>>>>>
 
 # cg8c LXEF / LXSF / LXF with PRE at TL and, elsewhere, no zero source yet
 def LXEP(e: Bool, -tm: Tar.Mt, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat) -> Type:

@@ -11,6 +11,10 @@
 #   KBPSF(w, fds, fd, d, .., hw: fdw_ok(fds, iF), kb: KB at PSF's world)
 #     : KB(nodes w, cwd w, F, iF, B)   (no premise on fd: any descriptor).
 #   FXPSF: with fdw_ok(fds, iF), FX at Ps{w, fds}.
+#   FXR: xf32 FXE's twin for the regular member: FX at the state before the
+#     fs layer (ps, ps_w ps == xw X), tame_e(E), xcn(E), the fs layer's RX
+#     world fact at PSF (ps_w(PSF(w2, fds2, ..)) == xw(x_ent(E, X))) and fw
+#     on fds2 give FX at Ps{w2, fds2} -- what xf30 DATAF asks.
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -20,6 +24,9 @@ import ./fst4.bend as FT4
 import ./rl6.bend as RL6
 import ./rl58.bend as RL58
 import ./xf8.bend as XF8
+import ./xf32.bend as XF32
+import ./fsm6.bend as F6
+import ./fsm39.bend as F39
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/ustar/ustar.bend as Ustar
@@ -173,3 +180,18 @@ def FXPSF(+w: Fs.World, +fds: List<&2, M.Fd>, +fd: U32, +d: List<&2, U32>, +x2: 
     kb: XF8.KB(Fs.nodes(M.ps_w(RL58.PSF(w, fds, fd, d, x2, uid, gid, mode, mtime, ns))), Fs.cwd(M.ps_w(RL58.PSF(w, fds, fd, d, x2, uid, gid, mode, mtime, ns))), F, iF, B))
     -> XF8.FX(M.Ps{w, fds}, F, iF, B):
   FXK(w, fds, F, iF, B, hw, KBPSF(w, fds, fd, d, x2, uid, gid, mode, mtime, ns, F, iF, B, hw, kb))
+
+# FX before the data from FX before the member (xf32 FXE's twin; for xf35)
+def FXR(+E: Fs.Xe, +X: M.Xs, +ps: M.Ps, +w2: Fs.World, +fds2: List<&2, M.Fd>, +fd: U32, +d: List<&2, U32>, +x2: Tar.Xs, +uid: U32, +gid: U32, +mode: U32, +mtime: U64.U64, +ns: U32,
+    +F: String, +iF: Nat, +B: List<&2, U32>, fx: XF8.FX(ps, F, iF, B),
+    +ew: {M.ps_w(ps) == F6.xw(X) : Fs.World}, +tm: {F39.tame_e(E, F6.xw(X)) == True{} : Bool}, +hcn: {XF32.xcn(E) == True{} : Bool},
+    +ew2: {M.ps_w(RL58.PSF(w2, fds2, fd, d, x2, uid, gid, mode, mtime, ns)) == F6.xw(M.x_ent(E, X)) : Fs.World},
+    +fw: {XF8.fdw_ok(fds2, iF) == True{} : Bool})
+    -> XF8.FX(M.Ps{w2, fds2}, F, iF, B):
+  match fx:
+    case (+hk, r):
+      match r:
+        case (+hb, +hw0):
+          FXPSF(w2, fds2, fd, d, x2, uid, gid, mode, mtime, ns, F, iF, B, fw,
+            XF32.KBT(M.ps_w(RL58.PSF(w2, fds2, fd, d, x2, uid, gid, mode, mtime, ns)), F6.xw(M.x_ent(E, X)), F, iF, B, ew2,
+              XF32.KBE(E, X, F, iF, B, XF32.KBT(F6.xw(X), M.ps_w(ps), F, iF, B, Equal.sym(Fs.World, M.ps_w(ps), F6.xw(X), ew), (hk, hb)), tm, hcn)))

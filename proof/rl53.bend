@@ -13,13 +13,20 @@
 #         ht), 4 | t, na: the input ended or the window is full (n ==
 #         wcap; bridge-pax's BAD case needs it), rl4 RX(x, ps, X) (x and the world match the model
 #         state X), and xq(x): extraction on, no global records.
-#   MS(m, t, z, c): from any look with INV for plain(m <> t, z) at X and
-#         lw > c, C steps to a look with INV for plain(t, z) at
-#         M.x_ent(rd(m), X), lw down by at most c.
-#   ES(z, E): from any look with INV for zeros(z) at X and lw > E, the run
-#         stops with the world ps_w(xs_fin(X)).
+#   qfl(q): the model's descriptor count (flen of the look's fds; tar's
+#         descriptor words are U32: the law's xsmall bounds the opens by
+#         U = 2^32, small.bend xfd). dres(X): the end pass's opens for the
+#         deferred directories (1 + |cs| each, small.bend x_dir's part).
+#   MS(m, t, z, c, U): from any look with INV for plain(m <> t, z) at X,
+#         the member tame at xw(X) (fsm39 tame_e), qfl + x_one(rd m) +
+#         dres(X) < U and lw > c, C steps to a look with INV for plain(t,
+#         z) at M.x_ent(rd(m), X), lw down by at most c, qfl' + dres' <=
+#         qfl + x_one(rd m) + dres(X).
+#   ES(z, E, U): from any look with INV for zeros(z) at X, qfl + dres(X) <
+#         U and lw > E, the run stops with the world ps_w(xs_fin(X)).
 #   HYP(ms, cs): one MS per member, member i costing cs[i].
-#   RUN: with lw > fs(cs, E), C steps reach a stopped Mt whose world is
+#   RUN: with fsm39 tame_all(rdall ms, X), qfl + xfd_go(rdall ms) +
+#         dres(X) < U and lw > fs(cs, E), C steps reach a stopped Mt whose world is
 #         M.ps_w(M.xs_fin(M.x_all(rdall(ms), X))) (fs_apply's fold).
 import Base
 import ../core.bend as Tar
@@ -32,6 +39,9 @@ import ./rl41.bend as RL41
 import ./rl48.bend as RL48
 import ./ce1.bend as CE1
 import ./ce2.bend as CE2
+import ./fsm6.bend as F6
+import ./fsm39.bend as F39
+import ../small.bend as SM
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/u64/u64.bend as U64
@@ -48,6 +58,25 @@ def qlw(q: Lx) -> Nat:
   match q:
     case Lx{+f, +o, +T, +t, +n, +base, +eof, +x, +ps, +tr, +ms, +log}:
       RL29.lw(f, o)
+
+# the model's descriptor count at a look
+def qfl(q: Lx) -> Nat:
+  match q:
+    case Lx{+f, +o, +T, +t, +n, +base, +eof, +x, +ps, +tr, +ms, +log}:
+      M.flen(M.ps_fds(ps))
+
+# the end pass's opens for the deferred directories
+def dres(dfs: List<&2, M.Df>) -> Nat:
+  match dfs:
+    case Nil{}:
+      0n
+    case Con{d, r}:
+      match d:
+        case M.Df{cs, m, un, gn}:
+          Nat.add(1n+List.length(&2, String, cs), dres(r))
+
+def dresX(+X: M.Xs) -> Nat:
+  dres(F6.xdf(X))
 
 # extraction on, no global records
 def xq(+x: Tar.Xs) -> Bool:
@@ -78,15 +107,20 @@ def MST(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +q: Lx, +X: M.Xs, +i
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Lx, q2 =>
   Sigma<&1, &1, {Tar.m_steps(C, look(q, inp, out, th)) == look(q2, inp, out, th) : Tar.Mt}, e =>
   Sigma<&1, &1, INV(q2, inp, CE2.plain(t, z), M.x_ent(CE1.rd(m), X)), i2 =>
-  {Nat.is_lt(qlw(q), 1n+Nat.add(c, qlw(q2))) == True{} : Bool}>>>>
+  Sigma<&1, &1, {Nat.is_lt(Nat.add(qfl(q2), dresX(M.x_ent(CE1.rd(m), X))), 1n+Nat.add(qfl(q), Nat.add(SM.x_one(CE1.rd(m)), dresX(X)))) == True{} : Bool}, fb2 =>
+  {Nat.is_lt(qlw(q), 1n+Nat.add(c, qlw(q2))) == True{} : Bool}>>>>>
 
-def MS(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
-  @+q: Lx -> @+X: M.Xs -> @i: INV(q, inp, CE2.plain(Con{m, t}, z), X) -> @+hf: {Nat.is_lt(c, qlw(q)) == True{} : Bool} -> MST(m, t, z, c, q, X, inp, out, th)
+def MS(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +U: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+  @+q: Lx -> @+X: M.Xs -> @i: INV(q, inp, CE2.plain(Con{m, t}, z), X) ->
+  @+tm: {F39.tame_e(CE1.rd(m), F6.xw(X)) == True{} : Bool} ->
+  @+fb: {Nat.is_lt(Nat.add(qfl(q), Nat.add(SM.x_one(CE1.rd(m)), dresX(X))), U) == True{} : Bool} ->
+  @+hf: {Nat.is_lt(c, qlw(q)) == True{} : Bool} -> MST(m, t, z, c, q, X, inp, out, th)
 
-def ES(+z: Nat, +E: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
-  @+q: Lx -> @+X: M.Xs -> @i: INV(q, inp, CE2.plain([], z), X) -> @+hf: {Nat.is_lt(E, qlw(q)) == True{} : Bool} -> RT([], q, X, inp, out, th)
+def ES(+z: Nat, +E: Nat, +U: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+  @+q: Lx -> @+X: M.Xs -> @i: INV(q, inp, CE2.plain([], z), X) ->
+  @+fb: {Nat.is_lt(Nat.add(qfl(q), dresX(X)), U) == True{} : Bool} -> @+hf: {Nat.is_lt(E, qlw(q)) == True{} : Bool} -> RT([], q, X, inp, out, th)
 
-def HYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+def HYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +U: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
   match ms, cs:
     case Nil{}, Nil{}:
       Unit
@@ -95,7 +129,7 @@ def HYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +inp: List<&2, U32>, +
     case Con{m, t}, Nil{}:
       Empty
     case Con{+m, +t}, Con{+c, r}:
-      Sigma<&1, &1, MS(m, t, z, c, inp, out, th), s => HYP(t, r, z, inp, out, th)>
+      Sigma<&1, &1, MS(m, t, z, c, U, inp, out, th), s => HYP(t, r, z, U, inp, out, th)>
 
 # the fuel the run needs: the members' costs, then E
 def fs(cs: List<&2, Nat>, +E: Nat) -> Nat:
@@ -112,6 +146,35 @@ def FST(+c: Nat, +R: Nat, +L: Nat, +h: {Nat.is_lt(Nat.add(c, R), L) == True{} : 
 # c + R < L <= c + L2 gives R < L2
 def SND(+c: Nat, +R: Nat, +L: Nat, +L2: Nat, +h: {Nat.is_lt(Nat.add(c, R), L) == True{} : Bool}, +d: {Nat.is_lt(L, 1n+Nat.add(c, L2)) == True{} : Bool}) -> {Nat.is_lt(R, L2) == True{} : Bool}:
   Nt.lt.addl.inv(c, R, L2, Nt.lt.le(L, Nat.add(c, R), Nat.add(c, L2), h, d))
+
+# x + (y + z) == y + (x + z)
+def SW(+x: Nat, +y: Nat, +z: Nat) -> {Nat.add(x, Nat.add(y, z)) == Nat.add(y, Nat.add(x, z)) : Nat}:
+  Equal.trans(Nat, Nat.add(x, Nat.add(y, z)), Nat.add(Nat.add(x, y), z), Nat.add(y, Nat.add(x, z)),
+    Equal.sym(Nat, Nat.add(Nat.add(x, y), z), Nat.add(x, Nat.add(y, z)), Arr.C4.Nat.add_assoc(x, y, z)),
+    Equal.trans(Nat, Nat.add(Nat.add(x, y), z), Nat.add(Nat.add(y, x), z), Nat.add(y, Nat.add(x, z)),
+      Equal.cong(Nat, Nat, k => Nat.add(k, z), Nat.add(x, y), Nat.add(y, x), Nt.add.comm(x, y)),
+      Arr.C4.Nat.add_assoc(y, x, z)))
+
+# the run's descriptor budget gives the member's
+def FB1(+F: Nat, +A: Nat, +Rr: Nat, +D: Nat, +U: Nat, +h: {Nat.is_lt(Nat.add(F, Nat.add(Nat.add(A, Rr), D)), U) == True{} : Bool})
+    -> {Nat.is_lt(Nat.add(F, Nat.add(A, D)), U) == True{} : Bool}:
+  Nt.le.lt(Nat.add(F, Nat.add(A, D)), Nat.add(F, Nat.add(Nat.add(A, Rr), D)), U,
+    Nt.add.le.r(F, Nat.add(A, D), Nat.add(Nat.add(A, Rr), D), Nt.add.le.l(A, Nat.add(A, Rr), D, Nt.le.addr(A, Rr))), h)
+
+# and the rest's after it
+def FB2(+F: Nat, +A: Nat, +Rr: Nat, +D: Nat, +F2: Nat, +D2: Nat, +U: Nat,
+    +h: {Nat.is_lt(Nat.add(F, Nat.add(Nat.add(A, Rr), D)), U) == True{} : Bool},
+    +d: {Nat.is_lt(Nat.add(F2, D2), 1n+Nat.add(F, Nat.add(A, D))) == True{} : Bool})
+    -> {Nat.is_lt(Nat.add(F2, Nat.add(Rr, D2)), U) == True{} : Bool}:
+  +e2 = Equal.trans(Nat, Nat.add(Rr, Nat.add(F, Nat.add(A, D))), Nat.add(F, Nat.add(Rr, Nat.add(A, D))), Nat.add(F, Nat.add(Nat.add(A, Rr), D)),
+    SW(Rr, F, Nat.add(A, D)),
+    Equal.cong(Nat, Nat, k => Nat.add(F, k), Nat.add(Rr, Nat.add(A, D)), Nat.add(Nat.add(A, Rr), D),
+      Equal.trans(Nat, Nat.add(Rr, Nat.add(A, D)), Nat.add(A, Nat.add(Rr, D)), Nat.add(Nat.add(A, Rr), D), SW(Rr, A, D),
+        Equal.sym(Nat, Nat.add(Nat.add(A, Rr), D), Nat.add(A, Nat.add(Rr, D)), Arr.C4.Nat.add_assoc(A, Rr, D)))))
+  Nt.le.lt(Nat.add(F2, Nat.add(Rr, D2)), Nat.add(F, Nat.add(Nat.add(A, Rr), D)), U,
+    Nt.le.rwb(Nat.add(F2, Nat.add(Rr, D2)), Nat.add(Rr, Nat.add(F, Nat.add(A, D))), Nat.add(F, Nat.add(Nat.add(A, Rr), D)), e2,
+      Nt.le.rw(Nat.add(F2, Nat.add(Rr, D2)), Nat.add(Rr, Nat.add(F2, D2)), Nat.add(Rr, Nat.add(F, Nat.add(A, D))), SW(F2, Rr, D2),
+        Nt.add.le.r(Rr, Nat.add(F2, D2), Nat.add(F, Nat.add(A, D)), d))), h)
 
 # the member's steps, then the rest's run
 def STEP2(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +q: Lx, +X: M.Xs, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
@@ -130,9 +193,10 @@ def STEP2(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +q: Lx, +X: M.Xs, +inp: List<&2, U32
             Equal.cong(Tar.Mt, Bool, y => Tar.mt_stop(y), Tar.m_steps(Nat.add(C1, C2), look(q, inp, out, th)), Tar.m_steps(C2, look(q2, inp, out, th)), eS), es)
           (Nat.add(C1, C2), (ew2, es2))
 
-def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +R: Nat, +q: Lx, +X: M.Xs, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +R: Nat, +U: Nat, +q: Lx, +X: M.Xs, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     mst: MST(m, t, z, c, q, X, inp, out, th), +hf: {Nat.is_lt(Nat.add(c, R), qlw(q)) == True{} : Bool},
-    k: @+q2: Lx -> @i2: INV(q2, inp, CE2.plain(t, z), M.x_ent(CE1.rd(m), X)) -> @+hf2: {Nat.is_lt(R, qlw(q2)) == True{} : Bool} -> RT(t, q2, M.x_ent(CE1.rd(m), X), inp, out, th))
+    +fb: {Nat.is_lt(Nat.add(qfl(q), Nat.add(Nat.add(SM.x_one(CE1.rd(m)), SM.xfd_go(CE2.rdall(t))), dresX(X))), U) == True{} : Bool},
+    k: @+q2: Lx -> @i2: INV(q2, inp, CE2.plain(t, z), M.x_ent(CE1.rd(m), X)) -> @+fb2: {Nat.is_lt(Nat.add(qfl(q2), Nat.add(SM.xfd_go(CE2.rdall(t)), dresX(M.x_ent(CE1.rd(m), X)))), U) == True{} : Bool} -> @+hf2: {Nat.is_lt(R, qlw(q2)) == True{} : Bool} -> RT(t, q2, M.x_ent(CE1.rd(m), X), inp, out, th))
     -> RT(Con{m, t}, q, X, inp, out, th):
   match mst:
     case (+C1, m1):
@@ -141,15 +205,21 @@ def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +R: Nat, +q: Lx, +X
           match m2:
             case (+e, m3):
               match m3:
-                case (i2, +d):
-                  STEP2(m, t, q, X, inp, out, th, C1, q2, e, k(q2, i2, SND(c, R, qlw(q), qlw(q2), hf, d)))
+                case (i2, m4):
+                  match m4:
+                    case (+d2, +d):
+                      STEP2(m, t, q, X, inp, out, th, C1, q2, e,
+                        k(q2, i2, FB2(qfl(q), SM.x_one(CE1.rd(m)), SM.xfd_go(CE2.rdall(t)), dresX(X), qfl(q2), dresX(M.x_ent(CE1.rd(m), X)), U, fb, d2),
+                          SND(c, R, qlw(q), qlw(q2), hf, d)))
 
-def RUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +E: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
-    +q: Lx, +X: M.Xs, H: HYP(ms, cs, z, inp, out, th), es: ES(z, E, inp, out, th),
-    i: INV(q, inp, CE2.plain(ms, z), X), +hf: {Nat.is_lt(fs(cs, E), qlw(q)) == True{} : Bool}) -> RT(ms, q, X, inp, out, th):
+def RUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +E: Nat, +U: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+    +q: Lx, +X: M.Xs, H: HYP(ms, cs, z, U, inp, out, th), es: ES(z, E, U, inp, out, th),
+    i: INV(q, inp, CE2.plain(ms, z), X), +ta: {F39.tame_all(CE2.rdall(ms), X) == True{} : Bool},
+    +fb: {Nat.is_lt(Nat.add(qfl(q), Nat.add(SM.xfd_go(CE2.rdall(ms)), dresX(X))), U) == True{} : Bool},
+    +hf: {Nat.is_lt(fs(cs, E), qlw(q)) == True{} : Bool}) -> RT(ms, q, X, inp, out, th):
   match ms, cs:
     case Nil{}, Nil{}:
-      es(q, X, i, hf)
+      es(q, X, i, fb, hf)
     case Nil{}, Con{c, r}:
       match H:
     case Con{m, t}, Nil{}:
@@ -157,6 +227,8 @@ def RUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +E: Nat, +inp: List<&2
     case Con{+m, +t}, Con{+c, +r}:
       match H:
         case (s, hr):
-          STEP(m, t, z, c, fs(r, E), q, X, inp, out, th,
-            s(q, X, i, FST(c, fs(r, E), qlw(q), hf)), hf,
-            q2 => i2 => hf2 => RUN(t, r, z, E, inp, out, th, q2, M.x_ent(CE1.rd(m), X), hr, es, i2, hf2))
+          +tm = Arr.BP.and.l(F39.tame_e(CE1.rd(m), F6.xw(X)), F39.tame_all(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), ta)
+          +tr = Arr.BP.and.r(F39.tame_e(CE1.rd(m), F6.xw(X)), F39.tame_all(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), ta)
+          STEP(m, t, z, c, fs(r, E), U, q, X, inp, out, th,
+            s(q, X, i, tm, FB1(qfl(q), SM.x_one(CE1.rd(m)), SM.xfd_go(CE2.rdall(t)), dresX(X), U, fb), FST(c, fs(r, E), qlw(q), hf)), hf, fb,
+            q2 => i2 => fb2 => hf2 => RUN(t, r, z, E, U, inp, out, th, q2, M.x_ent(CE1.rd(m), X), hr, es, i2, tr, fb2, hf2))

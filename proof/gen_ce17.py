@@ -76,6 +76,8 @@ import ./ce15.bend as CE15
 import ./cr7.bend as C7
 import ./cr8.bend as C8
 import ./cr20.bend as C20
+import ./ke7.bend as KE7
+import ./ke12.bend as KE12
 
 # Moving facts along an equation of states
 # ----------------------------------------
@@ -176,11 +178,15 @@ def OR1(+p: Nat, """ + WP + """, +U: Nat, +B40: Nat, +B64: Nat, -T: Tar.Mt, q: "
 
 # The run's induction: needs KE / KEL as defs (KED / KELD: name and args),
 # given by bridge-emit; generated only when they are named.
-KED = os.environ.get("KED")
-KELD = os.environ.get("KELD")
+# (bridge-emit 5: ke7 KE7 and ke12 KEL12; env KED/KELD/KXP/KXA override)
+KED = os.environ.get("KED", "KE7.KE7(w, roots0, " + C0 + ", " + L0 + ", U, B40, B64, hd, h2, hBL, {==}, {==}, {==}, {==}, N, eN)")
+KELD = os.environ.get("KELD", "KE12.KEL12(w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, " + C0 + ", " + L0
+                      + ", hd, h2, hBL, {==}, {==}, {==}, {==}, N, eN, hr, hids)")
 if KED and KELD:
-    XP = os.environ.get("KXP", "")   # their extra Data hypotheses, as params
-    XA = os.environ.get("KXA", "")
+    XP = os.environ.get("KXP", ", +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, "
+                        "+hr: {M.roots_ok(roots0, M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w)))) == True{} : Bool}, "
+                        "+hids: {M.ids_ok(w) == True{} : Bool}")   # their extra Data hypotheses, as params
+    XA = os.environ.get("KXA", ", N, eN, hr, hids")
     PP = WP + ", " + HP + ", " + QP_ + XP
     PA = WA + ", " + HA + ", " + QA + XA
     P("""

@@ -47,10 +47,10 @@ def OPN(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, 
     +he: {M.openat(M.Ps{w, fds}, D, c, Tar.m_fl(flw), 0) == M.Pr{M.Ps{w, M.fadd(fds, M.FdOpen{i, False{}, 0n})}, M.ROk{M.flen(fds)}} : M.Pr},
     +hf: {Tar.fd_fits(M.flen(fds)) == True{} : Bool},
     j: C8.JS(w, roots0, U, B40, B64, ST, Tar.AKv{0, U32.from_nat(M.flen(fds))}, M.fadd(fds, M.FdOpen{i, False{}, 0n})))
-    -> C8.GR(w, roots0, U, B40, B64, ST, Tar.m_om(Ft.mans(M.Ps{w, fds}, Ft.QOpen{D, c, Tar.m_fl(flw), 0}), Ft.QOpen{D, c, Tar.m_fl(flw), 0}, M.Ps{w, fds}, inp, out, th, tr, ms, log)):
-  %Equal.sym(M.Pr, M.openat(M.Ps{w, fds}, D, c, Tar.m_fl(flw), 0), M.Pr{M.Ps{w, M.fadd(fds, M.FdOpen{i, False{}, 0n})}, M.ROk{M.flen(fds)}}, he) : C8.GR(w, roots0, U, B40, B64, ST, Tar.m_om(Ft.ma_pr(_), Ft.QOpen{D, c, Tar.m_fl(flw), 0}, M.Ps{w, fds}, inp, out, th, tr, ms, log))
-  %Equal.sym(Bool, Tar.fd_fits(M.flen(fds)), True{}, hf) : C8.GR(w, roots0, U, B40, B64, ST, Tar.m_omf(_, M.Ps{w, M.fadd(fds, M.FdOpen{i, False{}, 0n})}, Ft.ARs{M.ROk{M.flen(fds)}}, Ft.QOpen{D, c, Tar.m_fl(flw), 0}, M.Ps{w, fds}, inp, out, th, tr, ms, log))
-  (M.fadd(fds, M.FdOpen{i, False{}, 0n}), ({==}, ({==}, j)))
+    -> C8.MQ(w, roots0, U, B40, B64, Tar.Mt{ST, Tar.m_om(Ft.mans(M.Ps{w, fds}, Ft.QOpen{D, c, Tar.m_fl(flw), 0}), Ft.QOpen{D, c, Tar.m_fl(flw), 0}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}):
+  %Equal.sym(M.Pr, M.openat(M.Ps{w, fds}, D, c, Tar.m_fl(flw), 0), M.Pr{M.Ps{w, M.fadd(fds, M.FdOpen{i, False{}, 0n})}, M.ROk{M.flen(fds)}}, he) : C8.MQ(w, roots0, U, B40, B64, Tar.Mt{ST, Tar.m_om(Ft.ma_pr(_), Ft.QOpen{D, c, Tar.m_fl(flw), 0}, M.Ps{w, fds}, inp, out, th, tr, ms, log)})
+  %Equal.sym(Bool, Tar.fd_fits(M.flen(fds)), True{}, hf) : C8.MQ(w, roots0, U, B40, B64, Tar.Mt{ST, Tar.m_omf(_, M.Ps{w, M.fadd(fds, M.FdOpen{i, False{}, 0n})}, Ft.ARs{M.ROk{M.flen(fds)}}, Ft.QOpen{D, c, Tar.m_fl(flw), 0}, M.Ps{w, fds}, inp, out, th, tr, ms, log)})
+  (Tar.Mt{ST, Tar.m_omf(True{}, M.Ps{w, M.fadd(fds, M.FdOpen{i, False{}, 0n})}, Ft.ARs{M.ROk{M.flen(fds)}}, Ft.QOpen{D, c, Tar.m_fl(flw), 0}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}, ({==}, (M.fadd(fds, M.FdOpen{i, False{}, 0n}), ({==}, ({==}, j)))))
 
 # CM's descriptor count, split off
 def CMD(+w: Fs.World, +U: Nat, +B64: Nat, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, cm: C7.CM(w, U, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fds, mfs, xs, hl, B))
@@ -154,7 +154,7 @@ def KH_SYM2(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: N
       match q2:
         case (pk, cm):
           %Equal.sym(Fs.Node, M.nget(Fs.nodes(w), i), Fs.NSym{Fs.Meta{mode, mt, ns, uid, gid}, tg}, hn) : C8.G(w, roots0, U, B40, B64, Tar.sk_step(Tar.KStat{d, name, p}, Tar.st_ans(M.st_node(_, i, M.nlink(Fs.nodes(w), i))), Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
-          (fds, ({==}, ({==}, (i, (Fs.Meta{mode, mt, ns, uid, gid}, (tg, (hn, ({==}, (Equal.cong(M.Rl, Tar.Ans, z => Tar.rl_ans(z), M.readlinkat(M.Ps{w, fds}, Tar.m_dir(d), name), M.LOk{tg}, LINK_AT(M.Ps{w, fds}, Tar.m_dir(d), name, dd, cc, i, Fs.Meta{mode, mt, ns, uid, gid}, tg, hat, hn)), (mfs, (xs, (hl, (B, (g, (pk, cm)))))))))))))))
+          (Tar.m_turn(Tar.sk_step(Tar.KStat{d, name, p}, Tar.st_ans(M.st_node(Fs.NSym{Fs.Meta{mode, mt, ns, uid, gid}, tg}, i, M.nlink(Fs.nodes(w), i))), Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), ({==}, (fds, ({==}, ({==}, (i, (Fs.Meta{mode, mt, ns, uid, gid}, (tg, (hn, ({==}, (Equal.cong(M.Rl, Tar.Ans, z => Tar.rl_ans(z), M.readlinkat(M.Ps{w, fds}, Tar.m_dir(d), name), M.LOk{tg}, LINK_AT(M.Ps{w, fds}, Tar.m_dir(d), name, dd, cc, i, Fs.Meta{mode, mt, ns, uid, gid}, tg, hat, hn)), (mfs, (xs, (hl, (B, (g, (pk, cm)))))))))))))))))
 
 def KH_SYM(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, +p: String, +i: Nat, +g: Nat, +d: U32, +name: String, +dd: Nat, +cc: String, +hat: {M.at(M.Ps{w, fds}, Tar.m_dir(d), name, False{}) == M.VHit{dd, cc, i} : M.Rv},
     m: Fs.Meta, +tg: String, +hn: {M.nget(Fs.nodes(w), i) == Fs.NSym{m, tg} : Fs.Node},
@@ -177,7 +177,7 @@ def KERR(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat,
     h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.sk_step(Tar.KErr{line}, a, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match a:
     case Tar.AStr{err, s}:
-      (fds, ({==}, ({==}, h)))
+      (Tar.m_turn(Tar.sk_step(Tar.KErr{line}, Tar.AStr{err, s}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), ({==}, (fds, ({==}, ({==}, h)))))
     case Tar.AGo{}:
       C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
     case Tar.AArgs{z0}:
@@ -232,7 +232,7 @@ def KMISS2(c: Bool, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat,
     case True{}:
       Arr.C1.Bool.clash.ft(C8.G(w, roots0, U, B40, B64, Tar.sk_stat(True{}, d, name, path, v, ws, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), hc)
     case False{}:
-      (fds, ({==}, ({==}, SPN_BAD(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds, h))))
+      (Tar.m_turn(Tar.sk_stat(False{}, d, name, path, v, ws, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), ({==}, (fds, ({==}, ({==}, SPN_BAD(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds, h))))))
 
 def KMISS(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, +d: U32, +name: String, +path: String, a: Tar.Ans,
     +hb: {C8.astat_bad(a) == True{} : Bool}, h: C8.SPN(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.sk_step(Tar.KStat{d, name, path}, a, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):

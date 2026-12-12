@@ -196,15 +196,15 @@ def OUT_T(+bx: Tar.Bx, +e: {Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : Strin
 
 # a write to the standard output: the world as it was, the state's J
 def WRS(so: Bool, r: Tar.Rb, +nm: String, ST: Tar.St, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
-    +hso: {so == True{} : Bool}, j: @a: Tar.Ans -> C8.JS(w, roots0, U, B40, B64, ST, a, fds))
-    -> C8.GR(w, roots0, U, B40, B64, ST, Tar.m_wr(so, True{}, nm, r, Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log)):
+    +hso: {so == True{} : Bool}, j: @-a: Tar.Ans -> C8.JS(w, roots0, U, B40, B64, ST, a, fds))
+    -> C8.MQ(w, roots0, U, B40, B64, Tar.Mt{ST, Tar.m_wr(so, True{}, nm, r, Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}):
   match so:
     case False{}:
-      Arr.C1.Bool.clash.ft(C8.GR(w, roots0, U, B40, B64, ST, Tar.m_wr(False{}, True{}, nm, r, Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log)), hso)
+      Arr.C1.Bool.clash.ft(C8.MQ(w, roots0, U, B40, B64, Tar.Mt{ST, Tar.m_wr(False{}, True{}, nm, r, Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}), hso)
     case True{}:
       match r:
         case Tar.Rb{a, o}:
-          (fds, ({==}, ({==}, j(Tar.AArr{a}))))
+          (Tar.Mt{ST, Tar.m_wr(True{}, True{}, nm, Tar.Rb{a, o}, Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}, ({==}, (fds, ({==}, ({==}, j(Tar.AArr{a}))))))
 
 # a gzip batch's first part out (or an empty write)
 def FIRST(parts: List<&1, Words.Sink>, k: Tar.Ka, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
@@ -291,7 +291,7 @@ def CFS(c: Bool, fuel: Nat, ob: Words.Sink, +w: Fs.World, +roots0: List<&2, Stri
 def CFN2(cf: Tar.Cf, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, hz: cfz(cf, Tar.sc_done(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot})), h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.cf_next(cf, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, Tar.sc_done(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot})), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match cf:
     case Tar.CfNeed{fuel, more, src, fd, at, a, start, n, cap, pos, path}:
-      (fds, ({==}, ({==}, (h, hz))))
+      (Tar.m_turn(Tar.cf_next(Tar.CfNeed{fuel, more, src, fd, at, a, start, n, cap, pos, path}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, Tar.sc_done(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot})), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), ({==}, (fds, ({==}, ({==}, (h, hz))))))
     case Tar.CfScan{fuel, ob}:
       CFS(Tar.sc_done(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}), fuel, ob, w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, {==}, h)
     case Tar.CfFull{src, ob, fin}:

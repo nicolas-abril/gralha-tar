@@ -137,7 +137,7 @@ def FINISH(bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: N
     case Tar.Bx{dict, crc, total, base, bad, cfg}:
       match bad:
         case True{}:
-          {==}
+          (Tar.Mt{Tar.SDie{}, Tar.Mr{Tar.AGo{}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, True{}}}, ({==}, {==}))
         case False{}:
           C8.FIN(w, roots0, U, B40, B64, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hok)
 
@@ -157,7 +157,7 @@ def S_READ(ok: Bool, fuel: Nat, more: Bool, src: Tar.Cs, a: Array<U32>, +cap: U3
     case True{}:
       C10.CFN(fuel, more, src, Words.Sink{a, cap, pos}, Tar.bx_limit(bx), w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, hz, h)
     case False{}:
-      (fds, ({==}, ({==}, (SPT_BAD(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds, h), hz))))
+      (Tar.m_turn(Tar.cr_read(False{}, fuel, more, src, a, cap, pos, path, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), ({==}, (fds, ({==}, ({==}, (SPT_BAD(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds, h), hz))))))
 
 def S_RD(fuel: Nat, more: Bool, src: Tar.Cs, a: Array<U32>, +cap: U32, +pos: U32, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
     +hz: {C8.imp(C8.zd(src), Tar.sc_done(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot})) == True{} : Bool}, h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.step(Tar.SCRd{fuel, more, src, a, cap, pos, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx}, Tar.AGo{}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):

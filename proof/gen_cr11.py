@@ -244,4 +244,8 @@ def S_TRAIL(bx: Tar.Bx, a: Array<U32>, +w: Fs.World, +roots0: List<&2, String>, 
   FINISH(bx, {G5}, fds, {MWA}, hok)
 """)
 
-print("".join(out), end="")
+import sys
+import os as _os
+sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import crwit
+print(crwit.apply("cr11", "".join(out)), end="")

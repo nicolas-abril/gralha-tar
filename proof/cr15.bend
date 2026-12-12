@@ -327,9 +327,9 @@ def PIDS2(fa: Bool, fb: Bool, +pm: Tar.Pm, +w: Fs.World, +roots0: List<&2, Strin
     -> C8.G(w, roots0, U, B40, B64, Tar.pm_ids(Tar.Fnd{fa, un}, Tar.Fnd{fb, gn}, pm, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match fa, fb:
     case False{}, b:
-      (fds, ({==}, ({==}, (em, {==}))))
+      (Tar.m_turn(Tar.pm_ids(Tar.Fnd{False{}, un}, Tar.Fnd{b, gn}, pm, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), ({==}, (fds, ({==}, ({==}, (em, {==}))))))
     case True{}, False{}:
-      (fds, ({==}, ({==}, (em, (hu, {==})))))
+      (Tar.m_turn(Tar.pm_ids(Tar.Fnd{True{}, un}, Tar.Fnd{False{}, gn}, pm, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), ({==}, (fds, ({==}, ({==}, (em, (hu, {==})))))))
     case True{}, True{}:
       PEMIT(pm, w, roots0, U, B40, B64, eU, we, roots, frames, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, open, un, gn, hu, hg, em)
 

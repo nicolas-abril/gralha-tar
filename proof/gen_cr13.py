@@ -254,4 +254,8 @@ def KMISS({G5P}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words
       KMISS2(U32.is_eq(k2, 0), {G5}, {SCA}, bx, fds, fuel, ob, {MWA}, d, name, path, v, ws, hb, h)
 {others("AStat", 4, "C8.DIE(" + G5 + ", \"tar: internal: a scan answer the machine did not ask for\", " + MW + ")")}""")
 
-print("".join(out), end="")
+import sys
+import os as _os
+sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import crwit
+print(crwit.apply("cr13", "".join(out)), end="")

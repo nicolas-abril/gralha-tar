@@ -317,8 +317,13 @@ def Q(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, t:
     case Tar.Mt{st, r}:
       GR(w, roots0, U, B40, B64, st, r)
 
+# Q with the state as a value (the run's doubling needs it: a state is
+# linear, so G hands on the state reached)
+def MQ(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, t: Tar.Mt) -> Type:
+  Sigma<&1, &1, Tar.Mt, y => Sigma<&1, &1, {t == y : Tar.Mt}, _ => Q(w, roots0, U, B40, B64, y)>>
+
 def G(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, g: Tar.Go, mw: Tar.Mw) -> Type:
-  Q(w, roots0, U, B40, B64, Tar.m_turn(g, mw))
+  MQ(w, roots0, U, B40, B64, Tar.m_turn(g, mw))
 
 # Leaves
 # ------
@@ -329,26 +334,27 @@ def DIE(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, 
     case Tar.Mw{os, ps, inp, out, th, tr, ms, log}:
       match os:
         case Tar.OqM{}:
-          {==}
+          (Tar.m_turn(Tar.die(line), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ({==}, {==}))
         case Tar.OqL{as}:
-          {==}
+          (Tar.m_turn(Tar.die(line), Tar.Mw{Tar.OqL{as}, ps, inp, out, th, tr, ms, log}), ({==}, {==}))
         case Tar.OqY{n}:
-          {==}
+          (Tar.m_turn(Tar.die(line), Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}), ({==}, {==}))
 
 # the end (QDone, SEnd) stops and ended: create_ok owed
+def FINQ(+w: Fs.World, +roots0: List<&2, String>, +h: {Wo.create_ok(w, roots0) == True{} : Bool}) -> {imp(True{}, Wo.create_ok(w, roots0)) == True{} : Bool}:
+  %Equal.sym(Bool, Wo.create_ok(w, roots0), True{}, h) : {imp(True{}, _) == True{} : Bool}
+  {==}
+
 def FIN(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, mw: Tar.Mw, +h: {Wo.create_ok(w, roots0) == True{} : Bool}) -> G(w, roots0, U, B40, B64, Tar.finish(), mw):
   match mw:
     case Tar.Mw{os, ps, inp, out, th, tr, ms, log}:
       match os:
         case Tar.OqM{}:
-          %Equal.sym(Bool, Wo.create_ok(w, roots0), True{}, h) : {imp(True{}, _) == True{} : Bool}
-          {==}
+          (Tar.m_turn(Tar.finish(), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ({==}, FINQ(w, roots0, h)))
         case Tar.OqL{as}:
-          %Equal.sym(Bool, Wo.create_ok(w, roots0), True{}, h) : {imp(True{}, _) == True{} : Bool}
-          {==}
+          (Tar.m_turn(Tar.finish(), Tar.Mw{Tar.OqL{as}, ps, inp, out, th, tr, ms, log}), ({==}, FINQ(w, roots0, h)))
         case Tar.OqY{n}:
-          %Equal.sym(Bool, Wo.create_ok(w, roots0), True{}, h) : {imp(True{}, _) == True{} : Bool}
-          {==}
+          (Tar.m_turn(Tar.finish(), Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}), ({==}, FINQ(w, roots0, h)))
 
 # Scan moves
 # ----------
@@ -394,4 +400,4 @@ def SC_CLOSE(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: 
                                                       +k = U32.to_nat(open)
                                                       +hBk = Nt.le.rwr(k, o, B, ek, hBo)
                                                       +hB2 = Nt.le.rwb(B, M.flen(fds), M.flen(M.fset(fds, k, M.FdNone{})), Equal.sym(Nat, M.flen(M.fset(fds, k, M.FdNone{})), M.flen(fds), F3.FLS(fds, k, M.FdNone{})), hB)
-                                                      (M.fset(fds, k, M.FdNone{}), ({==}, ({==}, (mfs, (xs, (hl, ((cw, (B, ((hB2, (C7.FR_CLOSE(frames, mfs, w, fds, k, B, U, hBk, fr), (Inl{{==}}, C7.CMT_FS(w, U, B64, links, users, groups, tot, odev, xs, hl, fds, k, M.FdNone{}, c3)))), bh))), chk)))))))
+                                                      (Tar.m_turn(Tar.sc_next_go(False{}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), ({==}, (M.fset(fds, k, M.FdNone{}), ({==}, ({==}, (mfs, (xs, (hl, ((cw, (B, ((hB2, (C7.FR_CLOSE(frames, mfs, w, fds, k, B, U, hBk, fr), (Inl{{==}}, C7.CMT_FS(w, U, B64, links, users, groups, tot, odev, xs, hl, fds, k, M.FdNone{}, c3)))), bh))), chk)))))))))

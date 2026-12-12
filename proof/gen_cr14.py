@@ -169,4 +169,8 @@ def KEMPTY({G5P}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Word
       KEMPTY2({G5}, {SCA}, bx, fds, fuel, ob, {MWA}, path, mode, mt, ns, uid, gid, ks, hn, h)
 """)
 
-print("".join(out), end="")
+import sys
+import os as _os
+sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import crwit
+print(crwit.apply("cr14", "".join(out)), end="")

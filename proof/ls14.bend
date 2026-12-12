@@ -225,13 +225,13 @@ def ES3(+e2z: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: 
                                             case (a2, +d2):
                                               match a2:
                                                 case (+qt2, +eq2):
-                                                  +hle = Nt.add.le.l(f2, f3, U64.to_nat(o2), d2)
+                                                  +hle = Nt.add.le.l(f2, f3, Nat.mul(U64.to_nat(o2), Tar.xinner(o2)), d2)
                                                   +h5c = Nt.lt.le2(5n, RL29.lw(f2, o2), RL29.lw(f3, o2), h5, hle)
                                                   ES4(e2z, f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, c1, f2, o2, C2, f3, T2, t2, n2, base2, eof2, e1, e2, j2, r2, qt2, eq2, hx, h5c,
                                                     L6.READY_Y(f3, o2, Tar.WHead{t2}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, x, False{}, k, L12.ps0(), inp, out, th, tr, mss, log,
                                                       RL29.KZF(f3, o2, 0n, Nt.lt.succ(1n, RL29.lw(f3, o2), Nt.lt.k(4n, 1n, RL29.lw(f3, o2), h5c)))))
 
-# 8 < L < 2 + (1 + A) + B gives 5 < A + B (A, B opaque: no U64.to_nat in the conversion)
+# 8 < L < 2 + (1 + A) + B gives 5 < A + B (A, B opaque: B = to_nat(o) xinner(o), rl29's lw)
 def AR8(+L: Nat, +A: Nat, +B: Nat, +hf: {Nat.is_lt(8n, L) == True{} : Bool}, +d: {Nat.is_lt(L, 2n+Nat.add(1n+A, B)) == True{} : Bool}) -> {Nat.is_lt(5n, Nat.add(A, B)) == True{} : Bool}:
   Nt.lt.le(L, 8n, 2n+Nat.add(1n+A, B), hf, Nt.lt.succ(L, 2n+Nat.add(1n+A, B), d))
 
@@ -239,7 +239,7 @@ def ES2b(+e2z: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base:
     +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +c1: Nat, +f2: Nat, +o2: U64.U64,
     +e1: {Tar.m_steps(c1, L13.look(L13.Lq{f, o, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log)) == L13.look(L13.Lq{1n+f2, o2, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log) : Tar.Mt},
-    +hx: {L13.xq(x) == True{} : Bool}, +h5: {Nat.is_lt(5n, Nat.add(f2, U64.to_nat(o2))) == True{} : Bool},
+    +hx: {L13.xq(x) == True{} : Bool}, +h5: {Nat.is_lt(5n, RL29.lw(f2, o2)) == True{} : Bool},
     +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>},
     +qt: Nat, +eqt: {U32.to_nat(t) == RL41.dd(qt) : Nat}, +ht: {Nat.is_lt(U32.to_nat(t), 512n+U32.to_nat(n)) == True{} : Bool},
     j: RL48.SJ(T, t, n, base, eof, inp, BL.zeros(Nat.add(512n, e2z))))
@@ -262,7 +262,7 @@ def ES2(+e2z: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: 
             case (+o2, r3):
               match r3:
                 case (+e1, +d1):
-                  ES2b(e2z, f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, c1, f2, o2, e1, hx, AR8(RL29.lw(f, o), f2, U64.to_nat(o2), hf, d1), hI, h8, qt, eqt, ht, j)
+                  ES2b(e2z, f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, c1, f2, o2, e1, hx, AR8(RL29.lw(f, o), f2, Nat.mul(U64.to_nat(o2), Tar.xinner(o2)), hf, d1), hI, h8, qt, eqt, ht, j)
 
 # INV's window for plain([], z) is the one for zeros(z) (an explicit rewrite:
 # the checker overflows converting the two)

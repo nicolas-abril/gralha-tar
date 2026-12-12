@@ -67,9 +67,9 @@ def RDYR(f: Nat, +o: U64.U64, -w: Tar.Want, -q: Rr.Gq, +ip: String, +x: Tar.Xs, 
         Tar.m_turn(Tar.pl_go(1n+RL34.pf(X), o2, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
         PARKR(o, w, q, ip, x, v, os, ps, inp, out, th, tr, ms, log, hz),
         Equal.cong(Nat, Tar.Mt, k => Tar.m_turn(Tar.pl_go(k, o2, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}), X, 1n+RL34.pf(X), RL34.FS(X, RL34.XNZ(o2))))
-      +bd = Equal.trans(Bool, Nat.is_lt(U64.to_nat(o), 2n+Nat.add(RL34.pf(X), O2)), Nat.is_lt(1n+O2, 2n+Nat.add(RL34.pf(X), O2)), True{},
-        Equal.cong(Nat, Bool, z => Nat.is_lt(z, 2n+Nat.add(RL34.pf(X), O2)), U64.to_nat(o), 1n+O2, T2.YE(o, hz)),
-        Nt.le.addl(RL34.pf(X), O2))
+      +bd = Equal.trans(Bool, Nat.is_lt(RL29.lw(0n, o), 1n+RL29.lw(1n+RL34.pf(X), o2)), Nat.is_lt(RL29.lw(0n, o), 1n+RL29.lw(X, o2)), True{},
+        Equal.cong(Nat, Bool, z => Nat.is_lt(RL29.lw(0n, o), 1n+RL29.lw(z, o2)), 1n+RL34.pf(X), X, Equal.sym(Nat, X, 1n+RL34.pf(X), RL34.FS(X, RL34.XNZ(o2)))),
+        RL29.LWP(o, hz))
       (1n, (RL34.pf(X), (o2, (eq, bd))))
 
 # Composable runs (no live Mt needed: RL29.MS_ADD matches its Mt, so a
@@ -128,9 +128,9 @@ def RDYK(f: Nat, +o: U64.U64, -w: Tar.Want, -q: Rr.Gq, +ip: String, +x: Tar.Xs, 
       +o2 = U64.sub_u32(o, 1)
       +X = Tar.xinner(o2)
       +O2 = U64.to_nat(o2)
-      +bd = Equal.trans(Bool, Nat.is_lt(U64.to_nat(o), 2n+Nat.add(RL34.pf(X), O2)), Nat.is_lt(1n+O2, 2n+Nat.add(RL34.pf(X), O2)), True{},
-        Equal.cong(Nat, Bool, z => Nat.is_lt(z, 2n+Nat.add(RL34.pf(X), O2)), U64.to_nat(o), 1n+O2, T2.YE(o, hz)),
-        Nt.le.addl(RL34.pf(X), O2))
+      +bd = Equal.trans(Bool, Nat.is_lt(RL29.lw(0n, o), 1n+RL29.lw(1n+RL34.pf(X), o2)), Nat.is_lt(RL29.lw(0n, o), 1n+RL29.lw(X, o2)), True{},
+        Equal.cong(Nat, Bool, z => Nat.is_lt(RL29.lw(0n, o), 1n+RL29.lw(z, o2)), 1n+RL34.pf(X), X, Equal.sym(Nat, X, 1n+RL34.pf(X), RL34.FS(X, RL34.XNZ(o2)))),
+        RL29.LWP(o, hz))
       (1n, (RL34.pf(X), (o2, (+K => Equal.trans(Tar.Mt, Tar.m_steps(1n+K, Tar.m_turn(Tar.pl_go(0n, o, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),
         Tar.m_steps(K, Tar.m_turn(Tar.pl_go(X, o2, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),
         Tar.m_steps(K, Tar.m_turn(Tar.pl_go(1n+RL34.pf(X), o2, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),

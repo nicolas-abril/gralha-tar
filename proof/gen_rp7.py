@@ -439,7 +439,7 @@ def SP4({C4.sig()}, mh: {MHNT}) -> {PXT('pc(h)')}:
                                         case (rd3, m9):
                                           match m9:
                                             case (+na3, +hfm):
-                                              +r3 = RP7A.FL1(fb, f3, U64.to_nat(ob), hfm)
+                                              +r3 = RP7A.FL1(fb, f3, Nat.mul(U64.to_nat(ob), Tar.xinner(ob)), hfm)
                                               SP5({C5.args()}, j3, rd3, RL48.READYq(f3, ob, {WM(XH, 't3')}, Arr.AR.toArr(T3), {SRC}, x, {FF}, {OS}, {WN},
                                                 RL29.KZF(f3, ob, 0n, RP7A.POS2({lw('fa', 'oa')}, {lw('1n+fb', 'ob')}, {lw('f3', 'ob')}, p1, r2, r3))))
 """)

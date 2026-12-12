@@ -1,9 +1,14 @@
 # bridge-real, layer 29: tools for the deferred pass at run level.
-#   lw(f, o) = f + o: a spend lowers it by at most 1 (LW1: at f = 0 the
-#   park sets f = xinner(o - 1) and o - 1), and a death needs f = o = 0;
-#   so c spends from lw >= c never die (KZB: rl28 kzn false) and leave
-#   lw >= lw - c (LWN). (An exact measure f + (1 + 2^20) o would need
-#   xinner(o) == xinner(o - 1): the checker expands the closed 2^20.)
+#   lw(f, o) = f + to_nat(o) xinner(o): the machine's real budget (a park
+#   at f = 0 refuels to xinner(o - 1) and spends one o; lw(0, o) <=
+#   lw(xinner(o - 1), o - 1), LWP: a park does not lower it), so a spend
+#   lowers it by at most 1 (LW1; at f = 0 from XLE: xinner(o) <=
+#   xinner(o - 1), both U64s matched; an EQUALITY of the two overflows the
+#   stock checker, it expands the closed 2^20; at 1 + f by conversion, LWS),
+#   and a death needs f = o = 0; so c spends from lw >= c
+#   never die (KZB: rl28 kzn false) and leave lw >= lw - c (LWN).
+#   xinner(o) stays folded while o is abstract: keep o a variable (with
+#   ho: o == u64_max() where needed), never lw(_, u64_max()) in conversion.
 #   MS_STOP / MS_ADD: m_steps composes (a stopped run stays).
 #   FXN_LE: fxn(F, z) <= F (rl28: answers handed on within F fuel).
 #   XGO_Q: the end pass's x_q on x_go with fin True is x_out (x_go's
@@ -23,10 +28,39 @@ import ../../bend2-libs/u64/u64.bend as U64
 # The fuel as a number
 # --------------------
 
-# lw(f, o) = f + o: a spend lowers it by at most 1 (LW1; a park sets f to
-# xinner(o - 1) >= 0 and o to o - 1), and a death needs f = o = 0
+# lw(f, o) = f + to_nat(o) xinner(o): a spend lowers it by at most 1 (LW1;
+# a park sets f to xinner(o - 1) and o to o - 1: LWP), and a death needs
+# f = o = 0
 def lw(+f: Nat, +o: U64.U64) -> Nat:
-  Nat.add(f, U64.to_nat(o))
+  Nat.add(f, Nat.mul(U64.to_nat(o), Tar.xinner(o)))
+
+# lw(1 + f, o) == 1 + lw(f, o) (by conversion)
+def LWS(+f: Nat, +o: U64.U64) -> {lw(1n+f, o) == 1n+lw(f, o) : Nat}:
+  {==}
+
+# the inner fuel does not grow with o (both matched; only an inequality: the
+# checker compares it with the closed 2^20 by type, as tm2's KLT)
+def XLE(a: U64.U64, b: U64.U64) -> {Nat.is_lt(Tar.xinner(a), 1n+Tar.xinner(b)) == True{} : Bool}:
+  match a:
+    case U64.U64{hi, lo}:
+      match b:
+        case U64.U64{hb, lb}:
+          Nt.le.refl(Tar.pow2v(20n, 1n))
+
+# 2^20 <= xinner(o)
+def XGE0() -> {Nat.is_lt(U64.up(20n, 1n), 1n+Tar.pow2v(20n, 1n)) == True{} : Bool}:
+  %Equal.sym(Nat, Tar.pow2v(20n, 1n), U64.up(20n, 1n), T2.PWU(20n, 1n)) : {Nat.is_lt(U64.up(20n, 1n), 1n+_) == True{} : Bool}
+  Nt.le.refl(U64.up(20n, 1n))
+
+def XGE(o: U64.U64) -> {Nat.is_lt(U64.up(20n, 1n), 1n+Tar.xinner(o)) == True{} : Bool}:
+  match o:
+    case U64.U64{hi, lo}:
+      XGE0()
+
+# to_nat(o) 2^20 <= lw(f, o): the budget a run at (f, o) holds
+def LWG(+f: Nat, +o: U64.U64) -> {Nat.is_lt(Nat.mul(U64.to_nat(o), U64.up(20n, 1n)), 1n+lw(f, o)) == True{} : Bool}:
+  +K = Nat.mul(U64.to_nat(o), Tar.xinner(o))
+  Nt.le.trans(Nat.mul(U64.to_nat(o), U64.up(20n, 1n)), K, lw(f, o), Nt.MR(U64.to_nat(o), U64.up(20n, 1n), Tar.xinner(o), XGE(o)), Nt.le.addl(f, K))
 
 def KZ0.n(t: Nat, +d: Nat, +h: {Nat.is_lt(1n+d, 1n+t) == True{} : Bool}) -> {Nat.is_eq(t, 0n) == False{} : Bool}:
   match t:
@@ -40,22 +74,46 @@ def KZ0(o: U64.U64, +d: Nat, +h: {Nat.is_lt(1n+d, 1n+U64.to_nat(o)) == True{} : 
     case U64.U64{+hi, +lo}:
       Equal.trans(Bool, U64.is_zero(U64.U64{hi, lo}), Nat.is_eq(U64.to_nat(U64.U64{hi, lo}), 0n), False{}, T2.ISZ(hi, lo), KZ0.n(U64.to_nat(U64.U64{hi, lo}), d, h))
 
+# the same from 1 + d <= t K (K abstract)
+def KZM.n(t: Nat, +d: Nat, +K: Nat, +h: {Nat.is_lt(1n+d, 1n+Nat.mul(t, K)) == True{} : Bool}) -> {Nat.is_eq(t, 0n) == False{} : Bool}:
+  match t:
+    case 0n:
+      Nt.lt0.no({Nat.is_eq(0n, 0n) == False{} : Bool}, d, h)
+    case 1n+u:
+      {==}
+
+# (K stays a variable under the match: o matched would expose a closed xinner)
+def KZM.k(o: U64.U64, +d: Nat, +K: Nat, +h: {Nat.is_lt(1n+d, 1n+Nat.mul(U64.to_nat(o), K)) == True{} : Bool}) -> {U64.is_zero(o) == False{} : Bool}:
+  match o:
+    case U64.U64{+hi, +lo}:
+      Equal.trans(Bool, U64.is_zero(U64.U64{hi, lo}), Nat.is_eq(U64.to_nat(U64.U64{hi, lo}), 0n), False{}, T2.ISZ(hi, lo), KZM.n(U64.to_nat(U64.U64{hi, lo}), d, K, h))
+
+def KZM(+o: U64.U64, +d: Nat, +h: {Nat.is_lt(1n+d, 1n+lw(0n, o)) == True{} : Bool}) -> {U64.is_zero(o) == False{} : Bool}:
+  KZM.k(o, d, Tar.xinner(o), h)
+
 # a spend is possible when 1 + d <= lw
 def KZF(f: Nat, +o: U64.U64, +d: Nat, +h: {Nat.is_lt(1n+d, 1n+lw(f, o)) == True{} : Bool}) -> {RL28.kz(f, o) == False{} : Bool}:
   match f:
     case 0n:
-      KZ0(o, d, h)
+      KZM(o, d, h)
     case 1n+p:
       {==}
+
+# a park does not lower lw: lw(0, o) <= lw(xinner(o - 1), o - 1)
+def LWP(+o: U64.U64, +hz: {U64.is_zero(o) == False{} : Bool}) -> {Nat.is_lt(lw(0n, o), 1n+lw(RL28.kf(0n, o), RL28.ko(0n, o))) == True{} : Bool}:
+  +o2 = U64.sub_u32(o, 1)
+  +t = U64.to_nat(o2)
+  +X = Tar.xinner(o)
+  +X2 = Tar.xinner(o2)
+  +hX = XLE(o, o2)
+  %Equal.sym(Nat, U64.to_nat(o), 1n+t, T2.YE(o, hz)) : {Nat.is_lt(Nat.mul(_, X), 1n+lw(X2, o2)) == True{} : Bool}
+  Nt.add.le(X, Nat.mul(t, X), X2, Nat.mul(t, X2), hX, Nt.MR(t, X, X2, hX))
 
 # lw(f, o) <= 1 + lw after the spend
 def LW1(f: Nat, +o: U64.U64, +hz: {RL28.kz(f, o) == False{} : Bool}) -> {Nat.is_lt(lw(f, o), 2n+lw(RL28.kf(f, o), RL28.ko(f, o))) == True{} : Bool}:
   match f:
     case 0n:
-      +o2 = U64.sub_u32(o, 1)
-      +t = U64.to_nat(o2)
-      %Equal.sym(Nat, U64.to_nat(o), 1n+t, T2.YE(o, hz)) : {Nat.is_lt(_, 2n+Nat.add(Tar.xinner(o2), t)) == True{} : Bool}
-      Nt.le.addl(Tar.xinner(o2), t)
+      Nt.lt.succ(lw(0n, o), 1n+lw(RL28.kf(0n, o), RL28.ko(0n, o)), LWP(o, hz))
     case 1n+p:
       Nt.lt.self2(lw(p, o))
 

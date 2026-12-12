@@ -233,7 +233,7 @@ def E2.h(+on: Bool, +stk: List<&2, Tar.Pd>, +defer: List<&2, Tar.Dm>, +R: Bool, 
                                                 case (+qt2, +eq2):
                                                  match h11:
                                                   case (+na2, +d2):
-                                                    +h3b = Nt.LTLE(Nat.add(6n, RL31.fc(defer, RL13.slen(stk))), RL29.lw(f2, o2), RL29.lw(f3, o2), hf, Nt.add.le.l(f2, f3, U64.to_nat(o2), d2))
+                                                    +h3b = Nt.LTLE(Nat.add(6n, RL31.fc(defer, RL13.slen(stk))), RL29.lw(f2, o2), RL29.lw(f3, o2), hf, Nt.add.le.l(f2, f3, Nat.mul(U64.to_nat(o2), Tar.xinner(o2)), d2))
                                                     GL(C2, Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}}, RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk), False{}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f3, o2, Tar.AcWin{Tar.WHead{t2}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}}, RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk), False{}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), RL53.xw([], M.Xs{M.Ps{w, fdsX}, dfs}), e2,
                                                       E3(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds, fdsX, dfs, inp, out, th, tr, ms, log, U, eU, d0, hd, hS, hQ, hr, hb, e2z, T2, t2, n2, base2, eof2, f3, o2, j2, r2, qt2, eq2, h3b))
 

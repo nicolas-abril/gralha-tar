@@ -275,7 +275,7 @@ def E2.h({COMMON_T}, +e2z: Nat, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, 
                                                 case (+qt2, +eq2):
                                                  match h11:
                                                   case (+na2, +d2):
-                                                    +h3b = Nt.LTLE(Nat.add(6n, {F}), {lw("f2", "o2")}, {lw("f3", "o2")}, hf, Nt.add.le.l(f2, f3, U64.to_nat(o2), d2))
+                                                    +h3b = Nt.LTLE(Nat.add(6n, {F}), {lw("f2", "o2")}, {lw("f3", "o2")}, hf, Nt.add.le.l(f2, f3, Nat.mul(U64.to_nat(o2), Tar.xinner(o2)), d2))
                                                     GL(C2, {look("1n+f2", "o2", "Tar.WHead{t}", "T", "n", "base", "eof")}, {look("f3", "o2", "Tar.WHead{t2}", "T2", "n2", "base2", "eof2")}, {W}, e2,
                                                       E3({COMMON}, e2z, T2, t2, n2, base2, eof2, f3, o2, j2, r2, qt2, eq2, h3b))
 

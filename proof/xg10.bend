@@ -214,9 +214,9 @@ def RDYW(f: Nat, +o: U64.U64, -w: Tar.Want, -a: Array<U32>, -src: Tar.Src, +x: T
       +o2 = U64.sub_u32(o, 1)
       +X = Tar.xinner(o2)
       +O2 = U64.to_nat(o2)
-      +bd = Equal.trans(Bool, Nat.is_lt(U64.to_nat(o), 2n+Nat.add(RL34.pf(X), O2)), Nat.is_lt(1n+O2, 2n+Nat.add(RL34.pf(X), O2)), True{},
-        Equal.cong(Nat, Bool, zz => Nat.is_lt(zz, 2n+Nat.add(RL34.pf(X), O2)), U64.to_nat(o), 1n+O2, T2.YE(o, hz)),
-        Nt.le.addl(RL34.pf(X), O2))
+      +bd = Equal.trans(Bool, Nat.is_lt(RL29.lw(0n, o), 1n+RL29.lw(1n+RL34.pf(X), o2)), Nat.is_lt(RL29.lw(0n, o), 1n+RL29.lw(X, o2)), True{},
+        Equal.cong(Nat, Bool, zz => Nat.is_lt(RL29.lw(0n, o), 1n+RL29.lw(zz, o2)), 1n+RL34.pf(X), X, Equal.sym(Nat, X, 1n+RL34.pf(X), RL34.FS(X, RL34.XNZ(o2)))),
+        RL29.LWP(o, hz))
       (1n, (RL34.pf(X), (o2, (+K => Equal.trans(Tar.Mt, Tar.m_steps(1n+K, Tar.m_turn(Tar.pl_go(0n, o, Tar.AcWin{w, a, src}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})), Tar.m_steps(K, Tar.m_turn(Tar.pl_go(Tar.xinner(U64.sub_u32(o, 1)), U64.sub_u32(o, 1), Tar.AcWin{w, a, src}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})), Tar.m_steps(K, Tar.m_turn(Tar.pl_go(1n+RL34.pf(X), o2, Tar.AcWin{w, a, src}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),
         PARKW(o, w, a, src, x, v, os, ps, inp, out, th, tr, ms, log, hz, K),
         Equal.cong(Nat, Tar.Mt, k => Tar.m_steps(K, Tar.m_turn(Tar.pl_go(k, o2, Tar.AcWin{w, a, src}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})), X, 1n+RL34.pf(X), RL34.FS(X, RL34.XNZ(o2)))), bd))))

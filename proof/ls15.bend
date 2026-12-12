@@ -292,7 +292,7 @@ def MH3(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
                                                case (+qt2, +eq2):
                                                 match y11:
                                                  case (+na2, +dd2):
-                                                  +d2 = Nt.add.le.l(f2, f3, U64.to_nat(o2), dd2)
+                                                  +d2 = Nt.add.le.l(f2, f3, Nat.mul(U64.to_nat(o2), Tar.xinner(o2)), dd2)
                                                   +hb2 = FHB(RL29.lw(f, o), RL29.lw(f2, o2), RL29.lw(f3, o2), 2n+RP7.pc(h), d1, d2, hf)
                                                   MH4(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, S, Q, h, hI, h8, c1, f2, o2, C2, f3, T2, t2, n2, base2, eof2, e1, e2, j2, r2, qt2, eq2, na2, d1, d2,
                                                     hS, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, px, hf,

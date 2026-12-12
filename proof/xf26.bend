@@ -214,7 +214,7 @@ def E2F.h(+f2: Nat, +o2: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64
                                         case (+he2, h10):
                                           match h10:
                                             case (r2, +d2):
-                                              +h3b = Nt.LTLE(Nat.add(6n, fc), RL29.lw(f2, o2), RL29.lw(f3, o2), hf, Nt.add.le.l(f2, f3, U64.to_nat(o2), d2))
+                                              +h3b = Nt.LTLE(Nat.add(6n, fc), RL29.lw(f2, o2), RL29.lw(f3, o2), hf, Nt.add.le.l(f2, f3, Nat.mul(U64.to_nat(o2), Tar.xinner(o2)), d2))
                                               RL60.GL(C2, Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}),
                                                 Tar.m_turn(Tar.pl_go(f3, o2, Tar.AcWin{Tar.WHead{t2}, Arr.AR.toArr(T2), Tar.CFile{n2, base2, sz, ip}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), W, e2,
                                                 E3F(f3, o2, T2, t2, n2, base2, sz, ip, x, v, ps, inp, out, th, tr, ms, log, W, fc, B, e2z, hS, e2b, he2, XF12.TALF(T2, t2, n2, base2, sz, B, BL.zeros(Nat.add(512n, e2z)), hS, qo, eo, j2), r2, h3b, fin))

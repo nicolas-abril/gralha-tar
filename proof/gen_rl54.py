@@ -96,7 +96,7 @@ ls, ind = unpack('r', hxn, 2)
 o += ls
 I = ' ' * ind
 comp = f'RL36.COMP4(c1, C2, c3, C4, {L0}, {L1}, {L2}, {L3}, {XT}, RL36.MS4(c1, C2, c3, C4, {L0}), e1, e2, e3, e4)'
-cost = f'COST({lw("f","o")}, {lw("f1","o1")}, {lw("f2","o1")}, {lw("1n+f3","o3")}, pc, {lw("f5","o5")}, d1, Nt.add.le.l(f1, f2, U64.to_nat(o1), d2), d3, hc)'
+cost = f'COST({lw("f","o")}, {lw("f1","o1")}, {lw("f2","o1")}, {lw("1n+f3","o3")}, pc, {lw("f5","o5")}, d1, Nt.add.le.l(f1, f2, Nat.mul(U64.to_nat(o1), Tar.xinner(o1)), d2), d3, hc)'
 o.append(I + f'(Nat.add(c1, Nat.add(C2, Nat.add(c3, C4))), (f5, (o5, (T5, (n5, (base5, (eof5, (off, (g, (kv, ({comp}, (w, (ho, (na5, (hq, (hqo, {cost}))))))))))))))))')
 o.append('')
 # HDR3
@@ -114,7 +114,7 @@ ls, ind = unpack('hd', ['+C2', '+f2', '+T2', '+t2', '+n2', '+base2', '+eof2', '+
 o += ls
 I = ' ' * ind
 o.append(I + f'+h1 = SND(1n, 2n+pc, {lw("f","o")}, {lw("1n+f1","o1")}, hf, d1)')
-o.append(I + f'+h2 = Nt.lt.le2(1n+pc, {lw("f1","o1")}, {lw("f2","o1")}, h1, Nt.add.le.l(f1, f2, U64.to_nat(o1), d2))')
+o.append(I + f'+h2 = Nt.lt.le2(1n+pc, {lw("f1","o1")}, {lw("f2","o1")}, h1, Nt.add.le.l(f1, f2, Nat.mul(U64.to_nat(o1), Tar.xinner(o1)), d2))')
 kz2 = f'RL29.KZF(f2, o1, 0n, Nt.lt.succ(1n, {lw("f2","o1")}, Nt.le.lt(1n, 1n+pc, {lw("f2","o1")}, {{==}}, h2)))'
 o.append(I + f'HDR3({A0}, {AF}, {A1}, {A2}, j2, r2, qt2, eq2, na2, h2,')
 o.append(I + f'  {READYQ("f2", "o1", "T2", "t2", "n2", "base2", "eof2", kz2)})')

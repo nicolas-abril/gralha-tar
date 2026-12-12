@@ -351,9 +351,9 @@ def READYq(f: Nat, +o: U64.U64, -W: Tar.Want, -a: Array<U32>, -src: Tar.Src, +x:
         Tar.m_turn(Tar.pl_go(1n+RL34.pf(X), o2, Tar.AcWin{W, a, src}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
         PARKq(o, W, a, src, x, v, os, ps, inp, out, th, tr, ms, log, hz),
         Equal.cong(Nat, Tar.Mt, k => Tar.m_turn(Tar.pl_go(k, o2, Tar.AcWin{W, a, src}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}), X, 1n+RL34.pf(X), RL34.FS(X, RL34.XNZ(o2))))
-      +bd = Equal.trans(Bool, Nat.is_lt(U64.to_nat(o), 3n+Nat.add(RL34.pf(X), O2)), Nat.is_lt(1n+O2, 3n+Nat.add(RL34.pf(X), O2)), True{},
-        Equal.cong(Nat, Bool, z => Nat.is_lt(z, 3n+Nat.add(RL34.pf(X), O2)), U64.to_nat(o), 1n+O2, T2.YE(o, hz)),
-        Nt.lt.succ(O2, 1n+Nat.add(RL34.pf(X), O2), Nt.le.addl(RL34.pf(X), O2)))
+      +bd = Equal.trans(Bool, Nat.is_lt(RL29.lw(0n, o), 2n+RL29.lw(1n+RL34.pf(X), o2)), Nat.is_lt(RL29.lw(0n, o), 2n+RL29.lw(X, o2)), True{},
+        Equal.cong(Nat, Bool, z => Nat.is_lt(RL29.lw(0n, o), 2n+RL29.lw(z, o2)), 1n+RL34.pf(X), X, Equal.sym(Nat, X, 1n+RL34.pf(X), RL34.FS(X, RL34.XNZ(o2)))),
+        RL29.LW1(0n, o, hz))
       (1n, (RL34.pf(X), (o2, (eq, bd))))
 
 # HEAD: the header look made ready

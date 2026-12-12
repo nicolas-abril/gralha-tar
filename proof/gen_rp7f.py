@@ -389,7 +389,7 @@ m_pat, mind = sjpat(["C3", "f3", "T3", "t3", "n3", "base3", "E3", "j3", "e3", "h
 m_pat = m_pat.replace("case (+j3, ", "case (j3, ").replace("case (+rd3, ", "case (rd3, ")
 P(f"""# SP4: MHNF's end (a ready look at t3); the second READYq
 def SP4({C4.sig()}, mh: {MHNT}) -> {PXT('RP7.pc(h)')}:
-{m_pat}{' ' * mind}+r3 = RP7A.FL1(fb, f3, U64.to_nat(ob), hfm)
+{m_pat}{' ' * mind}+r3 = RP7A.FL1(fb, f3, Nat.mul(U64.to_nat(ob), Tar.xinner(ob)), hfm)
 {' ' * mind}SP5({C5.args()}, j3, rd3, RL48.READYq(f3, ob, {WM(XH, 't3')}, Arr.AR.toArr(T3), {SRC}, x, v, {OS}, {WN},
 {' ' * mind}  RL29.KZF(f3, ob, 0n, RP7A.POS2({lw('fa', 'oa')}, {lw('1n+fb', 'ob')}, {lw('f3', 'ob')}, p1, r2, r3))))
 """)

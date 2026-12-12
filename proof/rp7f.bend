@@ -252,7 +252,7 @@ def SP4(+h: Hd.Mh, +Q: List<&2, U32>, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, 
                                         case (+he3, mh0123456789):
                                           match mh0123456789:
                                             case (rd3, +hfm):
-                                              +r3 = RP7A.FL1(fb, f3, U64.to_nat(ob), hfm)
+                                              +r3 = RP7A.FL1(fb, f3, Nat.mul(U64.to_nat(ob), Tar.xinner(ob)), hfm)
                                               SP5(h, Q, N, eN, ok, mok, hm, hl, kb, U, eU, f, o, T, t, n, base, sz, ip, x, v, oc, ps, inp, out, th, tr, ms, log, B, hf, q, eq, he, hon, hg, hS, h8, hF, hc, hp, hJ, hN, hfw, hlf, hbs, htz, hna, aq, ae, e1, C1, fa, oa, T2, t2, n2, base2, E1, aq2, ae2, na2, r1, p1, c2, fb, ob, E2, r2, C3, f3, T3, t3, n3, base3, E3, e3, he3, r3, j3, rd3, RL48.READYq(f3, ob, Tar.WMeta{R23.xhead(h, Ustar.padding(U64.from_u32(RP3.XL(h)))), t3}, Arr.AR.toArr(T3), Tar.CFile{n3, base3, sz, ip}, x, v, RP6.oqc(oc), ps, inp, out, th, tr, ms, log,
                                                 RL29.KZF(f3, ob, 0n, RP7A.POS2(RL29.lw(fa, oa), RL29.lw(1n+fb, ob), RL29.lw(f3, ob), p1, r2, r3))))
 

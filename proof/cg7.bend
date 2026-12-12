@@ -157,3 +157,17 @@ def SRC1(s: Tar.Cs, +d: List<&2, U32>, +L: U32, +L1: U32, hs: CE4.srcok(s, d, L)
       Unit{}
     case Tar.CsDone{}:
       Unit{}
+
+# The two 2^k (u64's and proof-kit's): one function, so U is either's
+# ---------------------------------------------------------------------
+
+def UPE(k: Nat, +v: Nat) -> {U64.up(k, v) == Arr.C4.Nat.up(k, v) : Nat}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+p:
+      Equal.cong(Nat, Nat, x => Nat.double(x), U64.up(p, v), Arr.C4.Nat.up(p, v), UPE(p, v))
+
+# cg5d's eU (proof-kit form) from QPZ / IMZ's (u64 form), at a variable U
+def EU(+U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}) -> {Arr.C4.Nat.up(32n, 1n) == U : Nat}:
+  Equal.trans(Nat, Arr.C4.Nat.up(32n, 1n), U64.up(32n, 1n), U, Equal.sym(Nat, U64.up(32n, 1n), Arr.C4.Nat.up(32n, 1n), UPE(32n, 1n)), eU)

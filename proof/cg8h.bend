@@ -28,9 +28,9 @@ import ./cg5.bend as CG5
 import ./cg5c.bend as CG5C
 import ./cg6.bend as CG6
 import ./cg8c.bend as CG8C
-import ./cg8e.bend as CG8E
 import ./cg8f.bend as CG8F
 import ./cg8g0.bend as G0
+import ./cg8i0.bend as G0I
 import ./cr31.bend as C31
 
 # Phases
@@ -65,9 +65,11 @@ def GZST() -> Type:
   @-T: Tar.Mt -> @y: Tar.Mt -> @e: {T == y : Tar.Mt} -> @hc: {Bool.or(CG5.vs0b(C31.mst(T)), gzp(C31.mst(T))) == True{} : Bool} -> @h: {G0.gzt(T) == True{} : Bool} ->
   {G0.gzt(Tar.m_run(0n, T)) == True{} : Bool}
 
-# one run step's copies: cg8g's three lemmas and the gz flag's
+# one run step's copies: cg8g's three lemmas, the gz flag's, and the scan /
+# start steps with the end's facts (cg8i0, bridge-gzo 21)
 def Z8() -> Type:
-  Sigma<&1, &1, G0.TBET(), _ => Sigma<&1, &1, G0.TLET(), _ => Sigma<&1, &1, G0.PNLT(), _ => GZST()>>>
+  Sigma<&1, &1, G0.TBET(), _ => Sigma<&1, &1, G0.TLET(), _ => Sigma<&1, &1, G0.PNLT(), _ => Sigma<&1, &1, GZST(), _ =>
+  Sigma<&1, &1, G0I.ZSTPT(), _ => G0I.STARTPT()>>>>>
 
 # The invariant
 # -------------
@@ -83,7 +85,8 @@ def IZP(ph: ZPh, -T: Tar.Mt, +w: Fs.World, +roots0: List<&2, String>, +level: U3
       Sigma<&1, &1, G0.GB(level, threads, bs, rc, out, vo, L, T0, w0, B), _ =>
       Sigma<&1, &1, {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, _ =>
       Sigma<&1, &1, {G0.gzt(T) == True{} : Bool}, _ =>
-        CG8E.ZS(T, out, vo, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U)>>>>>>>>>>>
+      Sigma<&1, &1, {G0.zsrc(T) == False{} : Bool}, _ =>
+        G0.ZSF(T, out, vo, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U)>>>>>>>>>>>>
     case ZParts{}:
       Sigma<&1, &1, List<&2, List<&2, U32>>, bs => Sigma<&1, &1, List<&2, U32>, xs => Sigma<&1, &1, Bool, fin => Sigma<&1, &1, U32, L =>
         CG8F.PI(T, G0.SB(level, bs, xs, fin), G0.GF(level, threads, bs, xs, fin, w, roots0, L))>>>>
@@ -109,11 +112,13 @@ def TBZ(+w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U:
 def ZNI4(e: Bool, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat,
     +bs: List<&2, List<&2, U32>>, +rc: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, T: Tar.Mt,
     +ps: M.Ps, +inp: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
-    x: CG8C.LXEF(e, T, ps, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U),
+    x: G0.LXEP(e, T, ps, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U),
     g: G0.GB(level, threads, bs, rc, out, vo, L, T0, w0, B), +hz: {G0.gzt(T) == True{} : Bool}, tbe: G0.TBET(), tle: G0.TLET()) -> IZ(T, w, roots0, level, threads, U):
   match e:
     case False{}:
-      TBZ(w, roots0, level, threads, U, bs, T, L, tbe(level, threads, bs, rc, out, vo, w, roots0, L, T0, w0, B, U, T, ps, inp, th, tr, mu, log, g, hz, x))
+      match x:
+        case (lx, +hnz):
+          TBZ(w, roots0, level, threads, U, bs, T, L, tbe(level, threads, bs, rc, out, vo, w, roots0, L, T0, w0, B, U, T, ps, inp, th, tr, mu, log, g, hz, hnz, lx))
     case True{}:
       TBZ(w, roots0, level, threads, U, bs, T, L, tle(level, threads, bs, rc, out, vo, w, roots0, L, T0, w0, B, U, T, ps, inp, th, tr, mu, log, g, hz, x))
 
@@ -121,13 +126,15 @@ def ZNI4(e: Bool, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads
 def ZNI2(s: Bool, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat,
     +bs: List<&2, List<&2, U32>>, +rc: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, T: Tar.Mt,
     +ps: M.Ps, +inp: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
-    lx: CG8C.LXSF(s, T, ps, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U),
+    lx: G0.LXSFP(s, T, ps, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U),
     g: G0.GB(level, threads, bs, rc, out, vo, L, T0, w0, B),
     +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool},
     +hz: {G0.gzt(T) == True{} : Bool}, tbe: G0.TBET(), tle: G0.TLET()) -> IZ(T, w, roots0, level, threads, U):
   match s:
     case False{}:
-      (ZScan{}, (bs, (rc, (out, (vo, (L, (T0, (w0, (B, (g, (hBL, (hz, (ps, (inp, (th, (tr, (mu, (log, lx))))))))))))))))))
+      match lx:
+        case (lf, +hnz):
+          (ZScan{}, (bs, (rc, (out, (vo, (L, (T0, (w0, (B, (g, (hBL, (hz, (hnz, (ps, (inp, (th, (tr, (mu, (log, lf)))))))))))))))))))
     case True{}:
       match lx:
         case (e, x):
@@ -135,7 +142,7 @@ def ZNI2(s: Bool, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads
 
 def ZNI(+w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat,
     +bs: List<&2, List<&2, U32>>, +rc: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, T: Tar.Mt,
-    zn: CG8E.ZN(T, out, vo, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U),
+    zn: G0.ZNP(T, out, vo, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U),
     g: G0.GB(level, threads, bs, rc, out, vo, L, T0, w0, B),
     +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool},
     +hz: {G0.gzt(T) == True{} : Bool}, tbe: G0.TBET(), tle: G0.TLET()) -> IZ(T, w, roots0, level, threads, U):

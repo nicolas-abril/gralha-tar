@@ -38,7 +38,6 @@ import ./cg5c.bend as CG5C
 import ./cg6.bend as CG6
 import ./cg7.bend as CG7
 import ./cg8d.bend as CG8D
-import ./cg8e.bend as CG8E
 import ./cg8b.bend as CG8B
 import ./cg8f.bend as CG8F
 import ./cg8g0.bend as G0
@@ -47,10 +46,6 @@ import ./cg8h0.bend as CG8H0
 import ./cr7.bend as C7
 import ./cr31.bend as C31
 import ./cg5.bend as CG5
-import ./ke7.bend as KE7
-import ./ke12.bend as KE12
-import ./keb7.bend as KEB7
-import ./keb12.bend as KEB12
 
 # The start
 # ---------
@@ -65,7 +60,7 @@ def ST2(@WP@, @HP@,
   match p:
     case (+e1, +e2):
       match z8:
-        case (tbe, (tle, (pnl, gzs))):
+        case (tbe, (tle, (pnl, (gzs, (zst, stp))))):
           -X = {Tar.Mt{Tar.SCrHead{Tar.sc_new(roots0, U64.zero(), U64.zero()), CG8F.bz(level, threads)},
                 Tar.Mr{Tar.AArr{CG8F.sarr(Gz.header(Words.sink_new(), level))}, Tar.Mw{Tar.OqM{}, M.Ps{w, []}, [], CG8F.o0(level), threads, [], [], []}, False{}}} : Tar.Mt}
           +hc = CG8F.TRG(Tar.Mt, X, CG6.T0(w, roots0, level, threads), Equal.sym(Tar.Mt, CG6.T0(w, roots0, level, threads), X, e1), z => {Bool.or(CG5.vs0b(C31.mst(z)), CG8H.gzp(C31.mst(z))) == True{} : Bool}, {==})
@@ -77,7 +72,7 @@ def ST2(@WP@, @HP@,
               Tar.m_turn(Tar.cr_resume(Tar.CsNext{}, Tar.batch_new(Tar.cfg_depth(Tar.m_cfg(True{}, level, threads, True{})), Tar.cfg_cap(Tar.m_cfg(True{}, level, threads, True{}))), Tar.sc_new(roots0, U64.zero(), U64.zero()), CG8F.bz(level, threads)),
                 Tar.Mw{Tar.OqM{}, M.Ps{w, []}, [], CG8F.o0(level), threads, [], [], []}),
               (M.Ps{w, []}, ([], (threads, ([], ([], ([],
-                CG8D.GSTARTF(w, roots0, level, threads, hd, h2, hBL0, hcap, [], [], CG8F.o0(level), threads, [], [], [], U, CG7.EU(U, eU)))))))),
+                stp(@WA@, @HA@, CG8D.GSTARTF(w, roots0, level, threads, hd, h2, hBL0, hcap, [], [], CG8F.o0(level), threads, [], [], [], U, CG7.EU(U, eU))))))))),
               g, hBL0, hz, tbe, tle))
 
 def STS(@WP@, @HP@, -T: Tar.Mt, x: CG8H.IZP(CG8H.ZStart{}, T, @WA@), z8: CG8H.Z8()) -> CG8H.IZ(Tar.m_run(0n, T), @WA@):
@@ -105,36 +100,47 @@ def VSH(t: Tar.Mt, +out: List<&2, U32>, +vo: List<&2, U32>, +ps: M.Ps, +inp: Lis
       VSH2(st, r, out, vo, ps, inp, th, tr, mu, log, w, roots0, C, L, x)
 
 def SCS2(+ds: List<&2, Nat>, @WP@, @HP@, +bs: List<&2, List<&2, U32>>, +rc: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx,
-    g: G0.GB(level, threads, bs, rc, out, vo, L, T0, w0, B), +hBL: @BLT@, +hz: {G0.gzt(@T@) == True{} : Bool},
+    g: G0.GB(level, threads, bs, rc, out, vo, L, T0, w0, B), +hBL: @BLT@, +hz: {G0.gzt(@T@) == True{} : Bool}, +hz0: {G0.zsrc(@T@) == False{} : Bool},
     +ps: M.Ps, +inp: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     r: Sigma<&1, &1, {CG5.vs0b(C31.mst(@T@)) == True{} : Bool}, _ => CG5.LXS(False{}, @T@, ps, inp, out, vo, th, tr, mu, log, w, roots0, @C0@, L)>,
     fi: CG8B.FI(@T@, @D@, T0, w0, L, B, U), z8: CG8H.Z8()) -> CG8H.IZ(@T1@, @WA@):
   match r:
     case (+hv, lxs):
       match z8:
-        case (tbe, (tle, (pnl, gzs))):
+        case (tbe, (tle, (pnl, (gzs, (zst, stp))))):
           +hc = Equal.cong(Bool, Bool, b => Bool.or(b, CG8H.gzp(C31.mst(@T@))), CG5.vs0b(C31.mst(@T@)), True{}, hv)
           CG8H.ZNI(@WA@, bs, rc, out, vo, L, T0, w0, B, @T1@,
-            CG8E.ZSZ(ds, level, threads, out, vo, w, roots0, @C0@, L, T0, w0, B, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, hd, h2, hBL, {==}, {==}, hcap,
-              KE7.KE7(w, roots0, @C0@, L, U, B40, B64, hd, h2, hBL, {==}, {==}, {==}, {==}, N, eN),
-              KE12.KEL12(w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, @C0@, L, hd, h2, hBL, {==}, {==}, {==}, {==}, N, eN, hr, hids),
-              KEB7.KEB(w, roots0, @C0@, L, U, B40, B64, hd, h2, hBL, {==}, {==}, {==}, {==}, N, eN),
-              KEB12.KELB(w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, @C0@, L, hd, h2, hBL, {==}, {==}, {==}, {==}, N, eN, hr, hids),
+            zst(ds, @WA@, @HA@, out, vo, L, T0, w0, B, hBL, hz0,
               (ps, (inp, (th, (tr, (mu, (log, (lxs, fi)))))))),
             g, hBL, gzs(@T@, @T@, {==}, hc, hz), tbe, tle)
 
 def SCS(+ds: List<&2, Nat>, @WP@, @HP@, x: CG8H.IZP(CG8H.ZScan{}, @T@, @WA@), z8: CG8H.Z8()) -> CG8H.IZ(@T1@, @WA@):
   match x:
-    case (+bs, (+rc, (+out, (+vo, (+L, (+T0, (+w0, (+B, (g, (+hBL, (+hz, zs))))))))))):
+    case (+bs, (+rc, (+out, (+vo, (+L, (+T0, (+w0, (+B, (g, (+hBL, (+hz, (+hz0, zs)))))))))))):
       match zs:
         case (+ps, (+inp, (+th, (+tr, (+mu, (+log, lf)))))):
           match lf:
             case (lxs, fi):
-              SCS2(ds, @WA@, @HA@, bs, rc, out, vo, L, T0, w0, B, g, hBL, hz, ps, inp, th, tr, mu, log,
+              SCS2(ds, @WA@, @HA@, bs, rc, out, vo, L, T0, w0, B, g, hBL, hz, hz0, ps, inp, th, tr, mu, log,
                 VSH(@T@, out, vo, ps, inp, th, tr, mu, log, w, roots0, @C0@, L, lxs), fi, z8)
 
 # Parts
 # -----
+
+# PNLT's next batch: its first state (NXB), or in the end's zeros its parts at once
+def PNB(b: Bool, +ds: List<&2, Nat>, @WP@, @HP@, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>,
+    r: G0.PNF(b, @T@, level, threads, bs, xs, w, roots0, U), +hz: {G0.gzt(@T1@) == True{} : Bool}, tbe: G0.TBET(), tle: G0.TLET())
+    -> CG8H.IZ(@T1@, @WA@):
+  match b:
+    case True{}:
+      match r:
+        case (+rc1, (+out1, (+vo1, (+B1, (g, (+ps, (+inp, (+th, (+tr, (+ms, (+log, lxf))))))))))):
+          CG8H.ZNI(@WA@, CG1.snoc(bs, xs), rc1, out1, vo1, @L1@, Pk.packr(G0.DD(level, threads), rc1), 8192n, B1, @T1@,
+            (ps, (inp, (th, (tr, (ms, (log, lxf)))))), g, hBL1, hz, tbe, tle)
+    case False{}:
+      match r:
+        case (+xs2, pi):
+          (CG8H.ZParts{}, (CG1.snoc(bs, xs), (xs2, (True{}, (@L1@, pi)))))
 
 # PNLT's outcome: the trailer (fin) or the next batch's scan state
 def PNO2(fin: Bool, +ds: List<&2, Nat>, @WP@, @HP@, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +L: U32,
@@ -147,9 +153,8 @@ def PNO2(fin: Bool, +ds: List<&2, Nat>, @WP@, @HP@, +bs: List<&2, List<&2, U32>>
           (CG8H.ZTrail{}, (bs, (xs, (L, (endf, ti)))))
     case False{}:
       match r:
-        case (+rc1, (+out1, (+vo1, (+B1, (g, (+ps, (+inp, (+th, (+tr, (+ms, (+log, lxf))))))))))):
-          CG8H.ZNI(@WA@, CG1.snoc(bs, xs), rc1, out1, vo1, @L1@, Pk.packr(G0.DD(level, threads), rc1), 8192n, B1, @T1@,
-            (ps, (inp, (th, (tr, (ms, (log, lxf)))))), g, hBL1, hz, tbe, tle)
+        case (b, q):
+          PNB(b, ds, @WA@, @HA@, bs, xs, q, hz, tbe, tle)
 
 # no parts left: cg8g's PNLT, the gz flag from GF's settings
 def PNLS(+ds: List<&2, Nat>, @WP@, @HP@, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +fin: Bool, +L: U32,
@@ -159,13 +164,14 @@ def PNLS(+ds: List<&2, Nat>, @WP@, @HP@, +bs: List<&2, List<&2, U32>>, +xs: List
       match f:
         case (+hc, fr):
           match z8:
-            case (tbe, (tle, (pnl, gzs))):
+            case (tbe, (tle, (pnl, (gzs, (zst, stp))))):
               -X = {Tar.Mt{Tar.SCParts{[], k, sc, bx}, Tar.Mr{Tar.AArr{a}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, mu, log}, False{}}} : Tar.Mt}
               +h0 = CG8F.TRG(Tar.Mt, X, @T@, Equal.sym(Tar.Mt, @T@, X, e), z => {G0.gzt(z) == True{} : Bool},
                 Equal.cong(Tar.Cfg, Bool, c => Tar.cfg_gz(c), Tar.bx_cfg(bx), CG5C.Cz(level, threads), hc))
               +hc0 = CG8F.TRG(Tar.Mt, X, @T@, Equal.sym(Tar.Mt, @T@, X, e), z => {Bool.or(CG5.vs0b(C31.mst(z)), CG8H.gzp(C31.mst(z))) == True{} : Bool}, {==})
               PNO2(fin, ds, @WA@, @HA@, bs, xs, L,
-                pnl(level, threads, bs, xs, fin, w, roots0, L, U, CG7.EU(U, eU), @T@, (k, (sc, (bx, (a, (ps, (inp, (out, (th, (tr, (mu, (log, (e, (hS, (hso, (hc, fr)))))))))))))))),
+                pnl(level, threads, bs, xs, fin, w, roots0, L, U, CG7.EU(U, eU), @T@,
+                  CG6.IMZ(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, U, CG7.EU(U, eU), hok), (k, (sc, (bx, (a, (ps, (inp, (out, (th, (tr, (mu, (log, (e, (hS, (hso, (hc, fr)))))))))))))))),
                 gzs(@T@, @T@, {==}, hc0, h0), tbe, tle)
 
 def PPZ(b: Bool, +ds: List<&2, Nat>, @WP@, @HP@, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +fin: Bool, +L: U32,

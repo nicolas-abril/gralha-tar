@@ -191,7 +191,7 @@ def ENDP(ph: CG8H.ZPh, T: Tar.Mt, +w: Fs.World, +roots0: List<&2, String>, +leve
           ENS0(w, roots0, level, threads, U, CG8F.START(w, roots0, level, threads), CG8F.TRG(Tar.Mt, T, CG6.T0(w, roots0, level, threads), e, z => {Tar.mt_ended(z) == True{} : Bool}, h), CE24.CEZ(w, roots0, Tar.mt_out(T)))
     case CG8H.ZScan{}:
       match x:
-        case (+bs, (+rc, (+out, (+vo, (+L1, (+T0, (+w0, (+B, (g, (+hBL, (+hz, zs))))))))))):
+        case (+bs, (+rc, (+out, (+vo, (+L1, (+T0, (+w0, (+B, (g, (+hBL, (+hz, (+hz0, zs)))))))))))):
           match zs:
             case (+ps, (+inp, (+th, (+tr, (+mu, (+log, (lxs, fi))))))):
               ENZ(T, out, vo, ps, inp, th, tr, mu, log, w, roots0, level, threads, U, L1, lxs, h, CE24.CEZ(w, roots0, Tar.mt_out(T)))

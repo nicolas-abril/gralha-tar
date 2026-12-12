@@ -38,7 +38,6 @@ import ./cg5c.bend as CG5C
 import ./cg6.bend as CG6
 import ./cg7.bend as CG7
 import ./cg8d.bend as CG8D
-import ./cg8e.bend as CG8E
 import ./cg8b.bend as CG8B
 import ./cg8f.bend as CG8F
 import ./cg8g0.bend as G0
@@ -47,10 +46,6 @@ import ./cg8h0.bend as CG8H0
 import ./cr7.bend as C7
 import ./cr31.bend as C31
 import ./cg5.bend as CG5
-import ./ke7.bend as KE7
-import ./ke12.bend as KE12
-import ./keb7.bend as KEB7
-import ./keb12.bend as KEB12
 
 # The start
 # ---------
@@ -65,7 +60,7 @@ def ST2(+w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U:
   match p:
     case (+e1, +e2):
       match z8:
-        case (tbe, (tle, (pnl, gzs))):
+        case (tbe, (tle, (pnl, (gzs, (zst, stp))))):
           -X = {Tar.Mt{Tar.SCrHead{Tar.sc_new(roots0, U64.zero(), U64.zero()), CG8F.bz(level, threads)},
                 Tar.Mr{Tar.AArr{CG8F.sarr(Gz.header(Words.sink_new(), level))}, Tar.Mw{Tar.OqM{}, M.Ps{w, []}, [], CG8F.o0(level), threads, [], [], []}, False{}}} : Tar.Mt}
           +hc = CG8F.TRG(Tar.Mt, X, CG6.T0(w, roots0, level, threads), Equal.sym(Tar.Mt, CG6.T0(w, roots0, level, threads), X, e1), z => {Bool.or(CG5.vs0b(C31.mst(z)), CG8H.gzp(C31.mst(z))) == True{} : Bool}, {==})
@@ -77,7 +72,7 @@ def ST2(+w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U:
               Tar.m_turn(Tar.cr_resume(Tar.CsNext{}, Tar.batch_new(Tar.cfg_depth(Tar.m_cfg(True{}, level, threads, True{})), Tar.cfg_cap(Tar.m_cfg(True{}, level, threads, True{}))), Tar.sc_new(roots0, U64.zero(), U64.zero()), CG8F.bz(level, threads)),
                 Tar.Mw{Tar.OqM{}, M.Ps{w, []}, [], CG8F.o0(level), threads, [], [], []}),
               (M.Ps{w, []}, ([], (threads, ([], ([], ([],
-                CG8D.GSTARTF(w, roots0, level, threads, hd, h2, hBL0, hcap, [], [], CG8F.o0(level), threads, [], [], [], U, CG7.EU(U, eU)))))))),
+                stp(w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, CG8D.GSTARTF(w, roots0, level, threads, hd, h2, hBL0, hcap, [], [], CG8F.o0(level), threads, [], [], [], U, CG7.EU(U, eU))))))))),
               g, hBL0, hz, tbe, tle))
 
 def STS(+w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +hkb: {C7.kbr(roots0, w, B40) == True{} : Bool}, +Cn: Nat, +eCn: {U64.to_nat(Tar.arch_cap()) == Cn : Nat}, +hok: {Wo.create_ok(w, roots0) == True{} : Bool}, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hr: {M.roots_ok(roots0, M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w)))) == True{} : Bool}, +hids: {M.ids_ok(w) == True{} : Bool}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +hcap: {Tar.cfg_cap(CE19.C0(level, threads)) == U32.shln(1, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) : U32}, +hBL0: {Nat.is_lt(Nat.add(16n, U32.to_nat(CE19.L0(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hBL1: {Nat.is_lt(Nat.add(16n, U32.to_nat(CG5C.L1(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(32768), 1n+U32.to_nat(CG5C.L1(level, threads))) == True{} : Bool}, +hD: {Nat.is_lt(12n, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) == True{} : Bool}, +h30: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 30n) == True{} : Bool}, -T: Tar.Mt, x: CG8H.IZP(CG8H.ZStart{}, T, w, roots0, level, threads, U), z8: CG8H.Z8()) -> CG8H.IZ(Tar.m_run(0n, T), w, roots0, level, threads, U):
@@ -105,36 +100,47 @@ def VSH(t: Tar.Mt, +out: List<&2, U32>, +vo: List<&2, U32>, +ps: M.Ps, +inp: Lis
       VSH2(st, r, out, vo, ps, inp, th, tr, mu, log, w, roots0, C, L, x)
 
 def SCS2(+ds: List<&2, Nat>, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +hkb: {C7.kbr(roots0, w, B40) == True{} : Bool}, +Cn: Nat, +eCn: {U64.to_nat(Tar.arch_cap()) == Cn : Nat}, +hok: {Wo.create_ok(w, roots0) == True{} : Bool}, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hr: {M.roots_ok(roots0, M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w)))) == True{} : Bool}, +hids: {M.ids_ok(w) == True{} : Bool}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +hcap: {Tar.cfg_cap(CE19.C0(level, threads)) == U32.shln(1, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) : U32}, +hBL0: {Nat.is_lt(Nat.add(16n, U32.to_nat(CE19.L0(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hBL1: {Nat.is_lt(Nat.add(16n, U32.to_nat(CG5C.L1(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(32768), 1n+U32.to_nat(CG5C.L1(level, threads))) == True{} : Bool}, +hD: {Nat.is_lt(12n, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) == True{} : Bool}, +h30: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 30n) == True{} : Bool}, +bs: List<&2, List<&2, U32>>, +rc: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx,
-    g: G0.GB(level, threads, bs, rc, out, vo, L, T0, w0, B), +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hz: {G0.gzt(CG6.SDZ(ds, w, roots0, level, threads)) == True{} : Bool},
+    g: G0.GB(level, threads, bs, rc, out, vo, L, T0, w0, B), +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hz: {G0.gzt(CG6.SDZ(ds, w, roots0, level, threads)) == True{} : Bool}, +hz0: {G0.zsrc(CG6.SDZ(ds, w, roots0, level, threads)) == False{} : Bool},
     +ps: M.Ps, +inp: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     r: Sigma<&1, &1, {CG5.vs0b(C31.mst(CG6.SDZ(ds, w, roots0, level, threads))) == True{} : Bool}, _ => CG5.LXS(False{}, CG6.SDZ(ds, w, roots0, level, threads), ps, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L)>,
     fi: CG8B.FI(CG6.SDZ(ds, w, roots0, level, threads), U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), T0, w0, L, B, U), z8: CG8H.Z8()) -> CG8H.IZ(CG6.SDZ(Con{0n, ds}, w, roots0, level, threads), w, roots0, level, threads, U):
   match r:
     case (+hv, lxs):
       match z8:
-        case (tbe, (tle, (pnl, gzs))):
+        case (tbe, (tle, (pnl, (gzs, (zst, stp))))):
           +hc = Equal.cong(Bool, Bool, b => Bool.or(b, CG8H.gzp(C31.mst(CG6.SDZ(ds, w, roots0, level, threads)))), CG5.vs0b(C31.mst(CG6.SDZ(ds, w, roots0, level, threads))), True{}, hv)
           CG8H.ZNI(w, roots0, level, threads, U, bs, rc, out, vo, L, T0, w0, B, CG6.SDZ(Con{0n, ds}, w, roots0, level, threads),
-            CG8E.ZSZ(ds, level, threads, out, vo, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, hd, h2, hBL, {==}, {==}, hcap,
-              KE7.KE7(w, roots0, CE19.C0(level, threads), L, U, B40, B64, hd, h2, hBL, {==}, {==}, {==}, {==}, N, eN),
-              KE12.KEL12(w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, CE19.C0(level, threads), L, hd, h2, hBL, {==}, {==}, {==}, {==}, N, eN, hr, hids),
-              KEB7.KEB(w, roots0, CE19.C0(level, threads), L, U, B40, B64, hd, h2, hBL, {==}, {==}, {==}, {==}, N, eN),
-              KEB12.KELB(w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, CE19.C0(level, threads), L, hd, h2, hBL, {==}, {==}, {==}, {==}, N, eN, hr, hids),
+            zst(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, out, vo, L, T0, w0, B, hBL, hz0,
               (ps, (inp, (th, (tr, (mu, (log, (lxs, fi)))))))),
             g, hBL, gzs(CG6.SDZ(ds, w, roots0, level, threads), CG6.SDZ(ds, w, roots0, level, threads), {==}, hc, hz), tbe, tle)
 
 def SCS(+ds: List<&2, Nat>, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +hkb: {C7.kbr(roots0, w, B40) == True{} : Bool}, +Cn: Nat, +eCn: {U64.to_nat(Tar.arch_cap()) == Cn : Nat}, +hok: {Wo.create_ok(w, roots0) == True{} : Bool}, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hr: {M.roots_ok(roots0, M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w)))) == True{} : Bool}, +hids: {M.ids_ok(w) == True{} : Bool}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +hcap: {Tar.cfg_cap(CE19.C0(level, threads)) == U32.shln(1, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) : U32}, +hBL0: {Nat.is_lt(Nat.add(16n, U32.to_nat(CE19.L0(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hBL1: {Nat.is_lt(Nat.add(16n, U32.to_nat(CG5C.L1(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(32768), 1n+U32.to_nat(CG5C.L1(level, threads))) == True{} : Bool}, +hD: {Nat.is_lt(12n, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) == True{} : Bool}, +h30: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 30n) == True{} : Bool}, x: CG8H.IZP(CG8H.ZScan{}, CG6.SDZ(ds, w, roots0, level, threads), w, roots0, level, threads, U), z8: CG8H.Z8()) -> CG8H.IZ(CG6.SDZ(Con{0n, ds}, w, roots0, level, threads), w, roots0, level, threads, U):
   match x:
-    case (+bs, (+rc, (+out, (+vo, (+L, (+T0, (+w0, (+B, (g, (+hBL, (+hz, zs))))))))))):
+    case (+bs, (+rc, (+out, (+vo, (+L, (+T0, (+w0, (+B, (g, (+hBL, (+hz, (+hz0, zs)))))))))))):
       match zs:
         case (+ps, (+inp, (+th, (+tr, (+mu, (+log, lf)))))):
           match lf:
             case (lxs, fi):
-              SCS2(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, bs, rc, out, vo, L, T0, w0, B, g, hBL, hz, ps, inp, th, tr, mu, log,
+              SCS2(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, bs, rc, out, vo, L, T0, w0, B, g, hBL, hz, hz0, ps, inp, th, tr, mu, log,
                 VSH(CG6.SDZ(ds, w, roots0, level, threads), out, vo, ps, inp, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L, lxs), fi, z8)
 
 # Parts
 # -----
+
+# PNLT's next batch: its first state (NXB), or in the end's zeros its parts at once
+def PNB(b: Bool, +ds: List<&2, Nat>, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +hkb: {C7.kbr(roots0, w, B40) == True{} : Bool}, +Cn: Nat, +eCn: {U64.to_nat(Tar.arch_cap()) == Cn : Nat}, +hok: {Wo.create_ok(w, roots0) == True{} : Bool}, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hr: {M.roots_ok(roots0, M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w)))) == True{} : Bool}, +hids: {M.ids_ok(w) == True{} : Bool}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +hcap: {Tar.cfg_cap(CE19.C0(level, threads)) == U32.shln(1, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) : U32}, +hBL0: {Nat.is_lt(Nat.add(16n, U32.to_nat(CE19.L0(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hBL1: {Nat.is_lt(Nat.add(16n, U32.to_nat(CG5C.L1(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(32768), 1n+U32.to_nat(CG5C.L1(level, threads))) == True{} : Bool}, +hD: {Nat.is_lt(12n, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) == True{} : Bool}, +h30: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 30n) == True{} : Bool}, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>,
+    r: G0.PNF(b, CG6.SDZ(ds, w, roots0, level, threads), level, threads, bs, xs, w, roots0, U), +hz: {G0.gzt(CG6.SDZ(Con{0n, ds}, w, roots0, level, threads)) == True{} : Bool}, tbe: G0.TBET(), tle: G0.TLET())
+    -> CG8H.IZ(CG6.SDZ(Con{0n, ds}, w, roots0, level, threads), w, roots0, level, threads, U):
+  match b:
+    case True{}:
+      match r:
+        case (+rc1, (+out1, (+vo1, (+B1, (g, (+ps, (+inp, (+th, (+tr, (+ms, (+log, lxf))))))))))):
+          CG8H.ZNI(w, roots0, level, threads, U, CG1.snoc(bs, xs), rc1, out1, vo1, CG5C.L1(level, threads), Pk.packr(G0.DD(level, threads), rc1), 8192n, B1, CG6.SDZ(Con{0n, ds}, w, roots0, level, threads),
+            (ps, (inp, (th, (tr, (ms, (log, lxf)))))), g, hBL1, hz, tbe, tle)
+    case False{}:
+      match r:
+        case (+xs2, pi):
+          (CG8H.ZParts{}, (CG1.snoc(bs, xs), (xs2, (True{}, (CG5C.L1(level, threads), pi)))))
 
 # PNLT's outcome: the trailer (fin) or the next batch's scan state
 def PNO2(fin: Bool, +ds: List<&2, Nat>, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +hkb: {C7.kbr(roots0, w, B40) == True{} : Bool}, +Cn: Nat, +eCn: {U64.to_nat(Tar.arch_cap()) == Cn : Nat}, +hok: {Wo.create_ok(w, roots0) == True{} : Bool}, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hr: {M.roots_ok(roots0, M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w)))) == True{} : Bool}, +hids: {M.ids_ok(w) == True{} : Bool}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +hcap: {Tar.cfg_cap(CE19.C0(level, threads)) == U32.shln(1, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) : U32}, +hBL0: {Nat.is_lt(Nat.add(16n, U32.to_nat(CE19.L0(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hBL1: {Nat.is_lt(Nat.add(16n, U32.to_nat(CG5C.L1(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(32768), 1n+U32.to_nat(CG5C.L1(level, threads))) == True{} : Bool}, +hD: {Nat.is_lt(12n, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) == True{} : Bool}, +h30: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 30n) == True{} : Bool}, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +L: U32,
@@ -147,9 +153,8 @@ def PNO2(fin: Bool, +ds: List<&2, Nat>, +w: Fs.World, +roots0: List<&2, String>,
           (CG8H.ZTrail{}, (bs, (xs, (L, (endf, ti)))))
     case False{}:
       match r:
-        case (+rc1, (+out1, (+vo1, (+B1, (g, (+ps, (+inp, (+th, (+tr, (+ms, (+log, lxf))))))))))):
-          CG8H.ZNI(w, roots0, level, threads, U, CG1.snoc(bs, xs), rc1, out1, vo1, CG5C.L1(level, threads), Pk.packr(G0.DD(level, threads), rc1), 8192n, B1, CG6.SDZ(Con{0n, ds}, w, roots0, level, threads),
-            (ps, (inp, (th, (tr, (ms, (log, lxf)))))), g, hBL1, hz, tbe, tle)
+        case (b, q):
+          PNB(b, ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, bs, xs, q, hz, tbe, tle)
 
 # no parts left: cg8g's PNLT, the gz flag from GF's settings
 def PNLS(+ds: List<&2, Nat>, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +hkb: {C7.kbr(roots0, w, B40) == True{} : Bool}, +Cn: Nat, +eCn: {U64.to_nat(Tar.arch_cap()) == Cn : Nat}, +hok: {Wo.create_ok(w, roots0) == True{} : Bool}, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hr: {M.roots_ok(roots0, M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w)))) == True{} : Bool}, +hids: {M.ids_ok(w) == True{} : Bool}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +hcap: {Tar.cfg_cap(CE19.C0(level, threads)) == U32.shln(1, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) : U32}, +hBL0: {Nat.is_lt(Nat.add(16n, U32.to_nat(CE19.L0(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hBL1: {Nat.is_lt(Nat.add(16n, U32.to_nat(CG5C.L1(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(32768), 1n+U32.to_nat(CG5C.L1(level, threads))) == True{} : Bool}, +hD: {Nat.is_lt(12n, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) == True{} : Bool}, +h30: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 30n) == True{} : Bool}, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +fin: Bool, +L: U32,
@@ -159,13 +164,14 @@ def PNLS(+ds: List<&2, Nat>, +w: Fs.World, +roots0: List<&2, String>, +level: U3
       match f:
         case (+hc, fr):
           match z8:
-            case (tbe, (tle, (pnl, gzs))):
+            case (tbe, (tle, (pnl, (gzs, (zst, stp))))):
               -X = {Tar.Mt{Tar.SCParts{[], k, sc, bx}, Tar.Mr{Tar.AArr{a}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, mu, log}, False{}}} : Tar.Mt}
               +h0 = CG8F.TRG(Tar.Mt, X, CG6.SDZ(ds, w, roots0, level, threads), Equal.sym(Tar.Mt, CG6.SDZ(ds, w, roots0, level, threads), X, e), z => {G0.gzt(z) == True{} : Bool},
                 Equal.cong(Tar.Cfg, Bool, c => Tar.cfg_gz(c), Tar.bx_cfg(bx), CG5C.Cz(level, threads), hc))
               +hc0 = CG8F.TRG(Tar.Mt, X, CG6.SDZ(ds, w, roots0, level, threads), Equal.sym(Tar.Mt, CG6.SDZ(ds, w, roots0, level, threads), X, e), z => {Bool.or(CG5.vs0b(C31.mst(z)), CG8H.gzp(C31.mst(z))) == True{} : Bool}, {==})
               PNO2(fin, ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, bs, xs, L,
-                pnl(level, threads, bs, xs, fin, w, roots0, L, U, CG7.EU(U, eU), CG6.SDZ(ds, w, roots0, level, threads), (k, (sc, (bx, (a, (ps, (inp, (out, (th, (tr, (mu, (log, (e, (hS, (hso, (hc, fr)))))))))))))))),
+                pnl(level, threads, bs, xs, fin, w, roots0, L, U, CG7.EU(U, eU), CG6.SDZ(ds, w, roots0, level, threads),
+                  CG6.IMZ(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, U, CG7.EU(U, eU), hok), (k, (sc, (bx, (a, (ps, (inp, (out, (th, (tr, (mu, (log, (e, (hS, (hso, (hc, fr)))))))))))))))),
                 gzs(CG6.SDZ(ds, w, roots0, level, threads), CG6.SDZ(ds, w, roots0, level, threads), {==}, hc0, h0), tbe, tle)
 
 def PPZ(b: Bool, +ds: List<&2, Nat>, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +hkb: {C7.kbr(roots0, w, B40) == True{} : Bool}, +Cn: Nat, +eCn: {U64.to_nat(Tar.arch_cap()) == Cn : Nat}, +hok: {Wo.create_ok(w, roots0) == True{} : Bool}, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hr: {M.roots_ok(roots0, M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w)))) == True{} : Bool}, +hids: {M.ids_ok(w) == True{} : Bool}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +hcap: {Tar.cfg_cap(CE19.C0(level, threads)) == U32.shln(1, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) : U32}, +hBL0: {Nat.is_lt(Nat.add(16n, U32.to_nat(CE19.L0(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hBL1: {Nat.is_lt(Nat.add(16n, U32.to_nat(CG5C.L1(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(32768), 1n+U32.to_nat(CG5C.L1(level, threads))) == True{} : Bool}, +hD: {Nat.is_lt(12n, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) == True{} : Bool}, +h30: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 30n) == True{} : Bool}, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +fin: Bool, +L: U32,

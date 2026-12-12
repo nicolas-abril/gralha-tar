@@ -375,4 +375,4 @@ def SC_CLOSE(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: 
                                                       +k = U32.to_nat(open)
                                                       +hBk = Nt.le.rwr(k, o, B, ek, hBo)
                                                       +hB2 = Nt.le.rwb(B, M.flen(fds), M.flen(M.fset(fds, k, M.FdNone{})), Equal.sym(Nat, M.flen(M.fset(fds, k, M.FdNone{})), M.flen(fds), F3.FLS(fds, k, M.FdNone{})), hB)
-                                                      (M.fset(fds, k, M.FdNone{}), ({==}, ({==}, (mfs, (xs, (hl, ((cw, (B, ((hB2, (C7.FR_CLOSE(frames, mfs, w, fds, k, B, U, hBk, fr), (Inl{{==}}, c3))), bh))), chk)))))))
+                                                      (M.fset(fds, k, M.FdNone{}), ({==}, ({==}, (mfs, (xs, (hl, ((cw, (B, ((hB2, (C7.FR_CLOSE(frames, mfs, w, fds, k, B, U, hBk, fr), (Inl{{==}}, C7.CMT_FS(w, U, B64, links, users, groups, tot, odev, xs, hl, fds, k, M.FdNone{}, c3)))), bh))), chk)))))))

@@ -276,6 +276,40 @@ def CW(+w: Fs.World, +roots0: List<&2, String>, +B40: Nat, +roots: List<&2, Stri
   Sigma<&1, &1, {M.vroots(roots, True{}, w, C4.vks(mfs, w, va)) == M.vroots(roots0, True{}, w, M.Va{[], []}) : M.Va}, _ =>
   {Bool.and(C4.mfull(mfs, Fs.nodes(w)), Bool.and(kbs(mfs, Fs.nodes(w), B40), Sm.kb_roots(roots, w, B40))) == True{} : Bool}>
 
+# the machine's part past the frames and the member's descriptor: the
+# hard-link table, the name caches, the bound so far, the output's device,
+# and no more descriptors made than entries (tar c opens one per entry at
+# most: a regular file's, a directory's)
+def CMT(+w: Fs.World, +U: Nat, +B64: Nat, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +tot: U64.U64, +odev: U64.U64, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +fds: List<&2, M.Fd>) -> Type:
+  Sigma<&1, &1, {links == R2.hmap(hl) : List<&2, Tar.Hl>}, _ =>
+  Sigma<&1, &1, {R2.hl_ok(hl, B64, U) == True{} : Bool}, _ =>
+  Sigma<&1, &1, nmok(users, Fs.users(w)), _ =>
+  Sigma<&1, &1, nmok(groups, Fs.groups(w)), _ =>
+  Sigma<&1, &1, {tot == rtot(xs) : U64.U64}, _ =>
+  Sigma<&1, &1, {rfit(xs) == True{} : Bool}, _ =>
+  Sigma<&1, &1, {odev == U64.zero() : U64.U64}, _ =>
+  {Nat.is_lt(M.flen(fds), 1n+List.length(&2, Fs.Xe, xs)) == True{} : Bool}>>>>>>>
+
+# CMT over a descriptor set (closed): the count is kept
+def CMT_FS(+w: Fs.World, +U: Nat, +B64: Nat, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +tot: U64.U64, +odev: U64.U64, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +fds: List<&2, M.Fd>, +k: Nat, +x: M.Fd,
+    ct: CMT(w, U, B64, links, users, groups, tot, odev, xs, hl, fds)) -> CMT(w, U, B64, links, users, groups, tot, odev, xs, hl, M.fset(fds, k, x)):
+  match ct:
+    case (e1, c1):
+      match c1:
+        case (e2, c2):
+          match c2:
+            case (e3, c3):
+              match c3:
+                case (e4, c4):
+                  match c4:
+                    case (e5, c5):
+                      match c5:
+                        case (e6, c6):
+                          match c6:
+                            case (e7, +e8):
+                              (e1, (e2, (e3, (e4, (e5, (e6, (e7, Equal.trans(Bool, Nat.is_lt(M.flen(M.fset(fds, k, x)), 1n+List.length(&2, Fs.Xe, xs)), Nat.is_lt(M.flen(fds), 1n+List.length(&2, Fs.Xe, xs)), True{},
+                                Equal.cong(Nat, Bool, z => Nat.is_lt(z, 1n+List.length(&2, Fs.Xe, xs)), M.flen(M.fset(fds, k, x)), M.flen(fds), F3.FLS(fds, k, x)), e8))))))))
+
 # the machine's part against the model frames mfs, the entries so far xs
 # (newest first) and the hard-link table hl, frames' descriptors below B
 def CM(+w: Fs.World, +U: Nat, +B64: Nat, sc: Tar.Sc, +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat) -> Type:
@@ -284,13 +318,7 @@ def CM(+w: Fs.World, +U: Nat, +B64: Nat, sc: Tar.Sc, +fds: List<&2, M.Fd>, +mfs:
       Sigma<&1, &1, {Nat.is_lt(B, 1n+M.flen(fds)) == True{} : Bool}, _ =>
       Sigma<&1, &1, FR(frames, mfs, w, fds, B, U), _ =>
       Sigma<&1, &1, OP(open, B, fds, U), _ =>
-      Sigma<&1, &1, {links == R2.hmap(hl) : List<&2, Tar.Hl>}, _ =>
-      Sigma<&1, &1, {R2.hl_ok(hl, B64, U) == True{} : Bool}, _ =>
-      Sigma<&1, &1, nmok(users, Fs.users(w)), _ =>
-      Sigma<&1, &1, nmok(groups, Fs.groups(w)), _ =>
-      Sigma<&1, &1, {tot == rtot(xs) : U64.U64}, _ =>
-      Sigma<&1, &1, {rfit(xs) == True{} : Bool}, _ =>
-      {odev == U64.zero() : U64.U64}>>>>>>>>>
+      CMT(w, U, B64, links, users, groups, tot, odev, xs, hl, fds)>>>
 
 # a scan point: the walk's part, the machine's, and the error flag's
 def CI(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bad: Bool, +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>) -> Type:
@@ -303,4 +331,4 @@ def CI(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +
 def INIT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +hk: {Sm.kb_roots(roots0, w, B40) == True{} : Bool})
     -> CI(w, roots0, U, B40, B64, Tar.sc_new(roots0, U64.zero(), U64.zero()), False{}, [], [], [], []):
   +hw = Equal.cong(Bool, Bool, z => Bool.and(True{}, Bool.and(True{}, z)), Sm.kb_roots(roots0, w, B40), True{}, hk)
-  (({==}, hw), (0n, (({==}, (Unit{}, (Inl{{==}}, ({==}, ({==}, (Unit{}, (Unit{}, ({==}, ({==}, {==}))))))))), {==})))
+  (({==}, hw), (0n, (({==}, (Unit{}, (Inl{{==}}, ({==}, ({==}, (Unit{}, (Unit{}, ({==}, ({==}, ({==}, {==})))))))))), {==})))

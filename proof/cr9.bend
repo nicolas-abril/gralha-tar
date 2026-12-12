@@ -73,21 +73,12 @@ def CW_POP(+w: Fs.World, +roots0: List<&2, String>, +B40: Nat, +roots: List<&2, 
             F11.ANDT(C7.kbs(mt, ns, B40), Sm.kb_roots(roots, w, B40), F1.andr(Sm.kb_w(f, [], ns, B40), C7.kbs(mt, ns, B40), hk), hr)))
 
 # CM's parts (projections: no match-order constraints at the use)
-def CMT(+w: Fs.World, +U: Nat, +B64: Nat, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +tot: U64.U64, +odev: U64.U64, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>) -> Type:
-  Sigma<&1, &1, {links == R2.hmap(hl) : List<&2, Tar.Hl>}, _ =>
-  Sigma<&1, &1, {R2.hl_ok(hl, B64, U) == True{} : Bool}, _ =>
-  Sigma<&1, &1, C7.nmok(users, Fs.users(w)), _ =>
-  Sigma<&1, &1, C7.nmok(groups, Fs.groups(w)), _ =>
-  Sigma<&1, &1, {tot == C7.rtot(xs) : U64.U64}, _ =>
-  Sigma<&1, &1, {C7.rfit(xs) == True{} : Bool}, _ =>
-  {odev == U64.zero() : U64.U64}>>>>>>
-
 # CM without its OP, split
 def CMS(+w: Fs.World, +U: Nat, +B64: Nat, +frames: List<&2, Tar.Fr>, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +odev: U64.U64, +tot: U64.U64,
     +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat) -> Type:
   Sigma<&1, &1, {Nat.is_lt(B, 1n+M.flen(fds)) == True{} : Bool}, _ =>
   Sigma<&1, &1, C7.FR(frames, mfs, w, fds, B, U), _ =>
-  CMT(w, U, B64, links, users, groups, tot, odev, xs, hl)>>
+  C7.CMT(w, U, B64, links, users, groups, tot, odev, xs, hl, fds)>>
 
 def CM_S(+w: Fs.World, +U: Nat, +B64: Nat, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64,
     +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat,
@@ -153,7 +144,7 @@ def POP2(mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Na
                                               +hBk = Nt.le.rwr(k2, n, n, ek, Nt.le.refl(n))
                                               +hnF = Nt.lt.le(B, n, M.flen(fds), hnB, hB)
                                               +hB2 = Nt.le.rwb(n, M.flen(fds), M.flen(M.fset(fds, k2, M.FdNone{})), Equal.sym(Nat, M.flen(M.fset(fds, k2, M.FdNone{})), M.flen(fds), F3.FLS(fds, k2, M.FdNone{})), Nt.lt.le1(n, M.flen(fds), hnF))
-                                              (M.fset(fds, k2, M.FdNone{}), ({==}, ({==}, (mt, (xs, (hl, ((CW_POP(w, roots0, B40, roots, pre2, ks, f, mt, M.Va{xs, hl}, enm, cw), (n, ((hB2, (C7.FR_CLOSE(rest, mt, w, fds, k2, n, U, hBk, ft), (Inl{{==}}, ct))), bh))), chk)))))))
+                                              (M.fset(fds, k2, M.FdNone{}), ({==}, ({==}, (mt, (xs, (hl, ((CW_POP(w, roots0, B40, roots, pre2, ks, f, mt, M.Va{xs, hl}, enm, cw), (n, ((hB2, (C7.FR_CLOSE(rest, mt, w, fds, k2, n, U, hBk, ft), (Inl{{==}}, C7.CMT_FS(w, U, B64, links, users, groups, tot, odev, xs, hl, fds, k2, M.FdNone{}, ct)))), bh))), chk)))))))
 
 # a frame with no names left: closed, popped
 def SC_POP(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
@@ -273,7 +264,7 @@ def KID4(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat,
     +eg: {M.fget(fds, n) == M.FdOpen{d, False{}, 0n} : M.Fd},
     +hb: {Bool.and(Bool.and(Nat.is_lt(n, B), Nat.is_lt(1n+n, U)), Bool.and(M.is_dir(M.nget(Fs.nodes(w), d)), Bool.and(C4.kin(Fs.Kid{kn, i} <> r, M.kids_of(M.nget(Fs.nodes(w), d))), M.kids_ok(M.kids_of(M.nget(Fs.nodes(w), d)), Fs.nodes(w))))) == True{} : Bool},
     ft: C7.FR(rest, mt, w, fds, n, U),
-    ct: CMT(w, U, B64, links, users, groups, tot, odev, xs, hl),
+    ct: C7.CMT(w, U, B64, links, users, groups, tot, odev, xs, hl, fds),
     bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, roots)),
     chk: C8.bok(Tar.bx_cfg(bx)))
     -> C8.G(w, roots0, U, B40, B64, Tar.sc_names(kn <> M.knames(r), U32.from_nat(n), pre, rest, Tar.Sc{roots, Tar.Fr{U32.from_nat(n), pre, kn <> M.knames(r)} <> rest, Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
@@ -312,7 +303,7 @@ def KID3(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat,
     +eg: {M.fget(fds, n) == M.FdOpen{d, False{}, 0n} : M.Fd},
     +hb: {Bool.and(Bool.and(Nat.is_lt(n, B), Nat.is_lt(1n+n, U)), Bool.and(M.is_dir(M.nget(Fs.nodes(w), d)), Bool.and(C4.kin(Fs.Kid{kn, i} <> r, M.kids_of(M.nget(Fs.nodes(w), d))), M.kids_ok(M.kids_of(M.nget(Fs.nodes(w), d)), Fs.nodes(w))))) == True{} : Bool},
     ft: C7.FR(rest, mt, w, fds, n, U),
-    ct: CMT(w, U, B64, links, users, groups, tot, odev, xs, hl),
+    ct: C7.CMT(w, U, B64, links, users, groups, tot, odev, xs, hl, fds),
     bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, roots)),
     chk: C8.bok(Tar.bx_cfg(bx)))
     -> C8.G(w, roots0, U, B40, B64, Tar.sc_names(kn <> M.knames(r), U32.from_nat(n), pre, rest, Tar.Sc{roots, Tar.Fr{U32.from_nat(n), pre, kn <> M.knames(r)} <> rest, Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):

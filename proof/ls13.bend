@@ -7,8 +7,11 @@
 #   Lq:   the look's data (fuel f, o; window T, t, n, base, eof; x; OqY's
 #         counter k). look(q, .., log) is the Mt at WHead{t} under OqY,
 #         ps0 = Ps{w_empty, []}, the standard input.
-#   INV:  rl48 SJ of the window for the stream left, t < 512 + n (HEAD's
-#         ht), 4 | t (HENDM / MEMB's q), x not root, nothing deferred.
+#   INV(q, inp, S, B):  rl48 SJ of the window for the stream left, t < 512 + n
+#         (HEAD's ht), 4 | t (HENDM / MEMB's q), x not root, nothing
+#         deferred, na: the input ended or the window is full (n == wcap;
+#         bridge-pax's streamed read needs it, as rl53/rl54), extraction on, no global records (rl52 DIRECT's hon/hg),
+#         at most B open parents (the member's walk cost is bounded by B).
 #   MS(m, t, z, c): from any look with INV for plain(m <> t, z) and lw > c,
 #         C steps to a look with INV for plain(t, z), the log grown by
 #         rd(m) (QEntry + the data), lw down by at most c.
@@ -53,13 +56,21 @@ def qlw(q: Lq) -> Nat:
 def xq(+x: Tar.Xs) -> Bool:
   Bool.and(Bool.not(Tar.xs_root(x)), List.is_empty(&2, Tar.Dm, Tar.xs_take_defer(x)))
 
-def INV(q: Lq, +inp: List<&2, U32>, +S: List<&2, U32>) -> Type:
+# on, no global records, at most B open parents
+def xv(+x: Tar.Xs, +B: Nat) -> Type:
+  Sigma<&1, &1, {Tar.xs_on(x) == True{} : Bool}, hon =>
+  Sigma<&1, &1, {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}, hg =>
+  {Nat.is_lt(List.length(&2, Tar.Pd, Tar.xs_stk(x)), 1n+B) == True{} : Bool}>>
+
+def INV(q: Lq, +inp: List<&2, U32>, +S: List<&2, U32>, +B: Nat) -> Type:
   match q:
     case Lq{+f, +o, +T, +t, +n, +base, +eof, +x, +k}:
       Sigma<&1, &1, RL48.SJ(T, t, n, base, eof, inp, S), j =>
       Sigma<&1, &1, {Nat.is_lt(U32.to_nat(t), 512n+U32.to_nat(n)) == True{} : Bool}, ht =>
       Sigma<&1, &1, Sigma<&1, &1, Nat, qt => {U32.to_nat(t) == RL41.dd(qt) : Nat}>, hq =>
-      {xq(x) == True{} : Bool}>>>
+      Sigma<&1, &1, {Bool.or(eof, U32.is_eq(n, Tar.wcap())) == True{} : Bool}, na =>
+      Sigma<&1, &1, {xq(x) == True{} : Bool}, hx =>
+      xv(x, B)>>>>>
 
 # the run from a look: C steps to a stopped Mt, the log
 def RT(+ms: List<&2, CE1.Mm>, +q: Lq, +log: List<&2, Fs.Xe>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
@@ -67,19 +78,19 @@ def RT(+ms: List<&2, CE1.Mm>, +q: Lq, +log: List<&2, Fs.Xe>, +inp: List<&2, U32>
     L11.STT(k2, L12.ps0(), inp, out, th, tr, mss, List.reverse.go(&2, Fs.Xe, CE2.rdall(ms), log), Tar.m_steps(C, look(q, inp, out, th, tr, mss, log)))>>
 
 # one member's step from a look to the next
-def MST(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +q: Lq, +log: List<&2, Fs.Xe>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
+def MST(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +B: Nat, +q: Lq, +log: List<&2, Fs.Xe>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Lq, q2 =>
   Sigma<&1, &1, {Tar.m_steps(C, look(q, inp, out, th, tr, mss, log)) == look(q2, inp, out, th, tr, mss, Con{CE1.rd(m), log}) : Tar.Mt}, e =>
-  Sigma<&1, &1, INV(q2, inp, CE2.plain(t, z)), i2 =>
+  Sigma<&1, &1, INV(q2, inp, CE2.plain(t, z), B), i2 =>
   {Nat.is_lt(qlw(q), 1n+Nat.add(c, qlw(q2))) == True{} : Bool}>>>>
 
-def MS(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
-  @+q: Lq -> @+log: List<&2, Fs.Xe> -> @i: INV(q, inp, CE2.plain(Con{m, t}, z)) -> @+hf: {Nat.is_lt(c, qlw(q)) == True{} : Bool} -> MST(m, t, z, c, q, log, inp, out, th, tr, mss)
+def MS(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
+  @+q: Lq -> @+log: List<&2, Fs.Xe> -> @i: INV(q, inp, CE2.plain(Con{m, t}, z), B) -> @+hf: {Nat.is_lt(c, qlw(q)) == True{} : Bool} -> MST(m, t, z, c, B, q, log, inp, out, th, tr, mss)
 
-def ES(+z: Nat, +E: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
-  @+q: Lq -> @+log: List<&2, Fs.Xe> -> @i: INV(q, inp, CE2.plain([], z)) -> @+hf: {Nat.is_lt(E, qlw(q)) == True{} : Bool} -> RT([], q, log, inp, out, th, tr, mss)
+def ES(+z: Nat, +E: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
+  @+q: Lq -> @+log: List<&2, Fs.Xe> -> @i: INV(q, inp, CE2.plain([], z), B) -> @+hf: {Nat.is_lt(E, qlw(q)) == True{} : Bool} -> RT([], q, log, inp, out, th, tr, mss)
 
-def HYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
+def HYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
   match ms, cs:
     case Nil{}, Nil{}:
       Unit
@@ -88,7 +99,7 @@ def HYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +inp: List<&2, U32>, +
     case Con{m, t}, Nil{}:
       Empty
     case Con{+m, +t}, Con{+c, r}:
-      Sigma<&1, &1, MS(m, t, z, c, inp, out, th, tr, mss), s => HYP(t, r, z, inp, out, th, tr, mss)>
+      Sigma<&1, &1, MS(m, t, z, c, B, inp, out, th, tr, mss), s => HYP(t, r, z, B, inp, out, th, tr, mss)>
 
 # the fuel the run needs: the members' costs, then E
 def fs(cs: List<&2, Nat>, +E: Nat) -> Nat:
@@ -121,9 +132,9 @@ def STEP2(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +q: Lq, +log: List<&2, Fs.Xe>, +inp:
               Equal.cong(Tar.Mt, Tar.Mt, y => Tar.m_steps(C2, y), Tar.m_steps(C1, look(q, inp, out, th, tr, mss, log)), look(q2, inp, out, th, tr, mss, Con{CE1.rd(m), log}), e)),
             s)))
 
-def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +R: Nat, +q: Lq, +log: List<&2, Fs.Xe>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
-    mst: MST(m, t, z, c, q, log, inp, out, th, tr, mss), +hf: {Nat.is_lt(Nat.add(c, R), qlw(q)) == True{} : Bool},
-    k: @+q2: Lq -> @+log2: List<&2, Fs.Xe> -> @i2: INV(q2, inp, CE2.plain(t, z)) -> @+hf2: {Nat.is_lt(R, qlw(q2)) == True{} : Bool} -> RT(t, q2, log2, inp, out, th, tr, mss))
+def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +B: Nat, +R: Nat, +q: Lq, +log: List<&2, Fs.Xe>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
+    mst: MST(m, t, z, c, B, q, log, inp, out, th, tr, mss), +hf: {Nat.is_lt(Nat.add(c, R), qlw(q)) == True{} : Bool},
+    k: @+q2: Lq -> @+log2: List<&2, Fs.Xe> -> @i2: INV(q2, inp, CE2.plain(t, z), B) -> @+hf2: {Nat.is_lt(R, qlw(q2)) == True{} : Bool} -> RT(t, q2, log2, inp, out, th, tr, mss))
     -> RT(Con{m, t}, q, log, inp, out, th, tr, mss):
   match mst:
     case (+C1, m1):
@@ -136,9 +147,9 @@ def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +R: Nat, +q: Lq, +l
                   STEP2(m, t, q, log, inp, out, th, tr, mss, C1, q2, e,
                     k(q2, Con{CE1.rd(m), log}, i2, SND(c, R, qlw(q), qlw(q2), hf, d)))
 
-def RUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +E: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
-    +q: Lq, +log: List<&2, Fs.Xe>, H: HYP(ms, cs, z, inp, out, th, tr, mss), es: ES(z, E, inp, out, th, tr, mss),
-    i: INV(q, inp, CE2.plain(ms, z)), +hf: {Nat.is_lt(fs(cs, E), qlw(q)) == True{} : Bool}) -> RT(ms, q, log, inp, out, th, tr, mss):
+def RUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +E: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
+    +q: Lq, +log: List<&2, Fs.Xe>, H: HYP(ms, cs, z, B, inp, out, th, tr, mss), es: ES(z, E, B, inp, out, th, tr, mss),
+    i: INV(q, inp, CE2.plain(ms, z), B), +hf: {Nat.is_lt(fs(cs, E), qlw(q)) == True{} : Bool}) -> RT(ms, q, log, inp, out, th, tr, mss):
   match ms, cs:
     case Nil{}, Nil{}:
       es(q, log, i, hf)
@@ -149,6 +160,6 @@ def RUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +E: Nat, +inp: List<&2
     case Con{+m, +t}, Con{+c, +r}:
       match H:
         case (s, hr):
-          STEP(m, t, z, c, fs(r, E), q, log, inp, out, th, tr, mss,
+          STEP(m, t, z, c, B, fs(r, E), q, log, inp, out, th, tr, mss,
             s(q, log, i, FST(c, fs(r, E), qlw(q), hf)), hf,
-            q2 => log2 => i2 => hf2 => RUN(t, r, z, E, inp, out, th, tr, mss, q2, log2, hr, es, i2, hf2))
+            q2 => log2 => i2 => hf2 => RUN(t, r, z, E, B, inp, out, th, tr, mss, q2, log2, hr, es, i2, hf2))

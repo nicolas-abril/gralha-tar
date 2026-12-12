@@ -276,7 +276,7 @@ def TRJ(+T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +inp: List<&
 
 def ESQ(+e2z: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
     +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>},
-    +q: L13.Lq, +log: List<&2, Fs.Xe>, i: L13.INV(q, inp, CE2.plain([], Nat.add(512n, e2z))), +hf: {Nat.is_lt(8n, L13.qlw(q)) == True{} : Bool})
+    +B: Nat, +q: L13.Lq, +log: List<&2, Fs.Xe>, i: L13.INV(q, inp, CE2.plain([], Nat.add(512n, e2z)), B), +hf: {Nat.is_lt(8n, L13.qlw(q)) == True{} : Bool})
     -> L13.RT([], q, log, inp, out, th, tr, mss):
   match q:
     case L13.Lq{+f, +o, +T, +t, +n, +base, +eof, +x, +k}:
@@ -285,15 +285,19 @@ def ESQ(+e2z: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List
           match i1:
             case (+ht, i2):
               match i2:
-                case (hq, +hx):
+                case (hq, i3):
                   match hq:
                     case (+qt, +eqt):
-                      ES2(e2z, f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, hI, h8, TRJ(T, t, n, base, eof, inp, Nat.add(512n, e2z), j), ht, qt, eqt, hx, hf,
-                        L6.READY_Y(f, o, Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}, x, False{}, k, L12.ps0(), inp, out, th, tr, mss, log,
-                          RL29.KZF(f, o, 0n, Nt.lt.succ(1n, RL29.lw(f, o), Nt.lt.k(7n, 1n, RL29.lw(f, o), hf)))))
+                      match i3:
+                        case (+na, i4):
+                          match i4:
+                            case (+hx, iv):
+                            ES2(e2z, f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, hI, h8, TRJ(T, t, n, base, eof, inp, Nat.add(512n, e2z), j), ht, qt, eqt, hx, hf,
+                              L6.READY_Y(f, o, Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}, x, False{}, k, L12.ps0(), inp, out, th, tr, mss, log,
+                                RL29.KZF(f, o, 0n, Nt.lt.succ(1n, RL29.lw(f, o), Nt.lt.k(7n, 1n, RL29.lw(f, o), hf)))))
 
 # ls13's ES at z = 512 + e2z, E = 8
 def ESP(+e2z: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
-    +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>})
-    -> L13.ES(Nat.add(512n, e2z), 8n, inp, out, th, tr, mss):
-  q => log => i => hf => ESQ(e2z, inp, out, th, tr, mss, hI, h8, q, log, i, hf)
+    +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>},
+    +B: Nat) -> L13.ES(Nat.add(512n, e2z), 8n, B, inp, out, th, tr, mss):
+  q => log => i => hf => ESQ(e2z, inp, out, th, tr, mss, hI, h8, B, q, log, i, hf)

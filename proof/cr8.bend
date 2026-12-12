@@ -101,6 +101,14 @@ def astat_bad(a: Tar.Ans) -> Bool:
     case _:
       False{}
 
+# an open's answer that failed
+def akb(a: Tar.Ans) -> Bool:
+  match a:
+    case Tar.AKv{k, v}:
+      Bool.not(U32.is_eq(k, 0))
+    case _:
+      False{}
+
 # a member pending: its path p, node i, walk fuel g below it; the walk's
 # part owes its entry (vemit) and its frame; the machine's part is the
 # scan's with the model frames mfs left after it
@@ -222,13 +230,15 @@ def JK(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, k
       Sigma<&1, &1, {M.nget(Fs.nodes(w), i) == Fs.NReg{m, data} : Fs.Node}, _ =>
       PB(w, roots0, U, B40, B64, sc, bx, fds1, i, path)>>>>>>>>>
     case Tar.KOpenD{+st, +path}:
-      Sigma<&1, &1, List<&2, M.Fd>, fds1 => Sigma<&1, &1, Nat, i => Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, Fs.Kid>, ks =>
-      Sigma<&1, &1, {fds == M.fadd(fds1, M.FdOpen{i, False{}, 0n}) : List<&2, M.Fd>}, _ =>
-      Sigma<&1, &1, {Nat.is_lt(1n+M.flen(fds1), U) == True{} : Bool}, _ =>
-      Sigma<&1, &1, {a == Tar.AKv{0, U32.from_nat(M.flen(fds1))} : Tar.Ans}, _ =>
-      Sigma<&1, &1, {M.nget(Fs.nodes(w), i) == Fs.NDir{m, ks} : Fs.Node}, _ =>
-      Sigma<&1, &1, {st == Tar.stt_of(Tar.st_words(M.St{2, m, 0n, i, M.nlink(Fs.nodes(w), i), 0, 0})) : Tar.Stt}, _ =>
-      PB(w, roots0, U, B40, B64, sc, bx, fds1, i, path)>>>>>>>>>
+      Either<&1, &1,
+        Sigma<&1, &1, List<&2, M.Fd>, fds1 => Sigma<&1, &1, Nat, i => Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, Fs.Kid>, ks =>
+        Sigma<&1, &1, {fds == M.fadd(fds1, M.FdOpen{i, False{}, 0n}) : List<&2, M.Fd>}, _ =>
+        Sigma<&1, &1, {Nat.is_lt(1n+M.flen(fds1), U) == True{} : Bool}, _ =>
+        Sigma<&1, &1, {a == Tar.AKv{0, U32.from_nat(M.flen(fds1))} : Tar.Ans}, _ =>
+        Sigma<&1, &1, {M.nget(Fs.nodes(w), i) == Fs.NDir{m, ks} : Fs.Node}, _ =>
+        Sigma<&1, &1, {st == Tar.stt_of(Tar.st_words(M.St{2, m, 0n, i, M.nlink(Fs.nodes(w), i), 0, 0})) : Tar.Stt}, _ =>
+        PB(w, roots0, U, B40, B64, sc, bx, fds1, i, path)>>>>>>>>>,
+        Sigma<&1, &1, SPN(w, roots0, U, B40, B64, sc, bx, fds), _ => {akb(a) == True{} : Bool}>>
     case Tar.KReadD{+st, +fd, +path}:
       Sigma<&1, &1, List<&2, M.Fd>, fds1 => Sigma<&1, &1, Nat, i => Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, Fs.Kid>, ks =>
       Sigma<&1, &1, {fds == M.fadd(fds1, M.FdOpen{i, False{}, 0n}) : List<&2, M.Fd>}, _ =>

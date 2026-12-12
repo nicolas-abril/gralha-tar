@@ -145,3 +145,34 @@ def TRES_MK(+w: Fs.World, +P: List<&2, String>, +d: Nat, +c: String, +n: Fs.Node
     Equal.trans(Maybe<&2, Nat>, RL19.tm(F16.tres(P, ns2, cw), [c], ns2), RL19.tm(Some{d}, [c], ns2), Some{L},
       Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, z => RL19.tm(z, [c], ns2), F16.tres(P, ns2, cw), Some{d}, hP2),
       RL18.TRES1(c, ns2, d, L, nm, nks, hk1, hnl, hc)))
+
+# mk and addkid keep the euid and the accounts
+def ROOT_MK(w: Fs.World, +d: Nat, +c: String, +n: Fs.Node) -> {M.is_root(F4.mk(w, d, c, n)) == M.is_root(w) : Bool}:
+  match w:
+    case Fs.World{ns, r, cw, us, gs, u, g, k, t}:
+      {==}
+
+def USERS_MK(w: Fs.World, +d: Nat, +c: String, +n: Fs.Node) -> {Fs.users(F4.mk(w, d, c, n)) == Fs.users(w) : List<&2, Fs.Acct>}:
+  match w:
+    case Fs.World{ns, r, cw, us, gs, u, g, k, t}:
+      {==}
+
+def GROUPS_MK(w: Fs.World, +d: Nat, +c: String, +n: Fs.Node) -> {Fs.groups(F4.mk(w, d, c, n)) == Fs.groups(w) : List<&2, Fs.Acct>}:
+  match w:
+    case Fs.World{ns, r, cw, us, gs, u, g, k, t}:
+      {==}
+
+def ROOT_ADD(w: Fs.World, +d: Nat, +c: String, +i: Nat) -> {M.is_root(M.addkid(w, d, c, i)) == M.is_root(w) : Bool}:
+  match w:
+    case Fs.World{ns, r, cw, us, gs, u, g, k, t}:
+      {==}
+
+def USERS_ADD(w: Fs.World, +d: Nat, +c: String, +i: Nat) -> {Fs.users(M.addkid(w, d, c, i)) == Fs.users(w) : List<&2, Fs.Acct>}:
+  match w:
+    case Fs.World{ns, r, cw, us, gs, u, g, k, t}:
+      {==}
+
+def GROUPS_ADD(w: Fs.World, +d: Nat, +c: String, +i: Nat) -> {Fs.groups(M.addkid(w, d, c, i)) == Fs.groups(w) : List<&2, Fs.Acct>}:
+  match w:
+    case Fs.World{ns, r, cw, us, gs, u, g, k, t}:
+      {==}

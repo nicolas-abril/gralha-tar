@@ -24,12 +24,15 @@ WFP = ("@+ns: List<&2, Fs.Node> -> @+wr: Nat -> @+wc: Nat -> @+us: List<&2, Fs.A
        "@+eu: U32 -> @+eg: U32 -> @+um: U32 -> @+nw: U64.U64 ->")
 A = f"{WF}, roots, z, k, f, th"           # cl25's argument list
 AT = f"{WFT}, +roots: List<&2, String>, +z: Bool, +k: Nat, +f: String, +th: U32"
+AF = f"{WF}, roots, False{{}}, k, f, th"   # plain
+AZ = f"{WF}, roots, True{{}}, k, f, th"    # gzip'd
+ATN = f"{WFT}, +roots: List<&2, String>, +k: Nat, +f: String, +th: U32"
 Y0 = f"C25.Y0({A})"
 TFF = f"C25.TFF({A})"
 T0S = f"C25.T0S({A})"
 T0 = f"C19.T0(z, {W}, roots, Wo.lvl(k), th)"
 M0 = f"M.new_meta({W}, 438)"
-RA = f"{WF}, f, {M0}, [], th, U64.U64{{0, 1}}, U64.from_nat(M.nlen(ns)), Tar.path_out(Wo.typed(f))"
+RA = f"{WF}, f, {M0}, [], th, U64.U64{{0, 1}}, U64.from_nat(M.nlen(ns)), Tar.path_out(Wo.typed(f)), z"
 UP = "U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)"
 
 def W1(w, B):
@@ -61,8 +64,9 @@ P("""# bridge-cli 10: law tar_cli assembled (TCLI). Every result that has not
 #         member stream (bridge-entries' ce18 CEN: plain(ms, Z), Z >= 1024)
 #   PLS   LS_PLAIN (bridge-list): tar t of plain(ms, Z) lists rdall(ms)
 #   PTQA  CT.TQA_ALL (bridge-clitgt): the stdout run's target facts, n steps
-#   PTAIL bridge-cli's own next step (LOCK2 for gz, FTAIL for plain): the
-#         file run's end when cl25 FRUN reaches the tail pair (case (B))
+#   PTAIL bridge-cli's own next step (FTAIL), plain only: the file run's
+#         end when cl25 FRUN reaches the tail pair (case (B)); gzip'd, the
+#         runs stay related to the end (cl28 LOCKZ), no tail case
 # "-": cl7t VC (tar c -v), cl3 (CWLD/COUT/DIED/XDASH), cl5t HW, PXS, PEN,
 # fsm38 RT_ALL.  F: cl25 CLI0 + FRUN at depth(); case (A) (FA: the file
 # run related to the stdout run at its stop) gives F's bytes = tar c's
@@ -99,6 +103,7 @@ import ./cl19.bend as C19
 import ./cl21.bend as C21
 import ./cl23.bend as C23
 import ./cl25.bend as C25
+import ./cl28.bend as CL28
 """)
 
 # ---------------------------------------------------------------- the archive
@@ -181,7 +186,7 @@ def INR(+d: Nat, {AT}) -> Type:
   Sigma<&1, &1, Nat, kk => Sigma<&1, &1, C23.TlM(Tar.m_steps(kk, {TFF}), Tar.m_steps(kk, {T0S}), {RA}), _ =>
     @c: Nat -> {{Tar.mt_stop(Tar.m_steps(c, Tar.m_steps(kk, {TFF}))) == True{{}} : Bool}} -> {{Tar.m_run(d, {Y0}) == Tar.m_steps(c, Tar.m_steps(kk, {TFF})) : Tar.Mt}}>>
 
-# bridge-cli's own next step (gz: LOCK2 after cl26 GZT; plain: FTAIL), as a parameter until proved
+# bridge-cli's own next step (plain: FTAIL), as a parameter until proved (gzip'd: no tail case, cl28)
 def TAILd(+d: Nat, {AT}) -> Type:
   @q: INR(d, {A}) ->
   @+hs: {{Tar.mt_stop(Tar.m_run(d, {Y0})) == True{{}} : Bool}} ->
@@ -189,12 +194,12 @@ def TAILd(+d: Nat, {AT}) -> Type:
   FOKd(d, {A})
 
 def PTAIL() -> Type:
-  @+d: Nat -> {WFP} @+roots: List<&2, String> -> @+z: Bool -> @+k: Nat -> @+f: String -> @+th: U32 ->
+  @+d: Nat -> {WFP} @+roots: List<&2, String> -> @+k: Nat -> @+f: String -> @+th: U32 ->
   @+ok: {{Wo.rt_ok({W}, roots) == True{{}} : Bool}} ->
   @+sm: {{SM.xsmall_b({W}, roots, {UP}) == True{{}} : Bool}} ->
   @+fo: {{Wo.arch_ok({W}, roots, f) == True{{}} : Bool}} ->
   @+hd0: {{String.eq(f, "-") == False{{}} : Bool}} ->
-  TAILd(d, {A})
+  TAILd(d, {AF})
 """)
 
 # ---------------------------------------------------------------- small facts
@@ -257,10 +262,10 @@ def HFF(+w: Fs.World, +roots: List<&2, String>, +f: String, +hd0: {String.eq(f, 
 
 # ENDC: generated over every St constructor
 lines = ["# a stopped, ended state: its stdout twin (cl21 cs) is ended too",
-         "def ENDC(s: Bool, st: Tar.St, +h: {Bool.not(Tar.ended(s, st)) == False{} : Bool}) -> {Tar.ended(s, C21.cs(st)) == True{} : Bool}:",
+         "def ENDC(s: Bool, st: Tar.St, +z: Bool, +h: {Bool.not(Tar.ended(s, st)) == False{} : Bool}) -> {Tar.ended(s, C21.cs(st, z)) == True{} : Bool}:",
          "  match s:",
          "    case False{}:",
-         "      Arr.C1.Bool.clash.tf({Tar.ended(False{}, C21.cs(st)) == True{} : Bool}, h)",
+         "      Arr.C1.Bool.clash.tf({Tar.ended(False{}, C21.cs(st, z)) == True{} : Bool}, h)",
          "    case True{}:",
          "      match st:"]
 for (name, n) in CTORS:
@@ -270,14 +275,14 @@ for (name, n) in CTORS:
     if name == 'SEnd':
         lines.append("          {==}")
     else:
-        lines.append(f"          Arr.C1.Bool.clash.tf({{Tar.ended(True{{}}, C21.cs({pat})) == True{{}} : Bool}}, h)")
+        lines.append(f"          Arr.C1.Bool.clash.tf({{Tar.ended(True{{}}, C21.cs({pat}, z)) == True{{}} : Bool}}, h)")
 P("\n".join(lines) + "\n")
 
 # ---------------------------------------------------------------- case (A)
 MWFx = f"C18.MWF({W}, f, {M0}, fds, [], o, th, tr, ms, log)"
 MWSx = f"C18.MWS({W}, fds, [], o, th, tr, ms, log)"
 TFx = f"Tar.Mt{{st, Tar.Mr{{a, {MWFx}, s}}}}"
-TSx = f"Tar.Mt{{C21.cs(st), Tar.Mr{{a, {MWSx}, s}}}}"
+TSx = f"Tar.Mt{{C21.cs(st, z), Tar.Mr{{a, {MWSx}, s}}}}"
 P(f"""# Case (A): the file run (stopped, alive) related to the stdout run
 # -----------------------------------------------------------------
 def FA(+d: Nat, {AT}, tf: Tar.Mt, -ts: Tar.Mt, rel: C23.Rel(tf, ts, {RA}),
@@ -303,10 +308,10 @@ def FA(+d: Nat, {AT}, tf: Tar.Mt, -ts: Tar.Mt, rel: C23.Rel(tf, ts, {RA}),
                                   +ew = Equal.cong(Tar.Mt, Fs.World, t => Tar.cli_world(Tar.mt_cr(t)), Tar.m_run(d, {Y0}), {TFx}, eqt)
                                   +eo = Equal.cong(Tar.Mt, List<&2, U32>, t => Tar.cli_out(Tar.mt_cr(t)), Tar.m_run(d, {Y0}), {TFx}, eqt)
                                   +al2 = Equal.trans(Bool, Tar.cr_died(Tar.mt_cr({TFx})), Tar.cr_died(Tar.mt_cr(Tar.m_run(d, {Y0}))), False{{}}, Equal.sym(Bool, Tar.cr_died(Tar.mt_cr(Tar.m_run(d, {Y0}))), Tar.cr_died(Tar.mt_cr({TFx})), Equal.cong(Tar.Mt, Bool, t => Tar.cr_died(Tar.mt_cr(t)), Tar.m_run(d, {Y0}), {TFx}, eqt)), al)
-                                  +he = ENDC(s, st, al2)
+                                  +he = ENDC(s, st, z, al2)
                                   +ets = Equal.trans(Tar.Mt, Tar.m_run(d, {T0}), ts, {TSx}, Equal.trans(Tar.Mt, Tar.m_run(d, {T0}), Tar.m_steps(C2.pw(d), {T0}), ts, Equal.sym(Tar.Mt, Tar.m_steps(C2.pw(d), {T0}), Tar.m_run(d, {T0}), C7T.MS(d, {T0})), e2), et)
                                   +eB = Equal.sym(List<&2, U32>, Tar.mt_out(Tar.m_run(d, {T0})), Tar.mt_out({TSx}), Equal.cong(Tar.Mt, List<&2, U32>, t => Tar.mt_out(t), Tar.m_run(d, {T0}), {TSx}, ets))
-                                  +eE = Equal.trans(Bool, Bool.not(Tar.mt_ended(Tar.m_run(d, {T0}))), Bool.not(Tar.ended(s, C21.cs(st))), False{{}}, Equal.cong(Tar.Mt, Bool, t => Bool.not(Tar.mt_ended(t)), Tar.m_run(d, {T0}), {TSx}, ets), Equal.cong(Bool, Bool, b => Bool.not(b), Tar.ended(s, C21.cs(st)), True{{}}, he))
+                                  +eE = Equal.trans(Bool, Bool.not(Tar.mt_ended(Tar.m_run(d, {T0}))), Bool.not(Tar.ended(s, C21.cs(st, z))), False{{}}, Equal.cong(Tar.Mt, Bool, t => Bool.not(Tar.mt_ended(t)), Tar.m_run(d, {T0}), {TSx}, ets), Equal.cong(Bool, Bool, b => Bool.not(b), Tar.ended(s, C21.cs(st, z)), True{{}}, he))
                                   +hdk = Equal.trans(Bool, M.data_ok(List.reverse(&2, U32, o)), M.data_ok(Tar.mt_out(Tar.m_run(d, {T0}))), True{{}}, Equal.cong(List<&2, U32>, Bool, x => M.data_ok(x), List.reverse(&2, U32, o), Tar.mt_out(Tar.m_run(d, {T0})), eB), DB.DGO(d, Tar.cr_begin(True{{}}, roots, Tar.m_cfg(z, Wo.lvl(k), th, True{{}})), Tar.mw_new(Tar.OqM{{}}, {W}, [], th), {{==}}))
                                   (List.reverse(&2, U32, o), (ew, (eo, (hdk, Inl{{(eB, eE)}}))))
 
@@ -322,6 +327,18 @@ def FCA(+d: Nat, {AT}, out: C25.OUT(d, {A}),
     case Inr{{q}}:
       tail(q, hs, al)
 
+# gzip'd: related to the stdout run at 2^d steps (cl28 LOCKZ), the run's end (cl25 EA): case (A)
+def FGZ(+d: Nat, {ATN}, +hd: {{M.is_dir(M.nget(ns, wc)) == True{{}} : Bool}}, +hno: {{M.nodes_ok(ns, ns, 0n, wr) == True{{}} : Bool}},
+    +hc: {{M.cname_ok(f) == True{{}} : Bool}}, +hf: {{Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), f)) == True{{}} : Bool}},
+    +hd0: {{String.eq(f, "-") == False{{}} : Bool}}, +ho: {{Hd.utf8_ok(f) == True{{}} : Bool}}, +hfl: {{Tar.fits(65536n, f) == True{{}} : Bool}},
+    +hr: {{Tar.roots_bytes(Wo.typed_all(roots)) == roots : List<&2, String>}},
+    +hs: {{Tar.mt_stop(Tar.m_run(d, C25.Y0({AZ}))) == True{{}} : Bool}},
+    +al: {{Tar.cr_died(Tar.mt_cr(Tar.m_run(d, C25.Y0({AZ})))) == False{{}} : Bool}},
+    tqa: C23.TQA(C2.pw(d), True{{}}, {WF}, roots, Wo.lvl(k), th, f)) -> FOKd(d, {AZ}):
+  FA(d, {AZ}, Tar.m_steps(C2.pw(d), C25.TFF({AZ})), Tar.m_steps(C2.pw(d), C25.T0S({AZ})),
+    CL28.LOCKZ(C2.pw(d), {WF}, roots, Wo.lvl(k), th, f, {M0}, U64.U64{{0, 1}}, U64.from_nat(M.nlen(ns)), Tar.path_out(Wo.typed(f)), hd, hno, hc, hf, C25.HNEP(f, hc, hd0, ho, hfl), C25.HUP(f, hd0, ho, hfl), {{==}}, tqa),
+    C25.EA(d, {AZ}, C25.MS3({AZ}, hd, hno, hc, hf, hd0, ho, hfl, hr), C7T.HSV(d, C25.Y0({AZ}), hs)), {{==}}, al)
+
 # the file run at depth d (d a variable: instantiated at depth() in FILE)
 def FCASE(+d: Nat, {AT}, +hd: {{M.is_dir(M.nget(ns, wc)) == True{{}} : Bool}}, +hno: {{M.nodes_ok(ns, ns, 0n, wr) == True{{}} : Bool}},
     +hc: {{M.cname_ok(f) == True{{}} : Bool}}, +hf: {{Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), f)) == True{{}} : Bool}},
@@ -329,8 +346,12 @@ def FCASE(+d: Nat, {AT}, +hd: {{M.is_dir(M.nget(ns, wc)) == True{{}} : Bool}}, +
     +hr: {{Tar.roots_bytes(Wo.typed_all(roots)) == roots : List<&2, String>}},
     +hs: {{Tar.mt_stop(Tar.m_run(d, {Y0})) == True{{}} : Bool}},
     +al: {{Tar.cr_died(Tar.mt_cr(Tar.m_run(d, {Y0}))) == False{{}} : Bool}},
-    tqa: C23.TQA(C2.pw(d), z, {WF}, roots, Wo.lvl(k), th, f), tail: TAILd(d, {A})) -> FOKd(d, {A}):
-  FCA(d, {A}, C25.FRUN(d, {A}, hd, hno, hc, hf, hd0, ho, hfl, hr, hs, tqa), hs, al, tail)
+    tqa: C23.TQA(C2.pw(d), z, {WF}, roots, Wo.lvl(k), th, f), tail: TAILd(d, {AF})) -> FOKd(d, {A}):
+  match z:
+    case True{{}}:
+      FGZ(d, {WF}, roots, k, f, th, hd, hno, hc, hf, hd0, ho, hfl, hr, hs, al, tqa)
+    case False{{}}:
+      FCA(d, {AF}, C25.FRUN(d, {AF}, hd, hno, hc, hf, hd0, ho, hfl, hr, hs, tqa), hs, al, tail)
 """)
 
 # ---------------------------------------------------------------- tar t of B
@@ -425,7 +446,7 @@ def FILE(+z: Bool, +k: Nat, +xv: Bool, {WFT}, +roots: List<&2, String>, +th: U32
   +hr = C4U.HR(roots, HU({WW}, roots, f, fo))
   FFIN(z, k, xv, {WF}, roots, th, f, ok, fo, hd0, sm,
     FCASE(Tar.depth(), {A}, HDC({WW}, roots, ok), NOK({WW}, roots, ok), HCF({WW}, roots, f, hd0, fo), HFF({WW}, roots, f, hd0, fo), hd0, HO({WW}, roots, f, fo), HFL({WW}, roots, f, fo), hr, hs, al,
-    ptqa(C2.pw(Tar.depth()), z, {WF}, roots, Wo.lvl(k), th, f, ok, sm, fo, hd0), ptail(Tar.depth(), {A}, ok, sm, fo, hd0)),
+    ptqa(C2.pw(Tar.depth()), z, {WF}, roots, Wo.lvl(k), th, f, ok, sm, fo, hd0), ptail(Tar.depth(), {WF}, roots, k, f, th, ok, sm, fo, hd0)),
     pen, pls, pxf)
 
 def FILEW(+z: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,

@@ -7,8 +7,8 @@ M = {
   '@WP@': '+ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64',
   '@WA@': 'ns, wr, wc, us, gs, eu, eg, um, nw',
   '@W@': 'Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}',
-  '@RP@': '@WP@, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String',
-  '@RA@': '@WA@, Fu, m0, inp, th, D, X, Fo',
+  '@RP@': '@WP@, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool',
+  '@RA@': '@WA@, Fu, m0, inp, th, D, X, Fo, G',
   '@HP@': '+hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, '
           '+hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, '
           '+hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}',
@@ -20,7 +20,7 @@ M = {
   # the runs' starts (LOCK): inp [], th the thread count, the settings
   '@LP@': '+gz: Bool, @WP@, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String',
   '@LA@': 'gz, @WA@, roots, level, threads, Fu, m0, D, X, Fo',
-  '@LR@': '@WA@, Fu, m0, [], threads, D, X, Fo',
+  '@LR@': '@WA@, Fu, m0, [], threads, D, X, Fo, gz',
   '@TF0@': 'TF0(gz, @WA@, roots, level, threads, Fu, m0, D, X, Fo)',
   '@T0@': 'C19.T0(gz, @W@, roots, level, threads)',
 }
@@ -69,15 +69,15 @@ def Rel(tf: Tar.Mt, ts: Tar.Mt, @RP@) -> Type:
     case Tar.Mt{st, Tar.Mr{a, mw, s}}:
       Sigma<&1, &1, List<&2, U32>, o => Sigma<&1, &1, List<&2, M.Fd>, fds => Sigma<&1, &1, List<&2, Ft.Ev>, tr => Sigma<&1, &1, List<&2, Fs.Mut>, ms => Sigma<&1, &1, List<&2, Fs.Xe>, log =>
         Sigma<&1, &1, {mw == @MWF@ : Tar.Mw}, _ =>
-          Sigma<&1, &1, {ts == Tar.Mt{C21.cs(st), Tar.Mr{a, @MWS@, s}} : Tar.Mt}, _ => C21.VS(st, D, X, Fo)>>>>>>>
+          Sigma<&1, &1, {ts == Tar.Mt{C21.cs(st, G), Tar.Mr{a, @MWS@, s}} : Tar.Mt}, _ => C21.VS(st, D, X, Fo, G)>>>>>>>
 
 # the tail pair, answered
 def TlM(tf: Tar.Mt, ts: Tar.Mt, @RP@) -> Type:
   Sigma<&1, &1, Nat, fuel => Sigma<&1, &1, Arr.D.BT, t => Sigma<&1, &1, U32, cap => Sigma<&1, &1, U32, pos => Sigma<&1, &1, Tar.Sc, sc => Sigma<&1, &1, Tar.Bx, bx =>
     Sigma<&1, &1, List<&2, U32>, o => Sigma<&1, &1, List<&2, M.Fd>, fds => Sigma<&1, &1, List<&2, Ft.Ev>, tr => Sigma<&1, &1, List<&2, Fs.Mut>, ms => Sigma<&1, &1, List<&2, Fs.Xe>, log =>
       Sigma<&1, &1, {tf == Tar.m_turn(C21.TG(fuel, t, cap, pos, sc, bx), @MWF@) : Tar.Mt}, _ =>
-        Sigma<&1, &1, {ts == Tar.m_turn(C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx)), @MWS@) : Tar.Mt}, _ =>
-          Sigma<&1, &1, {sc == C21.po(sc, D, X) : Tar.Sc}, _ => {bx == C21.pbo(bx, Fo) : Tar.Bx}>>>>>>>>>>>>>>
+        Sigma<&1, &1, {ts == Tar.m_turn(C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, G)), @MWS@) : Tar.Mt}, _ =>
+          Sigma<&1, &1, {sc == C21.po(sc, D, X) : Tar.Sc}, _ => {bx == C21.pbo(bx, Fo, G) : Tar.Bx}>>>>>>>>>>>>>>
 
 def ST(tf: Tar.Mt, ts: Tar.Mt, @RP@) -> Type:
   Either<&1, &1, Rel(tf, ts, @RA@), TlM(tf, ts, @RA@)>
@@ -86,8 +86,8 @@ def ST(tf: Tar.Mt, ts: Tar.Mt, @RP@) -> Type:
 # --------
 
 # both answers related (cl20 AR2) and the file state co: Rel
-def ARL(-st2: Tar.St, -rf: Tar.Mr, -rs: Tar.Mr, @RP@, ar: C20.AR2(rf, rs, @W@, Fu, m0, inp, th), vs: C21.VS(st2, D, X, Fo))
-    -> Rel(Tar.Mt{st2, rf}, Tar.Mt{C21.cs(st2), rs}, @RA@):
+def ARL(-st2: Tar.St, -rf: Tar.Mr, -rs: Tar.Mr, @RP@, ar: C20.AR2(rf, rs, @W@, Fu, m0, inp, th), vs: C21.VS(st2, D, X, Fo, G))
+    -> Rel(Tar.Mt{st2, rf}, Tar.Mt{C21.cs(st2, G), rs}, @RA@):
   match ar:
     case (a, r1):
       match r1:
@@ -104,12 +104,12 @@ def ARL(-st2: Tar.St, -rf: Tar.Mr, -rs: Tar.Mr, @RP@, ar: C20.AR2(rf, rs, @W@, F
                             case (log, r7):
                               match r7:
                                 case (e1, e2):
-                                  %Equal.sym(Tar.Mr, rf, Tar.Mr{a, @MWF@, s}, e1) : Rel(Tar.Mt{st2, _}, Tar.Mt{C21.cs(st2), rs}, @RA@)
-                                  %Equal.sym(Tar.Mr, rs, Tar.Mr{a, @MWS@, s}, e2) : Rel(Tar.Mt{st2, Tar.Mr{a, @MWF@, s}}, Tar.Mt{C21.cs(st2), _}, @RA@)
+                                  %Equal.sym(Tar.Mr, rf, Tar.Mr{a, @MWF@, s}, e1) : Rel(Tar.Mt{st2, _}, Tar.Mt{C21.cs(st2, G), rs}, @RA@)
+                                  %Equal.sym(Tar.Mr, rs, Tar.Mr{a, @MWS@, s}, e2) : Rel(Tar.Mt{st2, Tar.Mr{a, @MWF@, s}}, Tar.Mt{C21.cs(st2, G), _}, @RA@)
                                   (o, (fds, (tr, (ms, (log, ({==}, ({==}, vs)))))))
 
 # the tail pair (cl21 TL), answered
-def TLL(-y: Tar.Go, -gn: Tar.Go, @RP@, @MP@, tl: C21.TL(y, gn, D, X, Fo))
+def TLL(-y: Tar.Go, -gn: Tar.Go, @RP@, @MP@, tl: C21.TL(y, gn, D, X, Fo, G))
     -> TlM(Tar.m_turn(y, @MWF@), Tar.m_turn(gn, @MWS@), @RA@):
   match tl:
     case (fuel, t1):
@@ -131,21 +131,21 @@ def TLL(-y: Tar.Go, -gn: Tar.Go, @RP@, @MP@, tl: C21.TL(y, gn, D, X, Fo))
                                     case (hsc, hbx):
                                       (fuel, (t, (cap, (pos, (sc, (bx, (o, (fds, (tr, (ms, (log,
                                         (Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_turn(g, @MWF@), y, C21.TG(fuel, t, cap, pos, sc, bx), eq1),
-                                         (Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_turn(g, @MWS@), gn, C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx)), eq2),
+                                         (Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_turn(g, @MWS@), gn, C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, G)), eq2),
                                           (hsc, hbx))))))))))))))
 
 # a running move (RN): the request answered alike (cl20 ANSW)
-def MVN(q: Tar.Req, -st2: Tar.St, @RP@, @MP@, @HP@, vs: C21.VS(st2, D, X, Fo), aqf: C19.AQF(q, Fo), tq: C19.TQ(C17.qs(q), @W@, fds, Fu))
-    -> ST(Tar.m_turn(Tar.Go{q, st2}, @MWF@), Tar.m_turn(Tar.Go{C17.qs(q), C21.cs(st2)}, @MWS@), @RA@):
+def MVN(q: Tar.Req, -st2: Tar.St, @RP@, @MP@, @HP@, vs: C21.VS(st2, D, X, Fo, G), aqf: C19.AQF(q, Fo), tq: C19.TQ(C17.qs(q), @W@, fds, Fu))
+    -> ST(Tar.m_turn(Tar.Go{q, st2}, @MWF@), Tar.m_turn(Tar.Go{C17.qs(q), C21.cs(st2, G)}, @MWS@), @RA@):
   Inl{ARL(st2, Tar.m_answer(q, @MWF@), Tar.m_answer(C17.qs(q), @MWS@), @RA@,
     C20.ANSW(q, Fu, m0, @WA@, fds, inp, o, th, tr, ms, log, hd, hno, hcF, hfF, tq, Fo, hne, hu0, aqf), vs)}
 
-def MVR(q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, @RP@, @MP@, @HP@, egn: {gg == Tar.Go{C17.qs(q), C21.cs(st2)} : Tar.Go}, vs: C21.VS(st2, D, X, Fo), aqf: C19.AQF(q, Fo))
+def MVR(q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, @RP@, @MP@, @HP@, egn: {gg == Tar.Go{C17.qs(q), C21.cs(st2, G)} : Tar.Go}, vs: C21.VS(st2, D, X, Fo, G), aqf: C19.AQF(q, Fo))
     -> (@tg: C19.TG(gg, @W@, fds, Fu) -> ST(Tar.m_turn(Tar.Go{q, st2}, @MWF@), Tar.m_turn(gg, @MWS@), @RA@)):
-  %Equal.sym(Tar.Go, gg, Tar.Go{C17.qs(q), C21.cs(st2)}, egn) : (@tg: C19.TG(_, @W@, fds, Fu) -> ST(Tar.m_turn(Tar.Go{q, st2}, @MWF@), Tar.m_turn(_, @MWS@), @RA@))
+  %Equal.sym(Tar.Go, gg, Tar.Go{C17.qs(q), C21.cs(st2, G)}, egn) : (@tg: C19.TG(_, @W@, fds, Fu) -> ST(Tar.m_turn(Tar.Go{q, st2}, @MWF@), Tar.m_turn(_, @MWS@), @RA@))
   tg => MVN(q, st2, @RA@, @MA@, @HA@, vs, aqf, tg)
 
-def MVS(s: Bool, q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, @RP@, @MP@, @HP@, rs: C21.RS(s, Tar.Go{q, st2}, gg, D, X, Fo), tg: C19.TG(gg, @W@, fds, Fu))
+def MVS(s: Bool, q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, @RP@, @MP@, @HP@, rs: C21.RS(s, Tar.Go{q, st2}, gg, D, X, Fo, G), tg: C19.TG(gg, @W@, fds, Fu))
     -> ST(Tar.m_turn(Tar.Go{q, st2}, @MWF@), Tar.m_turn(gg, @MWS@), @RA@):
   match s:
     case False{}:
@@ -158,7 +158,7 @@ def MVS(s: Bool, q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, @RP@, @MP@, @HP@, rs: C2
       Inr{TLL(Tar.Go{q, st2}, gg, @RA@, @MA@, rs)}
 
 # a move related by cl21 (RG), answered
-def MV(-gf: Tar.Go, -gg: Tar.Go, @RP@, @MP@, @HP@, rg: C21.RG(gf, gg, D, X, Fo), tg: C19.TG(gg, @W@, fds, Fu))
+def MV(-gf: Tar.Go, -gg: Tar.Go, @RP@, @MP@, @HP@, rg: C21.RG(gf, gg, D, X, Fo, G), tg: C19.TG(gg, @W@, fds, Fu))
     -> ST(Tar.m_turn(gf, @MWF@), Tar.m_turn(gg, @MWS@), @RA@):
   match rg:
     case (y, rest):
@@ -174,22 +174,22 @@ def MV(-gf: Tar.Go, -gg: Tar.Go, @RP@, @MP@, @HP@, rg: C21.RG(gf, gg, D, X, Fo),
 # One step of a related pair
 # --------------------------
 
-def KHG(st: Tar.St, a: Tar.Ans, @RP@, @MP@, @HP@, vs: C21.VS(st, D, X, Fo), tq: C19.TQM(Tar.Mt{C21.cs(st), Tar.Mr{a, @MWS@, False{}}}, Fu))
-    -> ST(Tar.m_turn(Tar.step(st, a), @MWF@), Tar.m_turn(Tar.step(C21.cs(st), a), @MWS@), @RA@):
+def KHG(st: Tar.St, a: Tar.Ans, @RP@, @MP@, @HP@, vs: C21.VS(st, D, X, Fo, G), tq: C19.TQM(Tar.Mt{C21.cs(st, G), Tar.Mr{a, @MWS@, False{}}}, Fu))
+    -> ST(Tar.m_turn(Tar.step(st, a), @MWF@), Tar.m_turn(Tar.step(C21.cs(st, G), a), @MWS@), @RA@):
   match tq:
     case (sl, tg):
-      MV(Tar.step(st, a), Tar.step(C21.cs(st), a), @RA@, @MA@, @HA@, C21.STEP(D, X, Fo, M.nlen(ns), hX, st, a, vs, sl), tg)
+      MV(Tar.step(st, a), Tar.step(C21.cs(st, G), a), @RA@, @MA@, @HA@, C21.STEP(D, X, Fo, G, M.nlen(ns), hX, st, a, vs, sl), tg)
 
-def KHF(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, -ts: Tar.Mt, @RP@, @MP@, @HP@, emw: {mw == @MWF@ : Tar.Mw}, ets: {ts == Tar.Mt{C21.cs(st), Tar.Mr{a, @MWS@, False{}}} : Tar.Mt}, vs: C21.VS(st, D, X, Fo))
+def KHF(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, -ts: Tar.Mt, @RP@, @MP@, @HP@, emw: {mw == @MWF@ : Tar.Mw}, ets: {ts == Tar.Mt{C21.cs(st, G), Tar.Mr{a, @MWS@, False{}}} : Tar.Mt}, vs: C21.VS(st, D, X, Fo, G))
     -> (@tq: C19.TQM(ts, Fu) -> ST(Tar.m_turn(Tar.step(st, a), mw), Tar.m_steps(1n, ts), @RA@)):
-  %Equal.sym(Tar.Mt, ts, Tar.Mt{C21.cs(st), Tar.Mr{a, @MWS@, False{}}}, ets) : (@tq: C19.TQM(_, Fu) -> ST(Tar.m_turn(Tar.step(st, a), mw), Tar.m_steps(1n, _), @RA@))
-  %Equal.sym(Tar.Mw, mw, @MWF@, emw) : (@tq: C19.TQM(Tar.Mt{C21.cs(st), Tar.Mr{a, @MWS@, False{}}}, Fu) -> ST(Tar.m_turn(Tar.step(st, a), _), Tar.m_turn(Tar.step(C21.cs(st), a), @MWS@), @RA@))
+  %Equal.sym(Tar.Mt, ts, Tar.Mt{C21.cs(st, G), Tar.Mr{a, @MWS@, False{}}}, ets) : (@tq: C19.TQM(_, Fu) -> ST(Tar.m_turn(Tar.step(st, a), mw), Tar.m_steps(1n, _), @RA@))
+  %Equal.sym(Tar.Mw, mw, @MWF@, emw) : (@tq: C19.TQM(Tar.Mt{C21.cs(st, G), Tar.Mr{a, @MWS@, False{}}}, Fu) -> ST(Tar.m_turn(Tar.step(st, a), _), Tar.m_turn(Tar.step(C21.cs(st, G), a), @MWS@), @RA@))
   tq => KHG(st, a, @RA@, @MA@, @HA@, vs, tq)
 
 # a stopped pair stays
-def KHT(-st: Tar.St, -a: Tar.Ans, -mw: Tar.Mw, -ts: Tar.Mt, @RP@, @MP@, emw: {mw == @MWF@ : Tar.Mw}, ets: {ts == Tar.Mt{C21.cs(st), Tar.Mr{a, @MWS@, True{}}} : Tar.Mt}, vs: C21.VS(st, D, X, Fo))
+def KHT(-st: Tar.St, -a: Tar.Ans, -mw: Tar.Mw, -ts: Tar.Mt, @RP@, @MP@, emw: {mw == @MWF@ : Tar.Mw}, ets: {ts == Tar.Mt{C21.cs(st, G), Tar.Mr{a, @MWS@, True{}}} : Tar.Mt}, vs: C21.VS(st, D, X, Fo, G))
     -> ST(Tar.Mt{st, Tar.Mr{a, mw, True{}}}, Tar.m_steps(1n, ts), @RA@):
-  %Equal.sym(Tar.Mt, ts, Tar.Mt{C21.cs(st), Tar.Mr{a, @MWS@, True{}}}, ets) : ST(Tar.Mt{st, Tar.Mr{a, mw, True{}}}, Tar.m_steps(1n, _), @RA@)
+  %Equal.sym(Tar.Mt, ts, Tar.Mt{C21.cs(st, G), Tar.Mr{a, @MWS@, True{}}}, ets) : ST(Tar.Mt{st, Tar.Mr{a, mw, True{}}}, Tar.m_steps(1n, _), @RA@)
   Inl{(o, (fds, (tr, (ms, (log, (emw, ({==}, vs)))))))}
 
 def KH(t: Tar.Mt, -ts: Tar.Mt, @RP@, @HP@, rel: Rel(t, ts, @RA@), tq: C19.TQM(ts, Fu))
@@ -234,13 +234,13 @@ def KH(t: Tar.Mt, -ts: Tar.Mt, @RP@, @HP@, rel: Rel(t, ts, @RA@), tq: C19.TQM(ts
 # the file run after its QPut of Fu and QStatAt of it (D, X: Fu's dev and
 # ino), the settings' out Fo; the stdout run's start is C19.T0
 def TF0(+gz: Bool, @WP@, roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String) -> Tar.Mt:
-  Tar.m_turn(Tar.cr_body(gz, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(gz, level, threads, True{}), Fo)), C18.MWF(@W@, Fu, m0, [], [], [], threads, [], [], []))
+  Tar.m_turn(Tar.cr_body(gz, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(gz, level, threads, True{}), Fo, gz)), C18.MWF(@W@, Fu, m0, [], [], [], threads, [], [], []))
 
 # the first move
 def START(@LP@, @HP@, tg: C19.TG(Tar.cr_begin(True{}, roots, Tar.m_cfg(gz, level, threads, True{})), @W@, [], Fu))
     -> ST(@TF0@, @T0@, @LR@):
-  MV(Tar.cr_body(gz, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(gz, level, threads, True{}), Fo)), Tar.cr_begin(True{}, roots, Tar.m_cfg(gz, level, threads, True{})), @LR@, [], [], [], [], [], @HA@,
-    C21.L.cr_body(D, X, Fo, gz, Tar.sc_new(roots, D, X), Tar.m_cfg(gz, level, threads, True{})), tg)
+  MV(Tar.cr_body(gz, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(gz, level, threads, True{}), Fo, gz)), Tar.cr_begin(True{}, roots, Tar.m_cfg(gz, level, threads, True{})), @LR@, [], [], [], [], [], @HA@,
+    C21.L.cr_body(D, X, Fo, gz, gz, Tar.sc_new(roots, D, X), Tar.m_cfg(gz, level, threads, True{})), tg)
 
 # what bridge-clitgt provides for n steps: the first move's targets, then
 # C19.TQN_T at every k < n (TQA(1 + p) = (TQN(p), TQA(p)))

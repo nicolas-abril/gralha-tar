@@ -9,8 +9,9 @@
 #         member stream (bridge-entries' ce18 CEN: plain(ms, Z), Z >= 1024)
 #   PLS   LS_PLAIN (bridge-list): tar t of plain(ms, Z) lists rdall(ms)
 #   PTQA  CT.TQA_ALL (bridge-clitgt): the stdout run's target facts, n steps
-#   PTAIL bridge-cli's own next step (LOCK2 for gz, FTAIL for plain): the
-#         file run's end when cl25 FRUN reaches the tail pair (case (B))
+#   PTAIL bridge-cli's own next step (FTAIL), plain only: the file run's
+#         end when cl25 FRUN reaches the tail pair (case (B)); gzip'd, the
+#         runs stay related to the end (cl28 LOCKZ), no tail case
 # "-": cl7t VC (tar c -v), cl3 (CWLD/COUT/DIED/XDASH), cl5t HW, PXS, PEN,
 # fsm38 RT_ALL.  F: cl25 CLI0 + FRUN at depth(); case (A) (FA: the file
 # run related to the stdout run at its stop) gives F's bytes = tar c's
@@ -47,6 +48,7 @@ import ./cl19.bend as C19
 import ./cl21.bend as C21
 import ./cl23.bend as C23
 import ./cl25.bend as C25
+import ./cl28.bend as CL28
 
 # The archive file's bytes B: tar c's standard output (that run alive), or,
 # plain, a member stream as bridge-entries' CEN gives it (any Z >= 1024)
@@ -120,10 +122,10 @@ def FOKd(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.A
 
 # cl25 OUT's case (B): the tail pair at kk, the run's end any stop after it
 def INR(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +z: Bool, +k: Nat, +f: String, +th: U32) -> Type:
-  Sigma<&1, &1, Nat, kk => Sigma<&1, &1, C23.TlM(Tar.m_steps(kk, C25.TFF(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), Tar.m_steps(kk, C25.T0S(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), ns, wr, wc, us, gs, eu, eg, um, nw, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), [], th, U64.U64{0, 1}, U64.from_nat(M.nlen(ns)), Tar.path_out(Wo.typed(f))), _ =>
+  Sigma<&1, &1, Nat, kk => Sigma<&1, &1, C23.TlM(Tar.m_steps(kk, C25.TFF(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), Tar.m_steps(kk, C25.T0S(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), ns, wr, wc, us, gs, eu, eg, um, nw, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), [], th, U64.U64{0, 1}, U64.from_nat(M.nlen(ns)), Tar.path_out(Wo.typed(f)), z), _ =>
     @c: Nat -> {Tar.mt_stop(Tar.m_steps(c, Tar.m_steps(kk, C25.TFF(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)))) == True{} : Bool} -> {Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)) == Tar.m_steps(c, Tar.m_steps(kk, C25.TFF(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th))) : Tar.Mt}>>
 
-# bridge-cli's own next step (gz: LOCK2 after cl26 GZT; plain: FTAIL), as a parameter until proved
+# bridge-cli's own next step (plain: FTAIL), as a parameter until proved (gzip'd: no tail case, cl28)
 def TAILd(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +z: Bool, +k: Nat, +f: String, +th: U32) -> Type:
   @q: INR(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th) ->
   @+hs: {Tar.mt_stop(Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th))) == True{} : Bool} ->
@@ -131,12 +133,12 @@ def TAILd(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.
   FOKd(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)
 
 def PTAIL() -> Type:
-  @+d: Nat -> @+ns: List<&2, Fs.Node> -> @+wr: Nat -> @+wc: Nat -> @+us: List<&2, Fs.Acct> -> @+gs: List<&2, Fs.Acct> -> @+eu: U32 -> @+eg: U32 -> @+um: U32 -> @+nw: U64.U64 -> @+roots: List<&2, String> -> @+z: Bool -> @+k: Nat -> @+f: String -> @+th: U32 ->
+  @+d: Nat -> @+ns: List<&2, Fs.Node> -> @+wr: Nat -> @+wc: Nat -> @+us: List<&2, Fs.Acct> -> @+gs: List<&2, Fs.Acct> -> @+eu: U32 -> @+eg: U32 -> @+um: U32 -> @+nw: U64.U64 -> @+roots: List<&2, String> -> @+k: Nat -> @+f: String -> @+th: U32 ->
   @+ok: {Wo.rt_ok(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots) == True{} : Bool} ->
   @+sm: {SM.xsmall_b(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool} ->
   @+fo: {Wo.arch_ok(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f) == True{} : Bool} ->
   @+hd0: {String.eq(f, "-") == False{} : Bool} ->
-  TAILd(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)
+  TAILd(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, False{}, k, f, th)
 
 # Small facts
 # -----------
@@ -195,116 +197,116 @@ def HFF(+w: Fs.World, +roots: List<&2, String>, +f: String, +hd0: {String.eq(f, 
   F1.andr(M.cname_ok(f), Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w))), f)), F1.andl(Bool.and(M.cname_ok(f), Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w))), f))), M.sfresh(roots, f), MAF(w, roots, f, hd0, h)))
 
 # a stopped, ended state: its stdout twin (cl21 cs) is ended too
-def ENDC(s: Bool, st: Tar.St, +h: {Bool.not(Tar.ended(s, st)) == False{} : Bool}) -> {Tar.ended(s, C21.cs(st)) == True{} : Bool}:
+def ENDC(s: Bool, st: Tar.St, +z: Bool, +h: {Bool.not(Tar.ended(s, st)) == False{} : Bool}) -> {Tar.ended(s, C21.cs(st, z)) == True{} : Bool}:
   match s:
     case False{}:
-      Arr.C1.Bool.clash.tf({Tar.ended(False{}, C21.cs(st)) == True{} : Bool}, h)
+      Arr.C1.Bool.clash.tf({Tar.ended(False{}, C21.cs(st, z)) == True{} : Bool}, h)
     case True{}:
       match st:
         case Tar.SArgs{}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SArgs{})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SArgs{}, z)) == True{} : Bool}, h)
         case Tar.SEnv{}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SEnv{})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SEnv{}, z)) == True{} : Bool}, h)
         case Tar.SThreads{x0, x1, x2, x3, x4}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SThreads{x0, x1, x2, x3, x4})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SThreads{x0, x1, x2, x3, x4}, z)) == True{} : Bool}, h)
         case Tar.SMan{x0, x1, x2, x3}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SMan{x0, x1, x2, x3})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SMan{x0, x1, x2, x3}, z)) == True{} : Bool}, h)
         case Tar.SManSay{x0, x1, x2}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SManSay{x0, x1, x2})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SManSay{x0, x1, x2}, z)) == True{} : Bool}, h)
         case Tar.SCreated{x0, x1}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCreated{x0, x1})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCreated{x0, x1}, z)) == True{} : Bool}, h)
         case Tar.SHead{x0, x1}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SHead{x0, x1})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SHead{x0, x1}, z)) == True{} : Bool}, h)
         case Tar.SFillW{x0, x1, x2, x3, x4, x5, x6, x7, x8}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SFillW{x0, x1, x2, x3, x4, x5, x6, x7, x8})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SFillW{x0, x1, x2, x3, x4, x5, x6, x7, x8}, z)) == True{} : Bool}, h)
         case Tar.SPlainW{x0, x1, x2}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SPlainW{x0, x1, x2})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SPlainW{x0, x1, x2}, z)) == True{} : Bool}, h)
         case Tar.SParts{x0, x1, x2}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SParts{x0, x1, x2})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SParts{x0, x1, x2}, z)) == True{} : Bool}, h)
         case Tar.SXIn{x0, x1, x2}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXIn{x0, x1, x2})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXIn{x0, x1, x2}, z)) == True{} : Bool}, h)
         case Tar.SWalk{x0, x1, x2, x3, x4, x5, x6}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SWalk{x0, x1, x2, x3, x4, x5, x6})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SWalk{x0, x1, x2, x3, x4, x5, x6}, z)) == True{} : Bool}, h)
         case Tar.SXSay{x0, x1, x2, x3, x4, x5, x6, x7}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXSay{x0, x1, x2, x3, x4, x5, x6, x7})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXSay{x0, x1, x2, x3, x4, x5, x6, x7}, z)) == True{} : Bool}, h)
         case Tar.SXPut{x0, x1, x2, x3, x4, x5}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXPut{x0, x1, x2, x3, x4, x5})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXPut{x0, x1, x2, x3, x4, x5}, z)) == True{} : Bool}, h)
         case Tar.SLSize{x0}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SLSize{x0})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SLSize{x0}, z)) == True{} : Bool}, h)
         case Tar.SLFirst{x0, x1, x2}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SLFirst{x0, x1, x2})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SLFirst{x0, x1, x2}, z)) == True{} : Bool}, h)
         case Tar.SLNext{x0, x1, x2, x3}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SLNext{x0, x1, x2, x3})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SLNext{x0, x1, x2, x3}, z)) == True{} : Bool}, h)
         case Tar.SLHdr{x0, x1, x2, x3, x4}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SLHdr{x0, x1, x2, x3, x4})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SLHdr{x0, x1, x2, x3, x4}, z)) == True{} : Bool}, h)
         case Tar.SXSize{x0, x1, x2, x3}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXSize{x0, x1, x2, x3})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXSize{x0, x1, x2, x3}, z)) == True{} : Bool}, h)
         case Tar.SXFirst{x0, x1, x2, x3, x4, x5}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXFirst{x0, x1, x2, x3, x4, x5})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXFirst{x0, x1, x2, x3, x4, x5}, z)) == True{} : Bool}, h)
         case Tar.SOIn{x0, x1, x2, x3}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOIn{x0, x1, x2, x3})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOIn{x0, x1, x2, x3}, z)) == True{} : Bool}, h)
         case Tar.SLv{x0, x1, x2, x3}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SLv{x0, x1, x2, x3})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SLv{x0, x1, x2, x3}, z)) == True{} : Bool}, h)
         case Tar.SOArr{x0, x1, x2, x3, x4, x5}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOArr{x0, x1, x2, x3, x4, x5})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOArr{x0, x1, x2, x3, x4, x5}, z)) == True{} : Bool}, h)
         case Tar.SXa{x0, x1, x2, x3, x4, x5, x6, x7}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXa{x0, x1, x2, x3, x4, x5, x6, x7})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXa{x0, x1, x2, x3, x4, x5, x6, x7}, z)) == True{} : Bool}, h)
         case Tar.SXEnt{x0, x1, x2, x3, x4, x5}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXEnt{x0, x1, x2, x3, x4, x5})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXEnt{x0, x1, x2, x3, x4, x5}, z)) == True{} : Bool}, h)
         case Tar.SXEntW{x0, x1}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXEntW{x0, x1})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXEntW{x0, x1}, z)) == True{} : Bool}, h)
         case Tar.SX{x0, x1, x2, x3}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SX{x0, x1, x2, x3})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SX{x0, x1, x2, x3}, z)) == True{} : Bool}, h)
         case Tar.SXMeta{x0, x1, x2, x3, x4, x5, x6, x7}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXMeta{x0, x1, x2, x3, x4, x5, x6, x7})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXMeta{x0, x1, x2, x3, x4, x5, x6, x7}, z)) == True{} : Bool}, h)
         case Tar.SXClose{x0, x1, x2, x3, x4, x5, x6}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXClose{x0, x1, x2, x3, x4, x5, x6})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXClose{x0, x1, x2, x3, x4, x5, x6}, z)) == True{} : Bool}, h)
         case Tar.SXStop{x0, x1, x2, x3}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXStop{x0, x1, x2, x3})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXStop{x0, x1, x2, x3}, z)) == True{} : Bool}, h)
         case Tar.SXChk{x0, x1, x2}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXChk{x0, x1, x2})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXChk{x0, x1, x2}, z)) == True{} : Bool}, h)
         case Tar.SXChk2{x0, x1, x2}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXChk2{x0, x1, x2})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXChk2{x0, x1, x2}, z)) == True{} : Bool}, h)
         case Tar.SXWho{x0, x1, x2}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXWho{x0, x1, x2})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SXWho{x0, x1, x2}, z)) == True{} : Bool}, h)
         case Tar.SOIn2{x0, x1, x2, x3, x4, x5, x6, x7, x8}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOIn2{x0, x1, x2, x3, x4, x5, x6, x7, x8})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOIn2{x0, x1, x2, x3, x4, x5, x6, x7, x8}, z)) == True{} : Bool}, h)
         case Tar.SOFeed{x0, x1, x2, x3, x4, x5, x6, x7, x8}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOFeed{x0, x1, x2, x3, x4, x5, x6, x7, x8})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOFeed{x0, x1, x2, x3, x4, x5, x6, x7, x8}, z)) == True{} : Bool}, h)
         case Tar.SOFeedIn{x0, x1, x2, x3, x4, x5, x6, x7, x8, x9}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOFeedIn{x0, x1, x2, x3, x4, x5, x6, x7, x8, x9})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOFeedIn{x0, x1, x2, x3, x4, x5, x6, x7, x8, x9}, z)) == True{} : Bool}, h)
         case Tar.SOYield{x0, x1, x2, x3, x4, x5, x6}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOYield{x0, x1, x2, x3, x4, x5, x6})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOYield{x0, x1, x2, x3, x4, x5, x6}, z)) == True{} : Bool}, h)
         case Tar.SOWin{x0, x1, x2, x3, x4, x5}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOWin{x0, x1, x2, x3, x4, x5})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SOWin{x0, x1, x2, x3, x4, x5}, z)) == True{} : Bool}, h)
         case Tar.SORd{x0, x1, x2, x3, x4, x5}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SORd{x0, x1, x2, x3, x4, x5})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SORd{x0, x1, x2, x3, x4, x5}, z)) == True{} : Bool}, h)
         case Tar.SCrOut{x0, x1}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCrOut{x0, x1})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCrOut{x0, x1}, z)) == True{} : Bool}, h)
         case Tar.SCrId{x0, x1}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCrId{x0, x1})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCrId{x0, x1}, z)) == True{} : Bool}, h)
         case Tar.SCrHead{x0, x1}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCrHead{x0, x1})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCrHead{x0, x1}, z)) == True{} : Bool}, h)
         case Tar.SScan{x0, x1, x2, x3, x4}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SScan{x0, x1, x2, x3, x4})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SScan{x0, x1, x2, x3, x4}, z)) == True{} : Bool}, h)
         case Tar.SCRead{x0, x1, x2, x3, x4, x5, x6, x7, x8}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCRead{x0, x1, x2, x3, x4, x5, x6, x7, x8})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCRead{x0, x1, x2, x3, x4, x5, x6, x7, x8}, z)) == True{} : Bool}, h)
         case Tar.SCRd{x0, x1, x2, x3, x4, x5, x6, x7}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCRd{x0, x1, x2, x3, x4, x5, x6, x7})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCRd{x0, x1, x2, x3, x4, x5, x6, x7}, z)) == True{} : Bool}, h)
         case Tar.SCPlain{x0, x1, x2, x3}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCPlain{x0, x1, x2, x3})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCPlain{x0, x1, x2, x3}, z)) == True{} : Bool}, h)
         case Tar.SCParts{x0, x1, x2, x3}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCParts{x0, x1, x2, x3})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCParts{x0, x1, x2, x3}, z)) == True{} : Bool}, h)
         case Tar.SCTrail{x0}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCTrail{x0})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SCTrail{x0}, z)) == True{} : Bool}, h)
         case Tar.SEnd{}:
           {==}
         case Tar.SDie{}:
-          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SDie{})) == True{} : Bool}, h)
+          Arr.C1.Bool.clash.tf({Tar.ended(True{}, C21.cs(Tar.SDie{}, z)) == True{} : Bool}, h)
 
 # Case (A): the file run (stopped, alive) related to the stdout run
 # -----------------------------------------------------------------
-def FA(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +z: Bool, +k: Nat, +f: String, +th: U32, tf: Tar.Mt, -ts: Tar.Mt, rel: C23.Rel(tf, ts, ns, wr, wc, us, gs, eu, eg, um, nw, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), [], th, U64.U64{0, 1}, U64.from_nat(M.nlen(ns)), Tar.path_out(Wo.typed(f))),
+def FA(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +z: Bool, +k: Nat, +f: String, +th: U32, tf: Tar.Mt, -ts: Tar.Mt, rel: C23.Rel(tf, ts, ns, wr, wc, us, gs, eu, eg, um, nw, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), [], th, U64.U64{0, 1}, U64.from_nat(M.nlen(ns)), Tar.path_out(Wo.typed(f)), z),
     +e1: {Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)) == tf : Tar.Mt}, +e2: {Tar.m_steps(C2.pw(d), C25.T0S(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)) == ts : Tar.Mt},
     +al: {Tar.cr_died(Tar.mt_cr(Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)))) == False{} : Bool}) -> FOKd(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th):
   match tf:
@@ -327,10 +329,10 @@ def FA(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acc
                                   +ew = Equal.cong(Tar.Mt, Fs.World, t => Tar.cli_world(Tar.mt_cr(t)), Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), Tar.Mt{st, Tar.Mr{a, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), fds, [], o, th, tr, ms, log), s}}, eqt)
                                   +eo = Equal.cong(Tar.Mt, List<&2, U32>, t => Tar.cli_out(Tar.mt_cr(t)), Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), Tar.Mt{st, Tar.Mr{a, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), fds, [], o, th, tr, ms, log), s}}, eqt)
                                   +al2 = Equal.trans(Bool, Tar.cr_died(Tar.mt_cr(Tar.Mt{st, Tar.Mr{a, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), fds, [], o, th, tr, ms, log), s}})), Tar.cr_died(Tar.mt_cr(Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)))), False{}, Equal.sym(Bool, Tar.cr_died(Tar.mt_cr(Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)))), Tar.cr_died(Tar.mt_cr(Tar.Mt{st, Tar.Mr{a, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), fds, [], o, th, tr, ms, log), s}})), Equal.cong(Tar.Mt, Bool, t => Tar.cr_died(Tar.mt_cr(t)), Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), Tar.Mt{st, Tar.Mr{a, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), fds, [], o, th, tr, ms, log), s}}, eqt)), al)
-                                  +he = ENDC(s, st, al2)
-                                  +ets = Equal.trans(Tar.Mt, Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), ts, Tar.Mt{C21.cs(st), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log), s}}, Equal.trans(Tar.Mt, Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), Tar.m_steps(C2.pw(d), C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), ts, Equal.sym(Tar.Mt, Tar.m_steps(C2.pw(d), C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), C7T.MS(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th))), e2), et)
-                                  +eB = Equal.sym(List<&2, U32>, Tar.mt_out(Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th))), Tar.mt_out(Tar.Mt{C21.cs(st), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log), s}}), Equal.cong(Tar.Mt, List<&2, U32>, t => Tar.mt_out(t), Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), Tar.Mt{C21.cs(st), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log), s}}, ets))
-                                  +eE = Equal.trans(Bool, Bool.not(Tar.mt_ended(Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)))), Bool.not(Tar.ended(s, C21.cs(st))), False{}, Equal.cong(Tar.Mt, Bool, t => Bool.not(Tar.mt_ended(t)), Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), Tar.Mt{C21.cs(st), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log), s}}, ets), Equal.cong(Bool, Bool, b => Bool.not(b), Tar.ended(s, C21.cs(st)), True{}, he))
+                                  +he = ENDC(s, st, z, al2)
+                                  +ets = Equal.trans(Tar.Mt, Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), ts, Tar.Mt{C21.cs(st, z), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log), s}}, Equal.trans(Tar.Mt, Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), Tar.m_steps(C2.pw(d), C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), ts, Equal.sym(Tar.Mt, Tar.m_steps(C2.pw(d), C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), C7T.MS(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th))), e2), et)
+                                  +eB = Equal.sym(List<&2, U32>, Tar.mt_out(Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th))), Tar.mt_out(Tar.Mt{C21.cs(st, z), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log), s}}), Equal.cong(Tar.Mt, List<&2, U32>, t => Tar.mt_out(t), Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), Tar.Mt{C21.cs(st, z), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log), s}}, ets))
+                                  +eE = Equal.trans(Bool, Bool.not(Tar.mt_ended(Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)))), Bool.not(Tar.ended(s, C21.cs(st, z))), False{}, Equal.cong(Tar.Mt, Bool, t => Bool.not(Tar.mt_ended(t)), Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)), Tar.Mt{C21.cs(st, z), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, [], o, th, tr, ms, log), s}}, ets), Equal.cong(Bool, Bool, b => Bool.not(b), Tar.ended(s, C21.cs(st, z)), True{}, he))
                                   +hdk = Equal.trans(Bool, M.data_ok(List.reverse(&2, U32, o)), M.data_ok(Tar.mt_out(Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th)))), True{}, Equal.cong(List<&2, U32>, Bool, x => M.data_ok(x), List.reverse(&2, U32, o), Tar.mt_out(Tar.m_run(d, C19.T0(z, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, Wo.lvl(k), th))), eB), DB.DGO(d, Tar.cr_begin(True{}, roots, Tar.m_cfg(z, Wo.lvl(k), th, True{})), Tar.mw_new(Tar.OqM{}, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, [], th), {==}))
                                   (List.reverse(&2, U32, o), (ew, (eo, (hdk, Inl{(eB, eE)}))))
 
@@ -346,6 +348,18 @@ def FCA(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Ac
     case Inr{q}:
       tail(q, hs, al)
 
+# gzip'd: related to the stdout run at 2^d steps (cl28 LOCKZ), the run's end (cl25 EA): case (A)
+def FGZ(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +k: Nat, +f: String, +th: U32, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool},
+    +hc: {M.cname_ok(f) == True{} : Bool}, +hf: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), f)) == True{} : Bool},
+    +hd0: {String.eq(f, "-") == False{} : Bool}, +ho: {Hd.utf8_ok(f) == True{} : Bool}, +hfl: {Tar.fits(65536n, f) == True{} : Bool},
+    +hr: {Tar.roots_bytes(Wo.typed_all(roots)) == roots : List<&2, String>},
+    +hs: {Tar.mt_stop(Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, True{}, k, f, th))) == True{} : Bool},
+    +al: {Tar.cr_died(Tar.mt_cr(Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, True{}, k, f, th)))) == False{} : Bool},
+    tqa: C23.TQA(C2.pw(d), True{}, ns, wr, wc, us, gs, eu, eg, um, nw, roots, Wo.lvl(k), th, f)) -> FOKd(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, True{}, k, f, th):
+  FA(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, True{}, k, f, th, Tar.m_steps(C2.pw(d), C25.TFF(ns, wr, wc, us, gs, eu, eg, um, nw, roots, True{}, k, f, th)), Tar.m_steps(C2.pw(d), C25.T0S(ns, wr, wc, us, gs, eu, eg, um, nw, roots, True{}, k, f, th)),
+    CL28.LOCKZ(C2.pw(d), ns, wr, wc, us, gs, eu, eg, um, nw, roots, Wo.lvl(k), th, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), U64.U64{0, 1}, U64.from_nat(M.nlen(ns)), Tar.path_out(Wo.typed(f)), hd, hno, hc, hf, C25.HNEP(f, hc, hd0, ho, hfl), C25.HUP(f, hd0, ho, hfl), {==}, tqa),
+    C25.EA(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, True{}, k, f, th, C25.MS3(ns, wr, wc, us, gs, eu, eg, um, nw, roots, True{}, k, f, th, hd, hno, hc, hf, hd0, ho, hfl, hr), C7T.HSV(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, True{}, k, f, th), hs)), {==}, al)
+
 # the file run at depth d (d a variable: instantiated at depth() in FILE)
 def FCASE(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +z: Bool, +k: Nat, +f: String, +th: U32, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool},
     +hc: {M.cname_ok(f) == True{} : Bool}, +hf: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), f)) == True{} : Bool},
@@ -353,8 +367,12 @@ def FCASE(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.
     +hr: {Tar.roots_bytes(Wo.typed_all(roots)) == roots : List<&2, String>},
     +hs: {Tar.mt_stop(Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th))) == True{} : Bool},
     +al: {Tar.cr_died(Tar.mt_cr(Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)))) == False{} : Bool},
-    tqa: C23.TQA(C2.pw(d), z, ns, wr, wc, us, gs, eu, eg, um, nw, roots, Wo.lvl(k), th, f), tail: TAILd(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)) -> FOKd(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th):
-  FCA(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th, C25.FRUN(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th, hd, hno, hc, hf, hd0, ho, hfl, hr, hs, tqa), hs, al, tail)
+    tqa: C23.TQA(C2.pw(d), z, ns, wr, wc, us, gs, eu, eg, um, nw, roots, Wo.lvl(k), th, f), tail: TAILd(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, False{}, k, f, th)) -> FOKd(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th):
+  match z:
+    case True{}:
+      FGZ(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, f, th, hd, hno, hc, hf, hd0, ho, hfl, hr, hs, al, tqa)
+    case False{}:
+      FCA(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, False{}, k, f, th, C25.FRUN(d, ns, wr, wc, us, gs, eu, eg, um, nw, roots, False{}, k, f, th, hd, hno, hc, hf, hd0, ho, hfl, hr, hs, tqa), hs, al, tail)
 
 # What tar t lists of B
 # --------------------
@@ -442,7 +460,7 @@ def FILE(+z: Bool, +k: Nat, +xv: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Na
   +hr = C4U.HR(roots, HU(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f, fo))
   FFIN(z, k, xv, ns, wr, wc, us, gs, eu, eg, um, nw, roots, th, f, ok, fo, hd0, sm,
     FCASE(Tar.depth(), ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th, HDC(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, ok), NOK(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, ok), HCF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f, hd0, fo), HFF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f, hd0, fo), hd0, HO(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f, fo), HFL(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f, fo), hr, hs, al,
-    ptqa(C2.pw(Tar.depth()), z, ns, wr, wc, us, gs, eu, eg, um, nw, roots, Wo.lvl(k), th, f, ok, sm, fo, hd0), ptail(Tar.depth(), ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th, ok, sm, fo, hd0)),
+    ptqa(C2.pw(Tar.depth()), z, ns, wr, wc, us, gs, eu, eg, um, nw, roots, Wo.lvl(k), th, f, ok, sm, fo, hd0), ptail(Tar.depth(), ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, f, th, ok, sm, fo, hd0)),
     pen, pls, pxf)
 
 def FILEW(+z: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,

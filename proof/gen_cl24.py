@@ -5,7 +5,7 @@ M = {
   '@WA@': 'ns, wr, wc, us, gs, eu, eg, um, nw',
   '@W@': 'Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}',
   '@NM@': 'M.new_meta(@W@, 438)',
-  '@CF@': 'C21.pco(Tar.m_cfg(z, lv, th, True{}), Fo)',
+  '@CF@': 'C21.pco(Tar.m_cfg(z, lv, th, True{}), Fo, z)',
   '@MW0@': 'Tar.mw_new(Tar.OqM{}, @W@, [], th)',
   '@MWF0@': 'C18.MWF(@W@, F, @NM@, [], [], [], th, [], [], [])',
   '@N1@': 'C9.ns1(ns, wc, F, nw, @NM@, [])',

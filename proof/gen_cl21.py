@@ -457,9 +457,71 @@ def STEP(+D: U64.U64, +X: U64.U64, +Fo: String, +Ln: Nat, +hX: {X == U64.from_na
       STEPF(D, X, Fo, Ln, hX, st, ans, h0, he)(hk)
 """
 
+
+# bridge-cli 11: the gzip flag G. The file side's settings are pco(c, Fo, G)
+# (out Fo, gzip flag G), the stdout side's pc(c, G) (out /dev/stdout, gzip
+# flag G): a related pair's settings say gzip iff G (G := the run's gz), so
+# the tail pair's (TL) flag is known. N.* (RGN): the TL-free end lemmas
+# (cf_end and the batch out under it) give RN (no tail flag to hide).
+def calls_add(t, names, extra):
+    res, i = "", 0
+    pat_ = re.compile(r"(?<![\w.])(" + "|".join(names) + r")\(")
+    while True:
+        m = pat_.search(t, i)
+        if not m:
+            res += t[i:]; break
+        isdef = t[max(0, m.start() - 4):m.start()] == "def "
+        j = m.end(); depth = 1; k = j
+        while depth:
+            if t[k] in "=-" and t[k + 1] == ">":
+                k += 2; continue
+            if t[k] in "(<{[": depth += 1
+            elif t[k] in ")>}]": depth -= 1
+            k += 1
+        inner = calls_add(t[j:k - 1], names, extra)
+        res += t[i:j] + inner + ("" if isdef else extra) + ")"
+        i = k
+    return res
+
+NLEAF_F = "({==}, (False{}, ({==}, (({==}, {==}), {==}))))"
+NLEAF_N = "({==}, ({==}, (({==}, {==}), {==})))"
+NSET = ["cf_end", "cb_mode", "cb_gz", "cb_fin", "cb_carry", "cb_first"]
+
+def gfix(t):
+    t = t.replace("D, X, Fo, ", "D, X, Fo, G, ").replace("D, X, Fo)", "D, X, Fo, G)")
+    t = t.replace("+Fo: String", "+Fo: String, +G: Bool")
+    t = calls_add(t, ["pbo", "pco"], "")
+    t = re.sub(r"(?<![\w.])(pbo|pco)\(((?:[^()]|\([^()]*\))*?), Fo\)", r"\1(\2, Fo, G)", t)
+    t = calls_add(t, ["pb", "pc", "cs"], ", G")
+    t = t.replace("def pc(c: Tar.Cfg)", "def pc(c: Tar.Cfg, +G: Bool)").replace("def pb(b: Tar.Bx)", "def pb(b: Tar.Bx, +G: Bool)").replace("def cs(st: Tar.St)", "def cs(st: Tar.St, +G: Bool)")
+    t = t.replace("Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}", "Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}").replace('Tar.Cfg{g, v, "/dev/stdout", l, dp, cp, pl, ch}', 'Tar.Cfg{G, v, "/dev/stdout", l, dp, cp, pl, ch}')
+    t = t.replace("L.cb_mode(D, X, Fo, G, g, ", "L.cb_mode(D, X, Fo, G, G, ")
+    # RGN and the N.* copies
+    rgn = """
+# RG with the move's relation RN (no tail pair)
+def RGN(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
+  Sigma<&1, &1, Tar.Go, y => Sigma<&1, &1, {g == y : Tar.Go}, _ => RN(y, gn, D, X, Fo, G)>>
+"""
+    k = t.index("\n# the self-archive check fails on both sides")
+    t = t[:k] + "\n" + rgn + t[k:]
+    blocks = []
+    for n in NSET:
+        a = t.index("def L." + n + "(")
+        b = t.index("\n\ndef ", a)
+        blk = t[a:b].replace("def L." + n + "(", "def N." + n + "(", 1).replace(") -> RG(", ") -> RGN(", 1)
+        for m in NSET:
+            blk = blk.replace("L." + m + "(", "N." + m + "(")
+        blk = blk.replace(NLEAF_F, NLEAF_N)
+        assert "L." not in blk.split("\n", 1)[1], n
+        blocks.append(blk)
+    k = t.index("\n# the file run's state is its co image")
+    t = t[:k] + "\n# The end without a tail pair (RN)\n# -------------------------------\n\n" + "\n\n".join(reversed(blocks)) + "\n" + t[k:]
+    return t
+
 import sys
 only = sys.argv[1:]
 text = HEAD + "\n" + "\n\n".join(l for l in lemmas if not only or any(l.startswith(f"def L.{n}(") or l.startswith(f"# the self") and n == "KFS" for n in only)) + "\n\n" + ("" if only else st)
 text = addargs(text) + TAIL
+text = gfix(text)
 open(os.path.join(HERE, "cl21.bend"), "w").write(text)
 print("wrote cl21.bend", len(text.split("\n")), "lines")

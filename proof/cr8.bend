@@ -72,11 +72,17 @@ def zd(src: Tar.Cs) -> Bool:
 def imp(a: Bool, +b: Bool) -> Bool:
   Bool.or(Bool.not(a), b)
 
+# the settings: checked, not verbose, to the standard output
+def bok(+c: Tar.Cfg) -> Type:
+  Sigma<&1, &1, {Tar.cfg_chk(c) == True{} : Bool}, _ =>
+  Sigma<&1, &1, {Tar.cfg_verbose(c) == False{} : Bool}, _ =>
+  {Tar.cfg_out(c) == "/dev/stdout" : String}>>
+
 # a scan point
 def SPT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>) -> Type:
   Sigma<&1, &1, List<&2, C4.Mf>, mfs => Sigma<&1, &1, List<&2, Fs.Xe>, xs => Sigma<&1, &1, List<&2, M.Hl>, hl =>
   Sigma<&1, &1, C7.CI(w, roots0, U, B40, B64, sc, Tar.bx_is_bad(bx), fds, mfs, xs, hl), _ =>
-  {Tar.cfg_chk(Tar.bx_cfg(bx)) == True{} : Bool}>>>>
+  bok(Tar.bx_cfg(bx))>>>>
 
 # a scan point with no claim on the error flag (a root just missed: the
 # error is reported next)
@@ -85,7 +91,7 @@ def SPN(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, 
   Sigma<&1, &1, C7.CW(w, roots0, B40, Tar.sc_roots_of(sc), mfs, M.Va{xs, hl}), _ =>
   Sigma<&1, &1, Nat, B =>
   Sigma<&1, &1, C7.CM(w, U, B64, sc, fds, mfs, xs, hl, B), _ =>
-  {Tar.cfg_chk(Tar.bx_cfg(bx)) == True{} : Bool}>>>>>>
+  bok(Tar.bx_cfg(bx))>>>>>>
 
 # a stat answer that failed
 def astat_bad(a: Tar.Ans) -> Bool:
@@ -102,12 +108,67 @@ def PK(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +
     +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, +p: String, +i: Nat, +g: Nat) -> Type:
   Sigma<&1, &1, C7.CW(w, roots0, B40, Tar.sc_roots_of(sc), C4.Mf{String.append(p, "/"), M.subkids(M.nget(Fs.nodes(w), i)), g} <> mfs, M.vemit(True{}, M.nget(Fs.nodes(w), i), i, p, w, M.Va{xs, hl})), _ =>
   Sigma<&1, &1, C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, Tar.sc_roots_of(sc))), _ =>
-  Sigma<&1, &1, {Tar.cfg_chk(Tar.bx_cfg(bx)) == True{} : Bool}, _ =>
+  Sigma<&1, &1, bok(Tar.bx_cfg(bx)), _ =>
   {Bool.and(Sm.kb_node(M.nget(Fs.nodes(w), i), B40), Bool.not(M.is_free(M.nget(Fs.nodes(w), i)))) == True{} : Bool}>>>
 
 # the model's stat of node i, as tar c's answer
 def sti(+w: Fs.World, +i: Nat) -> Tar.Ans:
   Tar.st_ans(M.st_node(M.nget(Fs.nodes(w), i), i, M.nlink(Fs.nodes(w), i)))
+
+# a member pending, its model frames etc. hidden: path is its p; CM at
+# fdc (the descriptors before the member's own open, if any)
+def PB(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bx: Tar.Bx, +fdc: List<&2, M.Fd>, +i: Nat, +path: String) -> Type:
+  Sigma<&1, &1, List<&2, C4.Mf>, mfs => Sigma<&1, &1, List<&2, Fs.Xe>, xs => Sigma<&1, &1, List<&2, M.Hl>, hl => Sigma<&1, &1, Nat, B => Sigma<&1, &1, Nat, g =>
+  Sigma<&1, &1, PK(w, roots0, U, B40, B64, sc, bx, fdc, mfs, xs, hl, B, path, i, g), _ =>
+  C7.CM(w, U, B64, sc, fdc, mfs, xs, hl, B)>>>>>>
+
+# the size a member's header gets (a regular file's, else 0)
+def pm_sz(+pm: Tar.Pm) -> U64.U64:
+  match pm:
+    case Tar.Pm{st, path, link, kind, fd}:
+      match st:
+        case Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+          Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero())
+
+def pm_path(+pm: Tar.Pm) -> String:
+  match pm:
+    case Tar.Pm{st, path, link, kind, fd}:
+      path
+
+def pm_lk(+pm: Tar.Pm) -> String:
+  match pm:
+    case Tar.Pm{st, path, link, kind, fd}:
+      link
+
+def pm_fd(+pm: Tar.Pm) -> U32:
+  match pm:
+    case Tar.Pm{st, path, link, kind, fd}:
+      fd
+
+# the member's header strings and size are its model entry's
+def em_ok(+pm: Tar.Pm, x: Fs.Xe, +w: Fs.World) -> Type:
+  match x:
+    case Fs.Xe{e, +u, +g}:
+      match e:
+        case Fs.Ent{+p, +k}:
+          Sigma<&1, &1, {pm_path(pm) == Wo.e_path(p, k) : String}, _ =>
+          Sigma<&1, &1, {pm_lk(pm) == Wo.e_link(k) : String}, _ =>
+          Sigma<&1, &1, {pm_sz(pm) == Wo.e_size(k) : U64.U64}, _ =>
+          Sigma<&1, &1, {u == M.acct_name(Fs.users(w), Tar.pm_uid(pm)) : String}, _ =>
+          {g == M.acct_name(Fs.groups(w), Tar.pm_gid(pm)) : String}>>>>
+
+# a member waiting for its owner's names: the model's walk already past
+# its entry x (and its frame, a directory's: on top of mfs, the machine's
+# pushed), the machine's table already the one after it (hl), the bound
+# and the entries not yet (xs); its descriptor as OP
+def EM(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +pm: Tar.Pm) -> Type:
+  Sigma<&1, &1, List<&2, C4.Mf>, mfs => Sigma<&1, &1, List<&2, Fs.Xe>, xs => Sigma<&1, &1, List<&2, M.Hl>, hl => Sigma<&1, &1, Nat, B => Sigma<&1, &1, Fs.Xe, x =>
+  Sigma<&1, &1, C7.CW(w, roots0, B40, Tar.sc_roots_of(sc), mfs, M.Va{x <> xs, hl}), _ =>
+  Sigma<&1, &1, C7.CM(w, U, B64, sc, fds, mfs, xs, hl, B), _ =>
+  Sigma<&1, &1, C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, Tar.sc_roots_of(sc))), _ =>
+  Sigma<&1, &1, bok(Tar.bx_cfg(bx)), _ =>
+  Sigma<&1, &1, em_ok(pm, x, w), _ =>
+  C7.OP(pm_fd(pm), B, fds, U)>>>>>>>>>>
 
 # a gzip batch's continuation: the trailer only once the scan is done
 def kz(k: Tar.Ka, +d: Bool) -> Bool:
@@ -145,6 +206,51 @@ def JK(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, k
           Sigma<&1, &1, {d == 4294967295 : U32}, _ =>
           Sigma<&1, &1, {name == "" : String}, _ =>
           {a == sti(w, Fs.cwd(w)) : Tar.Ans}>>>>>
+    case Tar.KOpenF{+path}:
+      Sigma<&1, &1, List<&2, M.Fd>, fds1 => Sigma<&1, &1, Nat, i => Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, U32>, data =>
+      Sigma<&1, &1, {fds == M.fadd(fds1, M.FdOpen{i, False{}, 0n}) : List<&2, M.Fd>}, _ =>
+      Sigma<&1, &1, {Nat.is_lt(1n+M.flen(fds1), U) == True{} : Bool}, _ =>
+      Sigma<&1, &1, {a == Tar.AKv{0, U32.from_nat(M.flen(fds1))} : Tar.Ans}, _ =>
+      Sigma<&1, &1, {M.nget(Fs.nodes(w), i) == Fs.NReg{m, data} : Fs.Node}, _ =>
+      PB(w, roots0, U, B40, B64, sc, bx, fds1, i, path)>>>>>>>>
+    case Tar.KFstat{+fd, +path}:
+      Sigma<&1, &1, List<&2, M.Fd>, fds1 => Sigma<&1, &1, Nat, i => Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, U32>, data =>
+      Sigma<&1, &1, {fds == M.fadd(fds1, M.FdOpen{i, False{}, 0n}) : List<&2, M.Fd>}, _ =>
+      Sigma<&1, &1, {Nat.is_lt(1n+M.flen(fds1), U) == True{} : Bool}, _ =>
+      Sigma<&1, &1, {fd == U32.from_nat(M.flen(fds1)) : U32}, _ =>
+      Sigma<&1, &1, {a == sti(w, i) : Tar.Ans}, _ =>
+      Sigma<&1, &1, {M.nget(Fs.nodes(w), i) == Fs.NReg{m, data} : Fs.Node}, _ =>
+      PB(w, roots0, U, B40, B64, sc, bx, fds1, i, path)>>>>>>>>>
+    case Tar.KOpenD{+st, +path}:
+      Sigma<&1, &1, List<&2, M.Fd>, fds1 => Sigma<&1, &1, Nat, i => Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, Fs.Kid>, ks =>
+      Sigma<&1, &1, {fds == M.fadd(fds1, M.FdOpen{i, False{}, 0n}) : List<&2, M.Fd>}, _ =>
+      Sigma<&1, &1, {Nat.is_lt(1n+M.flen(fds1), U) == True{} : Bool}, _ =>
+      Sigma<&1, &1, {a == Tar.AKv{0, U32.from_nat(M.flen(fds1))} : Tar.Ans}, _ =>
+      Sigma<&1, &1, {M.nget(Fs.nodes(w), i) == Fs.NDir{m, ks} : Fs.Node}, _ =>
+      Sigma<&1, &1, {st == Tar.stt_of(Tar.st_words(M.St{2, m, 0n, i, M.nlink(Fs.nodes(w), i), 0, 0})) : Tar.Stt}, _ =>
+      PB(w, roots0, U, B40, B64, sc, bx, fds1, i, path)>>>>>>>>>
+    case Tar.KReadD{+st, +fd, +path}:
+      Sigma<&1, &1, List<&2, M.Fd>, fds1 => Sigma<&1, &1, Nat, i => Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, Fs.Kid>, ks =>
+      Sigma<&1, &1, {fds == M.fadd(fds1, M.FdOpen{i, False{}, 0n}) : List<&2, M.Fd>}, _ =>
+      Sigma<&1, &1, {Nat.is_lt(1n+M.flen(fds1), U) == True{} : Bool}, _ =>
+      Sigma<&1, &1, {fd == U32.from_nat(M.flen(fds1)) : U32}, _ =>
+      Sigma<&1, &1, {a == Tar.ANames{0, Tar.strs(M.knames(ks))} : Tar.Ans}, _ =>
+      Sigma<&1, &1, {M.nget(Fs.nodes(w), i) == Fs.NDir{m, ks} : Fs.Node}, _ =>
+      Sigma<&1, &1, {st == Tar.stt_of(Tar.st_words(M.St{2, m, 0n, i, M.nlink(Fs.nodes(w), i), 0, 0})) : Tar.Stt}, _ =>
+      PB(w, roots0, U, B40, B64, sc, bx, fds1, i, path)>>>>>>>>>>
+    case Tar.KLink{+st, +path}:
+      Sigma<&1, &1, Nat, i => Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, String, tg =>
+      Sigma<&1, &1, {M.nget(Fs.nodes(w), i) == Fs.NSym{m, tg} : Fs.Node}, _ =>
+      Sigma<&1, &1, {st == Tar.stt_of(Tar.st_words(M.St{3, m, String.length(tg), i, M.nlink(Fs.nodes(w), i), 0, 0})) : Tar.Stt}, _ =>
+      Sigma<&1, &1, {a == Tar.AStr{0, tg} : Tar.Ans}, _ =>
+      PB(w, roots0, U, B40, B64, sc, bx, fds, i, path)>>>>>>
+    case Tar.KUser{+pm}:
+      Sigma<&1, &1, EM(w, roots0, U, B40, B64, sc, bx, fds, pm), _ =>
+      {a == Tar.AStr{0, M.acct_name(Fs.users(w), Tar.pm_uid(pm))} : Tar.Ans}>
+    case Tar.KGroup{+pm, +un}:
+      Sigma<&1, &1, EM(w, roots0, U, B40, B64, sc, bx, fds, pm), _ =>
+      Sigma<&1, &1, {un == M.acct_name(Fs.users(w), Tar.pm_uid(pm)) : String}, _ =>
+      {a == Tar.AStr{0, M.acct_name(Fs.groups(w), Tar.pm_gid(pm))} : Tar.Ans}>>
     case _:
       Empty
 

@@ -13,6 +13,7 @@ import Base
 import ../core.bend as Tar
 import ./cl17.bend as C17
 import ./cl19.bend as C19
+import ./cl22.bend as C22
 import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../hdr.bend as Hs
 import ../../bend2-libs/byte-words/words.bend as Words
@@ -134,10 +135,12 @@ def VS(-st: Tar.St, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
 def TG(fuel: Nat, +t: Arr.D.BT, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> Tar.Go:
   Tar.cf_end(Tar.cf_zero(fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, bx), sc, bx)
 
-def TL(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
+# (bridge-cli 13) sh: the stdout side's fill point (cl22), TAt at the tail
+def TL(g: Tar.Go, gn: Tar.Go, sh: C22.Tp, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
   Sigma<&1, &1, Nat, fuel => Sigma<&1, &1, Arr.D.BT, t => Sigma<&1, &1, U32, cap => Sigma<&1, &1, U32, pos => Sigma<&1, &1, Tar.Sc, sc => Sigma<&1, &1, Tar.Bx, bx =>
     Sigma<&1, &1, {g == TG(fuel, t, cap, pos, sc, bx) : Tar.Go}, _ => Sigma<&1, &1, {gn == TG(fuel, t, cap, pos, ps(sc), pb(bx, G)) : Tar.Go}, _ =>
-      Sigma<&1, &1, {sc == po(sc, D, X) : Tar.Sc}, _ => {bx == pbo(bx, Fo, G) : Tar.Bx}>>>>>>>>>
+      Sigma<&1, &1, {sc == po(sc, D, X) : Tar.Sc}, _ => Sigma<&1, &1, {bx == pbo(bx, Fo, G) : Tar.Bx}, _ =>
+        {sh == C22.TAt{fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, ps(sc), pb(bx, G)} : C22.Tp}>>>>>>>>>>
 
 # the relation on moves
 def RN(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
@@ -145,18 +148,18 @@ def RN(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -
     case Tar.Go{q, st}:
       Sigma<&1, &1, {gn == Tar.Go{C17.qs(q), cs(st, G)} : Tar.Go}, _ => Sigma<&1, &1, VS(st, D, X, Fo, G), _ => C19.AQF(q, Fo)>>
 
-def RS(s: Bool, g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
+def RS(s: Bool, g: Tar.Go, gn: Tar.Go, sh: C22.Tp, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
   match s:
     case False{}:
       RN(g, gn, D, X, Fo, G)
     case True{}:
-      TL(g, gn, D, X, Fo, G)
+      TL(g, gn, sh, D, X, Fo, G)
 
-def R(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
-  Sigma<&1, &1, Bool, s => RS(s, g, gn, D, X, Fo, G)>
+def R(g: Tar.Go, gn: Tar.Go, sh: C22.Tp, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
+  Sigma<&1, &1, Bool, s => RS(s, g, gn, sh, D, X, Fo, G)>
 
-def RG(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
-  Sigma<&1, &1, Tar.Go, y => Sigma<&1, &1, {g == y : Tar.Go}, _ => R(y, gn, D, X, Fo, G)>>
+def RG(g: Tar.Go, gn: Tar.Go, sh: C22.Tp, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
+  Sigma<&1, &1, Tar.Go, y => Sigma<&1, &1, {g == y : Tar.Go}, _ => R(y, gn, sh, D, X, Fo, G)>>
 
 
 # RG with the move's relation RN (no tail pair)
@@ -184,16 +187,16 @@ def SELFS(st: Tar.St, a: Tar.Ans) -> Type:
 
 # the tail leaf: the scan done at a scan point
 def TLK(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +fuel: Nat, -a: Array<U32>, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx, p: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == a : Array<U32>}>, +hsc: {sc == po(sc, D, X) : Tar.Sc}, +hbx: {bx == pbo(bx, Fo, G) : Tar.Bx})
-    -> RG(Tar.cf_next(Tar.CfScan{fuel, Words.Sink{a, cap, pos}}, sc, bx, True{}), Tar.cf_next(Tar.CfScan{fuel, Words.Sink{a, cap, pos}}, ps(sc), pb(bx, G), True{}), D, X, Fo, G):
+    -> RG(Tar.cf_next(Tar.CfScan{fuel, Words.Sink{a, cap, pos}}, sc, bx, True{}), Tar.cf_next(Tar.CfScan{fuel, Words.Sink{a, cap, pos}}, ps(sc), pb(bx, G), True{}), C22.cf_next(Tar.CfScan{fuel, Words.Sink{a, cap, pos}}, ps(sc), pb(bx, G), True{}), D, X, Fo, G):
   match p:
     case (+t, +e):
-      %e : RG(Tar.cf_next(Tar.CfScan{fuel, Words.Sink{_, cap, pos}}, sc, bx, True{}), Tar.cf_next(Tar.CfScan{fuel, Words.Sink{_, cap, pos}}, ps(sc), pb(bx, G), True{}), D, X, Fo, G)
-      (TG(fuel, t, cap, pos, sc, bx), ({==}, (True{}, (fuel, (t, (cap, (pos, (sc, (bx, ({==}, ({==}, (hsc, hbx))))))))))))
+      %e : RG(Tar.cf_next(Tar.CfScan{fuel, Words.Sink{_, cap, pos}}, sc, bx, True{}), Tar.cf_next(Tar.CfScan{fuel, Words.Sink{_, cap, pos}}, ps(sc), pb(bx, G), True{}), C22.cf_next(Tar.CfScan{fuel, Words.Sink{_, cap, pos}}, ps(sc), pb(bx, G), True{}), D, X, Fo, G)
+      (TG(fuel, t, cap, pos, sc, bx), ({==}, (True{}, (fuel, (t, (cap, (pos, (sc, (bx, ({==}, ({==}, (hsc, (hbx, {==})))))))))))))
 
 # Per create def
 # --------------
 
-def L.sc_root(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, warn: Bool, +b: String, rt: List<&2, String>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_root(warn, b, rt, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_root(warn, b, rt, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sc_root(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, warn: Bool, +b: String, rt: List<&2, String>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_root(warn, b, rt, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_root(warn, b, rt, ps(sc), fuel, ob, pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match warn:
     case True{}:
       match sc:
@@ -212,7 +215,7 @@ def L.sc_root(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, warn: Bool, +b: S
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   (Tar.sc_root(False{}, b, rt, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.sc_roots(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, rs: List<&2, String>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_roots(rs, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_roots(rs, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sc_roots(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, rs: List<&2, String>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_roots(rs, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_roots(rs, ps(sc), fuel, ob, pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match rs:
     case Nil{}:
       match sc:
@@ -231,7 +234,7 @@ def L.sc_roots(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, rs: List<&2, Str
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.sc_root(D, X, Fo, G, Bool.and(Ustar.head_is(r, 47), Bool.not(Tar.sc_warned(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}))), r, rt, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sc_names(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ns: List<&2, String>, +fd: U32, +pre: String, rest: List<&2, Tar.Fr>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_names(ns, fd, pre, rest, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_names(ns, fd, pre, rest, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sc_names(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ns: List<&2, String>, +fd: U32, +pre: String, rest: List<&2, Tar.Fr>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_names(ns, fd, pre, rest, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_names(ns, fd, pre, rest, ps(sc), fuel, ob, pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match ns:
     case Nil{}:
       match sc:
@@ -250,7 +253,7 @@ def L.sc_names(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ns: List<&2, Str
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   (Tar.sc_names(Con{n, nt}, fd, pre, rest, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.sc_frames(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, frames: List<&2, Tar.Fr>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_frames(frames, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_frames(frames, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sc_frames(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, frames: List<&2, Tar.Fr>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_frames(frames, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_frames(frames, ps(sc), fuel, ob, pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match frames:
     case Con{Tar.Fr{fd, pre, ns}, rest}:
       match sc:
@@ -269,7 +272,7 @@ def L.sc_frames(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, frames: List<&2
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.sc_roots(D, X, Fo, G, Tar.sc_roots_of(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sc_next_go(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, closed: Bool, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_next_go(closed, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_next_go(closed, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sc_next_go(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, closed: Bool, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_next_go(closed, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_next_go(closed, ps(sc), fuel, ob, pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match closed:
     case False{}:
       match sc:
@@ -288,7 +291,7 @@ def L.sc_next_go(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, closed: Bool, 
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.sc_frames(D, X, Fo, G, Tar.sc_frames_of(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sc_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_next(po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_next(ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sc_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_next(po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_next(ps(sc), fuel, ob, pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match sc:
     case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
       match bx:
@@ -297,7 +300,7 @@ def L.sc_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +sc: Tar.Sc, fuel
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
               L.sc_next_go(D, X, Fo, G, U32.is_eq(Tar.sc_open(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), Tar.no_fd()), Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.cb_first(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, parts: List<&1, Words.Sink>, k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_first(parts, k, po(sc, D, X), pbo(bx, Fo, G)), Tar.cb_first(parts, k, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cb_first(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, parts: List<&1, Words.Sink>, k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_first(parts, k, po(sc, D, X), pbo(bx, Fo, G)), Tar.cb_first(parts, k, ps(sc), pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match parts:
     case Nil{}:
       match sc:
@@ -316,7 +319,7 @@ def L.cb_first(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, parts: List<&1, 
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   (Tar.cb_first(Con{Words.Sink{a, cap, pos}, t}, k, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.cb_carry(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, gc: Tar.Gc, src: Tar.Cs, +dd0: U32, +nn: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_carry(gc, src, dd0, nn, po(sc, D, X), pbo(bx, Fo, G)), Tar.cb_carry(gc, src, dd0, nn, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cb_carry(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, gc: Tar.Gc, src: Tar.Cs, +dd0: U32, +nn: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_carry(gc, src, dd0, nn, po(sc, D, X), pbo(bx, Fo, G)), Tar.cb_carry(gc, src, dd0, nn, ps(sc), pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match gc:
     case Tar.Gc{a, dw}:
       match sc:
@@ -327,7 +330,7 @@ def L.cb_carry(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, gc: Tar.Gc, src:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.cb_first(D, X, Fo, G, Deflate.parts_list(Deflate.compress(a, dd0, nn, l, False{}), []), Tar.KaNext{src, dw}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.cb_fin(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, done: Bool, a: Array<U32>, src: Tar.Cs, +dd0: U32, +nn: U32, +pp: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_fin(done, a, src, dd0, nn, pp, po(sc, D, X), pbo(bx, Fo, G)), Tar.cb_fin(done, a, src, dd0, nn, pp, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cb_fin(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, done: Bool, a: Array<U32>, src: Tar.Cs, +dd0: U32, +nn: U32, +pp: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_fin(done, a, src, dd0, nn, pp, po(sc, D, X), pbo(bx, Fo, G)), Tar.cb_fin(done, a, src, dd0, nn, pp, ps(sc), pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match done:
     case True{}:
       match sc:
@@ -346,7 +349,7 @@ def L.cb_fin(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, done: Bool, a: Arr
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.cb_carry(D, X, Fo, G, Tar.carry_copy(a, (pp - 32768 : U32), Array.new(U32, 13n, 0)), src, dd0, nn, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.cb_gz(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, r: Array<U32> & U32, src: Tar.Cs, done: Bool, +dd0: U32, +nn: U32, +pp: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_gz(r, src, done, dd0, nn, pp, po(sc, D, X), pbo(bx, Fo, G)), Tar.cb_gz(r, src, done, dd0, nn, pp, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cb_gz(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, r: Array<U32> & U32, src: Tar.Cs, done: Bool, +dd0: U32, +nn: U32, +pp: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_gz(r, src, done, dd0, nn, pp, po(sc, D, X), pbo(bx, Fo, G)), Tar.cb_gz(r, src, done, dd0, nn, pp, ps(sc), pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match r:
     case (a, crc):
       match sc:
@@ -357,7 +360,7 @@ def L.cb_gz(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, r: Array<U32> & U32
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.cb_fin(D, X, Fo, G, done, a, src, dd0, nn, pp, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.bx_after(Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}, crc, nn))
 
-def L.cb_mode(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, gz: Bool, src: Tar.Cs, ob: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_mode(gz, src, ob, done, po(sc, D, X), pbo(bx, Fo, G)), Tar.cb_mode(gz, src, ob, done, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cb_mode(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, gz: Bool, src: Tar.Cs, ob: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_mode(gz, src, ob, done, po(sc, D, X), pbo(bx, Fo, G)), Tar.cb_mode(gz, src, ob, done, ps(sc), pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match gz, ob:
     case False{}, Words.Sink{a, cap, pos}:
       match sc:
@@ -376,7 +379,7 @@ def L.cb_mode(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, gz: Bool, src: Ta
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.cb_gz(D, X, Fo, G, Crc32.fast(a, dd, (pos - dd : U32), cc), src, done, dd, (pos - dd : U32), pos, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.cf_end(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, cf: Tar.Cf, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cf_end(cf, po(sc, D, X), pbo(bx, Fo, G)), Tar.cf_end(cf, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cf_end(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, cf: Tar.Cf, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cf_end(cf, po(sc, D, X), pbo(bx, Fo, G)), Tar.cf_end(cf, ps(sc), pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match cf:
     case Tar.CfFull{src, ob, fin}:
       match sc:
@@ -403,7 +406,7 @@ def L.cf_end(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, cf: Tar.Cf, +sc: T
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   (Tar.die("tar: internal: the end's zero blocks"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.cf_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, cf: Tar.Cf, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cf_next(cf, po(sc, D, X), pbo(bx, Fo, G), done), Tar.cf_next(cf, ps(sc), pb(bx, G), done), D, X, Fo, G):
+def L.cf_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, cf: Tar.Cf, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cf_next(cf, po(sc, D, X), pbo(bx, Fo, G), done), Tar.cf_next(cf, ps(sc), pb(bx, G), done), C22.cf_next(cf, ps(sc), pb(bx, G), done), D, X, Fo, G):
   match cf, done:
     case Tar.CfNeed{fuel, more, src, fd, at, a, start, n, cap, pos, path}, d:
       match sc:
@@ -438,7 +441,7 @@ def L.cf_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, cf: Tar.Cf, done:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.cb_mode(D, X, Fo, G, G, src, ob, fin, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.cr_resume(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, src: Tar.Cs, ob: Words.Sink, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_resume(src, ob, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_resume(src, ob, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cr_resume(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, src: Tar.Cs, ob: Words.Sink, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_resume(src, ob, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_resume(src, ob, ps(sc), pb(bx, G)), C22.cr_resume(src, ob, ps(sc), pb(bx, G)), D, X, Fo, G):
   match sc:
     case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
       match bx:
@@ -447,7 +450,7 @@ def L.cr_resume(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, src: Tar.Cs, ob
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
               L.cf_next(D, X, Fo, G, Tar.cf_go(16384n, True{}, src, ob, Tar.bx_limit(Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})), Tar.sc_done(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.cr_finish(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +bx: Tar.Bx) -> RG(Tar.cr_finish(pbo(bx, Fo, G)), Tar.cr_finish(pb(bx, G)), D, X, Fo, G):
+def L.cr_finish(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +bx: Tar.Bx) -> RG(Tar.cr_finish(pbo(bx, Fo, G)), Tar.cr_finish(pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match bx:
     case Tar.Bx{+dd, +cc, +tt, +bb, bad, +cfg}:
       match bad:
@@ -460,7 +463,7 @@ def L.cr_finish(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +bx: Tar.Bx) ->
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   (Tar.cr_finish(Tar.Bx{dd, cc, tt, bb, False{}, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.cr_plain_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, done: Bool, src: Tar.Cs, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_plain_next(done, src, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_plain_next(done, src, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cr_plain_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, done: Bool, src: Tar.Cs, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_plain_next(done, src, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_plain_next(done, src, ps(sc), pb(bx, G)), C22.cr_plain_next(done, src, ps(sc), pb(bx, G)), D, X, Fo, G):
   match done:
     case True{}:
       match sc:
@@ -479,7 +482,7 @@ def L.cr_plain_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, done: Bool,
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.cr_resume(D, X, Fo, G, src, Tar.batch_new(dp, cp), Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.cr_seed(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, r: Array<U32> & Array<U32>, src: Tar.Cs, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_seed(r, src, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_seed(r, src, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cr_seed(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, r: Array<U32> & Array<U32>, src: Tar.Cs, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_seed(r, src, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_seed(r, src, ps(sc), pb(bx, G)), C22.cr_seed(r, src, ps(sc), pb(bx, G)), D, X, Fo, G):
   match r:
     case (dw, dst):
       match sc:
@@ -490,7 +493,7 @@ def L.cr_seed(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, r: Array<U32> & A
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.cr_resume(D, X, Fo, G, src, Words.Sink{dst, cp, 32768}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.bx_set_dict(Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}, 32768))
 
-def L.cr_trailer(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.cr_trailer(ob, pbo(bx, Fo, G)), Tar.cr_trailer(ob, pb(bx, G)), D, X, Fo, G):
+def L.cr_trailer(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.cr_trailer(ob, pbo(bx, Fo, G)), Tar.cr_trailer(ob, pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match ob:
     case Words.Sink{a, cap, pos}:
       match bx:
@@ -499,7 +502,7 @@ def L.cr_trailer(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ob: Words.Sink
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
               (Tar.cr_trailer(Words.Sink{a, cap, pos}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.cr_parts_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, parts: List<&1, Words.Sink>, k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_parts_next(parts, k, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_parts_next(parts, k, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cr_parts_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, parts: List<&1, Words.Sink>, k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_parts_next(parts, k, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_parts_next(parts, k, ps(sc), pb(bx, G)), C22.cr_parts_next(parts, k, ps(sc), pb(bx, G)), D, X, Fo, G):
   match parts, k:
     case Con{Words.Sink{a, cap, pos}, t}, kk:
       match sc:
@@ -526,7 +529,7 @@ def L.cr_parts_next(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, parts: List
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.cr_seed(D, X, Fo, G, Tar.gc_pair(Tar.carry_copy(dw, 0, Array.new(U32, U32.to_nat(dp), 0))), src, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.cr_read(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, fuel: Nat, more: Bool, src: Tar.Cs, a: Array<U32>, +cap: U32, +pos: U32, +path: String, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_read(ok, fuel, more, src, a, cap, pos, path, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_read(ok, fuel, more, src, a, cap, pos, path, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cr_read(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, fuel: Nat, more: Bool, src: Tar.Cs, a: Array<U32>, +cap: U32, +pos: U32, +path: String, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_read(ok, fuel, more, src, a, cap, pos, path, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_read(ok, fuel, more, src, a, cap, pos, path, ps(sc), pb(bx, G)), C22.cr_read(ok, fuel, more, src, a, cap, pos, path, ps(sc), pb(bx, G)), D, X, Fo, G):
   match ok:
     case True{}:
       match sc:
@@ -545,7 +548,7 @@ def L.cr_read(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, fuel: N
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   (Tar.cr_read(False{}, fuel, more, src, a, cap, pos, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.sc_cont(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_cont(po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_cont(ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sc_cont(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_cont(po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_cont(ps(sc), fuel, ob, pb(bx, G)), C22.sc_cont(ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match sc:
     case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
       match bx:
@@ -554,7 +557,7 @@ def L.sc_cont(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +sc: Tar.Sc, fuel
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
               L.cf_next(D, X, Fo, G, Tar.CfScan{fuel, ob}, Tar.sc_done(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sc_err(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +path: String, +what: String, +err: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_err(path, what, err, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_err(path, what, err, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sc_err(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +path: String, +what: String, +err: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_err(path, what, err, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sc_err(path, what, err, ps(sc), fuel, ob, pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match sc:
     case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
       match bx:
@@ -563,7 +566,7 @@ def L.sc_err(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +path: String, +wh
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
               (Tar.sc_err(path, what, err, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.cr_emit(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +h: String, +fd: U32, +size: U64.U64, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.cr_emit(h, fd, size, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.cr_emit(h, fd, size, path, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.cr_emit(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +h: String, +fd: U32, +size: U64.U64, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.cr_emit(h, fd, size, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.cr_emit(h, fd, size, path, ps(sc), fuel, ob, pb(bx, G)), C22.cr_emit(h, fd, size, path, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match sc:
     case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
       match bx:
@@ -572,7 +575,7 @@ def L.cr_emit(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +h: String, +fd: 
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
               L.cf_next(D, X, Fo, G, Tar.cf_go(16384n, True{}, Tar.CsHead{h, Hd.slen(h), fd, size, path}, ob, Tar.bx_limit(Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})), Tar.sc_done(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.pm_out(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, vb: Bool, +h: String, +fd: U32, +size: U64.U64, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_out(vb, h, fd, size, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_out(vb, h, fd, size, path, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.pm_out(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, vb: Bool, +h: String, +fd: U32, +size: U64.U64, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_out(vb, h, fd, size, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_out(vb, h, fd, size, path, ps(sc), fuel, ob, pb(bx, G)), C22.pm_out(vb, h, fd, size, path, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match vb:
     case True{}:
       match sc:
@@ -591,7 +594,7 @@ def L.pm_out(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, vb: Bool, +h: Stri
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.cr_emit(D, X, Fo, G, h, fd, size, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.pm_check(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, chk: Bool, ok: Bool, rm: Bool, +h: String, +ff: U32, +sz: U64.U64, +ph: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_check(chk, ok, rm, h, ff, sz, ph, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_check(chk, ok, rm, h, ff, sz, ph, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.pm_check(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, chk: Bool, ok: Bool, rm: Bool, +h: String, +ff: U32, +sz: U64.U64, +ph: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_check(chk, ok, rm, h, ff, sz, ph, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_check(chk, ok, rm, h, ff, sz, ph, ps(sc), fuel, ob, pb(bx, G)), C22.pm_check(chk, ok, rm, h, ff, sz, ph, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match chk, ok, rm:
     case True{}, True{}, True{}:
       match sc:
@@ -658,7 +661,7 @@ def L.pm_check(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, chk: Bool, ok: B
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.pm_out(D, X, Fo, G, v, h, ff, sz, ph, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.pm_emit(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, pm: Tar.Pm, +un: String, +gn: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_emit(pm, un, gn, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_emit(pm, un, gn, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.pm_emit(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, pm: Tar.Pm, +un: String, +gn: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_emit(pm, un, gn, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_emit(pm, un, gn, ps(sc), fuel, ob, pb(bx, G)), C22.pm_emit(pm, un, gn, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match pm:
     case Tar.Pm{st, +path, +link, +kind, +fd}:
       match st:
@@ -673,7 +676,7 @@ def L.pm_emit(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, pm: Tar.Pm, +un: 
                       +t2 = Tar.tot_next(Tar.sc_tot(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), sz, Tar.mcost(Hd.slen(path), Hd.slen(link), Hd.slen(un), Hd.slen(gn), sz))
                       L.pm_check(D, X, Fo, G, ch, Tar.str4_ok(path, link, un, gn), Tar.room(t2), Hd.head(Hd.Mh{path, kind, mode, uid, gid, sz, mtime, ns, un, gn, link, maj, min}), fd, sz, path, Tar.sc_set_open(Tar.sc_set_tot(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, t2), fd), fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.pm_ids(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, fu: Tar.Fnd, fg: Tar.Fnd, +pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_ids(fu, fg, pm, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_ids(fu, fg, pm, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.pm_ids(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, fu: Tar.Fnd, fg: Tar.Fnd, +pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_ids(fu, fg, pm, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_ids(fu, fg, pm, ps(sc), fuel, ob, pb(bx, G)), C22.pm_ids(fu, fg, pm, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match fu, fg:
     case Tar.Fnd{True{}, a}, Tar.Fnd{True{}, b}:
       match sc:
@@ -708,7 +711,7 @@ def L.pm_ids(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, fu: Tar.Fnd, fg: T
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   (Tar.pm_ids(Tar.Fnd{False{}, a}, Tar.Fnd{False{}, b}, pm, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.pm_go(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_go(pm, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_go(pm, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.pm_go(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_go(pm, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_go(pm, ps(sc), fuel, ob, pb(bx, G)), C22.pm_go(pm, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match sc:
     case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
       match bx:
@@ -717,7 +720,7 @@ def L.pm_go(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +pm: Tar.Pm, +sc: T
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
               L.pm_ids(D, X, Fo, G, Tar.nm_find(Tar.sc_users(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), Tar.pm_uid(pm)), Tar.nm_find(Tar.sc_groups(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), Tar.pm_gid(pm)), pm, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.pm_hl(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, f: Tar.Fnd, many: Bool, +st: Tar.Stt, +path: String, +link: String, +kind: U32, +fd: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_hl(f, many, st, path, link, kind, fd, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_hl(f, many, st, path, link, kind, fd, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.pm_hl(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, f: Tar.Fnd, many: Bool, +st: Tar.Stt, +path: String, +link: String, +kind: U32, +fd: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_hl(f, many, st, path, link, kind, fd, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_hl(f, many, st, path, link, kind, fd, ps(sc), fuel, ob, pb(bx, G)), C22.pm_hl(f, many, st, path, link, kind, fd, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match f, many:
     case Tar.Fnd{True{}, p}, True{}:
       match st:
@@ -758,7 +761,7 @@ def L.pm_hl(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, f: Tar.Fnd, many: B
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.pm_go(D, X, Fo, G, Tar.Pm{st, path, link, kind, fd}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.pm_link(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +st: Tar.Stt, +path: String, +link: String, +kind: U32, +fd: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_link(st, path, link, kind, fd, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_link(st, path, link, kind, fd, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.pm_link(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +st: Tar.Stt, +path: String, +link: String, +kind: U32, +fd: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_link(st, path, link, kind, fd, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.pm_link(st, path, link, kind, fd, ps(sc), fuel, ob, pb(bx, G)), C22.pm_link(st, path, link, kind, fd, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match st:
     case Tar.Stt{+t, +mode, +uid, +gid, +size, +mtime, +ns, +dev, +ino, +nlink, +maj, +min}:
       match sc:
@@ -770,7 +773,7 @@ def L.pm_link(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +st: Tar.Stt, +pa
                   +many = Bool.not(U32.is_eq(kind, 53)) && U32.is_lt(1, nlink)
                   L.pm_hl(D, X, Fo, G, Bool.pick(Tar.Fnd, many, Tar.hl_look(Tar.sc_links(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), dev, ino, Tar.hl_head_is(Tar.sc_links(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), dev, ino)), Tar.Fnd{False{}, ""}), many, Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, link, kind, fd, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sk_type_go(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, r: Bool, dr: Bool, sy: Bool, so: Bool, +t: U32, +st: Tar.Stt, +d: U32, +name: String, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_type_go(r, dr, sy, so, t, st, d, name, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_type_go(r, dr, sy, so, t, st, d, name, path, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sk_type_go(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, r: Bool, dr: Bool, sy: Bool, so: Bool, +t: U32, +st: Tar.Stt, +d: U32, +name: String, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_type_go(r, dr, sy, so, t, st, d, name, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_type_go(r, dr, sy, so, t, st, d, name, path, ps(sc), fuel, ob, pb(bx, G)), C22.sk_type_go(r, dr, sy, so, t, st, d, name, path, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match r:
     case True{}:
       match sc:
@@ -819,7 +822,7 @@ def L.sk_type_go(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, r: Bool, dr: B
                             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                               L.pm_link(D, X, Fo, G, st, path, "", Tar.pm_kind(t), Tar.no_fd(), Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sk_type(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +t: U32, +st: Tar.Stt, +d: U32, +name: String, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_type(t, st, d, name, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_type(t, st, d, name, path, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sk_type(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +t: U32, +st: Tar.Stt, +d: U32, +name: String, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_type(t, st, d, name, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_type(t, st, d, name, path, ps(sc), fuel, ob, pb(bx, G)), C22.sk_type(t, st, d, name, path, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match sc:
     case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
       match bx:
@@ -828,7 +831,7 @@ def L.sk_type(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +t: U32, +st: Tar
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
               L.sk_type_go(D, X, Fo, G, U32.is_eq(t, 1), U32.is_eq(t, 2), U32.is_eq(t, 3), U32.is_eq(t, 7), t, st, d, name, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sk_stat(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, +d: U32, +name: String, +path: String, +vv: U32, ws: List<U32>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_stat(ok, d, name, path, vv, ws, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_stat(ok, d, name, path, vv, ws, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sk_stat(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, +d: U32, +name: String, +path: String, +vv: U32, ws: List<U32>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_stat(ok, d, name, path, vv, ws, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_stat(ok, d, name, path, vv, ws, ps(sc), fuel, ob, pb(bx, G)), C22.sk_stat(ok, d, name, path, vv, ws, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match ok:
     case False{}:
       match sc:
@@ -848,7 +851,7 @@ def L.sk_stat(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, +d: U32
                   +st = Tar.stt_of(ws)
                   L.sk_type(D, X, Fo, G, Tar.stt_t(st), st, d, name, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sk_fstat(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, self: Bool, +fd: U32, +path: String, +vv: U32, +st: Tar.Stt, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_fstat(ok, self, fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_fstat(ok, self, fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sk_fstat(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, self: Bool, +fd: U32, +path: String, +vv: U32, +st: Tar.Stt, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_fstat(ok, self, fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_fstat(ok, self, fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), C22.sk_fstat(ok, self, fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match ok, self:
     case False{}, True{}:
       match sc:
@@ -883,7 +886,7 @@ def L.sk_fstat(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, self: 
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.pm_link(D, X, Fo, G, st, path, "", 48, fd, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sk_openf(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, +vv: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_openf(ok, vv, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_openf(ok, vv, path, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sk_openf(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, +vv: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_openf(ok, vv, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_openf(ok, vv, path, ps(sc), fuel, ob, pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match ok:
     case True{}:
       match sc:
@@ -902,7 +905,7 @@ def L.sk_openf(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, +vv: U
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.sc_err(D, X, Fo, G, path, "Cannot open", vv, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sk_opend(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, st: Tar.Stt, +vv: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_opend(ok, st, vv, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_opend(ok, st, vv, path, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sk_opend(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, st: Tar.Stt, +vv: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_opend(ok, st, vv, path, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_opend(ok, st, vv, path, ps(sc), fuel, ob, pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match ok:
     case True{}:
       match sc:
@@ -921,7 +924,7 @@ def L.sk_opend(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, st: Ta
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   L.sc_err(D, X, Fo, G, path, "Cannot open directory", vv, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
-def L.sk_link(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, +st: Tar.Stt, +path: String, +s: String, +e: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_link(ok, st, path, s, e, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_link(ok, st, path, s, e, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sk_link(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, +st: Tar.Stt, +path: String, +s: String, +e: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sk_link(ok, st, path, s, e, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_link(ok, st, path, s, e, ps(sc), fuel, ob, pb(bx, G)), C22.sk_link(ok, st, path, s, e, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match ok:
     case True{}:
       match sc:
@@ -942,11 +945,11 @@ def L.sk_link(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ok: Bool, +st: Ta
 
 # the self-archive check failed on both sides
 def KFS2(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, k2: U32, +vv: U32, +st: Tar.Stt, +fd: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, h: Sigma<&1, &1, {Tar.sc_self(po(sc, D, X), st) == False{} : Bool}, _ => {Tar.sc_self(ps(sc), st) == False{} : Bool}>)
-    -> RG(Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(po(sc, D, X), st), fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+    -> RG(Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(po(sc, D, X), st), fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), C22.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match h:
     case (h1, h2):
-      %Equal.sym(Bool, Tar.sc_self(po(sc, D, X), st), False{}, h1) : RG(Tar.sk_fstat(U32.is_eq(k2, 0), _, fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G)
-      %Equal.sym(Bool, Tar.sc_self(ps(sc), st), False{}, h2) : RG(Tar.sk_fstat(U32.is_eq(k2, 0), False{}, fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_fstat(U32.is_eq(k2, 0), _, fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G)
+      %Equal.sym(Bool, Tar.sc_self(po(sc, D, X), st), False{}, h1) : RG(Tar.sk_fstat(U32.is_eq(k2, 0), _, fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), C22.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G)
+      %Equal.sym(Bool, Tar.sc_self(ps(sc), st), False{}, h2) : RG(Tar.sk_fstat(U32.is_eq(k2, 0), False{}, fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_fstat(U32.is_eq(k2, 0), _, fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), C22.sk_fstat(U32.is_eq(k2, 0), _, fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G)
       L.sk_fstat(D, X, Fo, G, U32.is_eq(k2, 0), False{}, fd, path, vv, st, sc, fuel, ob, bx)
 
 # Bool.and(b, False) is False
@@ -982,10 +985,10 @@ def SLF2(+sc: Tar.Sc, +st: Tar.Stt, +D: U64.U64, +X: U64.U64, +Ln: Nat, +hX: {X 
               (SLF1(dev, ino, D, X, Ln, hX, hi), SLF0(dev, ino, hd))
 
 def KFS(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, k2: U32, +vv: U32, +st: Tar.Stt, +fd: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, h: C19.slf(st, Ln))
-    -> RG(Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(po(sc, D, X), st), fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+    -> RG(Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(po(sc, D, X), st), fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), C22.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   KFS2(D, X, Fo, G, k2, vv, st, fd, path, sc, fuel, ob, bx, SLF2(sc, st, D, X, Ln, hX, h))
 
-def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, k: Tar.Sk, ans: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, hk: C19.SLK(k, ans, Ln)) -> RG(Tar.sk_step(k, ans, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_step(k, ans, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
+def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, k: Tar.Sk, ans: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, hk: C19.SLK(k, ans, Ln)) -> RG(Tar.sk_step(k, ans, po(sc, D, X), fuel, ob, pbo(bx, Fo, G)), Tar.sk_step(k, ans, ps(sc), fuel, ob, pb(bx, G)), C22.sk_step(k, ans, ps(sc), fuel, ob, pb(bx, G)), D, X, Fo, G):
   match k:
     case Tar.KGo{}:
       match sc:
@@ -2217,7 +2220,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, k: Tar.Sk, ans: T
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                       (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.cr_gzhead(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ob: Words.Sink, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_gzhead(ob, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_gzhead(ob, ps(sc), pb(bx, G)), D, X, Fo, G):
+def L.cr_gzhead(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ob: Words.Sink, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_gzhead(ob, po(sc, D, X), pbo(bx, Fo, G)), Tar.cr_gzhead(ob, ps(sc), pb(bx, G)), C22.TNo{}, D, X, Fo, G):
   match ob:
     case Words.Sink{a, cap, pos}:
       match sc:
@@ -2228,7 +2231,7 @@ def L.cr_gzhead(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, ob: Words.Sink,
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
                   (Tar.cr_gzhead(Words.Sink{a, cap, pos}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
-def L.cr_body(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, gz: Bool, +sc: Tar.Sc, +cfg: Tar.Cfg) -> RG(Tar.cr_body(gz, po(sc, D, X), pco(cfg, Fo, G)), Tar.cr_body(gz, ps(sc), pc(cfg, G)), D, X, Fo, G):
+def L.cr_body(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, gz: Bool, +sc: Tar.Sc, +cfg: Tar.Cfg) -> RG(Tar.cr_body(gz, po(sc, D, X), pco(cfg, Fo, G)), Tar.cr_body(gz, ps(sc), pc(cfg, G)), C22.cr_body(gz, ps(sc), pc(cfg, G)), D, X, Fo, G):
   match gz:
     case True{}:
       match cfg:
@@ -2240,90 +2243,90 @@ def L.cr_body(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, gz: Bool, +sc: Ta
           L.cr_resume(D, X, Fo, G, Tar.CsNext{}, Tar.batch_new(dp, cp), sc, Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.Cfg{G, v, Fo, l, dp, cp, pl, ch}})
 
 # a create state steps (any answer) to a related move
-def STEPC(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, hs: VS0(st), hk: C19.SLS(cs(st, G), ans, Ln)) -> RG(Tar.step(co(st, D, X, Fo, G), ans), Tar.step(cs(st, G), ans), D, X, Fo, G):
+def STEPC(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, hs: VS0(st), hk: C19.SLS(cs(st, G), ans, Ln)) -> RG(Tar.step(co(st, D, X, Fo, G), ans), Tar.step(cs(st, G), ans), C22.step(cs(st, G), ans), D, X, Fo, G):
   match st:
     case Tar.SArgs{}:
-      Empty.absurd(RG(Tar.step(co(Tar.SArgs{}, D, X, Fo, G), ans), Tar.step(cs(Tar.SArgs{}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SArgs{}, D, X, Fo, G), ans), Tar.step(cs(Tar.SArgs{}, G), ans), C22.step(cs(Tar.SArgs{}, G), ans), D, X, Fo, G), hs)
     case Tar.SEnv{}:
-      Empty.absurd(RG(Tar.step(co(Tar.SEnv{}, D, X, Fo, G), ans), Tar.step(cs(Tar.SEnv{}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SEnv{}, D, X, Fo, G), ans), Tar.step(cs(Tar.SEnv{}, G), ans), C22.step(cs(Tar.SEnv{}, G), ans), D, X, Fo, G), hs)
     case Tar.SThreads{z0, z1, z2, z3, z4}:
-      Empty.absurd(RG(Tar.step(co(Tar.SThreads{z0, z1, z2, z3, z4}, D, X, Fo, G), ans), Tar.step(cs(Tar.SThreads{z0, z1, z2, z3, z4}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SThreads{z0, z1, z2, z3, z4}, D, X, Fo, G), ans), Tar.step(cs(Tar.SThreads{z0, z1, z2, z3, z4}, G), ans), C22.step(cs(Tar.SThreads{z0, z1, z2, z3, z4}, G), ans), D, X, Fo, G), hs)
     case Tar.SMan{z0, z1, z2, z3}:
-      Empty.absurd(RG(Tar.step(co(Tar.SMan{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SMan{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SMan{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SMan{z0, z1, z2, z3}, G), ans), C22.step(cs(Tar.SMan{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
     case Tar.SManSay{z0, z1, z2}:
-      Empty.absurd(RG(Tar.step(co(Tar.SManSay{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SManSay{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SManSay{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SManSay{z0, z1, z2}, G), ans), C22.step(cs(Tar.SManSay{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
     case Tar.SCreated{z0, z1}:
-      Empty.absurd(RG(Tar.step(co(Tar.SCreated{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SCreated{z0, z1}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SCreated{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SCreated{z0, z1}, G), ans), C22.step(cs(Tar.SCreated{z0, z1}, G), ans), D, X, Fo, G), hs)
     case Tar.SHead{z0, z1}:
-      Empty.absurd(RG(Tar.step(co(Tar.SHead{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SHead{z0, z1}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SHead{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SHead{z0, z1}, G), ans), C22.step(cs(Tar.SHead{z0, z1}, G), ans), D, X, Fo, G), hs)
     case Tar.SFillW{z0, z1, z2, z3, z4, z5, z6, z7, z8}:
-      Empty.absurd(RG(Tar.step(co(Tar.SFillW{z0, z1, z2, z3, z4, z5, z6, z7, z8}, D, X, Fo, G), ans), Tar.step(cs(Tar.SFillW{z0, z1, z2, z3, z4, z5, z6, z7, z8}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SFillW{z0, z1, z2, z3, z4, z5, z6, z7, z8}, D, X, Fo, G), ans), Tar.step(cs(Tar.SFillW{z0, z1, z2, z3, z4, z5, z6, z7, z8}, G), ans), C22.step(cs(Tar.SFillW{z0, z1, z2, z3, z4, z5, z6, z7, z8}, G), ans), D, X, Fo, G), hs)
     case Tar.SPlainW{z0, z1, z2}:
-      Empty.absurd(RG(Tar.step(co(Tar.SPlainW{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SPlainW{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SPlainW{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SPlainW{z0, z1, z2}, G), ans), C22.step(cs(Tar.SPlainW{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
     case Tar.SParts{z0, z1, z2}:
-      Empty.absurd(RG(Tar.step(co(Tar.SParts{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SParts{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SParts{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SParts{z0, z1, z2}, G), ans), C22.step(cs(Tar.SParts{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
     case Tar.SXIn{z0, z1, z2}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXIn{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXIn{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXIn{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXIn{z0, z1, z2}, G), ans), C22.step(cs(Tar.SXIn{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
     case Tar.SWalk{z0, z1, z2, z3, z4, z5, z6}:
-      Empty.absurd(RG(Tar.step(co(Tar.SWalk{z0, z1, z2, z3, z4, z5, z6}, D, X, Fo, G), ans), Tar.step(cs(Tar.SWalk{z0, z1, z2, z3, z4, z5, z6}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SWalk{z0, z1, z2, z3, z4, z5, z6}, D, X, Fo, G), ans), Tar.step(cs(Tar.SWalk{z0, z1, z2, z3, z4, z5, z6}, G), ans), C22.step(cs(Tar.SWalk{z0, z1, z2, z3, z4, z5, z6}, G), ans), D, X, Fo, G), hs)
     case Tar.SXSay{z0, z1, z2, z3, z4, z5, z6, z7}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXSay{z0, z1, z2, z3, z4, z5, z6, z7}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXSay{z0, z1, z2, z3, z4, z5, z6, z7}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXSay{z0, z1, z2, z3, z4, z5, z6, z7}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXSay{z0, z1, z2, z3, z4, z5, z6, z7}, G), ans), C22.step(cs(Tar.SXSay{z0, z1, z2, z3, z4, z5, z6, z7}, G), ans), D, X, Fo, G), hs)
     case Tar.SXPut{z0, z1, z2, z3, z4, z5}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXPut{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXPut{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXPut{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXPut{z0, z1, z2, z3, z4, z5}, G), ans), C22.step(cs(Tar.SXPut{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
     case Tar.SLSize{z0}:
-      Empty.absurd(RG(Tar.step(co(Tar.SLSize{z0}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLSize{z0}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SLSize{z0}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLSize{z0}, G), ans), C22.step(cs(Tar.SLSize{z0}, G), ans), D, X, Fo, G), hs)
     case Tar.SLFirst{z0, z1, z2}:
-      Empty.absurd(RG(Tar.step(co(Tar.SLFirst{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLFirst{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SLFirst{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLFirst{z0, z1, z2}, G), ans), C22.step(cs(Tar.SLFirst{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
     case Tar.SLNext{z0, z1, z2, z3}:
-      Empty.absurd(RG(Tar.step(co(Tar.SLNext{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLNext{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SLNext{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLNext{z0, z1, z2, z3}, G), ans), C22.step(cs(Tar.SLNext{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
     case Tar.SLHdr{z0, z1, z2, z3, z4}:
-      Empty.absurd(RG(Tar.step(co(Tar.SLHdr{z0, z1, z2, z3, z4}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLHdr{z0, z1, z2, z3, z4}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SLHdr{z0, z1, z2, z3, z4}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLHdr{z0, z1, z2, z3, z4}, G), ans), C22.step(cs(Tar.SLHdr{z0, z1, z2, z3, z4}, G), ans), D, X, Fo, G), hs)
     case Tar.SXSize{z0, z1, z2, z3}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXSize{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXSize{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXSize{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXSize{z0, z1, z2, z3}, G), ans), C22.step(cs(Tar.SXSize{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
     case Tar.SXFirst{z0, z1, z2, z3, z4, z5}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXFirst{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXFirst{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXFirst{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXFirst{z0, z1, z2, z3, z4, z5}, G), ans), C22.step(cs(Tar.SXFirst{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
     case Tar.SOIn{z0, z1, z2, z3}:
-      Empty.absurd(RG(Tar.step(co(Tar.SOIn{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOIn{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SOIn{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOIn{z0, z1, z2, z3}, G), ans), C22.step(cs(Tar.SOIn{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
     case Tar.SLv{z0, z1, z2, z3}:
-      Empty.absurd(RG(Tar.step(co(Tar.SLv{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLv{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SLv{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLv{z0, z1, z2, z3}, G), ans), C22.step(cs(Tar.SLv{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
     case Tar.SOArr{z0, z1, z2, z3, z4, z5}:
-      Empty.absurd(RG(Tar.step(co(Tar.SOArr{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOArr{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SOArr{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOArr{z0, z1, z2, z3, z4, z5}, G), ans), C22.step(cs(Tar.SOArr{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
     case Tar.SXa{z0, z1, z2, z3, z4, z5, z6, z7}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXa{z0, z1, z2, z3, z4, z5, z6, z7}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXa{z0, z1, z2, z3, z4, z5, z6, z7}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXa{z0, z1, z2, z3, z4, z5, z6, z7}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXa{z0, z1, z2, z3, z4, z5, z6, z7}, G), ans), C22.step(cs(Tar.SXa{z0, z1, z2, z3, z4, z5, z6, z7}, G), ans), D, X, Fo, G), hs)
     case Tar.SXEnt{z0, z1, z2, z3, z4, z5}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXEnt{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXEnt{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXEnt{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXEnt{z0, z1, z2, z3, z4, z5}, G), ans), C22.step(cs(Tar.SXEnt{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
     case Tar.SXEntW{z0, z1}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXEntW{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXEntW{z0, z1}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXEntW{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXEntW{z0, z1}, G), ans), C22.step(cs(Tar.SXEntW{z0, z1}, G), ans), D, X, Fo, G), hs)
     case Tar.SX{z0, z1, z2, z3}:
-      Empty.absurd(RG(Tar.step(co(Tar.SX{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SX{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SX{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SX{z0, z1, z2, z3}, G), ans), C22.step(cs(Tar.SX{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
     case Tar.SXMeta{z0, z1, z2, z3, z4, z5, z6, z7}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXMeta{z0, z1, z2, z3, z4, z5, z6, z7}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXMeta{z0, z1, z2, z3, z4, z5, z6, z7}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXMeta{z0, z1, z2, z3, z4, z5, z6, z7}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXMeta{z0, z1, z2, z3, z4, z5, z6, z7}, G), ans), C22.step(cs(Tar.SXMeta{z0, z1, z2, z3, z4, z5, z6, z7}, G), ans), D, X, Fo, G), hs)
     case Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}, G), ans), C22.step(cs(Tar.SXClose{z0, z1, z2, z3, z4, z5, z6}, G), ans), D, X, Fo, G), hs)
     case Tar.SXStop{z0, z1, z2, z3}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXStop{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXStop{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXStop{z0, z1, z2, z3}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXStop{z0, z1, z2, z3}, G), ans), C22.step(cs(Tar.SXStop{z0, z1, z2, z3}, G), ans), D, X, Fo, G), hs)
     case Tar.SXChk{z0, z1, z2}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXChk{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXChk{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXChk{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXChk{z0, z1, z2}, G), ans), C22.step(cs(Tar.SXChk{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
     case Tar.SXChk2{z0, z1, z2}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXChk2{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXChk2{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXChk2{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXChk2{z0, z1, z2}, G), ans), C22.step(cs(Tar.SXChk2{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
     case Tar.SXWho{z0, z1, z2}:
-      Empty.absurd(RG(Tar.step(co(Tar.SXWho{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXWho{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SXWho{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXWho{z0, z1, z2}, G), ans), C22.step(cs(Tar.SXWho{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
     case Tar.SOIn2{z0, z1, z2, z3, z4, z5, z6, z7, z8}:
-      Empty.absurd(RG(Tar.step(co(Tar.SOIn2{z0, z1, z2, z3, z4, z5, z6, z7, z8}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOIn2{z0, z1, z2, z3, z4, z5, z6, z7, z8}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SOIn2{z0, z1, z2, z3, z4, z5, z6, z7, z8}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOIn2{z0, z1, z2, z3, z4, z5, z6, z7, z8}, G), ans), C22.step(cs(Tar.SOIn2{z0, z1, z2, z3, z4, z5, z6, z7, z8}, G), ans), D, X, Fo, G), hs)
     case Tar.SOFeed{z0, z1, z2, z3, z4, z5, z6, z7, z8}:
-      Empty.absurd(RG(Tar.step(co(Tar.SOFeed{z0, z1, z2, z3, z4, z5, z6, z7, z8}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOFeed{z0, z1, z2, z3, z4, z5, z6, z7, z8}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SOFeed{z0, z1, z2, z3, z4, z5, z6, z7, z8}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOFeed{z0, z1, z2, z3, z4, z5, z6, z7, z8}, G), ans), C22.step(cs(Tar.SOFeed{z0, z1, z2, z3, z4, z5, z6, z7, z8}, G), ans), D, X, Fo, G), hs)
     case Tar.SOFeedIn{z0, z1, z2, z3, z4, z5, z6, z7, z8, z9}:
-      Empty.absurd(RG(Tar.step(co(Tar.SOFeedIn{z0, z1, z2, z3, z4, z5, z6, z7, z8, z9}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOFeedIn{z0, z1, z2, z3, z4, z5, z6, z7, z8, z9}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SOFeedIn{z0, z1, z2, z3, z4, z5, z6, z7, z8, z9}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOFeedIn{z0, z1, z2, z3, z4, z5, z6, z7, z8, z9}, G), ans), C22.step(cs(Tar.SOFeedIn{z0, z1, z2, z3, z4, z5, z6, z7, z8, z9}, G), ans), D, X, Fo, G), hs)
     case Tar.SOYield{z0, z1, z2, z3, z4, z5, z6}:
-      Empty.absurd(RG(Tar.step(co(Tar.SOYield{z0, z1, z2, z3, z4, z5, z6}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOYield{z0, z1, z2, z3, z4, z5, z6}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SOYield{z0, z1, z2, z3, z4, z5, z6}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOYield{z0, z1, z2, z3, z4, z5, z6}, G), ans), C22.step(cs(Tar.SOYield{z0, z1, z2, z3, z4, z5, z6}, G), ans), D, X, Fo, G), hs)
     case Tar.SOWin{z0, z1, z2, z3, z4, z5}:
-      Empty.absurd(RG(Tar.step(co(Tar.SOWin{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOWin{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SOWin{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOWin{z0, z1, z2, z3, z4, z5}, G), ans), C22.step(cs(Tar.SOWin{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
-      Empty.absurd(RG(Tar.step(co(Tar.SORd{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SORd{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SORd{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SORd{z0, z1, z2, z3, z4, z5}, G), ans), C22.step(cs(Tar.SORd{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
     case Tar.SCrOut{z0, z1}:
-      Empty.absurd(RG(Tar.step(co(Tar.SCrOut{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SCrOut{z0, z1}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SCrOut{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SCrOut{z0, z1}, G), ans), C22.step(cs(Tar.SCrOut{z0, z1}, G), ans), D, X, Fo, G), hs)
     case Tar.SCrId{z0, z1}:
-      Empty.absurd(RG(Tar.step(co(Tar.SCrId{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SCrId{z0, z1}, G), ans), D, X, Fo, G), hs)
+      Empty.absurd(RG(Tar.step(co(Tar.SCrId{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SCrId{z0, z1}, G), ans), C22.step(cs(Tar.SCrId{z0, z1}, G), ans), D, X, Fo, G), hs)
     case Tar.SCrHead{sc, +bx}:
       match bx:
         case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
@@ -2644,12 +2647,12 @@ def N.cf_end(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, cf: Tar.Cf, +sc: T
 
 # the file run's state is its co image (VS): STEP from STEPC by rewriting the file side
 def STEPF(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, h0: VS0(st), he: {st == co(st, D, X, Fo, G) : Tar.St})
-    -> (@h: C19.SLS(cs(st, G), ans, Ln) -> RG(Tar.step(st, ans), Tar.step(cs(st, G), ans), D, X, Fo, G)):
-  %Equal.sym(Tar.St, st, co(st, D, X, Fo, G), he) : (@h: C19.SLS(cs(st, G), ans, Ln) -> RG(Tar.step(_, ans), Tar.step(cs(st, G), ans), D, X, Fo, G))
+    -> (@h: C19.SLS(cs(st, G), ans, Ln) -> RG(Tar.step(st, ans), Tar.step(cs(st, G), ans), C22.step(cs(st, G), ans), D, X, Fo, G)):
+  %Equal.sym(Tar.St, st, co(st, D, X, Fo, G), he) : (@h: C19.SLS(cs(st, G), ans, Ln) -> RG(Tar.step(_, ans), Tar.step(cs(st, G), ans), C22.step(cs(st, G), ans), D, X, Fo, G))
   h => STEPC(D, X, Fo, G, Ln, hX, st, ans, h0, h)
 
 # hk: the stdout run's fstat facts (bridge-clitgt's C19.SLS), X = from_nat(Ln) the archive file's ino
-def STEP(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, hs: VS(st, D, X, Fo, G), hk: C19.SLS(cs(st, G), ans, Ln)) -> RG(Tar.step(st, ans), Tar.step(cs(st, G), ans), D, X, Fo, G):
+def STEP(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, hs: VS(st, D, X, Fo, G), hk: C19.SLS(cs(st, G), ans, Ln)) -> RG(Tar.step(st, ans), Tar.step(cs(st, G), ans), C22.step(cs(st, G), ans), D, X, Fo, G):
   match hs:
     case (h0, he):
       STEPF(D, X, Fo, G, Ln, hX, st, ans, h0, he)(hk)

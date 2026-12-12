@@ -183,7 +183,7 @@ def FOKd(+d: Nat, {AT}) -> Type:
 
 # cl25 OUT's case (B): the tail pair at kk, the run's end any stop after it
 def INR(+d: Nat, {AT}) -> Type:
-  Sigma<&1, &1, Nat, kk => Sigma<&1, &1, C23.TlM(Tar.m_steps(kk, {TFF}), Tar.m_steps(kk, {T0S}), {RA}), _ =>
+  Sigma<&1, &1, Nat, kk => Sigma<&1, &1, C23.TlM(Tar.m_steps(kk, {TFF}), Tar.m_steps(kk, {T0S}), C23.PVK(kk, z, {WF}, roots, Wo.lvl(k), th), {RA}), _ =>
     @c: Nat -> {{Tar.mt_stop(Tar.m_steps(c, Tar.m_steps(kk, {TFF}))) == True{{}} : Bool}} -> {{Tar.m_run(d, {Y0}) == Tar.m_steps(c, Tar.m_steps(kk, {TFF})) : Tar.Mt}}>>
 
 # bridge-cli's own next step (plain: FTAIL), as a parameter until proved (gzip'd: no tail case, cl28)

@@ -20,11 +20,13 @@ import ../fst.bend as Ft
 import ../hdr.bend as Hs
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/byte-words/words.bend as Words
 import ./cl17.bend as C17
 import ./cl18.bend as C18
 import ./cl19.bend as C19
 import ./cl20.bend as C20
 import ./cl21.bend as C21
+import ./cl22.bend as C22
 
 # The relation
 # ------------
@@ -36,16 +38,35 @@ def Rel(tf: Tar.Mt, ts: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us:
         Sigma<&1, &1, {mw == C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log) : Tar.Mw}, _ =>
           Sigma<&1, &1, {ts == Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), s}} : Tar.Mt}, _ => C21.VS(st, D, X, Fo, G)>>>>>>>
 
+# (bridge-cli 13) where the tail pair came from: the stdout run's start
+# (PStart: create_run's first move) or its state before the step (PStep)
+type Pv is Type:
+  PStart{roots: List<&2, String>, cfg: Tar.Cfg}
+  PStep{t: Tar.Mt}
+
+# the stdout side's fill point there is the tail's (cl22 TAt: it keeps
+# pos), and the Mw there is the tail's MWS
+def PRE(pv: Pv, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +o: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +G: Bool, +fuel: Nat, +t: Arr.D.BT, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> Type:
+  match pv:
+    case PStart{roots, cfg}:
+      Sigma<&1, &1, {C22.cr_begin(True{}, roots, cfg) == C22.TAt{fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, C21.ps(sc), C21.pb(bx, G)} : C22.Tp}, _ => {C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log) == Tar.mw_new(Tar.OqM{}, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, [], th) : Tar.Mw}>
+    case PStep{tp}:
+      Sigma<&1, &1, {C22.shm(tp) == C22.TAt{fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, C21.ps(sc), C21.pb(bx, G)} : C22.Tp}, _ => {C22.mwm(tp) == C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log) : Tar.Mw}>
+
+# a fill point sh at the tail gives PRE
+def PH(pv: Pv, sh: C22.Tp, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +o: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +G: Bool) -> Type:
+  @-fuel: Nat -> @-t: Arr.D.BT -> @-cap: U32 -> @-pos: U32 -> @-sc: Tar.Sc -> @-bx: Tar.Bx -> @e: {sh == C22.TAt{fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, C21.ps(sc), C21.pb(bx, G)} : C22.Tp} -> PRE(pv, ns, wr, wc, us, gs, eu, eg, um, nw, fds, inp, o, th, tr, ms, log, G, fuel, t, cap, pos, sc, bx)
+
 # the tail pair, answered
-def TlM(tf: Tar.Mt, ts: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
+def TlM(tf: Tar.Mt, ts: Tar.Mt, pv: Pv, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
   Sigma<&1, &1, Nat, fuel => Sigma<&1, &1, Arr.D.BT, t => Sigma<&1, &1, U32, cap => Sigma<&1, &1, U32, pos => Sigma<&1, &1, Tar.Sc, sc => Sigma<&1, &1, Tar.Bx, bx =>
     Sigma<&1, &1, List<&2, U32>, o => Sigma<&1, &1, List<&2, M.Fd>, fds => Sigma<&1, &1, List<&2, Ft.Ev>, tr => Sigma<&1, &1, List<&2, Fs.Mut>, ms => Sigma<&1, &1, List<&2, Fs.Xe>, log =>
       Sigma<&1, &1, {tf == Tar.m_turn(C21.TG(fuel, t, cap, pos, sc, bx), C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)) : Tar.Mt}, _ =>
         Sigma<&1, &1, {ts == Tar.m_turn(C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, G)), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)) : Tar.Mt}, _ =>
-          Sigma<&1, &1, {sc == C21.po(sc, D, X) : Tar.Sc}, _ => {bx == C21.pbo(bx, Fo, G) : Tar.Bx}>>>>>>>>>>>>>>
+          Sigma<&1, &1, {sc == C21.po(sc, D, X) : Tar.Sc}, _ => Sigma<&1, &1, {bx == C21.pbo(bx, Fo, G) : Tar.Bx}, _ => PRE(pv, ns, wr, wc, us, gs, eu, eg, um, nw, fds, inp, o, th, tr, ms, log, G, fuel, t, cap, pos, sc, bx)>>>>>>>>>>>>>>>
 
-def ST(tf: Tar.Mt, ts: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
-  Either<&1, &1, Rel(tf, ts, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G), TlM(tf, ts, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G)>
+def ST(tf: Tar.Mt, ts: Tar.Mt, pv: Pv, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool) -> Type:
+  Either<&1, &1, Rel(tf, ts, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G), TlM(tf, ts, pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G)>
 
 # One move
 # --------
@@ -74,8 +95,8 @@ def ARL(-st2: Tar.St, -rf: Tar.Mr, -rs: Tar.Mr, +ns: List<&2, Fs.Node>, +wr: Nat
                                   (o, (fds, (tr, (ms, (log, ({==}, ({==}, vs)))))))
 
 # the tail pair (cl21 TL), answered
-def TLL(-y: Tar.Go, -gn: Tar.Go, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, tl: C21.TL(y, gn, D, X, Fo, G))
-    -> TlM(Tar.m_turn(y, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(gn, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
+def TLL(-y: Tar.Go, -gn: Tar.Go, -sh: C22.Tp, -pv: Pv, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, tl: C21.TL(y, gn, sh, D, X, Fo, G), hp: PH(pv, sh, ns, wr, wc, us, gs, eu, eg, um, nw, fds, inp, o, th, tr, ms, log, G))
+    -> TlM(Tar.m_turn(y, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(gn, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
   match tl:
     case (fuel, t1):
       match t1:
@@ -93,38 +114,40 @@ def TLL(-y: Tar.Go, -gn: Tar.Go, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us
                               match t7:
                                 case (eq2, t8):
                                   match t8:
-                                    case (hsc, hbx):
-                                      (fuel, (t, (cap, (pos, (sc, (bx, (o, (fds, (tr, (ms, (log,
-                                        (Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_turn(g, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), y, C21.TG(fuel, t, cap, pos, sc, bx), eq1),
-                                         (Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_turn(g, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), gn, C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, G)), eq2),
-                                          (hsc, hbx))))))))))))))
+                                    case (hsc, t9):
+                                      match t9:
+                                        case (hbx, hsh):
+                                          (fuel, (t, (cap, (pos, (sc, (bx, (o, (fds, (tr, (ms, (log,
+                                            (Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_turn(g, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), y, C21.TG(fuel, t, cap, pos, sc, bx), eq1),
+                                             (Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_turn(g, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), gn, C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, G)), eq2),
+                                              (hsc, (hbx, hp(fuel, t, cap, pos, sc, bx, hsh))))))))))))))))
 
 # a running move (RN): the request answered alike (cl20 ANSW)
-def MVN(q: Tar.Req, -st2: Tar.St, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, vs: C21.VS(st2, D, X, Fo, G), aqf: C19.AQF(q, Fo), tq: C19.TQ(C17.qs(q), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu))
-    -> ST(Tar.m_turn(Tar.Go{q, st2}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(Tar.Go{C17.qs(q), C21.cs(st2, G)}, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
+def MVN(q: Tar.Req, -st2: Tar.St, -pv: Pv, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, vs: C21.VS(st2, D, X, Fo, G), aqf: C19.AQF(q, Fo), tq: C19.TQ(C17.qs(q), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu))
+    -> ST(Tar.m_turn(Tar.Go{q, st2}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(Tar.Go{C17.qs(q), C21.cs(st2, G)}, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
   Inl{ARL(st2, Tar.m_answer(q, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_answer(C17.qs(q), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G,
     C20.ANSW(q, Fu, m0, ns, wr, wc, us, gs, eu, eg, um, nw, fds, inp, o, th, tr, ms, log, hd, hno, hcF, hfF, tq, Fo, hne, hu0, aqf), vs)}
 
-def MVR(q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, egn: {gg == Tar.Go{C17.qs(q), C21.cs(st2, G)} : Tar.Go}, vs: C21.VS(st2, D, X, Fo, G), aqf: C19.AQF(q, Fo))
-    -> (@tg: C19.TG(gg, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu) -> ST(Tar.m_turn(Tar.Go{q, st2}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(gg, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G)):
-  %Equal.sym(Tar.Go, gg, Tar.Go{C17.qs(q), C21.cs(st2, G)}, egn) : (@tg: C19.TG(_, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu) -> ST(Tar.m_turn(Tar.Go{q, st2}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(_, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G))
-  tg => MVN(q, st2, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, hd, hno, hcF, hfF, hne, hu0, hX, vs, aqf, tg)
+def MVR(q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, -pv: Pv, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, egn: {gg == Tar.Go{C17.qs(q), C21.cs(st2, G)} : Tar.Go}, vs: C21.VS(st2, D, X, Fo, G), aqf: C19.AQF(q, Fo))
+    -> (@tg: C19.TG(gg, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu) -> ST(Tar.m_turn(Tar.Go{q, st2}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(gg, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G)):
+  %Equal.sym(Tar.Go, gg, Tar.Go{C17.qs(q), C21.cs(st2, G)}, egn) : (@tg: C19.TG(_, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu) -> ST(Tar.m_turn(Tar.Go{q, st2}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(_, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G))
+  tg => MVN(q, st2, pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, hd, hno, hcF, hfF, hne, hu0, hX, vs, aqf, tg)
 
-def MVS(s: Bool, q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, rs: C21.RS(s, Tar.Go{q, st2}, gg, D, X, Fo, G), tg: C19.TG(gg, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu))
-    -> ST(Tar.m_turn(Tar.Go{q, st2}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(gg, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
+def MVS(s: Bool, q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, -sh: C22.Tp, -pv: Pv, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, rs: C21.RS(s, Tar.Go{q, st2}, gg, sh, D, X, Fo, G), tg: C19.TG(gg, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu), hp: PH(pv, sh, ns, wr, wc, us, gs, eu, eg, um, nw, fds, inp, o, th, tr, ms, log, G))
+    -> ST(Tar.m_turn(Tar.Go{q, st2}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(gg, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
   match s:
     case False{}:
       match rs:
         case (egn, r1):
           match r1:
             case (vs, aqf):
-              MVR(q, st2, gg, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, hd, hno, hcF, hfF, hne, hu0, hX, egn, vs, aqf)(tg)
+              MVR(q, st2, gg, pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, hd, hno, hcF, hfF, hne, hu0, hX, egn, vs, aqf)(tg)
     case True{}:
-      Inr{TLL(Tar.Go{q, st2}, gg, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, rs)}
+      Inr{TLL(Tar.Go{q, st2}, gg, sh, pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, rs, hp)}
 
 # a move related by cl21 (RG), answered
-def MV(-gf: Tar.Go, -gg: Tar.Go, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, rg: C21.RG(gf, gg, D, X, Fo, G), tg: C19.TG(gg, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu))
-    -> ST(Tar.m_turn(gf, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(gg, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
+def MV(-gf: Tar.Go, -gg: Tar.Go, -sh: C22.Tp, -pv: Pv, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, rg: C21.RG(gf, gg, sh, D, X, Fo, G), tg: C19.TG(gg, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu), hp: PH(pv, sh, ns, wr, wc, us, gs, eu, eg, um, nw, fds, inp, o, th, tr, ms, log, G))
+    -> ST(Tar.m_turn(gf, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(gg, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
   match rg:
     case (y, rest):
       match y:
@@ -133,32 +156,33 @@ def MV(-gf: Tar.Go, -gg: Tar.Go, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us
             case (ey, r):
               match r:
                 case (s, rs):
-                  %Equal.sym(Tar.Go, gf, Tar.Go{q, st2}, ey) : ST(Tar.m_turn(_, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(gg, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G)
-                  MVS(s, q, st2, gg, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, hd, hno, hcF, hfF, hne, hu0, hX, rs, tg)
+                  %Equal.sym(Tar.Go, gf, Tar.Go{q, st2}, ey) : ST(Tar.m_turn(_, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(gg, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G)
+                  MVS(s, q, st2, gg, sh, pv, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, hd, hno, hcF, hfF, hne, hu0, hX, rs, tg, hp)
 
 # One step of a related pair
 # --------------------------
 
 def KHG(st: Tar.St, a: Tar.Ans, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, vs: C21.VS(st, D, X, Fo, G), tq: C19.TQM(Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), False{}}}, Fu))
-    -> ST(Tar.m_turn(Tar.step(st, a), C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(Tar.step(C21.cs(st, G), a), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
+    -> ST(Tar.m_turn(Tar.step(st, a), C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log)), Tar.m_turn(Tar.step(C21.cs(st, G), a), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), PStep{Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), False{}}}}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
   match tq:
     case (sl, tg):
-      MV(Tar.step(st, a), Tar.step(C21.cs(st, G), a), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, hd, hno, hcF, hfF, hne, hu0, hX, C21.STEP(D, X, Fo, G, M.nlen(ns), hX, st, a, vs, sl), tg)
+      MV(Tar.step(st, a), Tar.step(C21.cs(st, G), a), C22.step(C21.cs(st, G), a), PStep{Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), False{}}}}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, hd, hno, hcF, hfF, hne, hu0, hX, C21.STEP(D, X, Fo, G, M.nlen(ns), hX, st, a, vs, sl), tg,
+        fuel => t => cap => pos => sc => bx => e => (e, {==}))
 
 def KHF(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, -ts: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, emw: {mw == C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log) : Tar.Mw}, ets: {ts == Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), False{}}} : Tar.Mt}, vs: C21.VS(st, D, X, Fo, G))
-    -> (@tq: C19.TQM(ts, Fu) -> ST(Tar.m_turn(Tar.step(st, a), mw), Tar.m_steps(1n, ts), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G)):
-  %Equal.sym(Tar.Mt, ts, Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), False{}}}, ets) : (@tq: C19.TQM(_, Fu) -> ST(Tar.m_turn(Tar.step(st, a), mw), Tar.m_steps(1n, _), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G))
-  %Equal.sym(Tar.Mw, mw, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log), emw) : (@tq: C19.TQM(Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), False{}}}, Fu) -> ST(Tar.m_turn(Tar.step(st, a), _), Tar.m_turn(Tar.step(C21.cs(st, G), a), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G))
+    -> (@tq: C19.TQM(ts, Fu) -> ST(Tar.m_turn(Tar.step(st, a), mw), Tar.m_steps(1n, ts), PStep{ts}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G)):
+  %Equal.sym(Tar.Mt, ts, Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), False{}}}, ets) : (@tq: C19.TQM(_, Fu) -> ST(Tar.m_turn(Tar.step(st, a), mw), Tar.m_steps(1n, _), PStep{_}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G))
+  %Equal.sym(Tar.Mw, mw, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log), emw) : (@tq: C19.TQM(Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), False{}}}, Fu) -> ST(Tar.m_turn(Tar.step(st, a), _), Tar.m_turn(Tar.step(C21.cs(st, G), a), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log)), PStep{Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), False{}}}}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G))
   tq => KHG(st, a, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G, o, fds, tr, ms, log, hd, hno, hcF, hfF, hne, hu0, hX, vs, tq)
 
 # a stopped pair stays
 def KHT(-st: Tar.St, -a: Tar.Ans, -mw: Tar.Mw, -ts: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +o: List<&2, U32>, +fds: List<&2, M.Fd>, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, emw: {mw == C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, o, th, tr, ms, log) : Tar.Mw}, ets: {ts == Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), True{}}} : Tar.Mt}, vs: C21.VS(st, D, X, Fo, G))
-    -> ST(Tar.Mt{st, Tar.Mr{a, mw, True{}}}, Tar.m_steps(1n, ts), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
-  %Equal.sym(Tar.Mt, ts, Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), True{}}}, ets) : ST(Tar.Mt{st, Tar.Mr{a, mw, True{}}}, Tar.m_steps(1n, _), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G)
+    -> ST(Tar.Mt{st, Tar.Mr{a, mw, True{}}}, Tar.m_steps(1n, ts), PStep{ts}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
+  %Equal.sym(Tar.Mt, ts, Tar.Mt{C21.cs(st, G), Tar.Mr{a, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, o, th, tr, ms, log), True{}}}, ets) : ST(Tar.Mt{st, Tar.Mr{a, mw, True{}}}, Tar.m_steps(1n, _), PStep{_}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G)
   Inl{(o, (fds, (tr, (ms, (log, (emw, ({==}, vs)))))))}
 
 def KH(t: Tar.Mt, -ts: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +Fu: String, +m0: Fs.Meta, +inp: List<&2, U32>, +th: U32, +D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, rel: Rel(t, ts, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G), tq: C19.TQM(ts, Fu))
-    -> ST(Tar.m_steps(1n, t), Tar.m_steps(1n, ts), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
+    -> ST(Tar.m_steps(1n, t), Tar.m_steps(1n, ts), PStep{ts}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, inp, th, D, X, Fo, G):
   match t:
     case Tar.Mt{st, Tar.Mr{a, mw, True{}}}:
       match rel:
@@ -203,9 +227,11 @@ def TF0(+gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.
 
 # the first move
 def START(+gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, tg: C19.TG(Tar.cr_begin(True{}, roots, Tar.m_cfg(gz, level, threads, True{})), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, [], Fu))
-    -> ST(TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo), C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz):
-  MV(Tar.cr_body(gz, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(gz, level, threads, True{}), Fo, gz)), Tar.cr_begin(True{}, roots, Tar.m_cfg(gz, level, threads, True{})), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz, [], [], [], [], [], hd, hno, hcF, hfF, hne, hu0, hX,
-    C21.L.cr_body(D, X, Fo, gz, gz, Tar.sc_new(roots, D, X), Tar.m_cfg(gz, level, threads, True{})), tg)
+    -> ST(TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo), C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads), PStart{roots, Tar.m_cfg(gz, level, threads, True{})}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz):
+  MV(Tar.cr_body(gz, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(gz, level, threads, True{}), Fo, gz)), Tar.cr_begin(True{}, roots, Tar.m_cfg(gz, level, threads, True{})),
+    C22.cr_body(gz, C21.ps(Tar.sc_new(roots, D, X)), C21.pc(Tar.m_cfg(gz, level, threads, True{}), gz)), PStart{roots, Tar.m_cfg(gz, level, threads, True{})}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz, [], [], [], [], [], hd, hno, hcF, hfF, hne, hu0, hX,
+    C21.L.cr_body(D, X, Fo, gz, gz, Tar.sc_new(roots, D, X), Tar.m_cfg(gz, level, threads, True{})), tg,
+    fuel => t => cap => pos => sc => bx => e => (e, {==}))
 
 # what bridge-clitgt provides for n steps: the first move's targets, then
 # C19.TQN_T at every k < n (TQA(1 + p) = (TQN(p), TQA(p)))
@@ -216,8 +242,17 @@ def TQA(+n: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: Lis
     case 1n+p:
       Sigma<&1, &1, C19.TQN_T(p, gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads, Fu), _ => TQA(p, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu)>
 
+# the origin of a tail pair at step k: the start (k = 0) or the stdout
+# run's state at k - 1
+def PVK(+k: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32) -> Pv:
+  match k:
+    case 0n:
+      PStart{roots, Tar.m_cfg(gz, level, threads, True{})}
+    case 1n+p:
+      PStep{Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))}
+
 def EXQ(+n: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
-  Sigma<&1, &1, Nat, k => Sigma<&1, &1, Nat, j => Sigma<&1, &1, {n == Nat.add(k, j) : Nat}, _ => TlM(Tar.m_steps(k, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)), Tar.m_steps(k, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)>>>
+  Sigma<&1, &1, Nat, k => Sigma<&1, &1, Nat, j => Sigma<&1, &1, {n == Nat.add(k, j) : Nat}, _ => TlM(Tar.m_steps(k, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)), Tar.m_steps(k, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), PVK(k, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)>>>
 
 def LKQ(+n: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
   Either<&1, &1, Rel(Tar.m_steps(n, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)), Tar.m_steps(n, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz), EXQ(n, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)>
@@ -258,22 +293,22 @@ def EXS(+p: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: Lis
               (k, (1n+j, (Equal.trans(Nat, 1n+p, 1n+Nat.add(k, j), Nat.add(k, 1n+j), Equal.cong(Nat, Nat, y => 1n+y, p, Nat.add(k, j), e), Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), ADDS(k, j))), tl)))
 
 # the outcome of step p is the state at 1 + p
-def STC(+p: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String, e: ST(Tar.m_steps(1n, Tar.m_steps(p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo))), Tar.m_steps(1n, Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)) -> ST(Tar.m_steps(1n+p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)), Tar.m_steps(1n+p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz):
-  %Equal.sym(Tar.Mt, Tar.m_steps(1n+p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)), Tar.m_steps(1n, Tar.m_steps(p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo))), MSS(p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo))) : ST(_, Tar.m_steps(1n+p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)
-  %Equal.sym(Tar.Mt, Tar.m_steps(1n+p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), Tar.m_steps(1n, Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))), MSS(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))) : ST(Tar.m_steps(1n, Tar.m_steps(p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo))), _, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)
+def STC(+p: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String, e: ST(Tar.m_steps(1n, Tar.m_steps(p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo))), Tar.m_steps(1n, Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))), PStep{Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)) -> ST(Tar.m_steps(1n+p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)), Tar.m_steps(1n+p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), PStep{Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz):
+  %Equal.sym(Tar.Mt, Tar.m_steps(1n+p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)), Tar.m_steps(1n, Tar.m_steps(p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo))), MSS(p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo))) : ST(_, Tar.m_steps(1n+p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), PStep{Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)
+  %Equal.sym(Tar.Mt, Tar.m_steps(1n+p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), Tar.m_steps(1n, Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))), MSS(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))) : ST(Tar.m_steps(1n, Tar.m_steps(p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo))), _, PStep{Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)
   e
 
-def LST2(+p: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String, e: ST(Tar.m_steps(1n+p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)), Tar.m_steps(1n+p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)) -> LKQ(1n+p, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo):
+def LST2(+p: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String, e: ST(Tar.m_steps(1n+p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)), Tar.m_steps(1n+p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), PStep{Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)) -> LKQ(1n+p, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo):
   match e:
     case Inl{r}:
       Inl{r}
     case Inr{tl}:
       Inr{(1n+p, (0n, (ADD0(1n+p), tl)))}
 
-def LSTEP(+p: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String, e: ST(Tar.m_steps(1n, Tar.m_steps(p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo))), Tar.m_steps(1n, Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)) -> LKQ(1n+p, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo):
+def LSTEP(+p: Nat, +gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String, e: ST(Tar.m_steps(1n, Tar.m_steps(p, TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo))), Tar.m_steps(1n, Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))), PStep{Tar.m_steps(p, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads))}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)) -> LKQ(1n+p, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo):
   LST2(p, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo, STC(p, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo, e))
 
-def L0(+gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String, e: ST(TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo), C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)) -> LKQ(0n, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo):
+def L0(+gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String, e: ST(TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo), C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads), PStart{roots, Tar.m_cfg(gz, level, threads, True{})}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, gz)) -> LKQ(0n, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo):
   match e:
     case Inl{r}:
       Inl{r}

@@ -163,7 +163,7 @@ def MS3({WP}, {CP}, {HY}) -> {{Tar.m_steps(3n, {Y0}) == {TFF} : Tar.Mt}}:
 def OUT(+d: Nat, {WP}, {CP}) -> Type:
   Either<&1, &1,
     Sigma<&1, &1, {{Tar.m_run(d, {Y0}) == Tar.m_steps(C2.pw(d), {TFF}) : Tar.Mt}}, _ => C23.Rel(Tar.m_steps(C2.pw(d), {TFF}), Tar.m_steps(C2.pw(d), {T0S}), {RA})>,
-    Sigma<&1, &1, Nat, kk => Sigma<&1, &1, C23.TlM(Tar.m_steps(kk, {TFF}), Tar.m_steps(kk, {T0S}), {RA}), _ =>
+    Sigma<&1, &1, Nat, kk => Sigma<&1, &1, C23.TlM(Tar.m_steps(kk, {TFF}), Tar.m_steps(kk, {T0S}), C23.PVK(kk, z, {WA}, roots, Wo.lvl(k), th), {RA}), _ =>
       @c: Nat -> {{Tar.mt_stop(Tar.m_steps(c, Tar.m_steps(kk, {TFF}))) == True{{}} : Bool}} -> {{Tar.m_run(d, {Y0}) == Tar.m_steps(c, Tar.m_steps(kk, {TFF})) : Tar.Mt}}>>>
 
 # two stopped states of the cli run are the same

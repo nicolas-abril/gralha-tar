@@ -48,6 +48,7 @@ import ./cl18.bend as C18
 import ./cl19.bend as C19
 import ./cl20.bend as C20
 import ./cl21.bend as C21
+import ./cl22.bend as C22
 import ./cl23.bend as C23
 import ./cl26.bend as C26
 
@@ -82,7 +83,7 @@ def MVZ(-gf: Tar.Go, -gg: Tar.Go, @RP@, @MP@, @HP@, rg: C21.RGN(gf, gg, D, X, Fo
                       MVZ2(q, st2, gf, gg, @RA@, @MA@, @HA@, ey, egn, vs, aqf)(tg)
 
 # gzip'd, the tail pair is RN-related (cl26 GZT)
-def TRG(-q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, tl: C21.TL(Tar.Go{q, st2}, gg, D, X, Fo, True{}))
+def TRG(-q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, -sh: C22.Tp, +D: U64.U64, +X: U64.U64, +Fo: String, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, tl: C21.TL(Tar.Go{q, st2}, gg, sh, D, X, Fo, True{}))
     -> C21.RGN(Tar.Go{q, st2}, gg, D, X, Fo, True{}):
   match tl:
     case (+fuel, t1):
@@ -101,23 +102,25 @@ def TRG(-q: Tar.Req, -st2: Tar.St, -gg: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: S
                               match t7:
                                 case (eq2, t8):
                                   match t8:
-                                    case (hsc, hbx):
-                                      %Equal.sym(Tar.Go, Tar.Go{q, st2}, C21.TG(fuel, t, cap, pos, sc, bx), eq1) : C21.RGN(_, gg, D, X, Fo, True{})
-                                      %Equal.sym(Tar.Go, gg, C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, True{})), eq2) : C21.RGN(C21.TG(fuel, t, cap, pos, sc, bx), _, D, X, Fo, True{})
-                                      %Equal.sym(Tar.Sc, sc, C21.po(sc, D, X), hsc) : C21.RGN(C21.TG(fuel, t, cap, pos, _, bx), C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, True{})), D, X, Fo, True{})
-                                      %Equal.sym(Tar.Bx, bx, C21.pbo(bx, Fo, True{}), hbx) : C21.RGN(C21.TG(fuel, t, cap, pos, C21.po(sc, D, X), _), C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, True{})), D, X, Fo, True{})
-                                      C26.GZT(D, X, Fo, fuel, t, cap, pos, sc, bx, hne)
+                                    case (hsc, t9):
+                                      match t9:
+                                        case (hbx, hsh):
+                                          %Equal.sym(Tar.Go, Tar.Go{q, st2}, C21.TG(fuel, t, cap, pos, sc, bx), eq1) : C21.RGN(_, gg, D, X, Fo, True{})
+                                          %Equal.sym(Tar.Go, gg, C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, True{})), eq2) : C21.RGN(C21.TG(fuel, t, cap, pos, sc, bx), _, D, X, Fo, True{})
+                                          %Equal.sym(Tar.Sc, sc, C21.po(sc, D, X), hsc) : C21.RGN(C21.TG(fuel, t, cap, pos, _, bx), C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, True{})), D, X, Fo, True{})
+                                          %Equal.sym(Tar.Bx, bx, C21.pbo(bx, Fo, True{}), hbx) : C21.RGN(C21.TG(fuel, t, cap, pos, C21.po(sc, D, X), _), C21.TG(fuel, t, cap, pos, C21.ps(sc), C21.pb(bx, True{})), D, X, Fo, True{})
+                                          C26.GZT(D, X, Fo, fuel, t, cap, pos, sc, bx, hne)
 
-def MVSZ(s: Bool, q: Tar.Req, st2: Tar.St, -gg: Tar.Go, @RPZ@, @MP@, @HP@, rs: C21.RS(s, Tar.Go{q, st2}, gg, D, X, Fo, True{}), tg: C19.TG(gg, @W@, fds, Fu))
+def MVSZ(s: Bool, q: Tar.Req, st2: Tar.St, -gg: Tar.Go, -sh: C22.Tp, @RPZ@, @MP@, @HP@, rs: C21.RS(s, Tar.Go{q, st2}, gg, sh, D, X, Fo, True{}), tg: C19.TG(gg, @W@, fds, Fu))
     -> C23.Rel(Tar.m_turn(Tar.Go{q, st2}, @MWF@), Tar.m_turn(gg, @MWS@), @RAZ@):
   match s:
     case False{}:
       MVZ(Tar.Go{q, st2}, gg, @RAZ@, @MA@, @HA@, (Tar.Go{q, st2}, ({==}, rs)), tg)
     case True{}:
-      MVZ(Tar.Go{q, st2}, gg, @RAZ@, @MA@, @HA@, TRG(q, st2, gg, D, X, Fo, hne, rs), tg)
+      MVZ(Tar.Go{q, st2}, gg, @RAZ@, @MA@, @HA@, TRG(q, st2, gg, sh, D, X, Fo, hne, rs), tg)
 
 # a move related by cl21 (RG), answered, gzip'd
-def MVGZ(-gf: Tar.Go, -gg: Tar.Go, @RPZ@, @MP@, @HP@, rg: C21.RG(gf, gg, D, X, Fo, True{}), tg: C19.TG(gg, @W@, fds, Fu))
+def MVGZ(-gf: Tar.Go, -gg: Tar.Go, -sh: C22.Tp, @RPZ@, @MP@, @HP@, rg: C21.RG(gf, gg, sh, D, X, Fo, True{}), tg: C19.TG(gg, @W@, fds, Fu))
     -> C23.Rel(Tar.m_turn(gf, @MWF@), Tar.m_turn(gg, @MWS@), @RAZ@):
   match rg:
     case (y, rest):
@@ -128,7 +131,7 @@ def MVGZ(-gf: Tar.Go, -gg: Tar.Go, @RPZ@, @MP@, @HP@, rg: C21.RG(gf, gg, D, X, F
               match r:
                 case (s, rs):
                   %Equal.sym(Tar.Go, gf, Tar.Go{q, st2}, ey) : C23.Rel(Tar.m_turn(_, @MWF@), Tar.m_turn(gg, @MWS@), @RAZ@)
-                  MVSZ(s, q, st2, gg, @RAY@, @MA@, @HA@, rs, tg)
+                  MVSZ(s, q, st2, gg, sh, @RAY@, @MA@, @HA@, rs, tg)
 
 # One step of a related pair, gzip'd
 # --------------------------------
@@ -137,7 +140,7 @@ def KHGZ(st: Tar.St, a: Tar.Ans, @RPZ@, @MP@, @HP@, vs: C21.VS(st, D, X, Fo, Tru
     -> C23.Rel(Tar.m_turn(Tar.step(st, a), @MWF@), Tar.m_turn(Tar.step(C21.cs(st, True{}), a), @MWS@), @RAZ@):
   match tq:
     case (sl, tg):
-      MVGZ(Tar.step(st, a), Tar.step(C21.cs(st, True{}), a), @RAY@, @MA@, @HA@, C21.STEP(D, X, Fo, True{}, M.nlen(ns), hX, st, a, vs, sl), tg)
+      MVGZ(Tar.step(st, a), Tar.step(C21.cs(st, True{}), a), C22.step(C21.cs(st, True{}), a), @RAY@, @MA@, @HA@, C21.STEP(D, X, Fo, True{}, M.nlen(ns), hX, st, a, vs, sl), tg)
 
 def KHFZ(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, -ts: Tar.Mt, @RPZ@, @MP@, @HP@, emw: {mw == @MWF@ : Tar.Mw}, ets: {ts == Tar.Mt{C21.cs(st, True{}), Tar.Mr{a, @MWS@, False{}}} : Tar.Mt}, vs: C21.VS(st, D, X, Fo, True{}))
     -> (@tq: C19.TQM(ts, Fu) -> C23.Rel(Tar.m_turn(Tar.step(st, a), mw), Tar.m_steps(1n, ts), @RAZ@)):
@@ -193,7 +196,7 @@ def KHZ(t: Tar.Mt, -ts: Tar.Mt, @RPZ@, @HP@, rel: C23.Rel(t, ts, @RAZ@), tq: C19
 # the first move
 def STARTZ(@LPZ@, @HP@, tg: C19.TG(Tar.cr_begin(True{}, roots, Tar.m_cfg(True{}, level, threads, True{})), @W@, [], Fu))
     -> C23.Rel(@TFZ@, @T0Z@, @LRZ@):
-  MVGZ(Tar.cr_body(True{}, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(True{}, level, threads, True{}), Fo, True{})), Tar.cr_begin(True{}, roots, Tar.m_cfg(True{}, level, threads, True{})), @LRY@, [], [], [], [], [], @HA@,
+  MVGZ(Tar.cr_body(True{}, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(True{}, level, threads, True{}), Fo, True{})), Tar.cr_begin(True{}, roots, Tar.m_cfg(True{}, level, threads, True{})), C22.TNo{}, @LRY@, [], [], [], [], [], @HA@,
     C21.L.cr_body(D, X, Fo, True{}, True{}, Tar.sc_new(roots, D, X), Tar.m_cfg(True{}, level, threads, True{})), tg)
 
 # the outcome of step p is the pair at 1 + p

@@ -122,7 +122,7 @@ def FOKd(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.A
 
 # cl25 OUT's case (B): the tail pair at kk, the run's end any stop after it
 def INR(+d: Nat, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +z: Bool, +k: Nat, +f: String, +th: U32) -> Type:
-  Sigma<&1, &1, Nat, kk => Sigma<&1, &1, C23.TlM(Tar.m_steps(kk, C25.TFF(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), Tar.m_steps(kk, C25.T0S(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), ns, wr, wc, us, gs, eu, eg, um, nw, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), [], th, U64.U64{0, 1}, U64.from_nat(M.nlen(ns)), Tar.path_out(Wo.typed(f)), z), _ =>
+  Sigma<&1, &1, Nat, kk => Sigma<&1, &1, C23.TlM(Tar.m_steps(kk, C25.TFF(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), Tar.m_steps(kk, C25.T0S(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)), C23.PVK(kk, z, ns, wr, wc, us, gs, eu, eg, um, nw, roots, Wo.lvl(k), th), ns, wr, wc, us, gs, eu, eg, um, nw, f, M.new_meta(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, 438), [], th, U64.U64{0, 1}, U64.from_nat(M.nlen(ns)), Tar.path_out(Wo.typed(f)), z), _ =>
     @c: Nat -> {Tar.mt_stop(Tar.m_steps(c, Tar.m_steps(kk, C25.TFF(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)))) == True{} : Bool} -> {Tar.m_run(d, C25.Y0(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th)) == Tar.m_steps(c, Tar.m_steps(kk, C25.TFF(ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th))) : Tar.Mt}>>
 
 # bridge-cli's own next step (plain: FTAIL), as a parameter until proved (gzip'd: no tail case, cl28)

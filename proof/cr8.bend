@@ -265,7 +265,7 @@ def JS(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, s
     case Tar.SCRd{fuel, more, src, arr, cap, pos, +sc, bx}:
       Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => {imp(zd(src), Tar.sc_done(sc)) == True{} : Bool}>
     case Tar.SCPlain{src, done, +sc, bx}:
-      Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => {Bool.and(imp(zd(src), Tar.sc_done(sc)), imp(done, Tar.sc_done(sc))) == True{} : Bool}>
+      Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => Sigma<&1, &1, {imp(zd(src), Tar.sc_done(sc)) == True{} : Bool}, _ => {imp(done, Tar.sc_done(sc)) == True{} : Bool}>>
     case Tar.SCParts{parts, kk, +sc, bx}:
       Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => {kz(kk, Tar.sc_done(sc)) == True{} : Bool}>
     case Tar.SCTrail{bx}:

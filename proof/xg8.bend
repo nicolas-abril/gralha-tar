@@ -1,7 +1,7 @@
 # bridge-xgz 3, layer 8: a gz look's window as rl48's SJ over the
 # inflated stream D, from the walk invariant. At a window request
-# GWin{toArr T, n, eof, gs} with GQ<k, z, D, .., b, c>, 4 | b and the
-# premise WSZT() (GV1.WSZJ's shape, xg7): SJ(T, t, n, b, eof, D,
+# GWin{toArr T, n, eof, gs} with GQ<k, z, D, .., b, c> and 4 | b (xg7 GQZ
+# by GV1.WSZJ, no premise): SJ(T, t, n, b, eof, D,
 # drop(D, b + t)) for any t (xg3 GQS's wf + xg7 GQZ's wsz + xg1 GSJ), the
 # moves bound c < |z| + |D| + 2, and GQ back.
 import Base
@@ -30,17 +30,17 @@ def GLK.b(+k: Bool, +z: List<&2, U32>, +D: List<&2, U32>, +T: Arr.D.BT, +t: U32,
     case (wz, g3):
       (XG1.GSJ(D, T, t, n, eof, b, w, wz, qb, eq), (hm, g3))
 
-def GLK.a(+k: Bool, +z: List<&2, U32>, +D: List<&2, U32>, ws: XG7.WSZT(), +T: Arr.D.BT, +t: U32, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +qb: Nat, +eq: {U64.to_nat(b) == RL41.dd(qb) : Nat},
+def GLK.a(+k: Bool, +z: List<&2, U32>, +D: List<&2, U32>, +T: Arr.D.BT, +t: U32, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +qb: Nat, +eq: {U64.to_nat(b) == RL41.dd(qb) : Nat},
     p: Pair(XG1.wf(D, T, n, eof, b), Pair({Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)) == True{} : Bool}, XG3.GQ<k, z, D, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, b, c>)))
     -> GLT(k, z, D, T, t, n, eof, gs, b, c):
   match p:
     case (w, p2):
       match p2:
         case (+hm, g2):
-          GLK.b(k, z, D, T, t, n, eof, gs, b, c, w, hm, qb, eq, XG7.GQZ(k, z, D, ws, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, b, c, g2, T, n, eof, gs, {==}))
+          GLK.b(k, z, D, T, t, n, eof, gs, b, c, w, hm, qb, eq, XG7.GQZ(k, z, D, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, b, c, g2, T, n, eof, gs, {==}))
 
 # Exported: a gz look's SJ, moves bound, GQ back
-def GLK(+k: Bool, +z: List<&2, U32>, +D: List<&2, U32>, +gzv: Gz.Gzip<z, D>, ws: XG7.WSZT(), +T: Arr.D.BT, +t: U32, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat,
+def GLK(+k: Bool, +z: List<&2, U32>, +D: List<&2, U32>, +gzv: Gz.Gzip<z, D>, +T: Arr.D.BT, +t: U32, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat,
     g: XG3.GQ<k, z, D, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, b, c>, +qb: Nat, +eq: {U64.to_nat(b) == RL41.dd(qb) : Nat})
     -> GLT(k, z, D, T, t, n, eof, gs, b, c):
-  GLK.a(k, z, D, ws, T, t, n, eof, gs, b, c, qb, eq, XG3.GQS(k, z, D, gzv, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, b, c, g, T, n, eof, gs, {==}))
+  GLK.a(k, z, D, T, t, n, eof, gs, b, c, qb, eq, XG3.GQS(k, z, D, gzv, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, b, c, g, T, n, eof, gs, {==}))

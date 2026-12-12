@@ -314,6 +314,7 @@ import ./rl4.bend as RL4
 import ./rl7.bend as RL7
 import ./rl8.bend as RL8
 import ./rl9.bend as RL9
+import ./rl10.bend as RL10
 import ./rl11.bend as RL11
 import ./rl12.bend as RL12
 import ./rl13.bend as RL13
@@ -561,6 +562,60 @@ def MEM_@NAME@(+p: Nat, @HDRP@, @COMMON@, @LKH@@LJ@ZZEND)
     -> MR(@F0@, @Z0@, p, @S3@, @XFa3@, @RF@, @WM@, @XE@):
   MEM_@NAME@.c(p, @HDRa@, @COMMONa@, @LKHa@@LJa@ZZEND,
     RL20.XGO_PAR(@P@, td, d0, @Q@, @M1@, Tar.lst(cs), cs, off, False{}, name, @Z@, @Z@, True{}, stk, defer, @RF@, @XFr1@, w, fds, U, eU, hS, hQ, RL23.INI_P(cs, @NS@, @CW@, td, htd), hb))
+""")
+
+
+  # a regular file, up to its data (FxData): the walk then writes the chunks
+  # (RD_X), QFMeta and QClose (rl6 CHUNKS_FM, fsm4 EREG.w)
+  a("""
+# A regular file's start: its data descriptor open at flen(fds2) on the new
+# empty file, the stack valid on td in the descriptors after that open,
+# its words below flen(fds2)
+def RR(+F: Nat, -z0: RL7.Fz, +p: Nat, +S: List<&2, Tar.Pd>, @XFU@, +R: Bool, +h: Hd.Mh, +w: Fs.World, +td: Nat, +c: String, +N: Nat) -> Type:
+  Sigma<&1, &1, List<&2, M.Fd>, fds2 => Sigma<&1, &1, {RL7.fxr(F, z0) == RL7.fxr(p, RL7.FzX{Tar.FxData{RL7.xs_of(True{}, S, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk), U32.from_nat(M.flen(fds2)), h}, RL10.reg_ps(w, fds2, td, c)}) : RL7.Fz}, e =>
+    Sigma<&1, &1, {RL4.stk_d(S, M.fadd(fds2, M.FdOpen{M.nlen(@NS@), True{}, 0n}), @NS@, @CW@) == Some{td} : Maybe<&2, Nat>}, h3 =>
+    Sigma<&1, &1, {RL4.sdec(S, M.flen(fds2)) == True{} : Bool}, h4 => {M.flen(fds2) == N : Nat}>>>>
+""")
+  for R, sfx in ((False, "U"), (True, "R")):
+    setmode(R)
+    T["NAME"] = "REG_" + sfx
+    T["KL"] = "48"
+    T["M1"] = "RL7.mh_k(" + hdr("@KL@", "@UID@", "@GID@") + ")"
+    T["FK"] = "RL13.pf2(@K@, RL13.pf(@TODO@, (4n + p : Nat)))"
+    T["F0"] = T["FRR"].replace(", F))", ", @FK@))") if R else "@FK@"
+    T["Z0"] = "RL7.FzX{Tar.x_pick(Tar.lnil(cs), Tar.has_dd(cs), False{}, " + mcp("@KL@", "uid", "gid") + ", @X0@), M.Ps{w, fds}}"
+    T["PRE"] = ("RL23.PRE_R(@FK@, @KL@, @HDRa@, cs, off, name, stk, @XFRa@, w, fds, pe, hp, hu, hneu, hg, hneg)" if R
+      else "RL23.PRE_U(@FK@, @KL@, @HDRa@, cs, off, name, stk, @XFUa@, w, fds, pe, hp, {==})")
+    T["N2"] = "RL13.npl(@TODO@, M.flen(fds))"
+    T["RRT"] = "RR(@F0@, @Z0@, p, @S3@, defer, @XFr1@, @RF@, @M1@, w, td, Tar.lst(cs), @N2@)"
+    a("""
+def MEM_@NAME@.c(+p: Nat, @HDRP@, @COMMON@,
+    r: RL20.XP(@P@, (4n + p : Nat), @M1@, Tar.lst(cs), cs, off, False{}, name, @Z@, @Z@, True{}, stk, defer, @RF@, @XFr1@, w, fds, td))
+    -> @RRT@:
+  match r:
+    case (+fds2, r1):
+      match r1:
+        case (+e1, r2):
+          match r2:
+            case (+h2, r3):
+              match r3:
+                case (+h3, r4):
+                  match r4:
+                    case (+h4, +h5):
+                      -A = RL7.fxr(@F0@, @Z0@)
+                      -C = """ + go("@FK@", mcm("@KL@", "@UID@", "@GID@", "@TODO@", "@K@"), "@X2@") + """
+                      -D = """ + go("(4n + p : Nat)", mcm("@KL@", "@UID@", "@GID@", "[]", "0n"), "@X3@", "fds2") + """
+                      -G = RL7.fxr(p, RL7.FzX{Tar.FxData{@X3@, U32.from_nat(M.flen(fds2)), @M1@}, RL10.reg_ps(w, fds2, td, Tar.lst(cs))})
+                      +e0 = @PRE@
+                      +e2 = RL10.FX_REG(p, """ + hdr("", "@UID@", "@GID@").replace("path, , ", "path, ") + """, Tar.lst(cs), cs, off, name, @Z@, @Z@, @X3@, w, fds2, td, dm, dks, h2, hdn, RL23.LST_K(cs, dks, hk), RL23.LST_C(cs, hcn))
+                      +hs = Equal.trans(Maybe<&2, Nat>, RL4.stk_d(@S3@, M.fadd(fds2, M.FdOpen{M.nlen(@NS@), True{}, 0n}), @NS@, @CW@), RL4.stk_d(@S3@, fds2, @NS@, @CW@), Some{td},
+                        RL18.STK_FR_ADD(@S3@, fds2, M.FdOpen{M.nlen(@NS@), True{}, 0n}, @NS@, @CW@, M.flen(fds2), h4, F3.NLT_REFL(M.flen(fds2))), h3)
+                      (fds2, (Equal.trans(RL7.Fz, A, C, G, e0, Equal.trans(RL7.Fz, C, D, G, e1, e2)), (hs, (h4, h5))))
+
+def MEM_@NAME@(+p: Nat, @HDRP@, @COMMON@)
+    -> @RRT@:
+  MEM_@NAME@.c(p, @HDRa@, @COMMONa@,
+    RL20.XGO_PAR(@P@, td, d0, (4n + p : Nat), @M1@, Tar.lst(cs), cs, off, False{}, name, @Z@, @Z@, True{}, stk, defer, @RF@, @XFr1@, w, fds, U, eU, hS, hQ, RL23.INI_P(cs, @NS@, @CW@, td, htd), hb))
 """)
 
   # a device as non-root: skipped before the parents

@@ -43,12 +43,14 @@ def beq(a: Bool, +b: Bool) -> Bool:
 # -------------
 
 # the batch's settings: checked, 1015808 <= payload <= 15237120, dict <= 32768
+# (the payload's bounds on words: a big Nat literal against a word's value
+# or 2^k expands unary in the checker)
 def ibx(+bx: Tar.Bx) -> Bool:
   match bx:
     case Tar.Bx{dict, crc, total, base, bad, cfg}:
       match cfg:
         case Tar.Cfg{gz, verbose, out, level, depth, cap, +payload, chk}:
-          Bool.and(chk, Bool.and(Nat.is_lt(U32.to_nat(dict), 32769n), Bool.and(Nat.is_lt(1015807n, U32.to_nat(payload)), Nat.is_lt(U32.to_nat(payload), 15237121n))))
+          Bool.and(chk, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, payload), U32.is_le(payload, 15237120))))
 
 # a pending head (verbose: its line said first) is a good source
 def ik(k: Tar.Sk) -> Bool:

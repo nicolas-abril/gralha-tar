@@ -47,7 +47,7 @@ def WJF0(+B: List<&2, U32>, +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U3
     Nt.lt0(U64.to_nat(Tar.fsize(B))))
 
 def LOOK0(+x: Tar.Xs, +v: Bool, +path: String, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>) -> Tar.Mt:
-  Tar.m_turn(Tar.pl_go(Tar.xinner(Tar.fsize(B)), Tar.fsize(B), Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(XF5.t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), Tar.CFile{U64.clamp(Tar.fsize(B), Tar.wcap()), U64.zero(), Tar.fsize(B), path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})
+  Tar.m_turn(Tar.pl_go(Tar.xinner(Tar.fsize(B)), Tar.u64_max(), Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(XF5.t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), Tar.CFile{U64.clamp(Tar.fsize(B), Tar.wcap()), U64.zero(), Tar.fsize(B), path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})
 
 # XSTART: x_start of a plain file, two steps to the first look, with WJF0
 def XSTART(+x: Tar.Xs, +v: Bool, +path: String, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,

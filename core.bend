@@ -4064,15 +4064,15 @@ def so_in(st: St, src: Src, f: Nat, +o: U64.U64) -> Go:
 # The start: gzip'd input (z, or gzip's magic, as bsdtar detects it) goes
 # through the reader, with the first window as its input window; plain
 # input is walked in that window. The reader is told the file's size, but
-# its walk yields as the standard input's does (2^64 - 1 times): what it
-# writes out may be far more than the file's bytes. (xinner(size) is
-# xinner(u64_max()), 2^20, kept folded by size.)
+# both walks (gzip'd and plain) yield as the standard input's does
+# (2^64 - 1 times): what the reader writes out may be far more than the
+# file's bytes. (xinner(size) is xinner(u64_max()), 2^20, kept folded by size.)
 def x_gz(z: Bool, a: Array<U32>, +x: Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32) -> Go:
   match z:
     case True{}:
       pl_go(xinner(size), u64_max(), AcRd{WHead{0}, gz_start(a, k, size, 1048576), path}, x, v)
     case False{}:
-      pl_go(xinner(size), size, AcWin{WHead{0}, a, CFile{k, U64.zero(), size, path}}, x, v)
+      pl_go(xinner(size), u64_max(), AcWin{WHead{0}, a, CFile{k, U64.zero(), size, path}}, x, v)
 
 def x_first(r: Array<U32> & Bool, gz: Bool, +x: Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32) -> Go:
   (a, magic) = r

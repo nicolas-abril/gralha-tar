@@ -6,7 +6,7 @@
 #           toArr(t1(B, K)) (t1 = MS(take(drop(B, 0), K), 18, Zt(18), 0), the
 #           bytes written into Array.new), K = clamp(fsize B, wcap()).
 #   FIRST_FILE: gz False and no gzip magic in the window (hm): two steps to
-#           the walk's first look pl_go(xinner(sz), sz, AcWin{WHead{0},
+#           the walk's first look pl_go(xinner(sz), u64_max(), AcWin{WHead{0},
 #           toArr(t1), CFile{k, 0, sz, path}}), sz = fsize(B).
 #   FW0:    that window is faithful (xf1 fw) for K bytes from 0 (to_nat(sz)
 #           == |B|, m8(B) == B); with xf3 the loop then goes on by refills.
@@ -95,14 +95,14 @@ def FIRST_FILE(+x: Tar.Xs, +v: Bool, +path: String,
     +B: List<&2, U32>, +hF: {Tar.wfile(M.ps_w(ps), Hs.utf8(path)) == Some{B} : Maybe<&2, List<&2, U32>>},
     +hm: {Gz.is_gzip(Arr.AR.toArr(t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap()))))) == (Arr.AR.toArr(t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), False{}) : Array<U32> & Bool})
     -> {Tar.m_steps(2n, Tar.m_turn(Tar.x_start(False{}, x, v, path), Tar.Mw{os, ps, inp, out, th, tr, ms, log}))
-        == Tar.m_turn(Tar.pl_go(Tar.xinner(Tar.fsize(B)), Tar.fsize(B), Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), Tar.CFile{U64.clamp(Tar.fsize(B), Tar.wcap()), U64.zero(), Tar.fsize(B), path}}, x, v),
+        == Tar.m_turn(Tar.pl_go(Tar.xinner(Tar.fsize(B)), Tar.u64_max(), Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), Tar.CFile{U64.clamp(Tar.fsize(B), Tar.wcap()), U64.zero(), Tar.fsize(B), path}}, x, v),
              Tar.Mw{os, ps, inp, out, th, tr, ms, log}) : Tar.Mt}:
   +sz = Tar.fsize(B)
   +e2 = Equal.trans(Tar.Mt, Tar.m_steps(1n, Tar.m_turn(Tar.x_size(False{}, x, v, path, sz), Tar.Mw{os, ps, inp, out, th, tr, ms, log})), Tar.m_turn(Tar.x_first(Gz.is_gzip(Arr.AR.toArr(t1(B, U32.to_nat(U64.clamp(sz, Tar.wcap()))))), False{}, x, v, path, sz, U64.clamp(sz, Tar.wcap())), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
     Tar.m_turn(Tar.x_first((Arr.AR.toArr(t1(B, U32.to_nat(U64.clamp(sz, Tar.wcap())))), False{}), False{}, x, v, path, sz, U64.clamp(sz, Tar.wcap())), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
     FILL1(False{}, x, v, path, sz, os, ps, inp, out, th, tr, ms, log, B, hF),
     Equal.cong(Array<U32> & Bool, Tar.Mt, r => Tar.m_turn(Tar.x_first(r, False{}, x, v, path, sz, U64.clamp(sz, Tar.wcap())), Tar.Mw{os, ps, inp, out, th, tr, ms, log}), Gz.is_gzip(Arr.AR.toArr(t1(B, U32.to_nat(U64.clamp(sz, Tar.wcap()))))), (Arr.AR.toArr(t1(B, U32.to_nat(U64.clamp(sz, Tar.wcap())))), False{}), hm))
-  RL36.COMP(1n, 1n, Tar.m_turn(Tar.x_start(False{}, x, v, path), Tar.Mw{os, ps, inp, out, th, tr, ms, log}), Tar.m_turn(Tar.x_size(False{}, x, v, path, sz), Tar.Mw{os, ps, inp, out, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(Tar.xinner(sz), sz, Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(t1(B, U32.to_nat(U64.clamp(sz, Tar.wcap())))), Tar.CFile{U64.clamp(sz, Tar.wcap()), U64.zero(), sz, path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
+  RL36.COMP(1n, 1n, Tar.m_turn(Tar.x_start(False{}, x, v, path), Tar.Mw{os, ps, inp, out, th, tr, ms, log}), Tar.m_turn(Tar.x_size(False{}, x, v, path, sz), Tar.Mw{os, ps, inp, out, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(Tar.xinner(sz), Tar.u64_max(), Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(t1(B, U32.to_nat(U64.clamp(sz, Tar.wcap())))), Tar.CFile{U64.clamp(sz, Tar.wcap()), U64.zero(), sz, path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
     RL29.MS_ADD(1n, 1n, Tar.m_turn(Tar.x_start(False{}, x, v, path), Tar.Mw{os, ps, inp, out, th, tr, ms, log})), SIZE1(False{}, x, v, path, os, ps, inp, out, th, tr, ms, log, B, hF), e2)
 
 # the first window is faithful

@@ -198,7 +198,7 @@ def VQG(+n: U64.U64, +g: Bool) -> {Nat.is_lt(qd(pot(Tar.xinner(n), n)), 1n+qd(yq
 
 
 # VQG with the inner fuel's xinner(m) apart from the yields' count n (x_gz's
-# gzip'd file walk: xinner(size), u64_max())
+# file walks, gzip'd and plain: xinner(size), u64_max())
 def VQG2(+m: U64.U64, +n: U64.U64, +g: Bool) -> {Nat.is_lt(qd(pot(Tar.xinner(m), n)), 1n+qd(yq(g))) == True{} : Bool}:
   QLE(pot(Tar.xinner(m), n), yq(g), Arr.V.Lt.succ(pot(Tar.xinner(m), n), yq(g), VLE.h(Tar.xinner(m), KLT(m), n, U64.up(64n, one(g)), Nt.lt.le2(U64.to_nat(n), U64.up(64n, 1n), U64.up(64n, one(g)), UP.VAL(n), UPLE(64n, 1n, one(g), ONE(g))))))
 # The potential
@@ -1093,7 +1093,7 @@ def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.
     case True{}:
       PLTR(Tar.xinner(size), Tar.u64_max(), Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path, x, v, G, Nt.le.trans(qd(pot(Tar.xinner(size), Tar.u64_max())), qd(yq(gz)), G, VQG2(size, Tar.u64_max(), gz), hY))
     case False{}:
-      PLT(Tar.xinner(size), size, Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, path}, x, v, G, Nt.le.trans(qd(pot(Tar.xinner(size), size)), qd(yq(gz)), G, VQG(size, gz), hY))
+      PLT(Tar.xinner(size), Tar.u64_max(), Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, path}, x, v, G, Nt.le.trans(qd(pot(Tar.xinner(size), Tar.u64_max())), qd(yq(gz)), G, VQG2(size, Tar.u64_max(), gz), hY))
 
 def XFR(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +G: Nat, +hY: {Nat.is_lt(qd(yq(gz)), 1n+G) == True{} : Bool}) -> GR(Tar.x_first(r, gz, x, v, path, size, k), G):
   match r:

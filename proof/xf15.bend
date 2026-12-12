@@ -61,7 +61,7 @@ def FIRST_P(+gz: Bool, +mg: Bool, +x: Tar.Xs, +v: Bool, +path: String,
     +hm: {Gz.is_gzip(Arr.AR.toArr(XF5.t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap()))))) == (Arr.AR.toArr(XF5.t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), mg) : Array<U32> & Bool},
     +hz: {Bool.or(gz, mg) == False{} : Bool})
     -> {Tar.m_steps(2n, Tar.m_turn(Tar.x_start(gz, x, v, path), Tar.Mw{os, ps, inp, out, th, tr, ms, log}))
-        == Tar.m_turn(Tar.pl_go(Tar.xinner(Tar.fsize(B)), Tar.fsize(B), Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(XF5.t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), Tar.CFile{U64.clamp(Tar.fsize(B), Tar.wcap()), U64.zero(), Tar.fsize(B), path}}, x, v),
+        == Tar.m_turn(Tar.pl_go(Tar.xinner(Tar.fsize(B)), Tar.u64_max(), Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(XF5.t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), Tar.CFile{U64.clamp(Tar.fsize(B), Tar.wcap()), U64.zero(), Tar.fsize(B), path}}, x, v),
              Tar.Mw{os, ps, inp, out, th, tr, ms, log}) : Tar.Mt}:
   +sz = Tar.fsize(B)
   Equal.trans(Tar.Mt, Tar.m_steps(2n, Tar.m_turn(Tar.x_start(gz, x, v, path), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),

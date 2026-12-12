@@ -53,6 +53,7 @@ import ./ce9.bend as CE9
 import ./ce19.bend as CE19
 import ./cc.bend as CC
 import ./cg3.bend as CG3
+import ./cg3t.bend as CG3T
 import ./cg5.bend as CG5
 import ./cg5b.bend as CG5B
 
@@ -166,17 +167,28 @@ P("""def SEED(src: Tar.Cs, -dw: Array<U32>, -dst: Array<U32>, +sc: Tar.Sc, +dict
     tie: CE9.TIE(w, roots0, ms, xs, Tar.sc_tot(sc)),
     +hb: {BL.bytes_ok(Lk.rev_onto(acc, CE4.cb(src, d))) == True{} : Bool}, +ho: {Lk.rev_onto(vo, Lk.rev_onto(acc, CE4.cb(src, d))) == CE2.plain(ms, z) : List<&2, U32>},
     hs: CE4.srcok(src, d, %(LL)s), dds: CE9.dd(w, fds, src, d), zks: CE9.zk(src, z),
+    +hk1: {CG3T.cfk(Tar.cf_go(16384n, True{}, src, %(SNK1)s, %(LL)s), %(LL)s) == True{} : Bool},
     ksc: CE9.SCK(w, roots0, %(C0)s, %(DZ)s, %(LL)s, sc, CG3.nb(%(BX1)s), fds, inp, vo, th, tr, mu, log))
     -> CG5.LX(Tar.m_turn(Tar.cr_seed((dw, dst), src, sc, %(BX)s), %(MWO)s), %(LXP)s):
   match src:""" % dict(DZ=DZ, LL=LL, SNK1=SNK1, C0=C0, BX=BX, BX1=BX1, MWO=MWO, LXP=LXP))
+HSP = {"CsHead": ("(+x0, (+x1, (+x2, +x3)))", "(x0, (x1, (x2, x3)))"), "CsData": ("(+x0, +x1)", "(x0, x1)")}
 for c, fs in CS:
   K = val(c, fs)
-  P("""    case %(pat)s:
-      %%Equal.sym(Words.Sink, Words.Sink{dst, Tar.cfg_cap(Cz(level, threads)), 32768}, %(SNK1)s, hsk) : CG5.LX(Tar.m_turn(Tar.cr_resume(%(K)s, _, sc, %(BX1)s), %(MWO)s), %(LXP)s)
-      CG5B.LRG(M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, %(C0)s, %(LL)s, Tar.cr_resume(%(K)s, %(SNK1)s, sc, %(BX1)s), Tar.cr_resume(%(K)s, %(SNK1)s, sc, CG3.nb(%(BX1)s)),
-        CG3.L.cr_resume(%(K)s, %(SNK1)s, sc, %(BX1)s),
-        OPLS(%(K)s, w, roots0, %(C0)s, %(LL)s, hd, h2, hBL, {==}, {==}, sc, CG3.nb(%(BX1)s), fds, inp, vo, th, tr, mu, log, ms, xs, d, z, acc, 32768,
-          hP, hl, tie, {==}, {==}, hb, ho, hs, dds, zks, ksc))""" % dict(pat=pat(c, fs), K=K, C0=C0, LL=LL, SNK1=SNK1, BX1=BX1, MWO=MWO, LXP=LXP))
+  if c in HSP:
+    pre = "      match hs:\n        case %s:\n" % HSP[c][0]
+    H1 = H2 = HSP[c][1]
+    ind = "    "
+  else:
+    pre = ""
+    H1 = H2 = "Unit{}"
+    ind = ""
+  body = """%%Equal.sym(Words.Sink, Words.Sink{dst, Tar.cfg_cap(Cz(level, threads)), 32768}, %(SNK1)s, hsk) : CG5.LX(Tar.m_turn(Tar.cr_resume(%(K)s, _, sc, %(BX1)s), %(MWO)s), %(LXP)s)
+CG5B.LRG(M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, %(C0)s, %(LL)s, Tar.cr_resume(%(K)s, %(SNK1)s, sc, %(BX1)s), Tar.cr_resume(%(K)s, %(SNK1)s, sc, CG3.nb(%(BX1)s)),
+  CG5.RBRES(%(DZ)s, %(LL)s, %(K)s, %(SNK1)s, sc, %(BX1)s, d, Lk.rev_onto(acc, CE4.cb(%(K)s, d)),
+    CE5.CFG(%(DZ)s, d, Lk.rev_onto(acc, CE4.cb(%(K)s, d)), %(LL)s, hd, h2, hBL, 16384n, True{}, %(K)s, acc, 32768, hP, hl, %(H1)s, {==}), hb, hk1, {==}),
+  OPLS(%(K)s, w, roots0, %(C0)s, %(LL)s, hd, h2, hBL, {==}, {==}, sc, CG3.nb(%(BX1)s), fds, inp, vo, th, tr, mu, log, ms, xs, d, z, acc, 32768,
+    hP, hl, tie, {==}, {==}, hb, ho, %(H2)s, dds, zks, ksc))""" % dict(K=K, C0=C0, LL=LL, SNK1=SNK1, BX1=BX1, MWO=MWO, LXP=LXP, DZ=DZ, H1=H1, H2=H2)
+  P("    case %s:\n" % pat(c, fs) + pre + "".join("      " + ind + ln + "\n" for ln in body.split("\n")).rstrip("\n"))
 
 P("""
 # a gzip batch's parts all out, more to come (SCParts{[], KaNext{src, dw}}
@@ -193,6 +205,7 @@ def PSEED(src: Tar.Cs, +rc: List<&2, U32>, +sc: Tar.Sc, +dict: U32, +crc: U32, +
     tie: CE9.TIE(w, roots0, ms, xs, Tar.sc_tot(sc)),
     +hb: {BL.bytes_ok(Lk.rev_onto(rc, CE4.cb(src, d))) == True{} : Bool}, +ho: {Lk.rev_onto(vo, Lk.rev_onto(rc, CE4.cb(src, d))) == CE2.plain(ms, z) : List<&2, U32>},
     hs: CE4.srcok(src, d, %(LL)s), dds: CE9.dd(w, fds, src, d), zks: CE9.zk(src, z),
+    +hk1: {CG3T.cfk(Tar.cf_go(16384n, True{}, src, CE4.snk(%(DZ)s, rc, 32768), %(LL)s), %(LL)s) == True{} : Bool},
     ksc: CE9.SCK(w, roots0, %(C0)s, %(DZ)s, %(LL)s, sc, CG3.nb(%(BX1)s), fds, inp, vo, th, tr, mu, log))
     -> CG5.LX(Tar.m_turn(Tar.step(Tar.SCParts{[], Tar.KaNext{src, Arr.AR.toArr(Pk.packr(13n, rc))}, sc, %(BX)s}, Tar.AArr{a}), %(MWO)s), %(LXP)s):
   -MW = {%(MWO)s : Tar.Mw}
@@ -201,6 +214,6 @@ def PSEED(src: Tar.Cs, +rc: List<&2, U32>, +sc: Tar.Sc, +dict: U32, +crc: U32, +
   SEED(src, Arr.AR.toArr(Pk.packr(13n, rc)), Arr.AR.toArr(Pk.packr(%(DZ)s, rc)), sc, dict, crc, total, base, bad, w, roots0, level, threads, hd, h2, hBL, hl, rc,
     Equal.cong(U32, Words.Sink, c => Words.Sink{Arr.AR.toArr(Pk.packr(%(DZ)s, rc)), c, 32768}, Tar.cfg_cap(Cz(level, threads)), U32.shln(1, %(DZ)s), hcap),
     Equal.trans(Nat, U32.to_nat(32768), 32768n, Pk.lenn(rc), Pk.eq.true(U32.to_nat(32768), 32768n, {==}), Equal.sym(Nat, Pk.lenn(rc), 32768n, hn)),
-    fds, inp, out, vo, th, tr, mu, log, ms, xs, d, z, tie, hb, ho, hs, dds, zks, ksc)""" % dict(DZ=DZ, LL=LL, C0=C0, BX=BX, BX1=BX1, MWO=MWO, LXP=LXP))
+    fds, inp, out, vo, th, tr, mu, log, ms, xs, d, z, tie, hb, ho, hs, dds, zks, hk1, ksc)""" % dict(DZ=DZ, LL=LL, C0=C0, BX=BX, BX1=BX1, MWO=MWO, LXP=LXP))
 
 print("\n".join(out))

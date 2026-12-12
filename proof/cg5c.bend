@@ -29,6 +29,7 @@ import ./ce9.bend as CE9
 import ./ce19.bend as CE19
 import ./cc.bend as CC
 import ./cg3.bend as CG3
+import ./cg3t.bend as CG3T
 import ./cg5.bend as CG5
 import ./cg5b.bend as CG5B
 
@@ -193,45 +194,56 @@ def SEED(src: Tar.Cs, -dw: Array<U32>, -dst: Array<U32>, +sc: Tar.Sc, +dict: U32
     tie: CE9.TIE(w, roots0, ms, xs, Tar.sc_tot(sc)),
     +hb: {BL.bytes_ok(Lk.rev_onto(acc, CE4.cb(src, d))) == True{} : Bool}, +ho: {Lk.rev_onto(vo, Lk.rev_onto(acc, CE4.cb(src, d))) == CE2.plain(ms, z) : List<&2, U32>},
     hs: CE4.srcok(src, d, L1(level, threads)), dds: CE9.dd(w, fds, src, d), zks: CE9.zk(src, z),
+    +hk1: {CG3T.cfk(Tar.cf_go(16384n, True{}, src, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), L1(level, threads)), L1(level, threads)) == True{} : Bool},
     ksc: CE9.SCK(w, roots0, CE19.C0(level, threads), U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), L1(level, threads), sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), fds, inp, vo, th, tr, mu, log))
     -> CG5.LX(Tar.m_turn(Tar.cr_seed((dw, dst), src, sc, Tar.Bx{dict, crc, total, base, bad, Cz(level, threads)}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads)):
   match src:
     case Tar.CsNext{}:
       %Equal.sym(Words.Sink, Words.Sink{dst, Tar.cfg_cap(Cz(level, threads)), 32768}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), hsk) : CG5.LX(Tar.m_turn(Tar.cr_resume(Tar.CsNext{}, _, sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads))
       CG5B.LRG(M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads), Tar.cr_resume(Tar.CsNext{}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.cr_resume(Tar.CsNext{}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)})),
-        CG3.L.cr_resume(Tar.CsNext{}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}),
+        CG5.RBRES(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), L1(level, threads), Tar.CsNext{}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}, d, Lk.rev_onto(acc, CE4.cb(Tar.CsNext{}, d)),
+          CE5.CFG(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), d, Lk.rev_onto(acc, CE4.cb(Tar.CsNext{}, d)), L1(level, threads), hd, h2, hBL, 16384n, True{}, Tar.CsNext{}, acc, 32768, hP, hl, Unit{}, {==}), hb, hk1, {==}),
         OPLS(Tar.CsNext{}, w, roots0, CE19.C0(level, threads), L1(level, threads), hd, h2, hBL, {==}, {==}, sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), fds, inp, vo, th, tr, mu, log, ms, xs, d, z, acc, 32768,
-          hP, hl, tie, {==}, {==}, hb, ho, hs, dds, zks, ksc))
+          hP, hl, tie, {==}, {==}, hb, ho, Unit{}, dds, zks, ksc))
     case Tar.CsHead{+h, +len, +fd, +size, +path}:
-      %Equal.sym(Words.Sink, Words.Sink{dst, Tar.cfg_cap(Cz(level, threads)), 32768}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), hsk) : CG5.LX(Tar.m_turn(Tar.cr_resume(Tar.CsHead{h, len, fd, size, path}, _, sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads))
-      CG5B.LRG(M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads), Tar.cr_resume(Tar.CsHead{h, len, fd, size, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.cr_resume(Tar.CsHead{h, len, fd, size, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)})),
-        CG3.L.cr_resume(Tar.CsHead{h, len, fd, size, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}),
-        OPLS(Tar.CsHead{h, len, fd, size, path}, w, roots0, CE19.C0(level, threads), L1(level, threads), hd, h2, hBL, {==}, {==}, sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), fds, inp, vo, th, tr, mu, log, ms, xs, d, z, acc, 32768,
-          hP, hl, tie, {==}, {==}, hb, ho, hs, dds, zks, ksc))
+      match hs:
+        case (+x0, (+x1, (+x2, +x3))):
+          %Equal.sym(Words.Sink, Words.Sink{dst, Tar.cfg_cap(Cz(level, threads)), 32768}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), hsk) : CG5.LX(Tar.m_turn(Tar.cr_resume(Tar.CsHead{h, len, fd, size, path}, _, sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads))
+          CG5B.LRG(M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads), Tar.cr_resume(Tar.CsHead{h, len, fd, size, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.cr_resume(Tar.CsHead{h, len, fd, size, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)})),
+            CG5.RBRES(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), L1(level, threads), Tar.CsHead{h, len, fd, size, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}, d, Lk.rev_onto(acc, CE4.cb(Tar.CsHead{h, len, fd, size, path}, d)),
+              CE5.CFG(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), d, Lk.rev_onto(acc, CE4.cb(Tar.CsHead{h, len, fd, size, path}, d)), L1(level, threads), hd, h2, hBL, 16384n, True{}, Tar.CsHead{h, len, fd, size, path}, acc, 32768, hP, hl, (x0, (x1, (x2, x3))), {==}), hb, hk1, {==}),
+            OPLS(Tar.CsHead{h, len, fd, size, path}, w, roots0, CE19.C0(level, threads), L1(level, threads), hd, h2, hBL, {==}, {==}, sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), fds, inp, vo, th, tr, mu, log, ms, xs, d, z, acc, 32768,
+              hP, hl, tie, {==}, {==}, hb, ho, (x0, (x1, (x2, x3))), dds, zks, ksc))
     case Tar.CsData{+fd, +size, +at, +path}:
-      %Equal.sym(Words.Sink, Words.Sink{dst, Tar.cfg_cap(Cz(level, threads)), 32768}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), hsk) : CG5.LX(Tar.m_turn(Tar.cr_resume(Tar.CsData{fd, size, at, path}, _, sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads))
-      CG5B.LRG(M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads), Tar.cr_resume(Tar.CsData{fd, size, at, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.cr_resume(Tar.CsData{fd, size, at, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)})),
-        CG3.L.cr_resume(Tar.CsData{fd, size, at, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}),
-        OPLS(Tar.CsData{fd, size, at, path}, w, roots0, CE19.C0(level, threads), L1(level, threads), hd, h2, hBL, {==}, {==}, sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), fds, inp, vo, th, tr, mu, log, ms, xs, d, z, acc, 32768,
-          hP, hl, tie, {==}, {==}, hb, ho, hs, dds, zks, ksc))
+      match hs:
+        case (+x0, +x1):
+          %Equal.sym(Words.Sink, Words.Sink{dst, Tar.cfg_cap(Cz(level, threads)), 32768}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), hsk) : CG5.LX(Tar.m_turn(Tar.cr_resume(Tar.CsData{fd, size, at, path}, _, sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads))
+          CG5B.LRG(M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads), Tar.cr_resume(Tar.CsData{fd, size, at, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.cr_resume(Tar.CsData{fd, size, at, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)})),
+            CG5.RBRES(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), L1(level, threads), Tar.CsData{fd, size, at, path}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}, d, Lk.rev_onto(acc, CE4.cb(Tar.CsData{fd, size, at, path}, d)),
+              CE5.CFG(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), d, Lk.rev_onto(acc, CE4.cb(Tar.CsData{fd, size, at, path}, d)), L1(level, threads), hd, h2, hBL, 16384n, True{}, Tar.CsData{fd, size, at, path}, acc, 32768, hP, hl, (x0, x1), {==}), hb, hk1, {==}),
+            OPLS(Tar.CsData{fd, size, at, path}, w, roots0, CE19.C0(level, threads), L1(level, threads), hd, h2, hBL, {==}, {==}, sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), fds, inp, vo, th, tr, mu, log, ms, xs, d, z, acc, 32768,
+              hP, hl, tie, {==}, {==}, hb, ho, (x0, x1), dds, zks, ksc))
     case Tar.CsPad{+left}:
       %Equal.sym(Words.Sink, Words.Sink{dst, Tar.cfg_cap(Cz(level, threads)), 32768}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), hsk) : CG5.LX(Tar.m_turn(Tar.cr_resume(Tar.CsPad{left}, _, sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads))
       CG5B.LRG(M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads), Tar.cr_resume(Tar.CsPad{left}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.cr_resume(Tar.CsPad{left}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)})),
-        CG3.L.cr_resume(Tar.CsPad{left}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}),
+        CG5.RBRES(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), L1(level, threads), Tar.CsPad{left}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}, d, Lk.rev_onto(acc, CE4.cb(Tar.CsPad{left}, d)),
+          CE5.CFG(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), d, Lk.rev_onto(acc, CE4.cb(Tar.CsPad{left}, d)), L1(level, threads), hd, h2, hBL, 16384n, True{}, Tar.CsPad{left}, acc, 32768, hP, hl, Unit{}, {==}), hb, hk1, {==}),
         OPLS(Tar.CsPad{left}, w, roots0, CE19.C0(level, threads), L1(level, threads), hd, h2, hBL, {==}, {==}, sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), fds, inp, vo, th, tr, mu, log, ms, xs, d, z, acc, 32768,
-          hP, hl, tie, {==}, {==}, hb, ho, hs, dds, zks, ksc))
+          hP, hl, tie, {==}, {==}, hb, ho, Unit{}, dds, zks, ksc))
     case Tar.CsZero{+left}:
       %Equal.sym(Words.Sink, Words.Sink{dst, Tar.cfg_cap(Cz(level, threads)), 32768}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), hsk) : CG5.LX(Tar.m_turn(Tar.cr_resume(Tar.CsZero{left}, _, sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads))
       CG5B.LRG(M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads), Tar.cr_resume(Tar.CsZero{left}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.cr_resume(Tar.CsZero{left}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)})),
-        CG3.L.cr_resume(Tar.CsZero{left}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}),
+        CG5.RBRES(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), L1(level, threads), Tar.CsZero{left}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}, d, Lk.rev_onto(acc, CE4.cb(Tar.CsZero{left}, d)),
+          CE5.CFG(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), d, Lk.rev_onto(acc, CE4.cb(Tar.CsZero{left}, d)), L1(level, threads), hd, h2, hBL, 16384n, True{}, Tar.CsZero{left}, acc, 32768, hP, hl, Unit{}, {==}), hb, hk1, {==}),
         OPLS(Tar.CsZero{left}, w, roots0, CE19.C0(level, threads), L1(level, threads), hd, h2, hBL, {==}, {==}, sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), fds, inp, vo, th, tr, mu, log, ms, xs, d, z, acc, 32768,
-          hP, hl, tie, {==}, {==}, hb, ho, hs, dds, zks, ksc))
+          hP, hl, tie, {==}, {==}, hb, ho, Unit{}, dds, zks, ksc))
     case Tar.CsDone{}:
       %Equal.sym(Words.Sink, Words.Sink{dst, Tar.cfg_cap(Cz(level, threads)), 32768}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), hsk) : CG5.LX(Tar.m_turn(Tar.cr_resume(Tar.CsDone{}, _, sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads))
       CG5B.LRG(M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads), Tar.cr_resume(Tar.CsDone{}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), Tar.cr_resume(Tar.CsDone{}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)})),
-        CG3.L.cr_resume(Tar.CsDone{}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}),
+        CG5.RBRES(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), L1(level, threads), Tar.CsDone{}, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), acc, 32768), sc, Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}, d, Lk.rev_onto(acc, CE4.cb(Tar.CsDone{}, d)),
+          CE5.CFG(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), d, Lk.rev_onto(acc, CE4.cb(Tar.CsDone{}, d)), L1(level, threads), hd, h2, hBL, 16384n, True{}, Tar.CsDone{}, acc, 32768, hP, hl, Unit{}, {==}), hb, hk1, {==}),
         OPLS(Tar.CsDone{}, w, roots0, CE19.C0(level, threads), L1(level, threads), hd, h2, hBL, {==}, {==}, sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), fds, inp, vo, th, tr, mu, log, ms, xs, d, z, acc, 32768,
-          hP, hl, tie, {==}, {==}, hb, ho, hs, dds, zks, ksc))
+          hP, hl, tie, {==}, {==}, hb, ho, Unit{}, dds, zks, ksc))
 
 # a gzip batch's parts all out, more to come (SCParts{[], KaNext{src, dw}}
 # with dw the 13-level packing of the carry rc, 32 KiB): cr_parts_next ->
@@ -247,6 +259,7 @@ def PSEED(src: Tar.Cs, +rc: List<&2, U32>, +sc: Tar.Sc, +dict: U32, +crc: U32, +
     tie: CE9.TIE(w, roots0, ms, xs, Tar.sc_tot(sc)),
     +hb: {BL.bytes_ok(Lk.rev_onto(rc, CE4.cb(src, d))) == True{} : Bool}, +ho: {Lk.rev_onto(vo, Lk.rev_onto(rc, CE4.cb(src, d))) == CE2.plain(ms, z) : List<&2, U32>},
     hs: CE4.srcok(src, d, L1(level, threads)), dds: CE9.dd(w, fds, src, d), zks: CE9.zk(src, z),
+    +hk1: {CG3T.cfk(Tar.cf_go(16384n, True{}, src, CE4.snk(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), rc, 32768), L1(level, threads)), L1(level, threads)) == True{} : Bool},
     ksc: CE9.SCK(w, roots0, CE19.C0(level, threads), U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), L1(level, threads), sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, Cz(level, threads)}), fds, inp, vo, th, tr, mu, log))
     -> CG5.LX(Tar.m_turn(Tar.step(Tar.SCParts{[], Tar.KaNext{src, Arr.AR.toArr(Pk.packr(13n, rc))}, sc, Tar.Bx{dict, crc, total, base, bad, Cz(level, threads)}}, Tar.AArr{a}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), L1(level, threads)):
   -MW = {Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log} : Tar.Mw}
@@ -255,4 +268,4 @@ def PSEED(src: Tar.Cs, +rc: List<&2, U32>, +sc: Tar.Sc, +dict: U32, +crc: U32, +
   SEED(src, Arr.AR.toArr(Pk.packr(13n, rc)), Arr.AR.toArr(Pk.packr(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), rc)), sc, dict, crc, total, base, bad, w, roots0, level, threads, hd, h2, hBL, hl, rc,
     Equal.cong(U32, Words.Sink, c => Words.Sink{Arr.AR.toArr(Pk.packr(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), rc)), c, 32768}, Tar.cfg_cap(Cz(level, threads)), U32.shln(1, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))), hcap),
     Equal.trans(Nat, U32.to_nat(32768), 32768n, Pk.lenn(rc), Pk.eq.true(U32.to_nat(32768), 32768n, {==}), Equal.sym(Nat, Pk.lenn(rc), 32768n, hn)),
-    fds, inp, out, vo, th, tr, mu, log, ms, xs, d, z, tie, hb, ho, hs, dds, zks, ksc)
+    fds, inp, out, vo, th, tr, mu, log, ms, xs, d, z, tie, hb, ho, hs, dds, zks, hk1, ksc)

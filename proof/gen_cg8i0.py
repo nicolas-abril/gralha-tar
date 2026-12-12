@@ -94,6 +94,7 @@ def ZSTPT() -> Type:
 {block(WP + HP)}
   @out: List<&2, U32> -> @vo: List<&2, U32> -> @L: U32 -> @T0: Arr.D.BT -> @w0: Nat -> @B: Tar.Bx -> @hBL: {bl("L")} ->
   @hz0: {{G0.zsrc({T}) == False{{}} : Bool}} ->
+  @hgz0: {{G0.gzt({T}) == True{{}} : Bool}} ->
   @x: G0.ZSF({T}, out, vo, w, roots0, {C0}, L, T0, w0, B, U) ->
   G0.ZNP({T1}, out, vo, w, roots0, {C0}, L, T0, w0, B, U)
 

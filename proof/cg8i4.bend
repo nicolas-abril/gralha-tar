@@ -44,7 +44,7 @@ import ./cg8i0.bend as G0I
 
 def LFT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat) -> Type:
   @st: Tar.St -> @a: Tar.Ans -> @ps: M.Ps -> @inp: List<&2, U32> -> @out: List<&2, U32> -> @vo: List<&2, U32> -> @th: U32 -> @tr: List<&2, Ft.Ev> -> @ms: List<&2, Fs.Mut> -> @log: List<&2, Fs.Xe> ->
-  @hs: {CG5.vs0b(st) == True{} : Bool} -> @hk: {CG5.stk(st, a, L) == True{} : Bool} -> @hz: {G0.zss(st) == False{} : Bool} -> @hi: {C30.im(st) == True{} : Bool} ->
+  @hs: {CG5.vs0b(st) == True{} : Bool} -> @hk: {CG5.stk(st, a, L) == True{} : Bool} -> @hz: {G0.zss(st) == False{} : Bool} -> @hi: {C30.im(st) == True{} : Bool} -> @hgz: {G0.gzs(st) == True{} : Bool} ->
   @jv: C8.J(w, roots0, U, B40, B64, CG3.cs(st), a, Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log}) ->
   @o: CE9.O(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG3.cs(st), a, Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log}) ->
   @fg: CG3F.FG(Tar.step(CG3.cs(st), a), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U) ->
@@ -247,7 +247,7 @@ def FSTEPD(+D: Nat, +T0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +B: Tar.Bx, +eU: 
 # --------------------------------
 
 def LSAFP(+ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, +B40: Nat, +B64: Nat, -st: Tar.St, a: Tar.Ans, +fds: List<&2, M.Fd>, +eps: {ps == M.Ps{w, fds} : M.Ps}, +ek: {Bool.and(C8.is_oqm(Tar.OqM{}), C8.ak(st, a)) == True{} : Bool},
-    +hs: {CG5.vs0b(st) == True{} : Bool}, +hk: {CG5.stk(st, a, L) == True{} : Bool}, +hz: {G0.zss(st) == False{} : Bool}, +hi: {C30.im(st) == True{} : Bool},
+    +hs: {CG5.vs0b(st) == True{} : Bool}, +hk: {CG5.stk(st, a, L) == True{} : Bool}, +hz: {G0.zss(st) == False{} : Bool}, +hi: {C30.im(st) == True{} : Bool}, +hgz: {G0.gzs(st) == True{} : Bool},
     o: CE9.O(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG3.cs(st), a, Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log}), fi: FIT(st, a, U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), d: CG5.STDT(st, a, fds, w, roots0, U, B40, B64),
     fg: CG3F.FG(Tar.step(CG3.cs(st), a), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64)) -> G0.LXFP(Tar.m_turn(Tar.step(st, a), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U):
   match fi:
@@ -265,26 +265,27 @@ def LSAFP(+ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32
         +hk4 = CG5.TRG(Tar.St, st, s4, Equal.sym(Tar.St, s4, st, e4), x => {CG5.stk(x, a, L) == True{} : Bool}, hk)
         +hz4 = CG5.TRG(Tar.St, st, s4, Equal.sym(Tar.St, s4, st, e4), x => {G0.zss(x) == False{} : Bool}, hz)
         +hi4 = CG5.TRG(Tar.St, st, s4, Equal.sym(Tar.St, s4, st, e4), x => {C30.im(x) == True{} : Bool}, hi)
+        +hgz4 = CG5.TRG(Tar.St, st, s4, Equal.sym(Tar.St, s4, st, e4), x => {G0.gzs(x) == True{} : Bool}, hgz)
         fg4 = CG5.TRG(Tar.St, st, s4, Equal.sym(Tar.St, s4, st, e4), x => CG3F.FG(Tar.step(CG3.cs(x), a), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), fg)
         fsi4 = CG5.TRG(Tar.St, st, s4, Equal.sym(Tar.St, s4, st, e4), x => CG8B.FSI(CG3.cs(x), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), fsi)
         ah4 = CG5.TRG(Tar.St, st, s4, Equal.sym(Tar.St, s4, st, e4), x => CG3F.AH(x, a, U32.to_nat(Tar.cfg_depth(C)), T0, w0, L), ah)
-        lx = lf(s4, a, ps, inp, out, vo, th, tr, ms, log, h4, hk4, hz4, hi4, jv4, o4, fg4, fsi4, ah4)
+        lx = lf(s4, a, ps, inp, out, vo, th, tr, ms, log, h4, hk4, hz4, hi4, hgz4, jv4, o4, fg4, fsi4, ah4)
         CG5.TRG(Tar.St, s4, st, e4, x => G0.LXFP(Tar.m_turn(Tar.step(x, a), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U), lx)
 
 
 def LSTEPFP(st: Tar.St, a: Tar.Ans, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, +B40: Nat, +B64: Nat,
-    +hs: {CG5.vs0b(st) == True{} : Bool}, +hk: {CG5.stk(st, a, L) == True{} : Bool}, +hz: {G0.zss(st) == False{} : Bool}, +hi: {C30.im(st) == True{} : Bool},
+    +hs: {CG5.vs0b(st) == True{} : Bool}, +hk: {CG5.stk(st, a, L) == True{} : Bool}, +hz: {G0.zss(st) == False{} : Bool}, +hi: {C30.im(st) == True{} : Bool}, +hgz: {G0.gzs(st) == True{} : Bool},
     j: C8.J(w, roots0, U, B40, B64, st, a, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), o: CE9.O(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG3.cs(st), a, Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log}),
     fg: CG3F.FG(Tar.step(CG3.cs(st), a), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), fi: FIT(st, a, U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64)) -> G0.LXFP(Tar.m_turn(Tar.step(st, a), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U):
   match j:
     case (+fds, (+eps, (+ek, js))):
-      LSAFP(ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U, hd, h2, hBL, B40, B64, st, a, fds, eps, ek, hs, hk, hz, hi, o, fi, CT6.STD(st, a, fds, w, roots0, U, B40, B64, js), fg, lf)
+      LSAFP(ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U, hd, h2, hBL, B40, B64, st, a, fds, eps, ek, hs, hk, hz, hi, hgz, o, fi, CT6.STD(st, a, fds, w, roots0, U, B40, B64, js), fg, lf)
 
 # cg8e ZS7 .. ZSZ with ZSF / ZNP and hz
 # -------------------------------------
 
 def ZS7P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat, +eUA: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, st1: Tar.St, a1: Tar.Ans, +ps: M.Ps, +inp: List<&2, U32>, +out1: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, -T: Tar.Mt, +e1: {T == Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}} : Tar.Mt}, +hs: {CG5.vs0b(st1) == True{} : Bool}, +er: {Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}} == CG4.vmr(Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}, out) : Tar.Mr},
-    om: CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG4.imt(Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, vo)), j: C8.J(w, roots0, U, B40, B64, st1, a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}), +hi1: {C30.im(st1) == True{} : Bool}, +hz1: {G0.zss(st1) == False{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64),
+    om: CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG4.imt(Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, vo)), j: C8.J(w, roots0, U, B40, B64, st1, a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}), +hi1: {C30.im(st1) == True{} : Bool}, +hz1: {G0.zss(st1) == False{} : Bool}, +hgz1: {G0.gzs(st1) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64),
     fg: CG3F.FG(Tar.step(CG3.cs(st1), a1), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), hl: CG5D.lim(st1, L), fi: FIT(st1, a1, U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U),
     cp: Sigma<&1, &1, Tar.St, s2 => Sigma<&1, &1, Tar.Ans, a2 => Sigma<&1, &1, {s2 == st1 : Tar.St}, _ => {a2 == a1 : Tar.Ans}>>>,
     rm: Sigma<&1, &1, {Nat.is_lt(Nat.add(U32.to_nat(L), C30.HM()), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool}, _ => {Nat.is_lt(Nat.add(U32.to_nat(L), 266241n), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool}>)
@@ -296,38 +297,38 @@ def ZS7P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2
           hk3 = CG5D.STK(st3, a3, L, CG5.TRG(Tar.St, st1, st3, Equal.sym(Tar.St, st3, st1, es3), s => {C30.im(s) == True{} : Bool}, hi1),
             CG5.TRG(Tar.St, st1, st3, Equal.sym(Tar.St, st3, st1, es3), s => CG5D.lim(s, L), hl), hLH, hW)
           lx = LSTEPFP(st1, a1, ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U, hd, h2, hBL, B40, B64, hs,
-            CG5.TR2(Tar.St, Tar.Ans, st3, st1, a3, a1, es3, ea3, s => b => {CG5.stk(s, b, L) == True{} : Bool}, hk3), hz1, hi1, j, om, fg, fi, lf)
+            CG5.TR2(Tar.St, Tar.Ans, st3, st1, a3, a1, es3, ea3, s => b => {CG5.stk(s, b, L) == True{} : Bool}, hk3), hz1, hi1, hgz1, j, om, fg, fi, lf)
           lx1 = CG5.TRG(List<&2, U32>, out, out1, Equal.sym(List<&2, U32>, out1, out, CG8E.EO(a1, ps, inp, out1, th, tr, ms, log, out, er)),
             o => G0.LXFP(Tar.m_turn(Tar.step(st1, a1), Tar.Mw{Tar.OqM{}, ps, inp, o, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U), lx)
           CG5.TRG(Tar.Mt, Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, T, Equal.sym(Tar.Mt, T, Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, e1), z => G0.ZNP(Tar.m_run(0n, z), out, vo, w, roots0, C, L, T0, w0, B, U), (ps, (inp, (th, (tr, (ms, (log, lx1)))))))
 
 def ZS6Q(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat, +eUA: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, st1: Tar.St, a1: Tar.Ans, +ps: M.Ps, +inp: List<&2, U32>, +out1: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, -T: Tar.Mt, +e1: {T == Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}} : Tar.Mt}, +hs: {CG5.vs0b(st1) == True{} : Bool}, +er: {Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}} == CG4.vmr(Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}, out) : Tar.Mr},
-    om: CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG4.imt(Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, vo)), j: C8.J(w, roots0, U, B40, B64, st1, a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}), +hi1: {C30.im(st1) == True{} : Bool}, +hz1: {G0.zss(st1) == False{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64),
+    om: CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG4.imt(Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, vo)), j: C8.J(w, roots0, U, B40, B64, st1, a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}), +hi1: {C30.im(st1) == True{} : Bool}, +hz1: {G0.zss(st1) == False{} : Bool}, +hgz1: {G0.gzs(st1) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64),
     fb: Sigma<&1, &1, CG3F.FG(Tar.step(CG3.cs(st1), a1), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), _ => CG5D.lim(st1, L)>, fi: FIT(st1, a1, U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), y3: Tar.Mt, +e3: {T == y3 : Tar.Mt})
     -> G0.ZNP(Tar.m_run(0n, T), out, vo, w, roots0, C, L, T0, w0, B, U):
   match fb:
     case (fg, hl):
-      ZS7P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, hs, er, om, j, hi1, hz1, lf, fg, hl, fi,
+      ZS7P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, hs, er, om, j, hi1, hz1, hgz1, lf, fg, hl, fi,
         CG8E.CP(y3, st1, a1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}, Equal.trans(Tar.Mt, y3, T, Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, Equal.sym(Tar.Mt, T, y3, e3), e1), {==}), CG5D.ROOM(L, U32.to_nat(Tar.cfg_depth(C)), h2, hBL))
 
 def ZS6P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat, +eUA: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, st1: Tar.St, a1: Tar.Ans, +ps: M.Ps, +inp: List<&2, U32>, +out1: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, -T: Tar.Mt, +e1: {T == Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}} : Tar.Mt}, +hs: {CG5.vs0b(st1) == True{} : Bool}, +er: {Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}} == CG4.vmr(Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}, out) : Tar.Mr},
-    om: CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG4.imt(Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, vo)), j: C8.J(w, roots0, U, B40, B64, st1, a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi1: {C30.im(st1) == True{} : Bool}, +hz1: {G0.zss(st1) == False{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64),
+    om: CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG4.imt(Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, vo)), j: C8.J(w, roots0, U, B40, B64, st1, a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi1: {C30.im(st1) == True{} : Bool}, +hz1: {G0.zss(st1) == False{} : Bool}, +hgz1: {G0.gzs(st1) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64),
     fp: Pair(Sigma<&1, &1, CG3F.FG(Tar.step(CG3.cs(st1), a1), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), _ => CG5D.lim(st1, L)>, FIT(st1, a1, U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)))
     -> G0.ZNP(Tar.m_run(0n, T), out, vo, w, roots0, C, L, T0, w0, B, U):
   match m3:
     case (y3, (+e3, q3)):
       match fp:
         case (fb, fi):
-          ZS6Q(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, hs, er, om, j, hi1, hz1, lf, fb, fi, y3, e3)
+          ZS6Q(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, hs, er, om, j, hi1, hz1, hgz1, lf, fb, fi, y3, e3)
 
 def ZS5P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat, +eUA: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, st1: Tar.St, a1: Tar.Ans, +ps: M.Ps, +inp: List<&2, U32>, +out1: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, -T: Tar.Mt, +e1: {T == Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}} : Tar.Mt}, +hs: {CG5.vs0b(st1) == True{} : Bool}, +er: {Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}} == CG4.vmr(Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}, out) : Tar.Mr},
-    om: CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG4.imt(Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, vo)), j: C8.J(w, roots0, U, B40, B64, st1, a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi1: {C30.im(st1) == True{} : Bool}, +hz1: {G0.zss(st1) == False{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64),
+    om: CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG4.imt(Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, vo)), j: C8.J(w, roots0, U, B40, B64, st1, a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi1: {C30.im(st1) == True{} : Bool}, +hz1: {G0.zss(st1) == False{} : Bool}, +hgz1: {G0.gzs(st1) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64),
     cp: Sigma<&1, &1, Tar.St, s2 => Sigma<&1, &1, Tar.Ans, a2 => Sigma<&1, &1, {s2 == st1 : Tar.St}, _ => {a2 == a1 : Tar.Ans}>>>,
     fsi: CG8B.FSI(CG3.cs(st1), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), ah: CG3F.AH(st1, a1, U32.to_nat(Tar.cfg_depth(C)), T0, w0, L))
     -> G0.ZNP(Tar.m_run(0n, T), out, vo, w, roots0, C, L, T0, w0, B, U):
   match cp:
     case (st2, (a2, (+es2, +ea2))):
-      ZS6P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, hs, er, om, j, m3, hi1, hz1, lf,
+      ZS6P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, hs, er, om, j, m3, hi1, hz1, hgz1, lf,
         CG5.TR2(Tar.St, Tar.Ans, st2, st1, a2, a1, es2, ea2, s => b => Pair(Sigma<&1, &1, CG3F.FG(Tar.step(CG3.cs(s), b), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U), _ => CG5D.lim(s, L)>, FIT(s, b, U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)),
           FSTEPD(U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, U, B, eUA, hd, h2, hBL, st2, a2,
             CG5.TRG(Tar.St, st1, st2, Equal.sym(Tar.St, st2, st1, es2), s => {CG5.vs0b(s) == True{} : Bool}, hs),
@@ -336,7 +337,7 @@ def ZS5P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2
             CG5.TR2(Tar.St, Tar.Ans, st1, st2, a1, a2, Equal.sym(Tar.St, st2, st1, es2), Equal.sym(Tar.Ans, a2, a1, ea2), s => b => CG3F.AH(s, b, U32.to_nat(Tar.cfg_depth(C)), T0, w0, L), ah))))
 
 def ZS4P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat, +eUA: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, st1: Tar.St, a1: Tar.Ans, +ps: M.Ps, +inp: List<&2, U32>, +out1: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, -T: Tar.Mt, +e1: {T == Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}} : Tar.Mt}, x1: G0.ZSF(Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, out, vo, w, roots0, C, L, T0, w0, B, U), j: C8.J(w, roots0, U, B40, B64, st1, a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}),
-    m2: C8.MQ(w, roots0, U, B40, B64, T), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi1: {C30.im(st1) == True{} : Bool}, +hz1: {G0.zss(st1) == False{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64))
+    m2: C8.MQ(w, roots0, U, B40, B64, T), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi1: {C30.im(st1) == True{} : Bool}, +hz1: {G0.zss(st1) == False{} : Bool}, +hgz1: {G0.gzs(st1) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64))
     -> G0.ZNP(Tar.m_run(0n, T), out, vo, w, roots0, C, L, T0, w0, B, U):
   match x1:
     case (+ps0, (+inp0, (+th0, (+tr0, (+ms0, (+log0, lf1)))))):
@@ -348,24 +349,25 @@ def ZS4P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2
                 case (fsi, ah):
                   match m2:
                     case (y2, (+e2, q2)):
-                      ZS5P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, hs, er, om, j, m3, hi1, hz1, lf,
+                      ZS5P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, hs, er, om, j, m3, hi1, hz1, hgz1, lf,
                         CG8E.CP(y2, st1, a1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}, Equal.trans(Tar.Mt, y2, T, Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, Equal.sym(Tar.Mt, T, y2, e2), e1), {==}), fsi, ah)
 
 def ZS3P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat, +eUA: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, st1: Tar.St, a1: Tar.Ans, +ps: M.Ps, +inp: List<&2, U32>, +out1: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, -T: Tar.Mt, +e1: {T == Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}} : Tar.Mt}, x: G0.ZSF(T, out, vo, w, roots0, C, L, T0, w0, B, U), j: C8.J(w, roots0, U, B40, B64, st1, a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}),
-    m2: C8.MQ(w, roots0, U, B40, B64, T), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi: {C30.im(C31.mst(T)) == True{} : Bool}, +hz: {G0.zsrc(T) == False{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64))
+    m2: C8.MQ(w, roots0, U, B40, B64, T), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi: {C30.im(C31.mst(T)) == True{} : Bool}, +hz: {G0.zsrc(T) == False{} : Bool}, +hgz: {G0.gzt(T) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64))
     -> G0.ZNP(Tar.m_run(0n, T), out, vo, w, roots0, C, L, T0, w0, B, U):
   ZS4P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, CG5.TRG(Tar.Mt, T, Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, e1, z => G0.ZSF(z, out, vo, w, roots0, C, L, T0, w0, B, U), x), j, m2, m3,
     CG5.TRG(Tar.Mt, T, Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, e1, z => {C30.im(C31.mst(z)) == True{} : Bool}, hi),
-    CG5.TRG(Tar.Mt, T, Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, e1, z => {G0.zsrc(z) == False{} : Bool}, hz), lf)
+    CG5.TRG(Tar.Mt, T, Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, e1, z => {G0.zsrc(z) == False{} : Bool}, hz),
+    CG5.TRG(Tar.Mt, T, Tar.Mt{st1, Tar.Mr{a1, Tar.Mw{Tar.OqM{}, ps, inp, out1, th, tr, ms, log}, False{}}}, e1, z => {G0.gzt(z) == True{} : Bool}, hgz), lf)
 
 def ZS2P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat, +eUA: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, st1: Tar.St, a1: Tar.Ans, mw1: Tar.Mw, -T: Tar.Mt, +e1: {T == Tar.Mt{st1, Tar.Mr{a1, mw1, False{}}} : Tar.Mt}, x: G0.ZSF(T, out, vo, w, roots0, C, L, T0, w0, B, U), j: C8.J(w, roots0, U, B40, B64, st1, a1, mw1),
-    m2: C8.MQ(w, roots0, U, B40, B64, T), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi: {C30.im(C31.mst(T)) == True{} : Bool}, +hz: {G0.zsrc(T) == False{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64))
+    m2: C8.MQ(w, roots0, U, B40, B64, T), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi: {C30.im(C31.mst(T)) == True{} : Bool}, +hz: {G0.zsrc(T) == False{} : Bool}, +hgz: {G0.gzt(T) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64))
     -> G0.ZNP(Tar.m_run(0n, T), out, vo, w, roots0, C, L, T0, w0, B, U):
   match mw1:
     case Tar.Mw{os, +ps, +inp, +out1, +th, +tr, +ms, +log}:
       match os:
         case Tar.OqM{}:
-          ZS3P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, x, j, m2, m3, hi, hz, lf)
+          ZS3P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, ps, inp, out1, th, tr, ms, log, T, e1, x, j, m2, m3, hi, hz, hgz, lf)
         case Tar.OqL{as}:
           match j:
             case (+fds, (+eps, (+ek, js))):
@@ -382,7 +384,7 @@ def ZSSP(-Y: Tar.Mt, +out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roo
       (ps0, (inp0, (th0, (tr0, (ms0, (log0, (False{}, (lf1, hz))))))))
 
 def ZS1P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat, +eUA: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, -T: Tar.Mt, y1: Tar.Mt, +e1: {T == y1 : Tar.Mt}, x: G0.ZSF(T, out, vo, w, roots0, C, L, T0, w0, B, U), q1: C8.Q(w, roots0, U, B40, B64, y1),
-    m2: C8.MQ(w, roots0, U, B40, B64, T), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi: {C30.im(C31.mst(T)) == True{} : Bool}, +hz: {G0.zsrc(T) == False{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64))
+    m2: C8.MQ(w, roots0, U, B40, B64, T), m3: C8.MQ(w, roots0, U, B40, B64, T), +hi: {C30.im(C31.mst(T)) == True{} : Bool}, +hz: {G0.zsrc(T) == False{} : Bool}, +hgz: {G0.gzt(T) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64))
     -> G0.ZNP(Tar.m_run(0n, T), out, vo, w, roots0, C, L, T0, w0, B, U):
   match y1:
     case Tar.Mt{st1, Tar.Mr{a1, mw1, True{}}}:
@@ -390,25 +392,25 @@ def ZS1P(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2
         ZSSP(Tar.Mt{st1, Tar.Mr{a1, mw1, True{}}}, out, vo, w, roots0, C, L, T0, w0, B, U, CG5.TRG(Tar.Mt, T, Tar.Mt{st1, Tar.Mr{a1, mw1, True{}}}, e1, z => G0.ZSF(z, out, vo, w, roots0, C, L, T0, w0, B, U), x),
           CG5.TRG(Tar.Mt, T, Tar.Mt{st1, Tar.Mr{a1, mw1, True{}}}, e1, z => {G0.zsrc(z) == False{} : Bool}, hz)))
     case Tar.Mt{st1, Tar.Mr{a1, mw1, False{}}}:
-      ZS2P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, mw1, T, e1, x, q1, m2, m3, hi, hz, lf)
+      ZS2P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, st1, a1, mw1, T, e1, x, q1, m2, m3, hi, hz, hgz, lf)
 
 # ZSF(T) -> ZNP(m_run(0, T)), from three copies of T
 def ZSTP(+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat, +eUA: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, -T: Tar.Mt, x: G0.ZSF(T, out, vo, w, roots0, C, L, T0, w0, B, U), +hz: {G0.zsrc(T) == False{} : Bool},
     m1: C8.MQ(w, roots0, U, B40, B64, T), m2: C8.MQ(w, roots0, U, B40, B64, T), m3: C8.MQ(w, roots0, U, B40, B64, T),
-    +hi: {C30.im(C31.mst(T)) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64))
+    +hi: {C30.im(C31.mst(T)) == True{} : Bool}, +hgz: {G0.gzt(T) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64))
     -> G0.ZNP(Tar.m_run(0n, T), out, vo, w, roots0, C, L, T0, w0, B, U):
   match m1:
     case (y1, (+e1, q1)):
-      ZS1P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, T, y1, e1, x, q1, m2, m3, hi, hz, lf)
+      ZS1P(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, eUA, hd, h2, hBL, T, y1, e1, x, q1, m2, m3, hi, hz, hgz, lf)
 
 # at tar cz's run states (cg6 SDZ): m_run(0, SDZ(ds)) = SDZ(0 :: ds)
 def ZSZP(+ds: List<&2, Nat>, +level: U32, +threads: U32, +out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat,
     +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +hkb: {C7.kbr(roots0, w, B40) == True{} : Bool}, +Cn: Nat, +eCn: {U64.to_nat(Tar.arch_cap()) == Cn : Nat}, +hok: {Wo.create_ok(w, roots0) == True{} : Bool}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, lf: LFT(w, roots0, C, L, T0, w0, B, U, B40, B64),
-    x: G0.ZSF(CG6.SDZ(ds, w, roots0, level, threads), out, vo, w, roots0, C, L, T0, w0, B, U), +hz: {G0.zsrc(CG6.SDZ(ds, w, roots0, level, threads)) == False{} : Bool})
+    x: G0.ZSF(CG6.SDZ(ds, w, roots0, level, threads), out, vo, w, roots0, C, L, T0, w0, B, U), +hz: {G0.zsrc(CG6.SDZ(ds, w, roots0, level, threads)) == False{} : Bool}, +hgz: {G0.gzt(CG6.SDZ(ds, w, roots0, level, threads)) == True{} : Bool})
     -> G0.ZNP(CG6.SDZ(Con{0n, ds}, w, roots0, level, threads), out, vo, w, roots0, C, L, T0, w0, B, U):
   ZSTP(out, vo, w, roots0, C, L, T0, w0, B, U, B40, B64, CG7.EU(U, eU), hd, h2, hBL, CG6.SDZ(ds, w, roots0, level, threads), x, hz,
     CG6.QPZ(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb), CG6.QPZ(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb), CG6.QPZ(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb),
-    CG6.IMZ(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, U, CG7.EU(U, eU), hok), lf)
+    CG6.IMZ(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, U, CG7.EU(U, eU), hok), hgz, lf)
 
 # The leaf at every frame of the closed config, and ZSTPT from it
 # --------------------------------------------------------------
@@ -451,12 +453,12 @@ def LFA() -> Type:
 
 def ZSTP_H(+ds: List<&2, Nat>, +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +hkb: {C7.kbr(roots0, w, B40) == True{} : Bool}, +Cn: Nat, +eCn: {U64.to_nat(Tar.arch_cap()) == Cn : Nat}, +hok: {Wo.create_ok(w, roots0) == True{} : Bool}, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hr: {M.roots_ok(roots0, M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w)))) == True{} : Bool}, +hids: {M.ids_ok(w) == True{} : Bool}, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +hcap: {Tar.cfg_cap(CE19.C0(level, threads)) == U32.shln(1, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) : U32}, +hBL0: {Nat.is_lt(Nat.add(16n, U32.to_nat(CE19.L0(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hBL1: {Nat.is_lt(Nat.add(16n, U32.to_nat(CG5C.L1(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(32768), 1n+U32.to_nat(CG5C.L1(level, threads))) == True{} : Bool}, +hD: {Nat.is_lt(12n, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) == True{} : Bool}, +h30: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 30n) == True{} : Bool},
     +out: List<&2, U32>, +vo: List<&2, U32>, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool},
-    +hz0: {G0.zsrc(CG6.SDZ(ds, w, roots0, level, threads)) == False{} : Bool},
+    +hz0: {G0.zsrc(CG6.SDZ(ds, w, roots0, level, threads)) == False{} : Bool}, +hgz0: {G0.gzt(CG6.SDZ(ds, w, roots0, level, threads)) == True{} : Bool},
     x: G0.ZSF(CG6.SDZ(ds, w, roots0, level, threads), out, vo, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U), lfa: LFA())
     -> G0.ZNP(CG6.SDZ(Con{0n, ds}, w, roots0, level, threads), out, vo, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U):
   ZSZP(ds, level, threads, out, vo, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, hd, h2, hBL,
-    lfa(w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, L, T0, w0, B, hBL), x, hz0)
+    lfa(w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, L, T0, w0, B, hBL), x, hz0, hgz0)
 
 def ZSTP_L(lfa: LFA()) -> G0I.ZSTPT():
-  ds => w => roots0 => level => threads => U => B40 => B64 => eU => eB => e40 => hsm => hnl => hnlen => hsz => hno => hcd => hkb => Cn => eCn => hok => N => eN => hr => hids => hd => h2 => hcap => hBL0 => hBL1 => hl => hD => h30 => out => vo => L => T0 => w0 => B => hBL => hz0 => x =>
-    ZSTP_H(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, out, vo, L, T0, w0, B, hBL, hz0, x, lfa)
+  ds => w => roots0 => level => threads => U => B40 => B64 => eU => eB => e40 => hsm => hnl => hnlen => hsz => hno => hcd => hkb => Cn => eCn => hok => N => eN => hr => hids => hd => h2 => hcap => hBL0 => hBL1 => hl => hD => h30 => out => vo => L => T0 => w0 => B => hBL => hz0 => hgz0 => x =>
+    ZSTP_H(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, out, vo, L, T0, w0, B, hBL, hz0, hgz0, x, lfa)

@@ -91,7 +91,7 @@ def ema(k: Tar.Sk, a: Tar.Ans) -> Bool:
 def EMT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat, +B40: Nat, +B64: Nat) -> Type:
   @k: Tar.Sk -> @a: Tar.Ans -> @sc: Tar.Sc -> @fuel: Nat -> @ob: Words.Sink -> @bx: Tar.Bx ->
   @ps: M.Ps -> @inp: List<&2, U32> -> @out: List<&2, U32> -> @vo: List<&2, U32> -> @th: U32 -> @tr: List<&2, Ft.Ev> -> @ms: List<&2, Fs.Mut> -> @log: List<&2, Fs.Xe> ->
-  @hem: {ema(k, a) == True{} : Bool} ->
+  @hem: {ema(k, a) == True{} : Bool} -> @hgz: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool} ->
   @jv: C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SScan{k, sc, fuel, ob, bx}), a, Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log}) ->
   @o: CE9.O(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG3.cs(Tar.SScan{k, sc, fuel, ob, bx}), a, Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log}) ->
   @fg: CG3F.FG(Tar.step(CG3.cs(Tar.SScan{k, sc, fuel, ob, bx}), a), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U) ->

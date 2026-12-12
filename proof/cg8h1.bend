@@ -110,7 +110,7 @@ def SCS2(+ds: List<&2, Nat>, +w: Fs.World, +roots0: List<&2, String>, +level: U3
         case (tbe, (tle, (pnl, (gzs, (zst, (stp, ejz)))))):
           +hc = Equal.cong(Bool, Bool, b => Bool.or(b, CG8H.gzp(C31.mst(CG6.SDZ(ds, w, roots0, level, threads)))), CG5.vs0b(C31.mst(CG6.SDZ(ds, w, roots0, level, threads))), True{}, hv)
           CG8H.ZNI(w, roots0, level, threads, U, bs, rc, out, vo, L, T0, w0, B, CG6.SDZ(Con{0n, ds}, w, roots0, level, threads),
-            zst(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, out, vo, L, T0, w0, B, hBL, hz0,
+            zst(ds, w, roots0, level, threads, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hkb, Cn, eCn, hok, N, eN, hr, hids, hd, h2, hcap, hBL0, hBL1, hl, hD, h30, out, vo, L, T0, w0, B, hBL, hz0, hz,
               (ps, (inp, (th, (tr, (mu, (log, (lxs, fi)))))))),
             g, hBL, gzs(CG6.SDZ(ds, w, roots0, level, threads), CG6.SDZ(ds, w, roots0, level, threads), {==}, hc, hz), tbe, tle)
 

@@ -110,7 +110,7 @@ def SCS2(+ds: List<&2, Nat>, @WP@, @HP@, +bs: List<&2, List<&2, U32>>, +rc: List
         case (tbe, (tle, (pnl, (gzs, (zst, (stp, ejz)))))):
           +hc = Equal.cong(Bool, Bool, b => Bool.or(b, CG8H.gzp(C31.mst(@T@))), CG5.vs0b(C31.mst(@T@)), True{}, hv)
           CG8H.ZNI(@WA@, bs, rc, out, vo, L, T0, w0, B, @T1@,
-            zst(ds, @WA@, @HA@, out, vo, L, T0, w0, B, hBL, hz0,
+            zst(ds, @WA@, @HA@, out, vo, L, T0, w0, B, hBL, hz0, hz,
               (ps, (inp, (th, (tr, (mu, (log, (lxs, fi)))))))),
             g, hBL, gzs(@T@, @T@, {==}, hc, hz), tbe, tle)
 

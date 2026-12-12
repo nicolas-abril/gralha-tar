@@ -75,6 +75,7 @@ def ZSTPT() -> Type:
   @h30: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 30n) == True{} : Bool} ->
   @out: List<&2, U32> -> @vo: List<&2, U32> -> @L: U32 -> @T0: Arr.D.BT -> @w0: Nat -> @B: Tar.Bx -> @hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool} ->
   @hz0: {G0.zsrc(CG6.SDZ(ds, w, roots0, level, threads)) == False{} : Bool} ->
+  @hgz0: {G0.gzt(CG6.SDZ(ds, w, roots0, level, threads)) == True{} : Bool} ->
   @x: G0.ZSF(CG6.SDZ(ds, w, roots0, level, threads), out, vo, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U) ->
   G0.ZNP(CG6.SDZ(Con{0n, ds}, w, roots0, level, threads), out, vo, w, roots0, CE19.C0(level, threads), L, T0, w0, B, U)
 

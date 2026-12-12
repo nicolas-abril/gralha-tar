@@ -1,7 +1,14 @@
-# tar_check, part 3: the scan's moves under the run invariant (cr8's G).
-# SC_POP: a frame with no names left: its descriptor closed through the
-# model (the frames below keep theirs: cr7 FR_CLOSE at their bound), the
-# model frame done (cr4 VK_END: its kids were none, as its names).
+# tar_check, part 3: the scan's moves under the run invariant (cr8's G),
+# from a scan point (cr8 SPT). SC_NEXT (sc_next): a member's descriptor
+# still open is closed (cr8 SC_CLOSE); else by the innermost frame:
+# SC_POP (no names left: its descriptor closed through the model, the
+# frames below keep theirs, cr4 VK_END), SC_KID (its next name lstat'ed
+# through the frame's word = the model's next kid: cr4 VK_KID/MF_KID, cr5
+# KSTAT/AT_KID; cr8 JK's hit); no frames: the next root (ROOTW: the
+# leading-'/' warning once, then its lstat from AT_FDCWD: RHIT (found,
+# not free: cr4 VR_HIT, crw ROOT_MFULL, rl2 ROOT_PATH_EQ), RMISS (missed or
+# free: the walk skips it, the stat fails: astat_bad), the empty root
+# (the stat reads the cwd: JK's empty case)); no roots: the internal die.
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -17,7 +24,9 @@ import ./fsm1.bend as F1
 import ./fsm2.bend as F2
 import ./fsm3.bend as F3
 import ./fsm11.bend as F11
+import ./crw.bend as CRW
 import ../fst.bend as Ft
+import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/byte-words/words.bend as Words
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -90,6 +99,15 @@ def CM_S(+w: Fs.World, +U: Nat, +B64: Nat, +roots: List<&2, String>, +frames: Li
           match c2:
             case (op, c3):
               (hB, (fr, c3))
+
+def CM_FR(+w: Fs.World, +U: Nat, +B64: Nat, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64,
+    +fds: List<&2, M.Fd>, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat,
+    cm: C7.CM(w, U, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fds, mfs, xs, hl, B)) -> C7.FR(frames, mfs, w, fds, B, U):
+  match cm:
+    case (hB, c1):
+      match c1:
+        case (fr, c2):
+          fr
 
 def POP2(mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat,
     +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
@@ -393,3 +411,233 @@ def SC_KID(
                             case (cm, bh):
                               KID2(mfs, xs, hl, B, w, roots0, U, B40, B64, eU, roots, fdw, pre, c, nt, rest, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, cw,
                                 CM_S(w, U, B64, roots, Tar.Fr{fdw, pre, c <> nt} <> rest, Tar.no_fd(), links, users, groups, warned, odev, oino, tot, fds, mfs, xs, hl, B, cm), bh, chk)
+
+# Roots
+# -----
+
+def VW_NIL(f: Nat, +cd: Bool, +w: Fs.World, +pre: String, +acc: M.Va) -> {M.vw(f, [], cd, w, pre, acc) == acc : M.Va}:
+  match f:
+    case 0n:
+      {==}
+    case 1n+g:
+      {==}
+
+def FREE_EQ(n: Fs.Node, +h: {M.is_free(n) == True{} : Bool}) -> {n == Fs.NFree{} : Fs.Node}:
+  match n:
+    case Fs.NFree{}:
+      {==}
+    case Fs.NReg{m, d}:
+      Arr.C1.Bool.clash.ft({Fs.NReg{m, d} == Fs.NFree{} : Fs.Node}, h)
+    case Fs.NDir{m, ks}:
+      Arr.C1.Bool.clash.ft({Fs.NDir{m, ks} == Fs.NFree{} : Fs.Node}, h)
+    case Fs.NSym{m, t}:
+      Arr.C1.Bool.clash.ft({Fs.NSym{m, t} == Fs.NFree{} : Fs.Node}, h)
+    case Fs.NFifo{m}:
+      Arr.C1.Bool.clash.ft({Fs.NFifo{m} == Fs.NFree{} : Fs.Node}, h)
+    case Fs.NDev{m, x, y, z}:
+      Arr.C1.Bool.clash.ft({Fs.NDev{m, x, y, z} == Fs.NFree{} : Fs.Node}, h)
+
+def RN(n: Fs.Node, +h: {M.is_free(n) == False{} : Bool}) -> {Wo.root_node(n) == True{} : Bool}:
+  match n:
+    case Fs.NFree{}:
+      Arr.C1.Bool.clash.ft({Wo.root_node(Fs.NFree{}) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, h))
+    case Fs.NReg{m, d}:
+      {==}
+    case Fs.NDir{m, ks}:
+      {==}
+    case Fs.NSym{m, t}:
+      {==}
+    case Fs.NFifo{m}:
+      {==}
+    case Fs.NDev{m, x, y, z}:
+      {==}
+
+def ERK(e: M.Er) -> {C8.astat_bad(Tar.st_ans(M.SErr{e})) == True{} : Bool}:
+  match e:
+    case M.ENoEnt{}:
+      {==}
+    case M.EExist{}:
+      {==}
+    case M.ENotDir{}:
+      {==}
+    case M.ENotEmpty{}:
+      {==}
+    case M.EIsDir{}:
+      {==}
+    case M.EOther{}:
+      {==}
+
+def EMPTY_EQ(s: String, +h: {String.is_empty(s) == True{} : Bool}) -> {s == "" : String}:
+  match s:
+    case SNil{}:
+      {==}
+    case SCon{c, t}:
+      Arr.C1.Bool.clash.ft({SCon{c, t} == "" : String}, h)
+
+def BH_ROOT(bad: Bool, +a: Bool, +x: Bool, +y: Bool, +hx: {x == True{} : Bool}, bh: C7.BH(bad, a, Bool.and(x, y))) -> C7.BH(bad, a, y):
+  match bad:
+    case True{}:
+      Unit{}
+    case False{}:
+      Equal.trans(Bool, a, Bool.and(x, y), y, bh, Equal.cong(Bool, Bool, z => Bool.and(z, y), x, True{}, hx))
+
+# a root the walk skips (its vroot adds nothing): the walk part over the rest
+def CW_SKIP(+w: Fs.World, +roots0: List<&2, String>, +B40: Nat, +b: String, +rt: List<&2, String>, +va: M.Va,
+    +hv: {M.vroot(M.res(w, Fs.cwd(w), b, False{}), True{}, w, M.root_path(b), va) == va : M.Va}, cw: C7.CW(w, roots0, B40, b <> rt, [], va)) -> C7.CW(w, roots0, B40, rt, [], va):
+  match cw:
+    case (ev, +hm):
+      (Equal.trans(M.Va, M.vroots(rt, True{}, w, va), M.vroots(rt, True{}, w, M.vroot(M.res(w, Fs.cwd(w), b, False{}), True{}, w, M.root_path(b), va)), M.vroots(roots0, True{}, w, M.Va{[], []}),
+        Equal.cong(M.Va, M.Va, z => M.vroots(rt, True{}, w, z), va, M.vroot(M.res(w, Fs.cwd(w), b, False{}), True{}, w, M.root_path(b), va), Equal.sym(M.Va, M.vroot(M.res(w, Fs.cwd(w), b, False{}), True{}, w, M.root_path(b), va), va, hv)), ev),
+       F1.andr(Sm.kb_root(M.res(w, Fs.cwd(w), b, False{}), Fs.nodes(w), B40), Sm.kb_roots(rt, w, B40), hm))
+
+# a root missed (the walk skips it, the stat fails)
+def RMISS(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +we: {Sm.walks_end(w) == True{} : Bool}, +b: String, +rt: List<&2, String>, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, cw: C7.CW(w, roots0, B40, b <> rt, [], M.Va{xs, hl}), cm: C7.CM(w, U, B64, Tar.Sc{b <> rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, fds, [], xs, hl, B), bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, b <> rt)), chk: C8.bok(Tar.bx_cfg(bx)),
+    +hv: {M.vroot(M.res(w, Fs.cwd(w), b, False{}), True{}, w, M.root_path(b), M.Va{xs, hl}) == M.Va{xs, hl} : M.Va}, +hbad: {C8.astat_bad(Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0)))) == True{} : Bool}) -> C8.JK(w, roots0, U, B40, B64, Tar.KStat{4294967295, b, Tar.root_path(b)}, Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0))), Tar.Sc{rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds):
+  Inr{Inl{(([], (xs, (hl, (CW_SKIP(w, roots0, B40, b, rt, M.Va{xs, hl}, hv, cw), (B, (cm, chk)))))), ({==}, hbad))}}
+
+# a stat that failed: the root's lookup through the model
+def ABAD(+w: Fs.World, +fds: List<&2, M.Fd>, +b: String, +hne: {String.is_empty(b) == False{} : Bool}, +h: {C8.astat_bad(Tar.st_ans(M.st_rv(M.res(w, Fs.cwd(w), b, False{}), Fs.nodes(w)))) == True{} : Bool})
+    -> {C8.astat_bad(Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0)))) == True{} : Bool}:
+  %Equal.sym(Tar.Ans, Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0))), Tar.st_ans(M.st_rv(M.res(w, Fs.cwd(w), b, False{}), Fs.nodes(w))), Equal.cong(M.Sr, Tar.Ans, z => Tar.st_ans(z), Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0)), M.st_rv(M.res(w, Fs.cwd(w), b, False{}), Fs.nodes(w)), C5.ROOT_STAT(w, fds, b, hne))) : {C8.astat_bad(_) == True{} : Bool}
+  h
+
+# a root found (a node that is not free): its entry pending, its frame
+def RHIT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +we: {Sm.walks_end(w) == True{} : Bool}, +b: String, +rt: List<&2, String>, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, cw: C7.CW(w, roots0, B40, b <> rt, [], M.Va{xs, hl}), cm: C7.CM(w, U, B64, Tar.Sc{b <> rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, fds, [], xs, hl, B), bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, b <> rt)), chk: C8.bok(Tar.bx_cfg(bx)), +dd: Nat, +cc: String, +i: Nat,
+    +hres: {M.res(w, Fs.cwd(w), b, False{}) == M.VHit{dd, cc, i} : M.Rv}, +hnf: {M.is_free(M.nget(Fs.nodes(w), i)) == False{} : Bool}, +hne: {String.is_empty(b) == False{} : Bool}) -> C8.JK(w, roots0, U, B40, B64, Tar.KStat{4294967295, b, Tar.root_path(b)}, Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0))), Tar.Sc{rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds):
+  match cw:
+    case (ev, +hm):
+      +ns = Fs.nodes(w)
+      +n = M.nget(ns, i)
+      +sk = M.subkids(n)
+      +p = M.root_path(b)
+      +V1 = M.vroots(rt, True{}, w, C4.vks([C4.Mf{String.append(p, "/"), sk, M.nlen(Fs.nodes(w))}], w, M.vemit(True{}, n, i, p, w, M.Va{xs, hl})))
+      +ev2 = Equal.trans(M.Va, V1, M.vroots(b <> rt, True{}, w, M.Va{xs, hl}), M.vroots(roots0, True{}, w, M.Va{[], []}), Equal.sym(M.Va, M.vroots(b <> rt, True{}, w, M.Va{xs, hl}), V1, C4.VR_HIT(b, rt, w, M.Va{xs, hl}, dd, cc, i, hres)), ev)
+      +hkr0 = F1.andl(Sm.kb_root(M.res(w, Fs.cwd(w), b, False{}), ns, B40), Sm.kb_roots(rt, w, B40), hm)
+      +hkr = Equal.trans(Bool, Sm.kb_root(M.VHit{dd, cc, i}, ns, B40), Sm.kb_root(M.res(w, Fs.cwd(w), b, False{}), ns, B40), True{}, Equal.cong(M.Rv, Bool, z => Sm.kb_root(z, ns, B40), M.VHit{dd, cc, i}, M.res(w, Fs.cwd(w), b, False{}), Equal.sym(M.Rv, M.res(w, Fs.cwd(w), b, False{}), M.VHit{dd, cc, i}, hres)), hkr0)
+      +hkn = F1.andl(Sm.kb_node(n, B40), Sm.kb_w(M.nlen(Fs.nodes(w)), sk, ns, B40), hkr)
+      +hkw = F1.andr(Sm.kb_node(n, B40), Sm.kb_w(M.nlen(Fs.nodes(w)), sk, ns, B40), hkr)
+      +hm2 = F11.ANDT(C4.mfull([C4.Mf{String.append(p, "/"), sk, M.nlen(Fs.nodes(w))}], ns), Bool.and(C7.kbs([C4.Mf{String.append(p, "/"), sk, M.nlen(Fs.nodes(w))}], ns, B40), Sm.kb_roots(rt, w, B40)), CRW.ROOT_MFULL(w, String.append(p, "/"), i, we),
+        F11.ANDT(C7.kbs([C4.Mf{String.append(p, "/"), sk, M.nlen(Fs.nodes(w))}], ns, B40), Sm.kb_roots(rt, w, B40), F11.ANDT(Sm.kb_w(M.nlen(Fs.nodes(w)), sk, ns, B40), True{}, hkw, {==}), F1.andr(Sm.kb_root(M.res(w, Fs.cwd(w), b, False{}), ns, B40), Sm.kb_roots(rt, w, B40), hm)))
+      +hx = Equal.trans(Bool, Wo.root_rv(M.res(w, Fs.cwd(w), b, False{}), ns), Wo.root_rv(M.VHit{dd, cc, i}, ns), True{}, Equal.cong(M.Rv, Bool, z => Wo.root_rv(z, ns), M.res(w, Fs.cwd(w), b, False{}), M.VHit{dd, cc, i}, hres), RN(n, hnf))
+      +hkf = F11.ANDT(Sm.kb_node(n, B40), Bool.not(M.is_free(n)), hkn, Equal.cong(Bool, Bool, z => Bool.not(z), M.is_free(n), False{}, hnf))
+      +hat = Equal.trans(M.Rv, M.at(M.Ps{w, fds}, Tar.m_dir(4294967295), b, False{}), M.res(w, Fs.cwd(w), b, False{}), M.VHit{dd, cc, i}, C5.ROOT_AT(w, fds, b, False{}), hres)
+      +ha = Equal.trans(Tar.Ans, Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0))), Tar.st_ans(M.st_rv(M.res(w, Fs.cwd(w), b, False{}), ns)), C8.sti(w, i),
+        Equal.cong(M.Sr, Tar.Ans, z => Tar.st_ans(z), Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0)), M.st_rv(M.res(w, Fs.cwd(w), b, False{}), ns), C5.ROOT_STAT(w, fds, b, hne)),
+        Equal.cong(M.Rv, Tar.Ans, z => Tar.st_ans(M.st_rv(z, ns)), M.res(w, Fs.cwd(w), b, False{}), M.VHit{dd, cc, i}, hres))
+      Inl{([], (xs, (hl, (B, (p, (i, (M.nlen(Fs.nodes(w)), (((ev2, hm2), (BH_ROOT(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.root_rv(M.res(w, Fs.cwd(w), b, False{}), ns), Wo.roots_hit(w, rt), hx, bh), (chk, hkf))), (cm, (dd, (cc, (hat, (hne, (R2.ROOT_PATH_EQ(b), ha))))))))))))))}
+
+# a root found, by whether its node is free
+def RHF(c: Bool, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +we: {Sm.walks_end(w) == True{} : Bool}, +b: String, +rt: List<&2, String>, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, cw: C7.CW(w, roots0, B40, b <> rt, [], M.Va{xs, hl}), cm: C7.CM(w, U, B64, Tar.Sc{b <> rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, fds, [], xs, hl, B), bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, b <> rt)), chk: C8.bok(Tar.bx_cfg(bx)), +dd: Nat, +cc: String, +i: Nat,
+    +hres: {M.res(w, Fs.cwd(w), b, False{}) == M.VHit{dd, cc, i} : M.Rv}, +hc: {M.is_free(M.nget(Fs.nodes(w), i)) == c : Bool}, +hne: {String.is_empty(b) == False{} : Bool}) -> C8.JK(w, roots0, U, B40, B64, Tar.KStat{4294967295, b, Tar.root_path(b)}, Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0))), Tar.Sc{rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds):
+  match c:
+    case False{}:
+      RHIT(w, roots0, U, B40, B64, we, b, rt, links, users, groups, warned, odev, oino, tot, bx, fds, xs, hl, B, cw, cm, bh, chk, dd, cc, i, hres, hc, hne)
+    case True{}:
+      +ns = Fs.nodes(w)
+      +hfe = FREE_EQ(M.nget(ns, i), hc)
+      +p = M.root_path(b)
+      +hv0 = Equal.cong(Fs.Node, M.Va, z => M.vw(M.nlen(Fs.nodes(w)), M.subkids(z), True{}, w, String.append(p, "/"), M.vemit(True{}, z, i, p, w, M.Va{xs, hl})), M.nget(ns, i), Fs.NFree{}, hfe)
+      +hv1 = Equal.trans(M.Va, M.vroot(M.VHit{dd, cc, i}, True{}, w, p, M.Va{xs, hl}), M.vw(M.nlen(Fs.nodes(w)), [], True{}, w, String.append(p, "/"), M.Va{xs, hl}), M.Va{xs, hl}, hv0, VW_NIL(M.nlen(Fs.nodes(w)), True{}, w, String.append(p, "/"), M.Va{xs, hl}))
+      +hv = Equal.trans(M.Va, M.vroot(M.res(w, Fs.cwd(w), b, False{}), True{}, w, p, M.Va{xs, hl}), M.vroot(M.VHit{dd, cc, i}, True{}, w, p, M.Va{xs, hl}), M.Va{xs, hl}, Equal.cong(M.Rv, M.Va, z => M.vroot(z, True{}, w, p, M.Va{xs, hl}), M.res(w, Fs.cwd(w), b, False{}), M.VHit{dd, cc, i}, hres), hv1)
+      +hb0 = Equal.cong(Fs.Node, Bool, z => C8.astat_bad(Tar.st_ans(M.st_node(z, i, M.nlink(ns, i)))), M.nget(ns, i), Fs.NFree{}, hfe)
+      +hb1 = Equal.trans(Bool, C8.astat_bad(Tar.st_ans(M.st_rv(M.res(w, Fs.cwd(w), b, False{}), ns))), C8.astat_bad(Tar.st_ans(M.st_rv(M.VHit{dd, cc, i}, ns))), True{}, Equal.cong(M.Rv, Bool, z => C8.astat_bad(Tar.st_ans(M.st_rv(z, ns))), M.res(w, Fs.cwd(w), b, False{}), M.VHit{dd, cc, i}, hres), hb0)
+      RMISS(w, roots0, U, B40, B64, we, b, rt, links, users, groups, warned, odev, oino, tot, bx, fds, xs, hl, B, cw, cm, bh, chk, hv, ABAD(w, fds, b, hne, hb1))
+
+# a root's lookup, by its result
+def RRV(rv: M.Rv, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +we: {Sm.walks_end(w) == True{} : Bool}, +b: String, +rt: List<&2, String>, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, cw: C7.CW(w, roots0, B40, b <> rt, [], M.Va{xs, hl}), cm: C7.CM(w, U, B64, Tar.Sc{b <> rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, fds, [], xs, hl, B), bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, b <> rt)), chk: C8.bok(Tar.bx_cfg(bx)), +hres: {M.res(w, Fs.cwd(w), b, False{}) == rv : M.Rv}, +hne: {String.is_empty(b) == False{} : Bool}) -> C8.JK(w, roots0, U, B40, B64, Tar.KStat{4294967295, b, Tar.root_path(b)}, Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0))), Tar.Sc{rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds):
+  match rv:
+    case M.VHit{+dd, +cc, +i}:
+      RHF(M.is_free(M.nget(Fs.nodes(w), i)), w, roots0, U, B40, B64, we, b, rt, links, users, groups, warned, odev, oino, tot, bx, fds, xs, hl, B, cw, cm, bh, chk, dd, cc, i, hres, {==}, hne)
+    case M.VMiss{+d, +nm}:
+      +hv = Equal.cong(M.Rv, M.Va, z => M.vroot(z, True{}, w, M.root_path(b), M.Va{xs, hl}), M.res(w, Fs.cwd(w), b, False{}), M.VMiss{d, nm}, hres)
+      +hb = Equal.cong(M.Rv, Bool, z => C8.astat_bad(Tar.st_ans(M.st_rv(z, Fs.nodes(w)))), M.res(w, Fs.cwd(w), b, False{}), M.VMiss{d, nm}, hres)
+      RMISS(w, roots0, U, B40, B64, we, b, rt, links, users, groups, warned, odev, oino, tot, bx, fds, xs, hl, B, cw, cm, bh, chk, hv, ABAD(w, fds, b, hne, hb))
+    case M.VErr{+e}:
+      +hv = Equal.cong(M.Rv, M.Va, z => M.vroot(z, True{}, w, M.root_path(b), M.Va{xs, hl}), M.res(w, Fs.cwd(w), b, False{}), M.VErr{e}, hres)
+      +hb = Equal.trans(Bool, C8.astat_bad(Tar.st_ans(M.st_rv(M.res(w, Fs.cwd(w), b, False{}), Fs.nodes(w)))), C8.astat_bad(Tar.st_ans(M.SErr{e})), True{}, Equal.cong(M.Rv, Bool, z => C8.astat_bad(Tar.st_ans(M.st_rv(z, Fs.nodes(w)))), M.res(w, Fs.cwd(w), b, False{}), M.VErr{e}, hres), ERK(e))
+      RMISS(w, roots0, U, B40, B64, we, b, rt, links, users, groups, warned, odev, oino, tot, bx, fds, xs, hl, B, cw, cm, bh, chk, hv, ABAD(w, fds, b, hne, hb))
+
+# a root lstat'ed from AT_FDCWD, by whether it is empty
+def RST(c: Bool, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +we: {Sm.walks_end(w) == True{} : Bool}, +b: String, +rt: List<&2, String>, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, cw: C7.CW(w, roots0, B40, b <> rt, [], M.Va{xs, hl}), cm: C7.CM(w, U, B64, Tar.Sc{b <> rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, fds, [], xs, hl, B), bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, b <> rt)), chk: C8.bok(Tar.bx_cfg(bx)), +he: {String.is_empty(b) == c : Bool}) -> C8.JK(w, roots0, U, B40, B64, Tar.KStat{4294967295, b, Tar.root_path(b)}, Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0))), Tar.Sc{rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds):
+  match c:
+    case False{}:
+      RRV(M.res(w, Fs.cwd(w), b, False{}), w, roots0, U, B40, B64, we, b, rt, links, users, groups, warned, odev, oino, tot, bx, fds, xs, hl, B, cw, cm, bh, chk, {==}, he)
+    case True{}:
+      +hv = Equal.cong(Bool, M.Va, z => M.vroot(M.res_go(z, w, Fs.cwd(w), b, False{}), True{}, w, M.root_path(b), M.Va{xs, hl}), String.is_empty(b), True{}, he)
+      %Equal.sym(String, b, "", EMPTY_EQ(b, he)) : C8.JK(w, roots0, U, B40, B64, Tar.KStat{4294967295, _, Tar.root_path(_)}, Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(_), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, _, Tar.u_nz(0))), Tar.Sc{rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds)
+      Inr{Inr{(([], (xs, (hl, (CW_SKIP(w, roots0, B40, b, rt, M.Va{xs, hl}, hv, cw), (B, (cm, chk)))))), ({==}, ({==}, {==})))}}
+
+# the root's lstat, from the scan point (no model frame: the machine has none)
+def R2N(mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +b: String, +rt: List<&2, String>, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>,
+    cw: C7.CW(w, roots0, B40, b <> rt, mfs, M.Va{xs, hl}), cm: C7.CM(w, U, B64, Tar.Sc{b <> rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, fds, mfs, xs, hl, B),
+    bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, b <> rt)), chk: C8.bok(Tar.bx_cfg(bx))) -> C8.JK(w, roots0, U, B40, B64, Tar.KStat{4294967295, b, Tar.root_path(b)}, Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0))), Tar.Sc{rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds):
+  match mfs:
+    case Con{mf, mt}:
+      Empty.absurd(C8.JK(w, roots0, U, B40, B64, Tar.KStat{4294967295, b, Tar.root_path(b)}, Tar.st_ans(Tar.m_stat(Bool.and(String.is_empty(b), Bool.not(U32.is_eq(4294967295, 4294967295))), M.Ps{w, fds}, 4294967295, b, Tar.u_nz(0))), Tar.Sc{rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds),
+        CM_FR(w, U, B64, b <> rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot, fds, mf <> mt, xs, hl, B, cm))
+    case Nil{}:
+      RST(String.is_empty(b), w, roots0, U, B40, B64, we, b, rt, links, users, groups, warned, odev, oino, tot, bx, fds, xs, hl, B, cw, cm, bh, chk, {==})
+
+# a root: the warning first (once), else its lstat from AT_FDCWD
+def ROOTW(warn: Bool, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +b: String, +rt: List<&2, String>, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
+    h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{b <> rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.sc_root(warn, b, rt, Tar.Sc{b <> rt, [], Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
+  match warn:
+    case True{}:
+      (fds, ({==}, ({==}, h)))
+    case False{}:
+      match h:
+        case (+mfs, h1):
+          match h1:
+            case (+xs, h2):
+              match h2:
+                case (+hl, h3):
+                  match h3:
+                    case (ci, chk):
+                      match ci:
+                        case (cw, ci2):
+                          match ci2:
+                            case (+B, ci3):
+                              match ci3:
+                                case (cm, bh):
+                                  (fds, ({==}, ({==}, R2N(mfs, xs, hl, B, w, roots0, U, B40, B64, eU, we, b, rt, links, users, groups, warned, odev, oino, tot, bx, fds, cw, cm, bh, chk))))
+
+# the scan's next request with no descriptor open: by the innermost frame
+def SC_FR(frames: List<&2, Tar.Fr>, roots: List<&2, String>, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
+    h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.sc_frames(frames, Tar.Sc{roots, frames, Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
+  match frames:
+    case Con{f, +rest}:
+      match f:
+        case Tar.Fr{+fdw, +pre, ns}:
+          match ns:
+            case Nil{}:
+              SC_POP(w, roots0, U, B40, B64, eU, roots, fdw, pre, rest, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, h)
+            case Con{+c, +nt}:
+              SC_KID(w, roots0, U, B40, B64, eU, roots, fdw, pre, c, nt, rest, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, h)
+    case Nil{}:
+      match roots:
+        case Nil{}:
+          C8.DIE(w, roots0, U, B40, B64, "tar: internal: the scan is done", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+        case Con{+b, +rt}:
+          ROOTW(Bool.and(Ustar.head_is(b, 47), Bool.not(warned)), w, roots0, U, B40, B64, eU, we, b, rt, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, h)
+
+# SPT along open == no_fd
+def TSPT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>,
+    +e: {open == Tar.no_fd() : U32}, h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, Tar.no_fd(), links, users, groups, warned, odev, oino, tot}, bx, fds):
+  %e : C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, _, links, users, groups, warned, odev, oino, tot}, bx, fds)
+  h
+
+def NX(c: Bool, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
+    +hc: {U32.is_eq(open, Tar.no_fd()) == c : Bool}, h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds))
+    -> C8.G(w, roots0, U, B40, B64, Tar.sc_next_go(c, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
+  match c:
+    case False{}:
+      C8.SC_CLOSE(w, roots0, U, B40, B64, eU, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, hc, h)
+    case True{}:
+      +e = Nt.ueq(open, Tar.no_fd(), hc)
+      %Equal.sym(U32, open, Tar.no_fd(), e) : C8.G(w, roots0, U, B40, B64, Tar.sc_frames(frames, Tar.Sc{roots, frames, _, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      SC_FR(frames, roots, w, roots0, U, B40, B64, eU, we, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, TSPT(w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, e, h))
+
+# the scan's next request (sc_next) from a scan point
+def SC_NEXT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
+    h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.sc_next(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
+  NX(U32.is_eq(open, Tar.no_fd()), w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, {==}, h)

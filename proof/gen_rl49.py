@@ -289,12 +289,17 @@ eU = chain(LU, [UNP, LA("T", Nn, "0n"), LA("T", ADD(Tn, D), "0n"), APP(PRE, LA("
             cong("Nat", LU, f"z => {APP(PRE, LA('T', D, 'z'))}", ADD(Tn, "0n"), Tn, f"Arr.C4.Nat.add_zero({Tn})"),
             sym(LU, BAPP(PRE, A), APP(PRE, A), f"APL({PRE}, {A})"),
             cong(LU, LU, f"z => {BAPP(PRE, 'z')}", A, HTQ, "eA")])
-P(f"""# the stream from t starts with H, held whole: the window's bytes
-def WB({WBH}) -> {{{UNP} == {BAPP(PRE, HTQ)} : {LU}}}:
+P(f"""# the stream from t starts with H, held whole: the window from t
+def WA({WBH}) -> {{{A} == {HTQ} : {LU}}}:
   +htn = FITN({Tn}, {Nn}, {K}, hf)
   +e1 = {e1}
   +eLen = {eLen}
-  +eA = {eA}
+  {eA}
+
+# ... and the window's bytes
+def WB({WBH}) -> {{{UNP} == {BAPP(PRE, HTQ)} : {LU}}}:
+  +htn = FITN({Tn}, {Nn}, {K}, hf)
+  +eA = WA(T, t, n, B, S, H, Q, hJ, hS, hf)
   {eU}
 """)
 

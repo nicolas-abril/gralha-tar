@@ -116,6 +116,7 @@ import ./xf24.bend as XF24
 import ./xf32.bend as XF32
 import ./xf33.bend as XF33
 import ./xf34.bend as XF34
+import ./xf41.bend as XF41
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/proof-kit/lists.bend as Lk
@@ -125,46 +126,23 @@ import ../../bend2-libs/ustar/tar.bend as UT
 import ../../bend2-libs/u64/u64.bend as U64
 """)
 
-# FK' provider types
-p("# The per-kind FK' providers (bridge-real 29's, v-generic): RL<k>.FK<k>'s parameters + v, iF")
+# FK' provider types: aliases of xf41's (an alias converts, a copy does not)
+p("# The per-kind FK' providers (bridge-real 29's, v-generic) and the regular member's file step: xf41's types")
 for K in [49, 50, 51, 52, 53, 54]:
-    hk = H(K, "U64.zero()")
-    Fk, G = fkg(K)
-    extra1 = f"@+hnul: {{Tar.has_nul(link) == False{{}} : Bool}} -> " if K == 50 else ""
-    extra2 = f"@+htc: {HTC} -> " if K == 49 else ""
     p(f"""def FKF{K}() -> Type:
-  {PIF} @+U: Nat -> @+eU: {EU2} ->
-  {extra1}@+hcc: {HCC} -> @+hcn: {HCN} -> {extra2}
-  @+F0: RL79.Fr -> @+hu0: {HU0} -> @+hg0: {HG0} -> @+X: M.Xs ->
-  @+tm: {{F39.tame_e(CE1.rd(CE1.Mm{{{hk}, []}}), F6.xw(X)) == True{{}} : Bool}} -> @+hw: {{RL79.fr(F6.xw(X)) == F0 : RL79.Fr}} ->
-  @+v: Bool -> @+iF: Nat -> XF33.FKW({hk}, X, U, v, {Fk}, {G}, iF)
+  XF41.FKF{K}()
 """)
 
-H48 = H(48, "size")
-p(f"""# The regular member's file step (xf35, to come): xf24 MSF at cr(pc h, vn(v, Fk48), fcq, size)
-def K48F() -> Type:
-  @+path: String -> @+mode: U32 -> @+uid: U32 -> @+gid: U32 -> @+size: U64.U64 -> @+mtime: U64.U64 -> @+ns: U32 -> @+uname: String -> @+gname: String -> @+link: String -> @+maj: U32 -> @+min: U32 -> @+d: List<&2, U32> ->
-  @+hd: {{List.length(&2, U32, d) == U64.to_nat(size) : Nat}} ->
-  @+tl: List<&2, CE1.Mm> -> @+z: Nat -> @+U: Nat -> @+eU: {EU} -> @+eU2: {EU2} ->
-  @+v: Bool -> @+ip: String -> @+B: List<&2, U32> -> @+iF: Nat -> @+inp: List<&2, U32> -> @+out: List<&2, U32> -> @+th: U32 ->
-  @+N0: Nat -> @+eN: {{1n+Lk.Bd(14n) == N0 : Nat}} -> @+ok: {{UT.h_okn(N0, {H48}) == True{{}} : Bool}} -> @+mok: {{RX0.mok({H48}) == True{{}} : Bool}} ->
-  @+hm: {{Tar.meta_kind(48) == False{{}} : Bool}} -> @+hl0: {HL0} -> @+kb: {{U32.is_eq(48, Ustar.bad_kind()) == False{{}} : Bool}} ->
-  @+hc: {HC} -> @+hS: {HS} -> @+h8: {H8} -> @+hcc: {HCC} -> @+hcn: {HCN} ->
-  @+F0: RL79.Fr -> @+hu0: {HU0} -> @+hg0: {HG0} ->
-  XF24.MSF(CE1.Mm{{{H48}, d}}, tl, z, RL100.cr(RP7.pc({H48}), RL75.vn(v, RL100.Fk48(U, path)), RL70.fcq(U, Tar.ini(Tar.comps(path))), size), U, F0, v, ip, B, iF, inp, out, th)
+p(f"""def K48F() -> Type:
+  XF41.K48F()
 
 # one member's providers
 def PV() -> Type:
-  Sigma<&1, &1, FKF49(), a49 => Sigma<&1, &1, FKF50(), a50 => Sigma<&1, &1, FKF51(), a51 => Sigma<&1, &1, FKF52(), a52 =>
-  Sigma<&1, &1, FKF53(), a53 => Sigma<&1, &1, FKF54(), a54 => Sigma<&1, &1, K48F(), a48 => RL96.P48()>>>>>>>
+  XF41.PV()
 
-# one copy per member (a Pi value is used once)
+# one copy per member (a Pi value is used once): xf41's
 def KPF(ms: List<&2, CE1.Mm>) -> Type:
-  match ms:
-    case Nil{{}}:
-      Unit
-    case Con{{m, t}}:
-      Sigma<&1, &1, PV(), a => KPF(t)>
+  XF41.KPF(ms)
 """)
 
 # cost lemmas

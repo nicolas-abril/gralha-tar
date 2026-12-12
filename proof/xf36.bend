@@ -56,6 +56,7 @@ import ./xf24.bend as XF24
 import ./xf32.bend as XF32
 import ./xf33.bend as XF33
 import ./xf34.bend as XF34
+import ./xf41.bend as XF41
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/proof-kit/lists.bend as Lk
@@ -64,73 +65,35 @@ import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../../bend2-libs/ustar/tar.bend as UT
 import ../../bend2-libs/u64/u64.bend as U64
 
-# The per-kind FK' providers (bridge-real 29's, v-generic): RL<k>.FK<k>'s parameters + v, iF
+# The per-kind FK' providers (bridge-real 29's, v-generic) and the regular member's file step: xf41's types
 def FKF49() -> Type:
-  @+path: String -> @+mode: U32 -> @+uid: U32 -> @+gid: U32 -> @+mtime: U64.U64 -> @+ns: U32 -> @+uname: String -> @+gname: String -> @+link: String -> @+maj: U32 -> @+min: U32 -> @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} ->
-  @+hcc: {Tar.comps(Ustar.srev(M.drop_sl(Ustar.srev(path, "")), "")) == Tar.comps(path) : List<&2, String>} -> @+hcn: {M.cname_ok(M.slast(Tar.comps(path))) == True{} : Bool} -> @+htc: {M.cname_ok(M.slast(Tar.comps(link))) == True{} : Bool} -> 
-  @+F0: RL79.Fr -> @+hu0: {M.acct_id(RL79.fr_us(F0), "") == None{} : Maybe<&2, U32>} -> @+hg0: {M.acct_id(RL79.fr_gs(F0), "") == None{} : Maybe<&2, U32>} -> @+X: M.Xs ->
-  @+tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), F6.xw(X)) == True{} : Bool} -> @+hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr} ->
-  @+v: Bool -> @+iF: Nat -> XF33.FKW(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, X, U, v, RL100.Fk49(U, path, link), RL70.fcq(U, Tar.ini(Tar.comps(path))), iF)
+  XF41.FKF49()
 
 def FKF50() -> Type:
-  @+path: String -> @+mode: U32 -> @+uid: U32 -> @+gid: U32 -> @+mtime: U64.U64 -> @+ns: U32 -> @+uname: String -> @+gname: String -> @+link: String -> @+maj: U32 -> @+min: U32 -> @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} ->
-  @+hnul: {Tar.has_nul(link) == False{} : Bool} -> @+hcc: {Tar.comps(Ustar.srev(M.drop_sl(Ustar.srev(path, "")), "")) == Tar.comps(path) : List<&2, String>} -> @+hcn: {M.cname_ok(M.slast(Tar.comps(path))) == True{} : Bool} -> 
-  @+F0: RL79.Fr -> @+hu0: {M.acct_id(RL79.fr_us(F0), "") == None{} : Maybe<&2, U32>} -> @+hg0: {M.acct_id(RL79.fr_gs(F0), "") == None{} : Maybe<&2, U32>} -> @+X: M.Xs ->
-  @+tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 50, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), F6.xw(X)) == True{} : Bool} -> @+hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr} ->
-  @+v: Bool -> @+iF: Nat -> XF33.FKW(Hd.Mh{path, 50, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, X, U, v, Nat.add(2n, Nat.add(2n, RL13.pf2(U, RL13.pf(Tar.ini(Tar.comps(path)), (6n + 0n : Nat))))), RL70.fcq(U, Tar.ini(Tar.comps(path))), iF)
+  XF41.FKF50()
 
 def FKF51() -> Type:
-  @+path: String -> @+mode: U32 -> @+uid: U32 -> @+gid: U32 -> @+mtime: U64.U64 -> @+ns: U32 -> @+uname: String -> @+gname: String -> @+link: String -> @+maj: U32 -> @+min: U32 -> @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} ->
-  @+hcc: {Tar.comps(Ustar.srev(M.drop_sl(Ustar.srev(path, "")), "")) == Tar.comps(path) : List<&2, String>} -> @+hcn: {M.cname_ok(M.slast(Tar.comps(path))) == True{} : Bool} -> 
-  @+F0: RL79.Fr -> @+hu0: {M.acct_id(RL79.fr_us(F0), "") == None{} : Maybe<&2, U32>} -> @+hg0: {M.acct_id(RL79.fr_gs(F0), "") == None{} : Maybe<&2, U32>} -> @+X: M.Xs ->
-  @+tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 51, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), F6.xw(X)) == True{} : Bool} -> @+hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr} ->
-  @+v: Bool -> @+iF: Nat -> XF33.FKW(Hd.Mh{path, 51, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, X, U, v, Nat.add(2n, Nat.add(2n, RL13.pf2(U, RL13.pf(Tar.ini(Tar.comps(path)), (6n + 0n : Nat))))), RL70.fcq(U, Tar.ini(Tar.comps(path))), iF)
+  XF41.FKF51()
 
 def FKF52() -> Type:
-  @+path: String -> @+mode: U32 -> @+uid: U32 -> @+gid: U32 -> @+mtime: U64.U64 -> @+ns: U32 -> @+uname: String -> @+gname: String -> @+link: String -> @+maj: U32 -> @+min: U32 -> @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} ->
-  @+hcc: {Tar.comps(Ustar.srev(M.drop_sl(Ustar.srev(path, "")), "")) == Tar.comps(path) : List<&2, String>} -> @+hcn: {M.cname_ok(M.slast(Tar.comps(path))) == True{} : Bool} -> 
-  @+F0: RL79.Fr -> @+hu0: {M.acct_id(RL79.fr_us(F0), "") == None{} : Maybe<&2, U32>} -> @+hg0: {M.acct_id(RL79.fr_gs(F0), "") == None{} : Maybe<&2, U32>} -> @+X: M.Xs ->
-  @+tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 52, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), F6.xw(X)) == True{} : Bool} -> @+hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr} ->
-  @+v: Bool -> @+iF: Nat -> XF33.FKW(Hd.Mh{path, 52, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, X, U, v, Nat.add(2n, Nat.add(2n, RL13.pf2(U, RL13.pf(Tar.ini(Tar.comps(path)), (6n + 0n : Nat))))), RL70.fcq(U, Tar.ini(Tar.comps(path))), iF)
+  XF41.FKF52()
 
 def FKF53() -> Type:
-  @+path: String -> @+mode: U32 -> @+uid: U32 -> @+gid: U32 -> @+mtime: U64.U64 -> @+ns: U32 -> @+uname: String -> @+gname: String -> @+link: String -> @+maj: U32 -> @+min: U32 -> @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} ->
-  @+hcc: {Tar.comps(Ustar.srev(M.drop_sl(Ustar.srev(path, "")), "")) == Tar.comps(path) : List<&2, String>} -> @+hcn: {M.cname_ok(M.slast(Tar.comps(path))) == True{} : Bool} -> 
-  @+F0: RL79.Fr -> @+hu0: {M.acct_id(RL79.fr_us(F0), "") == None{} : Maybe<&2, U32>} -> @+hg0: {M.acct_id(RL79.fr_gs(F0), "") == None{} : Maybe<&2, U32>} -> @+X: M.Xs ->
-  @+tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), F6.xw(X)) == True{} : Bool} -> @+hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr} ->
-  @+v: Bool -> @+iF: Nat -> XF33.FKW(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, X, U, v, Nat.add(2n, Nat.add(2n, RL13.pf2(U, RL13.pf(Tar.ini(Tar.comps(path)), (4n + 0n : Nat))))), RL90.G53(U, Tar.comps(path)), iF)
+  XF41.FKF53()
 
 def FKF54() -> Type:
-  @+path: String -> @+mode: U32 -> @+uid: U32 -> @+gid: U32 -> @+mtime: U64.U64 -> @+ns: U32 -> @+uname: String -> @+gname: String -> @+link: String -> @+maj: U32 -> @+min: U32 -> @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} ->
-  @+hcc: {Tar.comps(Ustar.srev(M.drop_sl(Ustar.srev(path, "")), "")) == Tar.comps(path) : List<&2, String>} -> @+hcn: {M.cname_ok(M.slast(Tar.comps(path))) == True{} : Bool} -> 
-  @+F0: RL79.Fr -> @+hu0: {M.acct_id(RL79.fr_us(F0), "") == None{} : Maybe<&2, U32>} -> @+hg0: {M.acct_id(RL79.fr_gs(F0), "") == None{} : Maybe<&2, U32>} -> @+X: M.Xs ->
-  @+tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 54, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), F6.xw(X)) == True{} : Bool} -> @+hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr} ->
-  @+v: Bool -> @+iF: Nat -> XF33.FKW(Hd.Mh{path, 54, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, X, U, v, Nat.add(2n, Nat.add(2n, RL13.pf2(U, RL13.pf(Tar.ini(Tar.comps(path)), (6n + 0n : Nat))))), RL70.fcq(U, Tar.ini(Tar.comps(path))), iF)
+  XF41.FKF54()
 
-# The regular member's file step (xf35, to come): xf24 MSF at cr(pc h, vn(v, Fk48), fcq, size)
 def K48F() -> Type:
-  @+path: String -> @+mode: U32 -> @+uid: U32 -> @+gid: U32 -> @+size: U64.U64 -> @+mtime: U64.U64 -> @+ns: U32 -> @+uname: String -> @+gname: String -> @+link: String -> @+maj: U32 -> @+min: U32 -> @+d: List<&2, U32> ->
-  @+hd: {List.length(&2, U32, d) == U64.to_nat(size) : Nat} ->
-  @+tl: List<&2, CE1.Mm> -> @+z: Nat -> @+U: Nat -> @+eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat} -> @+eU2: {U64.up(32n, 1n) == U : Nat} ->
-  @+v: Bool -> @+ip: String -> @+B: List<&2, U32> -> @+iF: Nat -> @+inp: List<&2, U32> -> @+out: List<&2, U32> -> @+th: U32 ->
-  @+N0: Nat -> @+eN: {1n+Lk.Bd(14n) == N0 : Nat} -> @+ok: {UT.h_okn(N0, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool} -> @+mok: {RX0.mok(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool} ->
-  @+hm: {Tar.meta_kind(48) == False{} : Bool} -> @+hl0: {U32.is_lt(65536, Ustar.slen(path, 0)) == False{} : Bool} -> @+kb: {U32.is_eq(48, Ustar.bad_kind()) == False{} : Bool} ->
-  @+hc: {M.cname_ok(Hs.utf8(ip)) == True{} : Bool} -> @+hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat} -> @+h8: {RL40.m8(B) == B : List<&2, U32>} -> @+hcc: {Tar.comps(Ustar.srev(M.drop_sl(Ustar.srev(path, "")), "")) == Tar.comps(path) : List<&2, String>} -> @+hcn: {M.cname_ok(M.slast(Tar.comps(path))) == True{} : Bool} ->
-  @+F0: RL79.Fr -> @+hu0: {M.acct_id(RL79.fr_us(F0), "") == None{} : Maybe<&2, U32>} -> @+hg0: {M.acct_id(RL79.fr_gs(F0), "") == None{} : Maybe<&2, U32>} ->
-  XF24.MSF(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}, tl, z, RL100.cr(RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), RL75.vn(v, RL100.Fk48(U, path)), RL70.fcq(U, Tar.ini(Tar.comps(path))), size), U, F0, v, ip, B, iF, inp, out, th)
+  XF41.K48F()
 
 # one member's providers
 def PV() -> Type:
-  Sigma<&1, &1, FKF49(), a49 => Sigma<&1, &1, FKF50(), a50 => Sigma<&1, &1, FKF51(), a51 => Sigma<&1, &1, FKF52(), a52 =>
-  Sigma<&1, &1, FKF53(), a53 => Sigma<&1, &1, FKF54(), a54 => Sigma<&1, &1, K48F(), a48 => RL96.P48()>>>>>>>
+  XF41.PV()
 
-# one copy per member (a Pi value is used once)
+# one copy per member (a Pi value is used once): xf41's
 def KPF(ms: List<&2, CE1.Mm>) -> Type:
-  match ms:
-    case Nil{}:
-      Unit
-    case Con{m, t}:
-      Sigma<&1, &1, PV(), a => KPF(t)>
+  XF41.KPF(ms)
 
 # Costs
 # -----

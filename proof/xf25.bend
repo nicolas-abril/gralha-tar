@@ -51,6 +51,7 @@ import ./xf8.bend as XF8
 import ./xf12.bend as XF12
 import ./xf14.bend as XF14
 import ./xf24.bend as XF24
+import ./xf42.bend as XF42
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ../../bend2-libs/u64/u64.bend as U64
@@ -142,13 +143,9 @@ def HF0F(+B: List<&2, U32>, +C: Fs.World, +o: U64.U64, +cs: List<&2, Nat>,
   RL53.RWLT(RL53.fs(cs, 8n), Nat.add(RL53.fs(cs, 8n), RL53.qfc(QF0(B, C, o))), RL29.lw(Tar.xinner(Tar.fsize(B)), o), RL53.qlw(QF0(B, C, o)),
     Equal.sym(Nat, Nat.add(RL53.fs(cs, 8n), 0n), RL53.fs(cs, 8n), Arr.C4.Nat.add_zero(RL53.fs(cs, 8n))), {==}, h)
 
-# the member steps over the file, for every member list, with their fuel
+# the member steps over the file, for every member list, with their fuel (xf42's type)
 def HYPSF() -> Type:
-  @+w: Fs.World -> @+roots: List<&2, String> -> @+f: String -> @+v: Bool -> @+ok: {Wo.rt_ok(w, roots) == True{} : Bool} -> @+sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool} -> @+fo: {Wo.arch_ok(w, roots, f) == True{} : Bool} -> @+hd0: {String.eq(f, "-") == False{} : Bool} ->
-  @+iF: Nat -> @+ms: List<&2, CE1.Mm> -> @+z: Nat -> RL64.CENF(w, roots, ms, z,
-    @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} -> @+o: U64.U64 -> @+ho: {o == Tar.u64_max() : U64.U64} ->
-    Sigma<&1, &1, List<&2, Nat>, cs => Sigma<&1, &1, XF24.HYPF(ms, cs, z, U, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), v, Wo.typed(f), CE2.plain(ms, z), iF, [], [], 1), H =>
-      {Nat.is_lt(RL53.fs(cs, 8n), RL29.lw(Tar.xinner(Tar.fsize(CE2.plain(ms, z))), o)) == True{} : Bool}>>)
+  XF42.HYPSF()
 
 # the end over the file (rl61 ESFP's twin)
 def ESFS() -> Type:

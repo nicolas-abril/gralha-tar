@@ -174,5 +174,6 @@ law tar_cli:
   for f: String
   for ok: {Wo.rt_ok(w, roots) == True{} : Bool}
   for fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}
+  for sm: {M.xsmall(w, roots) == True{} : Bool}
   for alive: {Tar.cli_create_died(w, Wo.c_args(z, cv, k, f, roots), threads) == False{} : Bool}
   {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}

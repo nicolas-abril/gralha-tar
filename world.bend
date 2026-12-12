@@ -117,17 +117,18 @@ def create_ok(+w: Fs.World, +roots: List<&2, String>) -> Bool:
 
 # tar's archive name on the command line (fsm's arch_ok: "-", or a new
 # single name in the current directory that is not a root), and the names
-# can be typed: the roots and it are valid UTF-8 (the command line's
-# strings are code points, which tar encodes as UTF-8 bytes)
+# can be typed: the roots and it are valid UTF-8 of at most 65536 bytes
+# (the command line's strings are code points, which tar encodes as UTF-8
+# bytes; a live tar c already needs member paths of at most 65536 bytes)
 def u8_all(xs: List<&2, String>) -> Bool:
   match xs:
     case Nil{}:
       True{}
     case Con{+h, t}:
-      Bool.and(Hd.utf8_ok(h), u8_all(t))
+      Bool.and(Bool.and(Hd.utf8_ok(h), Tar.fits(65536n, h)), u8_all(t))
 
 def arch_ok(+w: Fs.World, +roots: List<&2, String>, +f: String) -> Bool:
-  Bool.and(M.arch_ok(w, roots, f), Bool.and(Hd.utf8_ok(f), u8_all(roots)))
+  Bool.and(M.arch_ok(w, roots, f), Bool.and(Bool.and(Hd.utf8_ok(f), Tar.fits(65536n, f)), u8_all(roots)))
 
 # a name as typed: its bytes decoded as UTF-8
 def typed(+s: String) -> String:

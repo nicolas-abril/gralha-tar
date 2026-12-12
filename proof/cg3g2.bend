@@ -8,7 +8,8 @@
 #     frame with w0 <= q4(start), pos = start + n <= L.
 # No bytes fact: heads are put_str of any chars (cg3g PSW); padding / zero
 # blocks only move pos; a data step only asks for a read. Heads need HO
-# (sinv's head half: len = |h|, len <= H) and L + H < 2^32; the room is
+# (ce4 srcok's head facts: len = |h|, L + len < U, U = 2^32 kept
+# symbolic); the room is
 # 16 + L < Bd(D). WBW: the read's answer (wb_go of any list from start)
 # keeps the words below q4(start).
 import Base
@@ -107,15 +108,15 @@ def WBW(+d: Nat, +hd: {Nat.is_lt(d, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+d
 # The fill's result
 # -----------------
 
-# a head's facts (cr28 sinv's head half); every other source: none
-def HO(s: Tar.Cs, +H: Nat) -> Bool:
+# a head's facts (ce4 srcok's hlen / hlim: len = |h|, L + len < 2^32); every other source: none
+def HO(s: Tar.Cs, +L: U32, +U: Nat) -> Bool:
   match s:
     case Tar.CsHead{+h, +len, fd, size, path}:
-      Bool.and(Nat.is_eq(U32.to_nat(len), String.length(h)), Nat.is_lt(U32.to_nat(len), 1n+H))
+      Bool.and(Nat.is_eq(U32.to_nat(len), String.length(h)), Nat.is_lt(Nat.add(U32.to_nat(L), U32.to_nat(len)), U))
     case _:
       True{}
 
-def HOP(b: Bool, -x: Tar.Cs, -y: Tar.Cs, +H: Nat, +hx: {HO(x, H) == True{} : Bool}, +hy: {HO(y, H) == True{} : Bool}) -> {HO(Bool.pick(Tar.Cs, b, x, y), H) == True{} : Bool}:
+def HOP(b: Bool, -x: Tar.Cs, -y: Tar.Cs, +L: U32, +U: Nat, +hx: {HO(x, L, U) == True{} : Bool}, +hy: {HO(y, L, U) == True{} : Bool}) -> {HO(Bool.pick(Tar.Cs, b, x, y), L, U) == True{} : Bool}:
   match b:
     case True{}:
       hx
@@ -149,19 +150,19 @@ def CR(cf: Tar.Cf, +D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32) -> Type:
       {Nat.is_lt(U32.to_nat(pos), 1n+U32.to_nat(L)) == True{} : Bool}>>>>>>>
 
 # the fill on from any framed sink (the induction hypothesis, at fuel p)
-def IH(+p: Nat, +D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat) -> Type:
+def IH(+p: Nat, +D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat) -> Type:
   @m: Bool -> @s: Tar.Cs -> @t: Arr.D.BT -> @pp: U32 ->
   @h: {Arr.AR.perf(D, t) == True{} : Bool} ->
   @hw: {CG3G.WL(D, t, w0) == CG3G.WL(D, t0, w0) : List<&2, U32>} ->
   @hq: {Nat.is_lt(w0, 1n+Pk.q4(U32.to_nat(pp))) == True{} : Bool} ->
   @hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool} ->
-  @hs: {HO(s, H) == True{} : Bool} ->
+  @hs: {HO(s, L, U) == True{} : Bool} ->
   CR(Tar.cf_go(p, m, s, Words.Sink{Arr.AR.toArr(t), U32.shln(1, D), pp}, L), D, t0, w0, L)
 
 # Padding and zero blocks: pos moves, nothing is written
 # -----------------------------------------------------
 
-def ZS_P(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat, +p: Nat, ih: IH(p, D, t0, w0, L, H), +t: Arr.D.BT, +pp: U32, +left: U32,
+def ZS_P(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +p: Nat, ih: IH(p, D, t0, w0, L, U), +t: Arr.D.BT, +pp: U32, +left: U32,
     +h: {Arr.AR.perf(D, t) == True{} : Bool}, +hw: {CG3G.WL(D, t, w0) == CG3G.WL(D, t0, w0) : List<&2, U32>},
     +hq: {Nat.is_lt(w0, 1n+Pk.q4(U32.to_nat(pp))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
     pt: CE4.PTF(left, pp, L, CE4.ptk(left, pp, L)))
@@ -174,9 +175,9 @@ def ZS_P(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat, +p: Nat, ih: IH(p, 
       ih(U32.is_lt(np, L), Bool.pick(Tar.Cs, U32.is_eq(nl, 0), Tar.CsNext{}, Tar.CsPad{nl}), t, np, h, hw,
         QSTEP(w0, U32.to_nat(pp), U32.to_nat(T), U32.to_nat(np), hq, e3),
         Nt.le.rw(U32.to_nat(np), Nat.add(U32.to_nat(pp), U32.to_nat(T)), U32.to_nat(L), e3, e4),
-        HOP(U32.is_eq(nl, 0), Tar.CsNext{}, Tar.CsPad{nl}, H, {==}, {==}))
+        HOP(U32.is_eq(nl, 0), Tar.CsNext{}, Tar.CsPad{nl}, L, U, {==}, {==}))
 
-def ZS_Z(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat, +p: Nat, ih: IH(p, D, t0, w0, L, H), +t: Arr.D.BT, +pp: U32, +left: U32,
+def ZS_Z(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +p: Nat, ih: IH(p, D, t0, w0, L, U), +t: Arr.D.BT, +pp: U32, +left: U32,
     +h: {Arr.AR.perf(D, t) == True{} : Bool}, +hw: {CG3G.WL(D, t, w0) == CG3G.WL(D, t0, w0) : List<&2, U32>},
     +hq: {Nat.is_lt(w0, 1n+Pk.q4(U32.to_nat(pp))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
     pt: CE4.PTF(left, pp, L, CE4.ptk(left, pp, L)))
@@ -189,12 +190,12 @@ def ZS_Z(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat, +p: Nat, ih: IH(p, 
       ih(U32.is_lt(np, L), Bool.pick(Tar.Cs, U32.is_eq(nl, 0), Tar.CsDone{}, Tar.CsZero{nl}), t, np, h, hw,
         QSTEP(w0, U32.to_nat(pp), U32.to_nat(T), U32.to_nat(np), hq, e3),
         Nt.le.rw(U32.to_nat(np), Nat.add(U32.to_nat(pp), U32.to_nat(T)), U32.to_nat(L), e3, e4),
-        HOP(U32.is_eq(nl, 0), Tar.CsDone{}, Tar.CsZero{nl}, H, {==}, {==}))
+        HOP(U32.is_eq(nl, 0), Tar.CsDone{}, Tar.CsZero{nl}, L, U, {==}, {==}))
 
 # A head: put_str of any chars when it fits
 # -----------------------------------------
 
-def HTK(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat, +p: Nat, ih: IH(p, D, t0, w0, L, H), +t: Arr.D.BT, +pp: U32,
+def HTK(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +p: Nat, ih: IH(p, D, t0, w0, L, U), +t: Arr.D.BT, +pp: U32,
     +h: String, +len: U32, +fd: U32, +size: U64.U64, +path: String,
     +hw: {CG3G.WL(D, t, w0) == CG3G.WL(D, t0, w0) : List<&2, U32>}, +hq: {Nat.is_lt(w0, 1n+Pk.q4(U32.to_nat(pp))) == True{} : Bool},
     +hP2: {U32.to_nat(Lk.posn(BL.str_bytes(h), pp)) == Nat.add(U32.to_nat(pp), U32.to_nat(len)) : Nat},
@@ -213,17 +214,16 @@ def HTK(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat, +p: Nat, ih: IH(p, D
         CG3G.WFT(D, t2, t, t0, w0, Pk.q4(P), w0, w2, hw, hq, Nt.le.refl(w0)),
         QSTEP(w0, P, Ln, U32.to_nat(np2), hq, hP2),
         Nt.le.rw(U32.to_nat(np2), Nat.add(P, Ln), U32.to_nat(L), hP2, hfit),
-        HOP(U64.is_zero(size), Tar.CsNext{}, Tar.CsData{fd, size, U64.zero(), path}, H, {==}, {==}))
+        HOP(U64.is_zero(size), Tar.CsNext{}, Tar.CsData{fd, size, U64.zero(), path}, L, U, {==}, {==}))
 
-def HT(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat,
+def HT(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
     +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool},
     +hB: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool},
-    +hLH: {Nat.is_lt(Nat.add(U32.to_nat(L), H), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool},
-    +p: Nat, ih: IH(p, D, t0, w0, L, H), +t: Arr.D.BT, +pp: U32,
+    +p: Nat, ih: IH(p, D, t0, w0, L, U), +t: Arr.D.BT, +pp: U32,
     +h: String, +len: U32, +fd: U32, +size: U64.U64, +path: String,
     +hpf: {Arr.AR.perf(D, t) == True{} : Bool}, +hw: {CG3G.WL(D, t, w0) == CG3G.WL(D, t0, w0) : List<&2, U32>},
     +hq: {Nat.is_lt(w0, 1n+Pk.q4(U32.to_nat(pp))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
-    +hlen: {U32.to_nat(len) == String.length(h) : Nat}, +hH: {Nat.is_lt(U32.to_nat(len), 1n+H) == True{} : Bool},
+    +hlen: {U32.to_nat(len) == String.length(h) : Nat}, +hLn: {Nat.is_lt(Nat.add(U32.to_nat(L), U32.to_nat(len)), U) == True{} : Bool},
     +hc: {U32.is_le((pp + len : U32), L) == True{} : Bool})
     -> CR(Tar.cf_go(p, U32.is_lt((pp + len : U32), L), Bool.pick(Tar.Cs, U64.is_zero(size), Tar.CsNext{}, Tar.CsData{fd, size, U64.zero(), path}), Words.put_str(h, Words.Sink{Arr.AR.toArr(t), U32.shln(1, D), pp}), L), D, t0, w0, L):
   +Ln = U32.to_nat(len)
@@ -233,8 +233,8 @@ def HT(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat,
   +lsb = Pk.lenn(sb)
   +nx = (pp + len : U32)
   +elsb = Equal.trans(Nat, lsb, String.length(h), Ln, SBL(h), Equal.sym(Nat, Ln, String.length(h), hlen))
-  +hPL = Nt.le.lt(Nat.add(P, Ln), Nat.add(Lim, H), Arr.C4.Nat.up(32n, 1n),
-    Nt.le.trans(Nat.add(P, Ln), Nat.add(Lim, Ln), Nat.add(Lim, H), Nt.add.le.l(P, Lim, Ln, hl), Nt.add.le.r(Lim, Ln, H, hH)), hLH)
+  +hLU = Equal.trans(Bool, Nat.is_lt(Nat.add(Lim, Ln), Arr.C4.Nat.up(32n, 1n)), Nat.is_lt(Nat.add(Lim, Ln), U), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(Nat.add(Lim, Ln), z), Arr.C4.Nat.up(32n, 1n), U, eU), hLn)
+  +hPL = Nt.le.lt(Nat.add(P, Ln), Nat.add(Lim, Ln), Arr.C4.Nat.up(32n, 1n), Nt.add.le.l(P, Lim, Ln, hl), hLU)
   +eNx = Arr.BP.U.add(pp, len, hPL)
   +hf2 = Nt.not.t(Nat.is_lt(Lim, U32.to_nat(nx)), Equal.trans(Bool, True{}, U32.is_le(nx, L), Bool.not(Nat.is_lt(Lim, U32.to_nat(nx))), Equal.sym(Bool, U32.is_le(nx, L), True{}, hc), Arr.BP.U.le(nx, L)))
   +hfit = Nt.le.rw(Nat.add(P, Ln), U32.to_nat(nx), Lim, Equal.sym(Nat, U32.to_nat(nx), Nat.add(P, Ln), eNx), Nt.nlt.le(U32.to_nat(nx), Lim, hf2))
@@ -244,17 +244,16 @@ def HT(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat,
   +eSP = Equal.trans(Nat, Nat.add(lsb, P), Nat.add(P, lsb), Nat.add(P, Ln), Nt.add.comm(lsb, P), ePL)
   +hbx = Nt.lt.rw(Nat.add(lsb, P), Nat.add(P, Ln), Lk.Bd(D), eSP, Nt.lt.k(16n, Nat.add(P, Ln), Lk.Bd(D), h16))
   +hP2 = Equal.trans(Nat, U32.to_nat(Lk.posn(sb, pp)), Nat.add(lsb, P), Nat.add(P, Ln), POSN(D, h2, sb, pp, P, {==}, hbx), eSP)
-  HTK(D, t0, w0, L, H, p, ih, t, pp, h, len, fd, size, path, hw, hq, hP2, hfit, CG3G.PSW(D, hd, h2, h, t, hpf, pp, P, {==}, hBs))
+  HTK(D, t0, w0, L, U, p, ih, t, pp, h, len, fd, size, path, hw, hq, hP2, hfit, CG3G.PSW(D, hd, h2, h, t, hpf, pp, P, {==}, hBs))
 
-def HSTEP(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat,
+def HSTEP(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
     +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool},
     +hB: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool},
-    +hLH: {Nat.is_lt(Nat.add(U32.to_nat(L), H), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool},
-    +p: Nat, ih: IH(p, D, t0, w0, L, H), +t: Arr.D.BT, +pp: U32,
+    +p: Nat, ih: IH(p, D, t0, w0, L, U), +t: Arr.D.BT, +pp: U32,
     +h: String, +len: U32, +fd: U32, +size: U64.U64, +path: String,
     +hpf: {Arr.AR.perf(D, t) == True{} : Bool}, +hw: {CG3G.WL(D, t, w0) == CG3G.WL(D, t0, w0) : List<&2, U32>},
     +hq: {Nat.is_lt(w0, 1n+Pk.q4(U32.to_nat(pp))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
-    +hs: {HO(Tar.CsHead{h, len, fd, size, path}, H) == True{} : Bool},
+    +hs: {HO(Tar.CsHead{h, len, fd, size, path}, L, U) == True{} : Bool},
     c: Bool, +hc: {U32.is_le((pp + len : U32), L) == c : Bool})
     -> CR(Tar.cf_go(p, Bool.and(c, U32.is_lt((pp + len : U32), L)), Tar.cs_after(c, h, len, fd, size, path), Tar.cs_put(c, h, Words.Sink{Arr.AR.toArr(t), U32.shln(1, D), pp}), L), D, t0, w0, L):
   match c:
@@ -262,8 +261,8 @@ def HSTEP(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat,
       ih(False{}, Tar.CsHead{h, len, fd, size, path}, t, pp, hpf, hw, hq, hl, hs)
     case True{}:
       +a = Nat.is_eq(U32.to_nat(len), String.length(h))
-      +b = Nat.is_lt(U32.to_nat(len), 1n+H)
-      HT(D, t0, w0, L, H, hd, h2, hB, hLH, p, ih, t, pp, h, len, fd, size, path, hpf, hw, hq, hl,
+      +b = Nat.is_lt(Nat.add(U32.to_nat(L), U32.to_nat(len)), U)
+      HT(D, t0, w0, L, U, eU, hd, h2, hB, p, ih, t, pp, h, len, fd, size, path, hpf, hw, hq, hl,
         CE5.NEQ(U32.to_nat(len), String.length(h), CG3G.ANDL(a, b, hs)), CG3G.ANDR(a, b, hs), hc)
 
 # A data step: a read of what fits
@@ -291,14 +290,13 @@ def DSTEP(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +p: Nat, +t: Arr.D.BT, +pp:
 # The fill
 # --------
 
-def CFW(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat,
+def CFW(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
     +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool},
     +hB: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool},
-    +hLH: {Nat.is_lt(Nat.add(U32.to_nat(L), H), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool},
     fuel: Nat, more: Bool, src: Tar.Cs, +t: Arr.D.BT, +pp: U32,
     +h: {Arr.AR.perf(D, t) == True{} : Bool}, +hw: {CG3G.WL(D, t, w0) == CG3G.WL(D, t0, w0) : List<&2, U32>},
     +hq: {Nat.is_lt(w0, 1n+Pk.q4(U32.to_nat(pp))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
-    +hs: {HO(src, H) == True{} : Bool})
+    +hs: {HO(src, L, U) == True{} : Bool})
     -> CR(Tar.cf_go(fuel, more, src, Words.Sink{Arr.AR.toArr(t), U32.shln(1, D), pp}, L), D, t0, w0, L):
   match fuel more src:
     case 0n False{} Tar.CsNext{}:
@@ -342,13 +340,13 @@ def CFW(+D: Nat, +t0: Arr.D.BT, +w0: Nat, +L: U32, +H: Nat,
     case 1n+p True{} Tar.CsDone{}:
       (t, (pp, ({==}, (h, (hw, (hq, hl))))))
     case 1n+(+p) True{} Tar.CsHead{+h0, +len, +fd, +size, +path}:
-      HSTEP(D, t0, w0, L, H, hd, h2, hB, hLH, p, m => s => t2 => q2 => h3 => hw2 => hq2 => hl2 => hs2 => CFW(D, t0, w0, L, H, hd, h2, hB, hLH, p, m, s, t2, q2, h3, hw2, hq2, hl2, hs2),
+      HSTEP(D, t0, w0, L, U, eU, hd, h2, hB, p, m => s => t2 => q2 => h3 => hw2 => hq2 => hl2 => hs2 => CFW(D, t0, w0, L, U, eU, hd, h2, hB, p, m, s, t2, q2, h3, hw2, hq2, hl2, hs2),
         t, pp, h0, len, fd, size, path, h, hw, hq, hl, hs, U32.is_le((pp + len : U32), L), {==})
     case 1n+(+p) True{} Tar.CsData{+fd, +size, +at, +path}:
       DSTEP(D, t0, w0, L, p, t, pp, fd, size, at, path, h, hw, hq, hl)
     case 1n+(+p) True{} Tar.CsPad{+left}:
-      ZS_P(D, t0, w0, L, H, p, m => s => t2 => q2 => h3 => hw2 => hq2 => hl2 => hs2 => CFW(D, t0, w0, L, H, hd, h2, hB, hLH, p, m, s, t2, q2, h3, hw2, hq2, hl2, hs2),
+      ZS_P(D, t0, w0, L, U, p, m => s => t2 => q2 => h3 => hw2 => hq2 => hl2 => hs2 => CFW(D, t0, w0, L, U, eU, hd, h2, hB, p, m, s, t2, q2, h3, hw2, hq2, hl2, hs2),
         t, pp, left, h, hw, hq, hl, CE4.PT(left, pp, L, hl))
     case 1n+(+p) True{} Tar.CsZero{+left}:
-      ZS_Z(D, t0, w0, L, H, p, m => s => t2 => q2 => h3 => hw2 => hq2 => hl2 => hs2 => CFW(D, t0, w0, L, H, hd, h2, hB, hLH, p, m, s, t2, q2, h3, hw2, hq2, hl2, hs2),
+      ZS_Z(D, t0, w0, L, U, p, m => s => t2 => q2 => h3 => hw2 => hq2 => hl2 => hs2 => CFW(D, t0, w0, L, U, eU, hd, h2, hB, p, m, s, t2, q2, h3, hw2, hq2, hl2, hs2),
         t, pp, left, h, hw, hq, hl, CE4.PT(left, pp, L, hl))

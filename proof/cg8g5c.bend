@@ -38,9 +38,9 @@ import ./cg8i0.bend as G0I
 import ./cg8g5a.bend as G5A
 
 # the seed from the OS's parts and ROOM at L1 (src in five copies)
-def PSX3P(-src: Tar.Cs, c: G5A.CS5T(src), sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) == False{} : Bool}, +sc: Tar.Sc, +dict: U32, +crc: U32, +total: U32, +base: U64.U64, +bad: Bool, a: Array<U32>,
+def PSX3P(-src: Tar.Cs, c: G5A.CS5T(src), sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) == False{} : Bool}, +sc: Tar.Sc,  +dict: U32, +crc: U32, +total: U32, +base: U64.U64, +bad: Bool, a: Array<U32>,
     +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +L: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
-    +acc0: List<&2, U32>, +vo0: List<&2, U32>, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +acc0: List<&2, U32>, +vo0: List<&2, U32>, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, hej: G0.EJS(sc, w, roots0),
     +h32: {Nat.is_lt(Pk.lenn(acc0), 32768n) == False{} : Bool}, +hba: {BL.bytes_ok(acc0) == True{} : Bool}, +hv: {C28.sinv(src, C30.HM()) == True{} : Bool},
     +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool},
     +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(CG5C.L1(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(32768), 1n+U32.to_nat(CG5C.L1(level, threads))) == True{} : Bool},
@@ -83,12 +83,12 @@ def PSX3P(-src: Tar.Cs, c: G5A.CS5T(src), sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) =
                 G5A.TR(Tar.Cs, src, r, sr, s => {C28.sinv(s, C30.HM()) == True{} : Bool}, hv), hW)),
             CE15.SKA_P(w, roots0, CE19.C0(level, threads), L1, hd, h2, hBL, {==}, {==})(sc, CG3.nb(Tar.Bx{32768, crc, total, base, bad, CG5C.Cz(level, threads)}), fds, inp, CG7.vn(acc0, vo0), th, tr, mu, log),
             8192n, Equal.trans(Nat, Nat.double(Nat.double(8192n)), 32768n, Pk.lenn(RC1), Pk.eq.true(Nat.double(Nat.double(8192n)), 32768n, {==}), Equal.sym(Nat, Pk.lenn(RC1), 32768n, hn)),
-            U, eU, G5A.TR(Tar.Cs, src, p, sp0, s => {G0.zcs(s) == False{} : Bool}, hnz))
+            U, eU, G5A.TR(Tar.Cs, src, p, sp0, s => {G0.zcs(s) == False{} : Bool}, hnz), hej)
 
 # the image's OS split, then PSEEDF (rc1 = rev_onto(carry(acc0), []))
-def PSX2P(src: Tar.Cs, sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) == False{} : Bool}, +sc: Tar.Sc, +dict: U32, +crc: U32, +total: U32, +base: U64.U64, +bad: Bool, a: Array<U32>, +bxi: Tar.Bx,
+def PSX2P(src: Tar.Cs, sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) == False{} : Bool}, +sc: Tar.Sc,  +dict: U32, +crc: U32, +total: U32, +base: U64.U64, +bad: Bool, a: Array<U32>, +bxi: Tar.Bx,
     +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +L: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
-    +acc0: List<&2, U32>, +vo0: List<&2, U32>, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +acc0: List<&2, U32>, +vo0: List<&2, U32>, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, hej: G0.EJS(sc, w, roots0),
     +h32: {Nat.is_lt(Pk.lenn(acc0), 32768n) == False{} : Bool}, +hba: {BL.bytes_ok(acc0) == True{} : Bool}, +hv: {C28.sinv(src, C30.HM()) == True{} : Bool},
     os: CE9.OS(w, roots0, CE19.C0(level, threads), U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), L, Tar.SCPlain{src, False{}, sc, bxi}, Tar.AArr{Array.new(U32, 2n, 0)}, List.append(&2, U32, acc0, vo0), fds),
     +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool},
@@ -119,13 +119,13 @@ def PSX2P(src: Tar.Cs, sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) == False{} : Bool}, 
                                             case (dds, o10):
                                               match o10:
                                                 case (zks, hf):
-                                                  PSX3P(src, G5A.CS5(src), sp, hnz, sc, dict, crc, total, base, bad, a, w, roots0, level, threads, L, U, eU, acc0, vo0, fds, inp, out, th, tr, mu, log, h32, hba, hv,
+                                                  PSX3P(src, G5A.CS5(src), sp, hnz, sc, dict, crc, total, base, bad, a, w, roots0, level, threads, L, U, eU, acc0, vo0, fds, inp, out, th, tr, mu, log, hej, h32, hba, hv,
                                                     hd, h2, hBL, hl, hcap, hD, h30, ms, xs, d, z, tie, hb, ho, hs, dds, zks, CG5D.ROOM(CG5C.L1(level, threads), U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), h2, hBL))
 
 # PSX: from the PNL state's equation, GK False's fields and sinv, the next batch's LXF after one run step
-def PSXP(-T: Tar.Mt, src: Tar.Cs, sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) == False{} : Bool}, -dw: Array<U32>, +sc: Tar.Sc, +dict: U32, +crc: U32, +total: U32, +base: U64.U64, +bad: Bool, a: Array<U32>, +bxi: Tar.Bx,
+def PSXP(-T: Tar.Mt, src: Tar.Cs, sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) == False{} : Bool}, -dw: Array<U32>, +sc: Tar.Sc,  +dict: U32, +crc: U32, +total: U32, +base: U64.U64, +bad: Bool, a: Array<U32>, +bxi: Tar.Bx,
     +w: Fs.World, +roots0: List<&2, String>, +level: U32, +threads: U32, +L: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
-    +acc0: List<&2, U32>, +vo0: List<&2, U32>, +ps: M.Ps, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +acc0: List<&2, U32>, +vo0: List<&2, U32>, +ps: M.Ps, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, hej: G0.EJS(sc, w, roots0),
     +eT: {T == Tar.Mt{Tar.SCParts{[], Tar.KaNext{src, dw}, sc, Tar.Bx{dict, crc, total, base, bad, CG5C.Cz(level, threads)}}, Tar.Mr{Tar.AArr{a}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, mu, log}, False{}}} : Tar.Mt},
     +edw: {dw == Arr.AR.toArr(Pk.packr(13n, Lk.rev_onto(R.carry(acc0), []))) : Array<U32>}, +eps: {ps == M.Ps{w, fds} : M.Ps},
     +h32: {Nat.is_lt(Pk.lenn(acc0), 32768n) == False{} : Bool}, +hba: {BL.bytes_ok(acc0) == True{} : Bool}, +hv: {C28.sinv(src, C30.HM()) == True{} : Bool},
@@ -136,5 +136,5 @@ def PSXP(-T: Tar.Mt, src: Tar.Cs, sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) == False{
   %Equal.sym(Array<U32>, dw, Arr.AR.toArr(Pk.packr(13n, Lk.rev_onto(R.carry(acc0), []))), edw) : G0.LXFP(Tar.m_run(0n, Tar.Mt{Tar.SCParts{[], Tar.KaNext{src, _}, sc, Tar.Bx{dict, crc, total, base, bad, CG5C.Cz(level, threads)}}, Tar.Mr{Tar.AArr{a}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, mu, log}, False{}}}), M.Ps{w, fds}, inp, out, CG7.vn(acc0, vo0), th, tr, mu, log, w, roots0, CE19.C0(level, threads), CG5C.L1(level, threads), Pk.packr(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), Lk.rev_onto(R.carry(acc0), [])), 8192n, CG3F.K(CG3.nb(Tar.Bx{32768, crc, total, base, bad, CG5C.Cz(level, threads)})), U)
   %Equal.sym(M.Ps, ps, M.Ps{w, fds}, eps) : G0.LXFP(Tar.m_run(0n, Tar.Mt{Tar.SCParts{[], Tar.KaNext{src, Arr.AR.toArr(Pk.packr(13n, Lk.rev_onto(R.carry(acc0), [])))}, sc, Tar.Bx{dict, crc, total, base, bad, CG5C.Cz(level, threads)}}, Tar.Mr{Tar.AArr{a}, Tar.Mw{Tar.OqM{}, _, inp, out, th, tr, mu, log}, False{}}}), M.Ps{w, fds}, inp, out, CG7.vn(acc0, vo0), th, tr, mu, log, w, roots0, CE19.C0(level, threads), CG5C.L1(level, threads), Pk.packr(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), Lk.rev_onto(R.carry(acc0), [])), 8192n, CG3F.K(CG3.nb(Tar.Bx{32768, crc, total, base, bad, CG5C.Cz(level, threads)})), U)
   CG5C.CFG1(level, threads, G0.LXFP(Tar.m_turn(Tar.step(Tar.SCParts{[], Tar.KaNext{src, Arr.AR.toArr(Pk.packr(13n, Lk.rev_onto(R.carry(acc0), [])))}, sc, Tar.Bx{dict, crc, total, base, bad, CG5C.Cz(level, threads)}}, Tar.AArr{a}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, CG7.vn(acc0, vo0), th, tr, mu, log, w, roots0, CE19.C0(level, threads), CG5C.L1(level, threads), Pk.packr(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), Lk.rev_onto(R.carry(acc0), [])), 8192n, CG3F.K(CG3.nb(Tar.Bx{32768, crc, total, base, bad, CG5C.Cz(level, threads)})), U), hd => h2 => hBL => hl => hcap => hD => h30 =>
-    PSX2P(src, sp, hnz, sc, dict, crc, total, base, bad, a, bxi, w, roots0, level, threads, L, U, eU, acc0, vo0, fds, inp, out, th, tr, mu, log, h32, hba, hv, os,
+    PSX2P(src, sp, hnz, sc, dict, crc, total, base, bad, a, bxi, w, roots0, level, threads, L, U, eU, acc0, vo0, fds, inp, out, th, tr, mu, log, hej, h32, hba, hv, os,
       hd, h2, hBL, hl, hcap, hD, h30))

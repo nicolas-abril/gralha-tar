@@ -73,7 +73,7 @@ def TKA(acc: List<&2, U32>, n: Nat, +vo: List<&2, U32>, +h: {Nat.is_lt(Pk.lenn(a
 # one run step seeds, fills the zeros and goes out as the last batch: PNF False
 def ZPT() -> Type:
   @level: U32 -> @threads: U32 -> @bs: List<&2, List<&2, U32>> -> @xs: List<&2, U32> -> @w: Fs.World -> @roots0: List<&2, String> -> @L: U32 -> @U: Nat ->
-  @eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat} -> @-T: Tar.Mt -> @hi: {C30.im(C31.mst(T)) == True{} : Bool} ->
+  @eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat} -> @-T: Tar.Mt -> @hi: {C30.im(C31.mst(T)) == True{} : Bool} -> @hej: G0.EJT(T, w, roots0) ->
   @src: Tar.Cs -> @dw: Array<U32> -> @sc: Tar.Sc -> @bx: Tar.Bx -> @a: Array<U32> -> @ps: M.Ps -> @inp: List<&2, U32> -> @out: List<&2, U32> ->
   @th: U32 -> @tr: List<&2, Ft.Ev> -> @mu: List<&2, Fs.Mut> -> @log: List<&2, Fs.Xe> ->
   @eT: {T == @MT : Tar.Mt} ->
@@ -94,9 +94,9 @@ def PT2(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, 
     f: G0.GF(level, threads, bs, xs, True{}, w, roots0, L)(Tar.KaTrailer{}, sc, bx, ps, inp, th, tr, mu, log))
     -> G0.PNO(True{}, T, level, threads, bs, xs, w, roots0, L, 0n):
   match f:
-    case (+ecfg, (+ecc, (+ett, (+hfit, (+acc0, (+vo0, (+eh, (+bxi, (+fds, (+eps, gk)))))))))):
+    case (+ecfg, (+ecc, (+ett, (+hfit, (+bmf, (+acc0, (+vo0, (+eh, (+bxi, (+fds, (+eps, gk))))))))))):
       match gk:
-        case (+ms0, (+hP, (+hrd, (+hok, (+T9, +hT))))):
+        case (+ms0, (+hP, (+hrd, (+hok, (+T9, (+eTT, +hT)))))):
           ((sc, (bx, (ps, (inp, (th, (tr, (mu, (log, @FR)))))))),
             G5B.PTX(sc, bx, a, ps, inp, out, th, tr, mu, log, T, G0.SB(level, bs, xs, True{}), G0.GF(level, threads, bs, xs, True{}, w, roots0, L),
               G0.crcs(0, CG1.snoc(bs, xs)), G0.tots(0, CG1.snoc(bs, xs)), eT, hS, hso, ecc, ett, @FR))
@@ -112,7 +112,7 @@ def PTK(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, 
       PT2(level, threads, bs, xs, w, roots0, L, T, sc, bx, a, ps, inp, out, th, tr, mu, log, eT, hS, hso, f)
     case Tar.KaNext{src, dw}:
       match f:
-        case (ecfg, (ecc, (ett, (hfit, (acc0, (vo0, (eh, (bxi, (fds, (eps, gk)))))))))):
+        case (ecfg, (ecc, (ett, (hfit, (bmf, (acc0, (vo0, (eh, (bxi, (fds, (eps, gk))))))))))):
           Empty.absurd(G0.PNO(True{}, T, level, threads, bs, xs, w, roots0, L, U), gk)
 
 def PT(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +L: U32, +U: Nat, -T: Tar.Mt,
@@ -131,12 +131,12 @@ def PS(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U
     +eT: {T == @MT : Tar.Mt},
     +hS: {Lk.rev_onto(out, []) == G0.SB(level, bs, xs, False{}) : List<&2, U32>},
     f: G0.GF(level, threads, bs, xs, False{}, w, roots0, L)(Tar.KaNext{src, dw}, sc, bx, ps, inp, th, tr, mu, log),
-    +hv: {C28.sinv(src, C30.HM()) == True{} : Bool}, sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) == False{} : Bool})
+    +hv: {C28.sinv(src, C30.HM()) == True{} : Bool}, sp: G0I.SEEDPT(), +hnz: {G0.zcs(src) == False{} : Bool}, hej: G0.EJT(T, w, roots0))
     -> G0.PNF(True{}, T, level, threads, bs, xs, w, roots0, U):
   match bx:
     case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
       match f:
-        case (+ecfg, (+ecc, (+ett, (+hfit, (+acc0, (+vo0, (+eh, (+bxi, (+fds, (+eps, gk)))))))))):
+        case (+ecfg, (+ecc, (+ett, (+hfit, (+bmf, (+acc0, (+vo0, (+eh, (+bxi, (+fds, (+eps, gk))))))))))):
           match gk:
             case (+edw, (+h32, (+hba, (os, zx)))):
               -LU = List<&2, U32>
@@ -158,16 +158,16 @@ def PS(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U
                 Equal.cong(U32, Tar.Bx, c => @B1(c, total), crc, G0.crcs(0, CG1.snoc(bs, xs)), ecc),
                 Equal.cong(U32, Tar.Bx, t => @B1(G0.crcs(0, CG1.snoc(bs, xs)), t), total, G0.tots(0, CG1.snoc(bs, xs)), ett))
               (RC1, (out, (VN, (@B1(crc, total),
-                ((hfit, (hS, (hH, (hC, (hrb, (base, (True{}, (G5A.RCN(acc0, h32), ({==}, ({==}, ({==}, eB))))))))))),
+                ((hfit, (bmf, (hS, (hH, (hC, (hrb, (base, (True{}, (G5A.RCN(acc0, h32), ({==}, ({==}, ({==}, eB)))))))))))),
                 (M.Ps{w, fds}, (inp, (th, (tr, (mu, (log,
-                  G5C.PSXP(T, src, sp, hnz, dw, sc, dict, crc, total, base, bad, a, bxi, w, roots0, level, threads, L, U, eU, acc0, vo0, ps, fds, inp, out, th, tr, mu, log,
+                  G5C.PSXP(T, src, sp, hnz, dw, sc, dict, crc, total, base, bad, a, bxi, w, roots0, level, threads, L, U, eU, acc0, vo0, ps, fds, inp, out, th, tr, mu, log, G5A.TR(Tar.Mt, T, @MT, eT, z => G0.EJT(z, w, roots0), hej),
                     eT2, edw, eps, h32, hba, hv, os))))))))))))
 
 # fin False: per source
 # ---------------------
 
 def PFS(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +L: U32, +U: Nat,
-    +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, -T: Tar.Mt, +hi: {C30.im(C31.mst(T)) == True{} : Bool}, src: Tar.Cs, dw: Array<U32>, +sc: Tar.Sc, +bx: Tar.Bx, a: Array<U32>, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, -T: Tar.Mt, +hi: {C30.im(C31.mst(T)) == True{} : Bool}, hej: G0.EJT(T, w, roots0), src: Tar.Cs, dw: Array<U32>, +sc: Tar.Sc, +bx: Tar.Bx, a: Array<U32>, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +eT: {T == Tar.Mt{Tar.SCParts{[], Tar.KaNext{src, dw}, sc, bx}, Tar.Mr{Tar.AArr{a}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, mu, log}, False{}}} : Tar.Mt},
     +hS: {Lk.rev_onto(out, []) == G0.SB(level, bs, xs, False{}) : List<&2, U32>},
     +hso: {String.eq(Tar.cr_out(bx), "/dev/stdout") == True{} : Bool},
@@ -176,7 +176,7 @@ def PFS(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, 
   match src:
 @@PFCASES
 def PFK(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +L: U32, +U: Nat,
-    +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, -T: Tar.Mt, +hi: {C30.im(C31.mst(T)) == True{} : Bool}, k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx, a: Array<U32>, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, -T: Tar.Mt, +hi: {C30.im(C31.mst(T)) == True{} : Bool}, hej: G0.EJT(T, w, roots0), k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx, a: Array<U32>, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +eT: {T == Tar.Mt{Tar.SCParts{[], k, sc, bx}, Tar.Mr{Tar.AArr{a}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, mu, log}, False{}}} : Tar.Mt},
     +hS: {Lk.rev_onto(out, []) == G0.SB(level, bs, xs, False{}) : List<&2, U32>},
     +hso: {String.eq(Tar.cr_out(bx), "/dev/stdout") == True{} : Bool},
@@ -185,31 +185,31 @@ def PFK(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, 
   match k:
     case Tar.KaTrailer{}:
       match f:
-        case (ecfg, (ecc, (ett, (hfit, (acc0, (vo0, (eh, (bxi, (fds, (eps, gk)))))))))):
+        case (ecfg, (ecc, (ett, (hfit, (bmf, (acc0, (vo0, (eh, (bxi, (fds, (eps, gk))))))))))):
           Empty.absurd(G0.PNO(False{}, T, level, threads, bs, xs, w, roots0, L, U), gk)
     case Tar.KaNext{src, dw}:
-      PFS(level, threads, bs, xs, w, roots0, L, U, eU, T, hi, src, dw, sc, bx, a, ps, inp, out, th, tr, mu, log, eT, hS, hso, f, sp, zp)
+      PFS(level, threads, bs, xs, w, roots0, L, U, eU, T, hi, hej, src, dw, sc, bx, a, ps, inp, out, th, tr, mu, log, eT, hS, hso, f, sp, zp)
 
 def PF(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +L: U32, +U: Nat,
-    +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, -T: Tar.Mt, +hi: {C30.im(C31.mst(T)) == True{} : Bool},
+    +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, -T: Tar.Mt, +hi: {C30.im(C31.mst(T)) == True{} : Bool}, hej: G0.EJT(T, w, roots0),
     x: CG8F.PNL(T, G0.SB(level, bs, xs, False{}), G0.GF(level, threads, bs, xs, False{}, w, roots0, L)), sp: G0I.SEEDPT(), zp: ZPT())
     -> G0.PNO(False{}, T, level, threads, bs, xs, w, roots0, L, U):
   match x:
     case (k, (+sc, (+bx, (a, (+ps, (+inp, (+out, (+th, (+tr, (+mu, (+log, (+eT, (+hS, (+hso, f)))))))))))))):
-      PFK(level, threads, bs, xs, w, roots0, L, U, eU, T, hi, k, sc, bx, a, ps, inp, out, th, tr, mu, log, eT, hS, hso, f, sp, zp)
+      PFK(level, threads, bs, xs, w, roots0, L, U, eU, T, hi, hej, k, sc, bx, a, ps, inp, out, th, tr, mu, log, eT, hS, hso, f, sp, zp)
 
 # The step at PNL
 # ---------------
 
 def PM(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, fin: Bool, +w: Fs.World, +roots0: List<&2, String>, +L: U32, +U: Nat,
-    +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, -T: Tar.Mt, +hi: {C30.im(C31.mst(T)) == True{} : Bool},
+    +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, -T: Tar.Mt, +hi: {C30.im(C31.mst(T)) == True{} : Bool}, hej: G0.EJT(T, w, roots0),
     x: CG8F.PNL(T, G0.SB(level, bs, xs, fin), G0.GF(level, threads, bs, xs, fin, w, roots0, L)), sp: G0I.SEEDPT(), zp: ZPT())
     -> G0.PNO(fin, T, level, threads, bs, xs, w, roots0, L, U):
   match fin:
     case True{}:
       PT(level, threads, bs, xs, w, roots0, L, U, T, x)
     case False{}:
-      PF(level, threads, bs, xs, w, roots0, L, U, eU, T, hi, x, sp, zp)
+      PF(level, threads, bs, xs, w, roots0, L, U, eU, T, hi, hej, x, sp, zp)
 
 def PNL_MK(sp: G0I.SEEDPT(), zp: ZPT()) -> G0.PNLT():
-  level => threads => bs => xs => fin => w => roots0 => L => U => eU => T => hi => x => PM(level, threads, bs, xs, fin, w, roots0, L, U, eU, T, hi, x, sp, zp)
+  level => threads => bs => xs => fin => w => roots0 => L => U => eU => T => hi => hej => x => PM(level, threads, bs, xs, fin, w, roots0, L, U, eU, T, hi, hej, x, sp, zp)

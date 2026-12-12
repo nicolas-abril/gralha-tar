@@ -11,7 +11,7 @@
 #     or PXH).
 #   MHT(.., h, Q, c): from ls13's look, C steps to XQE's turn, the window
 #     from off + 512 holding Q (rl45 WJ), off + 512 no wrap, base and off
-#     multiples of 4, lw down by at most c.
+#     multiples of 4, na2 = or(eof2, n2 == wcap) (rl51 HX's), lw down by at most c.
 #   FH*: the fuel chain (a = lw at the look, b, b2, d = lw at the ready
 #     look's f4): 5 + L < a gives the KZFs and HX's fuel, and a < 5 + c_h + e.
 #   HDM(.., j, ht, qt, h, hS, header facts, px, hf: 4 + (1 + L) < lw) :
@@ -84,7 +84,7 @@ def RHF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +x
       px(f, o, T, t, n, base, x, k, inp, out, th, tr, mss, log, S, Q, j, rd, hS, q, eq, na, hb, hon, hg, hf)
     case False{}:
       RL51.HXW(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, h, Q, 1n, 1n+hl(h), {==},
-        RL52.DIRECT(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, S, Q, j, rd, h, hS, q, eq, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, hb))
+        RL52.DIRECT(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, S, Q, j, rd, h, hS, q, eq, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, hb, na))
 
 # the ready look -> HX at cost 1 + |head|
 def RH(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof: Bool, +x: Tar.Xs, +k: U32,
@@ -101,7 +101,7 @@ def RH(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof
   match eof:
     case True{}:
       RL51.HXW(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, h, Q, 1n, 1n+hl(h), {==},
-        RL52.DIRECT(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, S, Q, j, rd, h, hS, q, eq, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, Unit{}))
+        RL52.DIRECT(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, S, Q, j, rd, h, hS, q, eq, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, Unit{}, na))
     case False{}:
       RHF(f, o, T, t, n, base, x, k, inp, out, th, tr, mss, log, S, Q, h, Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), hl(h))), {==},
         j, rd, hS, q, eq, na, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, px, hf)
@@ -117,9 +117,10 @@ def MHT(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
   Sigma<&1, &1, {Tar.m_steps(C, L13.look(L13.Lq{f, o, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log)) == Tar.m_turn(RL51.XQE(h, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)) : Tar.Mt}, e =>
   Sigma<&1, &1, RL45.WJ(T2, (off + 512 : U32), n2, base2, eof2, inp, Q), w =>
   Sigma<&1, &1, {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool}, ho =>
+  Sigma<&1, &1, {Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{} : Bool}, na2 =>
   Sigma<&1, &1, Sigma<&1, &1, Nat, q => {U64.to_nat(base2) == RL41.dd(q) : Nat}>, hq =>
   Sigma<&1, &1, Sigma<&1, &1, Nat, qo => {U32.to_nat(off) == RL41.dd(qo) : Nat}>, hqo =>
-  {Nat.is_lt(RL29.lw(f, o), 1n+Nat.add(c, RL29.lw(f2, o2))) == True{} : Bool}>>>>>>>>>>>>>>>
+  {Nat.is_lt(RL29.lw(f, o), 1n+Nat.add(c, RL29.lw(f2, o2))) == True{} : Bool}>>>>>>>>>>>>>>>>
 
 # Fuel
 # ----
@@ -189,26 +190,28 @@ def MH5(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
                                               match r11:
                                                 case (w, r12):
                                                   match r12:
-                                                    case (+ho, r13):
-                                                      match r13:
-                                                        case (hq, r14):
-                                                          match r14:
-                                                            case (hqo, +hl4):
-                                                              (Nat.add(c1, Nat.add(C2, Nat.add(c3, C4))), (f5, (o5, (T5, (n5, (base5, (eof5, (off, (g, (kv,
-                                                                (Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(c1, Nat.add(C2, Nat.add(c3, C4))), L13.look(L13.Lq{f, o, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log)),
-                                                                  Tar.m_steps(Nat.add(C2, Nat.add(c3, C4)), L13.look(L13.Lq{1n+f2, o2, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log)),
-                                                                  Tar.m_turn(RL51.XQE(h, Arr.AR.toArr(T5), Tar.CIn{n5, base5, eof5, "/dev/stdin"}, f5, o5, x, False{}, off, n5, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)),
-                                                                  L14.CH(c1, Nat.add(C2, Nat.add(c3, C4)), L13.look(L13.Lq{f, o, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log), L13.look(L13.Lq{1n+f2, o2, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log), e1),
-                                                                  Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C2, Nat.add(c3, C4)), L13.look(L13.Lq{1n+f2, o2, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log)),
-                                                                    Tar.m_steps(Nat.add(c3, C4), L13.look(L13.Lq{f3, o2, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log)),
-                                                                    Tar.m_turn(RL51.XQE(h, Arr.AR.toArr(T5), Tar.CIn{n5, base5, eof5, "/dev/stdin"}, f5, o5, x, False{}, off, n5, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)),
-                                                                    L14.CH(C2, Nat.add(c3, C4), L13.look(L13.Lq{1n+f2, o2, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log), L13.look(L13.Lq{f3, o2, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log), e2),
-                                                                    Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(c3, C4), L13.look(L13.Lq{f3, o2, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log)),
-                                                                      Tar.m_steps(C4, L13.look(L13.Lq{1n+f4, o4, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log)),
+                                                    case (+ho, r13a):
+                                                      match r13a:
+                                                        case (+na5, r13):
+                                                          match r13:
+                                                            case (hq, r14):
+                                                              match r14:
+                                                                case (hqo, +hl4):
+                                                                  (Nat.add(c1, Nat.add(C2, Nat.add(c3, C4))), (f5, (o5, (T5, (n5, (base5, (eof5, (off, (g, (kv,
+                                                                    (Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(c1, Nat.add(C2, Nat.add(c3, C4))), L13.look(L13.Lq{f, o, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log)),
+                                                                      Tar.m_steps(Nat.add(C2, Nat.add(c3, C4)), L13.look(L13.Lq{1n+f2, o2, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log)),
                                                                       Tar.m_turn(RL51.XQE(h, Arr.AR.toArr(T5), Tar.CIn{n5, base5, eof5, "/dev/stdin"}, f5, o5, x, False{}, off, n5, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)),
-                                                                      L14.CH(c3, C4, L13.look(L13.Lq{f3, o2, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log), L13.look(L13.Lq{1n+f4, o4, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log), e3),
-                                                                      e4))),
-                                                                (w, (ho, (hq, (hqo, FHD(RL29.lw(f, o), RL29.lw(f4, o4), ch, RL29.lw(f5, o5), h4, hl4))))))))))))))))
+                                                                      L14.CH(c1, Nat.add(C2, Nat.add(c3, C4)), L13.look(L13.Lq{f, o, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log), L13.look(L13.Lq{1n+f2, o2, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log), e1),
+                                                                      Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C2, Nat.add(c3, C4)), L13.look(L13.Lq{1n+f2, o2, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log)),
+                                                                        Tar.m_steps(Nat.add(c3, C4), L13.look(L13.Lq{f3, o2, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log)),
+                                                                        Tar.m_turn(RL51.XQE(h, Arr.AR.toArr(T5), Tar.CIn{n5, base5, eof5, "/dev/stdin"}, f5, o5, x, False{}, off, n5, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)),
+                                                                        L14.CH(C2, Nat.add(c3, C4), L13.look(L13.Lq{1n+f2, o2, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log), L13.look(L13.Lq{f3, o2, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log), e2),
+                                                                        Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(c3, C4), L13.look(L13.Lq{f3, o2, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log)),
+                                                                          Tar.m_steps(C4, L13.look(L13.Lq{1n+f4, o4, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log)),
+                                                                          Tar.m_turn(RL51.XQE(h, Arr.AR.toArr(T5), Tar.CIn{n5, base5, eof5, "/dev/stdin"}, f5, o5, x, False{}, off, n5, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)),
+                                                                          L14.CH(c3, C4, L13.look(L13.Lq{f3, o2, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log), L13.look(L13.Lq{1n+f4, o4, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log), e3),
+                                                                          e4))),
+                                                                    (w, (ho, (na5, (hq, (hqo, FHD(RL29.lw(f, o), RL29.lw(f4, o4), ch, RL29.lw(f5, o5), h4, hl4)))))))))))))))))
 
 # after HEADA: the second READY_Y and the ready look
 def MH4(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +k: U32,

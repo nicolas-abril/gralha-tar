@@ -14,8 +14,11 @@
 #     na), q's eof == XF4.eof, t < 512 + n, 4 | t, rl4 RX(x, ps, X), xq(x),
 #     and xf8's frame FX(ps, utf8(ip), iF, B) (the archive file is the
 #     cwd's kid utf8(ip) = node iF holding B, no write descriptor on it).
-#   MSF / ESF / HYPF / RTF / RUNF: rl53 MS / ES / HYP / RT / RUN over lookF
-#     and INVF (same fuel and descriptor budgets).
+#   ESF / RTF / MSTF / STEPF: rl53 ES / RT / MST / STEP over lookF and INVF
+#     (same fuel and descriptor budgets).
+#   MSF / HYPF / RUNF: the run WITH THE WORLD'S FRAME (rl79 MSF / HYPF /
+#     RUNF's twins): MSF takes F0: RL79.Fr and hw: fr(xw X) == F0, HYPF
+#     adds RL79.PRS(m) per member, RUNF threads hw (hw2 = p(X, tm) ; hw).
 import Base
 import ../core.bend as Tar
 import ../hdr.bend as Hs
@@ -25,6 +28,7 @@ import ./rl4.bend as RL4
 import ./rl29.bend as RL29
 import ./rl41.bend as RL41
 import ./rl53.bend as RL53
+import ./rl79.bend as RL79
 import ./ce1.bend as CE1
 import ./ce2.bend as CE2
 import ./fsm6.bend as F6
@@ -64,26 +68,9 @@ def MSTF(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +q: RL53.Lx, +X: M.
   Sigma<&1, &1, {Nat.is_lt(Nat.add(RL53.qfl(q2), RL53.dresX(M.x_ent(CE1.rd(m), X))), 1n+Nat.add(RL53.qfl(q), Nat.add(SM.x_one(CE1.rd(m)), RL53.dresX(X)))) == True{} : Bool}, fb2 =>
   {Nat.is_lt(Nat.add(RL53.qlw(q), RL53.qfc(q2)), 1n+Nat.add(c, Nat.add(RL53.qlw(q2), RL53.qfc(q)))) == True{} : Bool}>>>>>
 
-def MSF(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +U: Nat, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
-  @+q: RL53.Lx -> @+X: M.Xs -> @i: INVF(q, v, ip, B, iF, inp, CE2.plain(Con{m, t}, z), X) ->
-  @+tm: {F39.tame_e(CE1.rd(m), F6.xw(X)) == True{} : Bool} ->
-  @+fb: {Nat.is_lt(Nat.add(RL53.qfl(q), Nat.add(SM.x_one(CE1.rd(m)), RL53.dresX(X))), U) == True{} : Bool} ->
-  @+hf: {Nat.is_lt(c, RL53.qlw(q)) == True{} : Bool} -> MSTF(m, t, z, c, q, X, v, ip, B, iF, inp, out, th)
-
 def ESF(+z: Nat, +U: Nat, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
   @+q: RL53.Lx -> @+X: M.Xs -> @i: INVF(q, v, ip, B, iF, inp, CE2.plain([], z), X) ->
   @+fb: {Nat.is_lt(Nat.add(RL53.qfl(q), RL53.dresX(X)), U) == True{} : Bool} -> @+hf: {Nat.is_lt(Nat.add(8n, RL53.qfc(q)), RL53.qlw(q)) == True{} : Bool} -> RTF([], q, X, v, ip, B, iF, inp, out, th)
-
-def HYPF(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +U: Nat, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
-  match ms, cs:
-    case Nil{}, Nil{}:
-      Unit
-    case Nil{}, Con{c, r}:
-      Empty
-    case Con{m, t}, Nil{}:
-      Empty
-    case Con{+m, +t}, Con{+c, r}:
-      Sigma<&1, &1, MSF(m, t, z, c, U, v, ip, B, iF, inp, out, th), s => HYPF(t, r, z, U, v, ip, B, iF, inp, out, th)>
 
 def STEP2F(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +q: RL53.Lx, +X: M.Xs, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     +C1: Nat, +q2: RL53.Lx, +e: {Tar.m_steps(C1, lookF(q, v, ip, B, iF, inp, out, th)) == lookF(q2, v, ip, B, iF, inp, out, th) : Tar.Mt},
@@ -120,11 +107,30 @@ def STEPF(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +R: Nat, +U: Nat, 
                         k(q2, i2, RL53.FB2(RL53.qfl(q), SM.x_one(CE1.rd(m)), SM.xfd_go(CE2.rdall(t)), RL53.dresX(X), RL53.qfl(q2), RL53.dresX(M.x_ent(CE1.rd(m), X)), U, fb, d2),
                           RL53.FUEL(c, R, RL53.qfc(q), RL53.qlw(q), RL53.qfc(q2), RL53.qlw(q2), hf, d)))
 
-def RUNF(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +U: Nat, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
-    +q: RL53.Lx, +X: M.Xs, H: HYPF(ms, cs, z, U, v, ip, B, iF, inp, out, th), es: ESF(z, U, v, ip, B, iF, inp, out, th),
+def MSF(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +U: Nat, +F0: RL79.Fr, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+  @+q: RL53.Lx -> @+X: M.Xs -> @i: INVF(q, v, ip, B, iF, inp, CE2.plain(Con{m, t}, z), X) ->
+  @+tm: {F39.tame_e(CE1.rd(m), F6.xw(X)) == True{} : Bool} ->
+  @+fb: {Nat.is_lt(Nat.add(RL53.qfl(q), Nat.add(SM.x_one(CE1.rd(m)), RL53.dresX(X))), U) == True{} : Bool} ->
+  @+hf: {Nat.is_lt(c, RL53.qlw(q)) == True{} : Bool} ->
+  @+hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr} -> MSTF(m, t, z, c, q, X, v, ip, B, iF, inp, out, th)
+
+def HYPF(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +U: Nat, +F0: RL79.Fr, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+  match ms, cs:
+    case Nil{}, Nil{}:
+      Unit
+    case Nil{}, Con{c, r}:
+      Empty
+    case Con{m, t}, Nil{}:
+      Empty
+    case Con{+m, +t}, Con{+c, r}:
+      Sigma<&1, &1, MSF(m, t, z, c, U, F0, v, ip, B, iF, inp, out, th), s => Sigma<&1, &1, RL79.PRS(m), p => HYPF(t, r, z, U, F0, v, ip, B, iF, inp, out, th)>>
+
+def RUNF(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +U: Nat, +F0: RL79.Fr, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+    +q: RL53.Lx, +X: M.Xs, H: HYPF(ms, cs, z, U, F0, v, ip, B, iF, inp, out, th), es: ESF(z, U, v, ip, B, iF, inp, out, th),
     i: INVF(q, v, ip, B, iF, inp, CE2.plain(ms, z), X), +ta: {F39.tame_all(CE2.rdall(ms), X) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(RL53.qfl(q), Nat.add(SM.xfd_go(CE2.rdall(ms)), RL53.dresX(X))), U) == True{} : Bool},
-    +hf: {Nat.is_lt(Nat.add(RL53.fs(cs, 8n), RL53.qfc(q)), RL53.qlw(q)) == True{} : Bool}) -> RTF(ms, q, X, v, ip, B, iF, inp, out, th):
+    +hf: {Nat.is_lt(Nat.add(RL53.fs(cs, 8n), RL53.qfc(q)), RL53.qlw(q)) == True{} : Bool},
+    +hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr}) -> RTF(ms, q, X, v, ip, B, iF, inp, out, th):
   match ms, cs:
     case Nil{}, Nil{}:
       es(q, X, i, fb, hf)
@@ -134,9 +140,12 @@ def RUNF(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +z: Nat, +U: Nat, +v: Bool, +i
       match H:
     case Con{+m, +t}, Con{+c, +r}:
       match H:
-        case (s, hr):
-          +tm = Arr.BP.and.l(F39.tame_e(CE1.rd(m), F6.xw(X)), F39.tame_all(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), ta)
-          +tr = Arr.BP.and.r(F39.tame_e(CE1.rd(m), F6.xw(X)), F39.tame_all(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), ta)
-          STEPF(m, t, z, c, RL53.fs(r, 8n), U, q, X, v, ip, B, iF, inp, out, th,
-            s(q, X, i, tm, RL53.FB1(RL53.qfl(q), SM.x_one(CE1.rd(m)), SM.xfd_go(CE2.rdall(t)), RL53.dresX(X), U, fb), RL53.FST3(c, RL53.fs(r, 8n), RL53.qfc(q), RL53.qlw(q), hf)), hf, fb,
-            q2 => i2 => fb2 => hf2 => RUNF(t, r, z, U, v, ip, B, iF, inp, out, th, q2, M.x_ent(CE1.rd(m), X), hr, es, i2, tr, fb2, hf2))
+        case (s, h1):
+          match h1:
+            case (p, hr):
+              +tm = Arr.BP.and.l(F39.tame_e(CE1.rd(m), F6.xw(X)), F39.tame_all(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), ta)
+              +tr = Arr.BP.and.r(F39.tame_e(CE1.rd(m), F6.xw(X)), F39.tame_all(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), ta)
+              +hw2 = Equal.trans(RL79.Fr, RL79.fr(F6.xw(M.x_ent(CE1.rd(m), X))), RL79.fr(F6.xw(X)), F0, p(X, tm), hw)
+              STEPF(m, t, z, c, RL53.fs(r, 8n), U, q, X, v, ip, B, iF, inp, out, th,
+                s(q, X, i, tm, RL53.FB1(RL53.qfl(q), SM.x_one(CE1.rd(m)), SM.xfd_go(CE2.rdall(t)), RL53.dresX(X), U, fb), RL53.FST3(c, RL53.fs(r, 8n), RL53.qfc(q), RL53.qlw(q), hf), hw), hf, fb,
+                q2 => i2 => fb2 => hf2 => RUNF(t, r, z, U, F0, v, ip, B, iF, inp, out, th, q2, M.x_ent(CE1.rd(m), X), hr, es, i2, tr, fb2, hf2, hw2))

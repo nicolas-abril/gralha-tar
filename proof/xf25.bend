@@ -12,8 +12,9 @@
 #   D8 / DOKP: data_ok(plain(ms, z)) from ls22 H8P (m8(plain) == plain).
 #   TA0F: fsm39 tame_all(rdall ms, X0(C1)) from xf14 XTAME (C1 = clear(W1, roots)).
 #   HYPSF(): for every CENF member list of tar_cli's (w, roots, f) (any v, the
-#     file's node iF), U = 2^32: costs cs, xf24 HYPF(ms, cs, z, U, v, typed f,
-#     plain(ms, z), iF, [], [], 1) and, for o == u64_max() (o a variable, as
+#     file's node iF), U = 2^32: costs cs, xf24 HYPF(ms, cs, z, U, F0, v, typed f,
+#     plain(ms, z), iF, [], [], 1) at the start world's frame F0 = fr(C1),
+#     C1 = clear(W1(w, f, new_meta(w, 438), plain(ms, z)), roots), and, for o == u64_max() (o a variable, as
 #     rl59 HYPS), fs(cs, 8) < lw(xinner(fsize P), o) (the plain file's walk
 #     starts at o = u64_max(), xf11 LOOK0).
 #   ESFS(): the end over the file: xf24 ESF(512 + e2z, U, ..) for any file
@@ -33,6 +34,7 @@ import ./rl53.bend as RL53
 import ./rl62.bend as RL62
 import ./rl64.bend as RL64
 import ./rl66.bend as RL66
+import ./rl79.bend as RL79
 import ./ls22.bend as LS22
 import ./db1.bend as DB1
 import ./cl11.bend as C11
@@ -145,7 +147,7 @@ def HYPSF() -> Type:
   @+w: Fs.World -> @+roots: List<&2, String> -> @+f: String -> @+v: Bool -> @+ok: {Wo.rt_ok(w, roots) == True{} : Bool} -> @+sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool} -> @+fo: {Wo.arch_ok(w, roots, f) == True{} : Bool} -> @+hd0: {String.eq(f, "-") == False{} : Bool} ->
   @+iF: Nat -> @+ms: List<&2, CE1.Mm> -> @+z: Nat -> RL64.CENF(w, roots, ms, z,
     @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} -> @+o: U64.U64 -> @+ho: {o == Tar.u64_max() : U64.U64} ->
-    Sigma<&1, &1, List<&2, Nat>, cs => Sigma<&1, &1, XF24.HYPF(ms, cs, z, U, v, Wo.typed(f), CE2.plain(ms, z), iF, [], [], 1), H =>
+    Sigma<&1, &1, List<&2, Nat>, cs => Sigma<&1, &1, XF24.HYPF(ms, cs, z, U, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), v, Wo.typed(f), CE2.plain(ms, z), iF, [], [], 1), H =>
       {Nat.is_lt(RL53.fs(cs, 8n), RL29.lw(Tar.xinner(Tar.fsize(CE2.plain(ms, z))), o)) == True{} : Bool}>>)
 
 # the end over the file (rl61 ESFP's twin)
@@ -171,7 +173,7 @@ def XRFP_MK.k(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok:
     +iF: Nat, fx: XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots), [M.FdNone{}]}, f, iF, CE2.plain(ms, z)),
     +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +hx: {Nat.is_lt(SM.xfd(M.entries(w, roots)), U) == True{} : Bool},
     +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64},
-    r: Sigma<&1, &1, List<&2, Nat>, cs => Sigma<&1, &1, XF24.HYPF(ms, cs, z, U, v, Wo.typed(f), CE2.plain(ms, z), iF, [], [], 1), H =>
+    r: Sigma<&1, &1, List<&2, Nat>, cs => Sigma<&1, &1, XF24.HYPF(ms, cs, z, U, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), v, Wo.typed(f), CE2.plain(ms, z), iF, [], [], 1), H =>
       {Nat.is_lt(RL53.fs(cs, 8n), RL29.lw(Tar.xinner(Tar.fsize(CE2.plain(ms, z))), o)) == True{} : Bool}>>,
     es: ESFS())
     -> RL66.RTP(ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots), v, Wo.typed(f), CE2.plain(ms, z)):
@@ -184,12 +186,12 @@ def XRFP_MK.k(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok:
           +hS = RL66.HSL(P, T, hT)
           +h8 = LS22.H8P(ms, z, hok)
           %ho : XF24.RTF(ms, QF0(P, C, _), RL62.X0(C), v, Wo.typed(f), P, iF, [], [], 1)
-          XF24.RUNF(ms, cs, z, U, v, Wo.typed(f), P, iF, [], [], 1, QF0(P, C, o), RL62.X0(C), H,
+          XF24.RUNF(ms, cs, z, U, RL79.fr(C), v, Wo.typed(f), P, iF, [], [], 1, QF0(P, C, o), RL62.X0(C), H,
             ESZF(z, e, hz, U, v, Wo.typed(f), P, iF, [], [], 1, es(Nat.add(512n, e), U, eU, v, Wo.typed(f), P, iF, [], [], 1, RL66.HCU(w, roots, f, fo, hd0), hS, h8)),
             INV0F(w, roots, f, v, o, ok, fo, hd0, P, iF, DOKP(ms, z, hok), hS, h8, fx),
             TA0F(w, roots, f, ok, fo, hd0, ms, z, hok, er),
             FB0F(w, roots, ms, P, C, o, U, er, hx),
-            HF0F(P, C, o, cs, hf0))
+            HF0F(P, C, o, cs, hf0), {==})
 
 # rl66's XRFP from the member steps and the end over the file
 def XRFP_MK(hy: HYPSF(), es: ESFS()) -> RL66.XRFP():

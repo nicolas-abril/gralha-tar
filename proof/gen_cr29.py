@@ -267,8 +267,8 @@ FPGSIG = ("def FPG(fuel: Nat, more: Bool, src: Tar.Cs, ob: Words.Sink, +limit: U
           "    +hF: {Nat.is_lt(C28.fq(src, C27.spos(ob)), 1n+F0) == True{} : Bool}, +hpl: {Nat.is_lt(" + SP + ", 1n+" + LL + ") == True{} : Bool},\n"
           "    +hm: {imq(more, Nat.is_lt(" + SP + ", " + LL + ")) == True{} : Bool}, +hL: {Nat.is_lt(" + LL + ", U) == True{} : Bool}, +hs: {C28.sinv(src, H) == True{} : Bool},\n"
           "    +hf: {Nat.is_lt(f0, 2n+fuel) == True{} : Bool}, +hd: {dok(src, f0, c, fuel) == True{} : Bool}, +hk: {simple(fuel, more, src) == True{} : Bool},\n"
-          "    +hb: {Bool.or(more, C28.bend(False{}, src, " + SP + ", " + LL + ", f0)) == True{} : Bool}, +hz: {C28.zim(src, z0) == True{} : Bool},\n"
-          "    -P: Tar.Cf -> Type, k: @cf: Tar.Cf -> @r: C28.FR(cf, F0, f0, c, z0, " + LL + ", H) -> P(cf)) -> P(Tar.cf_go(fuel, more, src, ob, limit)):")
+          "    +hb: {Bool.or(more, C28.bend(False{}, src, " + SP + ", " + LL + ", f0)) == True{} : Bool}, +hz: {C28.zim(src, z0) == True{} : Bool}, +lo: Nat, +hlo: {Nat.is_lt(lo, 1n+" + SP + ") == True{} : Bool},\n"
+          "    -P: Tar.Cf -> Type, k: @cf: Tar.Cf -> @r: C28.FR(cf, F0, f0, c, z0, " + LL + ", H, lo) -> P(cf)) -> P(Tar.cf_go(fuel, more, src, ob, limit)):")
 P("# FPG: no recursion left\n" + FPGSIG)
 P("  match fuel, more, src:")
 for fu in ["0n", "1n+(+p)"]:
@@ -277,9 +277,9 @@ for fu in ["0n", "1n+(+p)"]:
             P("    case " + fu + ", " + mo + ", " + pat + ":")
             fu = fu.replace("(+p)", "p")
             if nm == "CsDone":
-                P("      k(Tar.CfFull{Tar.CsDone{}, ob, True{}}, (hF, (hpl, ({==}, ({==}, {==})))))")
+                P("      k(Tar.CfFull{Tar.CsDone{}, ob, True{}}, (hF, (hpl, ({==}, ({==}, ({==}, hlo))))))")
             elif mo == "False{}":
-                P("      k(Tar.CfFull{" + reb + ", ob, False{}}, (hF, (hpl, (hs, (hb, hz)))))")
+                P("      k(Tar.CfFull{" + reb + ", ob, False{}}, (hF, (hpl, (hs, (hb, (hz, hlo))))))")
             elif fu == "0n":
                 P("      match ob:")
                 P("        case Words.Sink{a, +cap, +pos}:")
@@ -289,17 +289,17 @@ for fu in ["0n", "1n+(+p)"]:
                     be = "ORR(Nat.is_eq(" + PP + ", " + LL + "), Bool.or(" + hov + ", Nat.is_lt(f0, 2n)), ORR(" + hov + ", Nat.is_lt(f0, 2n), hf))"
                 else:
                     be = "ORR(Nat.is_eq(" + PP + ", " + LL + "), Nat.is_lt(f0, 2n), hf)"
-                P("          k(Tar.CfFull{" + reb + ", Words.Sink{a, cap, pos}, False{}}, (hF, (hpl, (hs, (" + be + ", hz)))))")
+                P("          k(Tar.CfFull{" + reb + ", Words.Sink{a, cap, pos}, False{}}, (hF, (hpl, (hs, (" + be + ", (hz, hlo))))))")
             elif nm == "CsNext":
                 P("      match ob:")
                 P("        case Words.Sink{a, +cap, +pos}:")
                 PP = "U32.to_nat(pos)"
-                P("          k(Tar.CfScan{p, Words.Sink{a, cap, pos}}, (Nt.le.rw(" + PP + ", Nat.add(" + PP + ", 0n), F0, Equal.sym(Nat, Nat.add(" + PP + ", 0n), " + PP + ", Arr.C4.Nat.add_zero(" + PP + ")), hF), (hm, (hf, hz))))")
+                P("          k(Tar.CfScan{p, Words.Sink{a, cap, pos}}, (Nt.le.rw(" + PP + ", Nat.add(" + PP + ", 0n), F0, Equal.sym(Nat, Nat.add(" + PP + ", 0n), " + PP + ", Arr.C4.Nat.add_zero(" + PP + ")), hF), (hm, (hf, (hz, hlo)))))")
             elif nm == "CsData":
                 P("      match ob:")
                 P("        case Words.Sink{a, +cap, +pos}:")
                 P("          k(" + CFNEED + ",")
-                P("            C28.FND(p, fd, size, at, path, a, cap, pos, limit, U, eU, H, F0, f0, c, z0, hz, hF, hm, hL, hs, hd))")
+                P("            C28.FND(p, fd, size, at, path, a, cap, pos, limit, U, eU, H, F0, f0, c, z0, hz, lo, hlo, hF, hm, hL, hs, hd))")
             else:
                 P("      Nt.clash.ft(P(Tar.cf_go(1n+p, True{}, " + reb + ", ob, limit)), hk)")
 P("")
@@ -319,13 +319,13 @@ LETS = """  +LN = U32.to_nat(len)
 
 HCTX = ("+h: String, +len: U32, +fd: U32, +size: U64.U64, +path: String, +pos: U32, +limit: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +H: Nat, +F0: Nat")
 HFQ = "+hF: {Nat.is_lt(C28.fq(Tar.CsHead{h, len, fd, size, path}, pos), 1n+F0) == True{} : Bool}"
-KH = "-P: Tar.Cf -> Type, k: @cf: Tar.Cf -> @r: C28.FR(cf, F0, 1n+p, 2n, False{}, U32.to_nat(limit), H) -> P(cf)"
+KH = "-P: Tar.Cf -> Type, k: @cf: Tar.Cf -> @r: C28.FR(cf, F0, 1n+p, 2n, False{}, U32.to_nat(limit), H, lo) -> P(cf)"
 
 P("""# after a head that fit: size zero (the next member) or its data from 0
 def FPZ(iz: Bool, s2: Words.Sink, +p: Nat, """ + HCTX + """, """ + HFQ + """,
     +hiz: {U64.is_zero(size) == iz : Bool}, +hQ: {U32.to_nat(C27.spos(s2)) == Nat.add(U32.to_nat(pos), U32.to_nat(len)) : Nat},
     +hle: {Nat.is_lt(Nat.add(U32.to_nat(pos), U32.to_nat(len)), 1n+U32.to_nat(limit)) == True{} : Bool}, +eNx: {U32.to_nat(NX) == Nat.add(U32.to_nat(pos), U32.to_nat(len)) : Nat},
-    +hL: {Nat.is_lt(U32.to_nat(limit), U) == True{} : Bool}, """ + KH + """)
+    +hL: {Nat.is_lt(U32.to_nat(limit), U) == True{} : Bool}, +lo: Nat, +hlo: {Nat.is_lt(lo, 1n+U32.to_nat(pos)) == True{} : Bool}, """ + KH + """)
     -> P(Tar.cf_go(p, U32.is_lt(NX, limit), Bool.pick(Tar.Cs, iz, Tar.CsNext{}, Tar.CsData{fd, size, U64.zero(), path}), s2, limit)):
   match iz:""".replace("NX", NX))
 for (iz, S, RS, HR, HS, HD) in [
@@ -352,7 +352,7 @@ for (iz, S, RS, HR, HS, HD) in [
       +hpl2 = TRN(U32.to_nat(C27.spos(s2)), Q, eQ, z => {Nat.is_lt(z, 1n+LL) == True{} : Bool}, hle)
       +hm2 = TRN(U32.to_nat(C27.spos(s2)), Q, eQ, z => {imq(m, Nat.is_lt(z, LL)) == True{} : Bool}, IMPS(m, Nat.is_lt(Q, LL), emQ))
       +hb2 = TRN(U32.to_nat(C27.spos(s2)), Q, eQ, z => {Bool.or(m, C28.bend(False{}, S, z, LL, 1n+p)) == True{} : Bool}, BM(m, Q, LL, emQ, hle, S, 1n+p))
-      FPG(p, m, S, s2, limit, U, eU, H, F0, 1n+p, 2n, False{}, hF2, hpl2, hm2, hL, HS, Nt.lt.self(p), HD, {==}, hb2, {==}, P, k)"""
+      FPG(p, m, S, s2, limit, U, eU, H, F0, 1n+p, 2n, False{}, hF2, hpl2, hm2, hL, HS, Nt.lt.self(p), HD, {==}, hb2, {==}, lo, TRN(U32.to_nat(C27.spos(s2)), Q, eQ, z => {Nat.is_lt(lo, 1n+z) == True{} : Bool}, Nt.le.trans(lo, PP, Q, hlo, Nt.le.addr(PP, LN))), P, k)"""
     P(body.replace("NX", NX).replace("RS", RS).replace("HR", HR).replace("HS", HS).replace("HD", HD).replace("S, ", S + ", ").replace("(S, ", "(" + S + ", "))
 P("")
 
@@ -360,7 +360,7 @@ P("""# the head put: the goal over put_str's package
 def FPS(+p: Nat, -a: Array<U32>, +cap: U32, """ + HCTX + """, """ + HFQ + """,
     +eL: {U32.to_nat(len) == String.length(h) : Nat},
     +hle: {Nat.is_lt(Nat.add(U32.to_nat(pos), U32.to_nat(len)), 1n+U32.to_nat(limit)) == True{} : Bool}, +eNx: {U32.to_nat(NX) == Nat.add(U32.to_nat(pos), U32.to_nat(len)) : Nat},
-    +hL: {Nat.is_lt(U32.to_nat(limit), U) == True{} : Bool}, pk: PSKT(h, Words.Sink{a, cap, pos}, pos), """ + KH + """)
+    +hL: {Nat.is_lt(U32.to_nat(limit), U) == True{} : Bool}, pk: PSKT(h, Words.Sink{a, cap, pos}, pos), +lo: Nat, +hlo: {Nat.is_lt(lo, 1n+U32.to_nat(pos)) == True{} : Bool}, """ + KH + """)
     -> P(Tar.cf_go(p, U32.is_lt(NX, limit), Bool.pick(Tar.Cs, U64.is_zero(size), Tar.CsNext{}, Tar.CsData{fd, size, U64.zero(), path}), Words.put_str(h, Words.Sink{a, cap, pos}), limit)):
   match pk:
     case (s2, r):
@@ -368,27 +368,27 @@ def FPS(+p: Nat, -a: Array<U32>, +cap: U32, """ + HCTX + """, """ + HFQ + """,
         case (e2, hp2):
           %e2 : P(Tar.cf_go(p, U32.is_lt(NX, limit), Bool.pick(Tar.Cs, U64.is_zero(size), Tar.CsNext{}, Tar.CsData{fd, size, U64.zero(), path}), _, limit))
           +hQ = Equal.trans(Nat, U32.to_nat(C27.spos(s2)), Nat.add(U32.to_nat(pos), String.length(h)), Nat.add(U32.to_nat(pos), U32.to_nat(len)), hp2, Equal.cong(Nat, Nat, z => Nat.add(U32.to_nat(pos), z), String.length(h), U32.to_nat(len), Equal.sym(Nat, U32.to_nat(len), String.length(h), eL)))
-          FPZ(U64.is_zero(size), s2, p, h, len, fd, size, path, pos, limit, U, eU, H, F0, hF, {==}, hQ, hle, eNx, hL, P, k)
+          FPZ(U64.is_zero(size), s2, p, h, len, fd, size, path, pos, limit, U, eU, H, F0, hF, {==}, hQ, hle, eNx, hL, lo, hlo, P, k)
 """.replace("NX", NX))
 
 P("""# a head step: it fits (put, then the next source) or not (the batch ends: hover)
 def FPH(fits: Bool, +p: Nat, a: Array<U32>, +cap: U32, """ + HCTX + """, +hfit: {U32.is_le(NX, limit) == fits : Bool}, """ + HFQ + """,
     +hpl: {Nat.is_lt(U32.to_nat(pos), 1n+U32.to_nat(limit)) == True{} : Bool}, +hLH: {Nat.is_lt(Nat.add(U32.to_nat(limit), H), U) == True{} : Bool},
-    +hs: {C28.sinv(Tar.CsHead{h, len, fd, size, path}, H) == True{} : Bool}, """ + KH + """)
+    +hs: {C28.sinv(Tar.CsHead{h, len, fd, size, path}, H) == True{} : Bool}, +lo: Nat, +hlo: {Nat.is_lt(lo, 1n+U32.to_nat(pos)) == True{} : Bool}, """ + KH + """)
     -> P(Tar.cf_go(p, Bool.and(fits, U32.is_lt(NX, limit)), Tar.cs_after(fits, h, len, fd, size, path), Tar.cs_put(fits, h, Words.Sink{a, cap, pos}), limit)):
   match fits:
     case False{}:
 """.replace("NX", NX) + "\n".join("  " + l for l in LETS.rstrip("\n").split("\n")) + """
       +hov = Equal.trans(Bool, Nat.is_lt(LL, Nat.add(PP, LN)), U32.is_lt(limit, NX), True{}, Equal.sym(Bool, U32.is_lt(limit, NX), Nat.is_lt(LL, Nat.add(PP, LN)), eLT), NOTF(U32.is_lt(limit, NX), eLE))
       FPG(p, False{}, Tar.CsHead{h, len, fd, size, path}, Words.Sink{a, cap, pos}, limit, U, eU, H, F0, 1n+p, 2n, False{}, hF, hpl, {==}, HL, hs, Nt.lt.self(p), {==}, {==},
-        ORR(Nat.is_eq(PP, LL), Bool.or(Nat.is_lt(LL, Nat.add(PP, LN)), Nat.is_lt(1n+p, 2n)), ORL(Nat.is_lt(LL, Nat.add(PP, LN)), Nat.is_lt(1n+p, 2n), hov)), {==}, P, k)
+        ORR(Nat.is_eq(PP, LL), Bool.or(Nat.is_lt(LL, Nat.add(PP, LN)), Nat.is_lt(1n+p, 2n)), ORL(Nat.is_lt(LL, Nat.add(PP, LN)), Nat.is_lt(1n+p, 2n), hov)), {==}, lo, hlo, P, k)
     case True{}:
 """.replace("NX", NX) + "\n".join("  " + l for l in LETS.rstrip("\n").split("\n")) + """
       +hnl = Equal.trans(Bool, Nat.is_lt(LL, Nat.add(PP, LN)), U32.is_lt(limit, NX), False{}, Equal.sym(Bool, U32.is_lt(limit, NX), Nat.is_lt(LL, Nat.add(PP, LN)), eLT), NOTT(U32.is_lt(limit, NX), eLE))
       +hle = NLE(Nat.add(PP, LN), LL, hnl)
       +eL = C28.EQN(LN, String.length(h), ANDL(Nat.is_eq(LN, String.length(h)), Nat.is_lt(LN, 1n+H), hs))
       +hPS = Nt.lt.rw(Nat.add(PP, String.length(h)), Nat.add(PP, LN), U, Equal.cong(Nat, Nat, z => Nat.add(PP, z), String.length(h), LN, Equal.sym(Nat, LN, String.length(h), eL)), hPU)
-      FPS(p, a, cap, h, len, fd, size, path, pos, limit, U, eU, H, F0, hF, eL, hle, eNx, HL, PSK(U, Equal.sym(Nat, Arr.C4.Nat.up(32n, 1n), U, eU), h, Words.Sink{a, cap, pos}, pos, {==}, hPS), P, k)
+      FPS(p, a, cap, h, len, fd, size, path, pos, limit, U, eU, H, F0, hF, eL, hle, eNx, HL, PSK(U, Equal.sym(Nat, Arr.C4.Nat.up(32n, 1n), U, eU), h, Words.Sink{a, cap, pos}, pos, {==}, hPS), lo, hlo, P, k)
 """.replace("NX", NX))
 
 # ------------------------------------------------------------------ pad / zero steps
@@ -396,11 +396,11 @@ for (X, A, ZX) in [("Pad", "CsNext", "False{}"), ("Zero", "CsDone", "True{}")]:
     R = "(limit - pos : U32)"
     NL = "(left - " + R + " : U32)"
     NPR = "(pos + " + R + " : U32)"
-    KX = "-P: Tar.Cf -> Type, k: @cf: Tar.Cf -> @r: C28.FR(cf, F0, 1n+p, 0n, " + ZX + ", U32.to_nat(limit), H) -> P(cf)"
+    KX = "-P: Tar.Cf -> Type, k: @cf: Tar.Cf -> @r: C28.FR(cf, F0, 1n+p, 0n, " + ZX + ", U32.to_nat(limit), H, lo) -> P(cf)"
     P("""# the batch full after a partial X: the source A or the X rest
 def FPE_X(e: Bool, +p: Nat, a: Array<U32>, +cap: U32, +nl: U32, +np: U32, +limit: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +H: Nat, +F0: Nat,
     +PP: Nat, +LF: Nat, +T: Nat, +hF: {Nat.is_lt(Nat.add(PP, Nat.double(LF)), 1n+F0) == True{} : Bool}, +enpT: {U32.to_nat(np) == Nat.add(PP, T) : Nat}, +enpL: {U32.to_nat(np) == U32.to_nat(limit) : Nat},
-    +enl: {U32.to_nat(nl) == Nat.sub(LF, T) : Nat}, +hTL: {Nat.is_lt(T, 1n+LF) == True{} : Bool}, +hL: {Nat.is_lt(U32.to_nat(limit), U) == True{} : Bool}, KX)
+    +enl: {U32.to_nat(nl) == Nat.sub(LF, T) : Nat}, +hTL: {Nat.is_lt(T, 1n+LF) == True{} : Bool}, +hL: {Nat.is_lt(U32.to_nat(limit), U) == True{} : Bool}, +lo: Nat, +hlo: {Nat.is_lt(lo, 1n+PP) == True{} : Bool}, KX)
     -> P(Tar.cf_go(p, False{}, Bool.pick(Tar.Cs, e, Tar.A{}, Tar.CsX{nl}), Words.Sink{a, cap, np}, limit)):
   match e:
     case True{}:
@@ -410,7 +410,7 @@ def FPE_X(e: Bool, +p: Nat, a: Array<U32>, +cap: U32, +nl: U32, +np: U32, +limit
     +hbb = ORL(Nat.is_eq(U32.to_nat(np), LL), Nat.is_lt(1n+p, 2n), heq)
       +f1 = C28.FQLE(PP, T, 0n, LF, hTL)
       +f2 = Nt.le.rw(Nat.add(U32.to_nat(np), 0n), Nat.add(Nat.add(PP, T), 0n), Nat.add(PP, Nat.double(LF)), Equal.cong(Nat, Nat, z => Nat.add(z, 0n), U32.to_nat(np), Nat.add(PP, T), enpT), f1)
-      FPG(p, False{}, Tar.A{}, Words.Sink{a, cap, np}, limit, U, eU, H, F0, 1n+p, 0n, ZX, Nt.le.trans(Nat.add(U32.to_nat(np), 0n), Nat.add(PP, Nat.double(LF)), F0, f2, hF), hpl, {==}, hL, {==}, Nt.lt.self(p), {==}, {==}, hbb, {==}, P, k)
+      FPG(p, False{}, Tar.A{}, Words.Sink{a, cap, np}, limit, U, eU, H, F0, 1n+p, 0n, ZX, Nt.le.trans(Nat.add(U32.to_nat(np), 0n), Nat.add(PP, Nat.double(LF)), F0, f2, hF), hpl, {==}, hL, {==}, Nt.lt.self(p), {==}, {==}, hbb, {==}, lo, Nt.le.trans(lo, PP, U32.to_nat(np), hlo, Nt.le.rwr(U32.to_nat(np), Nat.add(PP, T), PP, enpT, Nt.le.addr(PP, T))), P, k)
     case False{}:
     +LL = U32.to_nat(limit)
     +hpl = C28.EQLE(U32.to_nat(np), LL, enpL)
@@ -421,12 +421,12 @@ def FPE_X(e: Bool, +p: Nat, a: Array<U32>, +cap: U32, +nl: U32, +np: U32, +limit
       +ec = Equal.trans(Nat, Nat.add(U32.to_nat(np), Nat.double(U32.to_nat(nl))), Nat.add(Nat.add(PP, T), Nat.double(U32.to_nat(nl))), Nat.add(Nat.add(PP, T), Nat.double(Nat.sub(LF, T))),
         Equal.cong(Nat, Nat, z => Nat.add(z, Nat.double(U32.to_nat(nl))), U32.to_nat(np), Nat.add(PP, T), enpT), Equal.cong(Nat, Nat, z => Nat.add(Nat.add(PP, T), Nat.double(z)), U32.to_nat(nl), Nat.sub(LF, T), enl))
       +f2 = Nt.le.rw(Nat.add(U32.to_nat(np), Nat.double(U32.to_nat(nl))), Nat.add(Nat.add(PP, T), Nat.double(Nat.sub(LF, T))), Nat.add(PP, Nat.double(LF)), ec, f1)
-      FPG(p, False{}, Tar.CsX{nl}, Words.Sink{a, cap, np}, limit, U, eU, H, F0, 1n+p, 0n, ZX, Nt.le.trans(Nat.add(U32.to_nat(np), Nat.double(U32.to_nat(nl))), Nat.add(PP, Nat.double(LF)), F0, f2, hF), hpl, {==}, hL, {==}, Nt.lt.self(p), {==}, {==}, hbb, {==}, P, k)
+      FPG(p, False{}, Tar.CsX{nl}, Words.Sink{a, cap, np}, limit, U, eU, H, F0, 1n+p, 0n, ZX, Nt.le.trans(Nat.add(U32.to_nat(np), Nat.double(U32.to_nat(nl))), Nat.add(PP, Nat.double(LF)), F0, f2, hF), hpl, {==}, hL, {==}, Nt.lt.self(p), {==}, {==}, hbb, {==}, lo, Nt.le.trans(lo, PP, U32.to_nat(np), hlo, Nt.le.rwr(U32.to_nat(np), Nat.add(PP, T), PP, enpT, Nt.le.addr(PP, T))), P, k)
 
 # a X step: all of it (the next source) or what fits (the batch full)
 def FPB_X(b: Bool, +p: Nat, a: Array<U32>, +cap: U32, +left: U32, +pos: U32, +limit: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +H: Nat, +F0: Nat,
     +hb: {U32.is_lt(left, R) == b : Bool}, +hF: {Nat.is_lt(C28.fq(Tar.CsX{left}, pos), 1n+F0) == True{} : Bool},
-    +hpl: {Nat.is_lt(U32.to_nat(pos), 1n+U32.to_nat(limit)) == True{} : Bool}, +hLH: {Nat.is_lt(Nat.add(U32.to_nat(limit), H), U) == True{} : Bool}, KX)
+    +hpl: {Nat.is_lt(U32.to_nat(pos), 1n+U32.to_nat(limit)) == True{} : Bool}, +hLH: {Nat.is_lt(Nat.add(U32.to_nat(limit), H), U) == True{} : Bool}, +lo: Nat, +hlo: {Nat.is_lt(lo, 1n+U32.to_nat(pos)) == True{} : Bool}, KX)
     -> P(Tar.cf_go(p, U32.is_lt((pos + Tar.pick(b, left, R) : U32), limit), Bool.pick(Tar.Cs, U32.is_eq((left - Tar.pick(b, left, R) : U32), 0), Tar.A{}, Tar.CsX{(left - Tar.pick(b, left, R) : U32)}), Words.Sink{a, cap, (pos + Tar.pick(b, left, R) : U32)}, limit)):
   match b:
     case True{}:
@@ -447,7 +447,7 @@ def FPB_X(b: Bool, +p: Nat, a: Array<U32>, +cap: U32, +left: U32, +pos: U32, +li
       +f2 = Nt.le.rw(Nat.add(U32.to_nat(np), 0n), Nat.add(Nat.add(PP, LF), 0n), Nat.add(PP, Nat.double(LF)), Equal.cong(Nat, Nat, z => Nat.add(z, 0n), U32.to_nat(np), Nat.add(PP, LF), enp), f1)
       +hpl2 = Nt.le.rw(U32.to_nat(np), Nat.add(PP, LF), LL, enp, hle)
       FPG(p, U32.is_lt(np, limit), Tar.A{}, Words.Sink{a, cap, np}, limit, U, eU, H, F0, 1n+p, 0n, ZX, Nt.le.trans(Nat.add(U32.to_nat(np), 0n), Nat.add(PP, Nat.double(LF)), F0, f2, hF), hpl2,
-        IMPS(U32.is_lt(np, limit), Nat.is_lt(U32.to_nat(np), LL), R3.ULT(np, limit)), HL, {==}, Nt.lt.self(p), {==}, {==}, BM(U32.is_lt(np, limit), U32.to_nat(np), LL, R3.ULT(np, limit), hpl2, Tar.A{}, 1n+p), {==}, P, k)
+        IMPS(U32.is_lt(np, limit), Nat.is_lt(U32.to_nat(np), LL), R3.ULT(np, limit)), HL, {==}, Nt.lt.self(p), {==}, {==}, BM(U32.is_lt(np, limit), U32.to_nat(np), LL, R3.ULT(np, limit), hpl2, Tar.A{}, 1n+p), {==}, lo, Nt.le.trans(lo, PP, U32.to_nat(np), hlo, Nt.le.rwr(U32.to_nat(np), Nat.add(PP, LF), PP, enp, Nt.le.addr(PP, LF))), P, k)
     case False{}:
     +PP = U32.to_nat(pos)
     +LL = U32.to_nat(limit)
@@ -465,7 +465,7 @@ def FPB_X(b: Bool, +p: Nat, a: Array<U32>, +cap: U32, +left: U32, +pos: U32, +li
       +emf = Equal.trans(Bool, U32.is_lt(np, limit), Nat.is_lt(U32.to_nat(np), LL), False{}, R3.ULT(np, limit), Equal.trans(Bool, Nat.is_lt(U32.to_nat(np), LL), Nat.is_lt(LL, LL), False{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, LL), U32.to_nat(np), LL, enpL), LTF(LL)))
       +enl = B10.USUB(left, R, LF, T, {==}, eR, hnl)
       %Equal.sym(Bool, U32.is_lt(np, limit), False{}, emf) : P(Tar.cf_go(p, _, Bool.pick(Tar.Cs, U32.is_eq(NLX, 0), Tar.A{}, Tar.CsX{NLX}), Words.Sink{a, cap, np}, limit))
-      FPE_X(U32.is_eq(NLX, 0), p, a, cap, NLX, np, limit, U, eU, H, F0, PP, LF, T, hF, enpT, enpL, enl, hTL, HL, P, k)
+      FPE_X(U32.is_eq(NLX, 0), p, a, cap, NLX, np, limit, U, eU, H, F0, PP, LF, T, hF, enpT, enpL, enl, hTL, HL, lo, hlo, P, k)
 """.replace("FPE_X", "FPE_" + X).replace("FPB_X", "FPB_" + X).replace("CsX", "Cs" + X).replace("Tar.A{}", "Tar." + A + "{}")
       .replace("KX", KX).replace("ZX", ZX).replace("NPR", NPR).replace("NLX", NL).replace(" X ", " " + X.lower() + " ").replace(" R)", " " + R + ")").replace(" R,", " " + R + ",").replace("(R,", "(" + R + ",")
       .replace("(left, R)", "(left, " + R + ")").replace("(R)", "(" + R + ")").replace("left, R :", "left, " + R + " :"))
@@ -475,8 +475,8 @@ P("""# FP: a batch's fill from (src, ob), more == (position < limit), the head
 # no longer than H and limit + H < 2^32: FR of the result at f0 = fuel
 def FP(fuel: Nat, more: Bool, src: Tar.Cs, ob: Words.Sink, +limit: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +H: Nat, +F0: Nat,
     +hF: {Nat.is_lt(C28.fq(src, C27.spos(ob)), 1n+F0) == True{} : Bool}, +hpl: {Nat.is_lt(SP, 1n+LL) == True{} : Bool},
-    +hm: {more == Nat.is_lt(SP, LL) : Bool}, +hLH: {Nat.is_lt(Nat.add(LL, H), U) == True{} : Bool}, +hs: {C28.sinv(src, H) == True{} : Bool},
-    -P: Tar.Cf -> Type, k: @cf: Tar.Cf -> @r: C28.FR(cf, F0, fuel, cnt(src), zdd(src), LL, H) -> P(cf)) -> P(Tar.cf_go(fuel, more, src, ob, limit)):
+    +hm: {more == Nat.is_lt(SP, LL) : Bool}, +hLH: {Nat.is_lt(Nat.add(LL, H), U) == True{} : Bool}, +hs: {C28.sinv(src, H) == True{} : Bool}, +lo: Nat, +hlo: {Nat.is_lt(lo, 1n+SP) == True{} : Bool},
+    -P: Tar.Cf -> Type, k: @cf: Tar.Cf -> @r: C28.FR(cf, F0, fuel, cnt(src), zdd(src), LL, H, lo) -> P(cf)) -> P(Tar.cf_go(fuel, more, src, ob, limit)):
   match fuel, more, src:""".replace("SP", SP).replace("LL", LL))
 HLX = "Nt.le.lt(" + LL + ", Nat.add(" + LL + ", H), U, Nt.le.addr(" + LL + ", H), hLH)"
 for fu in ["0n", "1n+(+p)"]:
@@ -491,17 +491,17 @@ for fu in ["0n", "1n+(+p)"]:
                 P("        case Words.Sink{a, +cap, +pos}:")
                 HMT = "Equal.sym(Bool, True{}, Nat.is_lt(U32.to_nat(pos), " + LL + "), hm)"
                 if nm == "CsHead":
-                    P("          FPH(U32.is_le((pos + len : U32), limit), p, a, cap, h, len, fd, size, path, pos, limit, U, eU, H, F0, {==}, hF, hpl, hLH, hs, P, k)")
+                    P("          FPH(U32.is_le((pos + len : U32), limit), p, a, cap, h, len, fd, size, path, pos, limit, U, eU, H, F0, {==}, hF, hpl, hLH, hs, lo, hlo, P, k)")
                 else:
                     X = nm[2:]
-                    P("          FPB_" + X + "(U32.is_lt(left, (limit - pos : U32)), p, a, cap, left, pos, limit, U, eU, H, F0, {==}, hF, hpl, hLH, P, k)")
+                    P("          FPB_" + X + "(U32.is_lt(left, (limit - pos : U32)), p, a, cap, left, pos, limit, U, eU, H, F0, {==}, hF, hpl, hLH, lo, hlo, P, k)")
                 continue
             if mo == "True{}":
                 HM = "Equal.sym(Bool, True{}, Nat.is_lt(" + SP + ", " + LL + "), hm)"
-                P("      FPG(" + F + ", True{}, " + reb + ", ob, limit, U, eU, H, F0, " + F + ", " + cn + ", " + zd + ", hF, hpl, " + HM + ", " + HLX + ", hs, " + HF + ", " + HD + ", {==}, {==}, {==}, P, k)")
+                P("      FPG(" + F + ", True{}, " + reb + ", ob, limit, U, eU, H, F0, " + F + ", " + cn + ", " + zd + ", hF, hpl, " + HM + ", " + HLX + ", hs, " + HF + ", " + HD + ", {==}, {==}, {==}, lo, hlo, P, k)")
             else:
                 P("      match ob:")
                 P("        case Words.Sink{a, +cap, +pos}:")
                 HB = "BM(False{}, U32.to_nat(pos), " + LL + ", hm, hpl, " + reb + ", " + F + ")"
-                P("          FPG(" + F + ", False{}, " + reb + ", Words.Sink{a, cap, pos}, limit, U, eU, H, F0, " + F + ", " + cn + ", " + zd + ", hF, hpl, {==}, " + HLX + ", hs, " + HF + ", " + HD + ", {==}, " + HB + ", {==}, P, k)")
+                P("          FPG(" + F + ", False{}, " + reb + ", Words.Sink{a, cap, pos}, limit, U, eU, H, F0, " + F + ", " + cn + ", " + zd + ", hF, hpl, {==}, " + HLX + ", hs, " + HF + ", " + HD + ", {==}, " + HB + ", {==}, lo, hlo, P, k)")
 print("\n".join(out).replace("NX", NX))

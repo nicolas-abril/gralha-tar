@@ -1,6 +1,6 @@
 # tar_dies phase 3: the fill's potential, part 1. fq(src, pos) = pos +
 # 2 rem(src) (cr27's rem): a byte moved from the source to the batch
-# lowers it by one. FR(cf, F0, f0, L, H): what a fill's result keeps
+# lowers it by one. FR(cf, F0, f0, .., lo): what a fill's result keeps
 # against the potential F0 and the fuel f0 it started from (CfNeed:
 # strictly below F0; CfScan / CfFull: at most F0; positions <= L, the
 # limit; fuel spent <= 2; CfFull's batch-end fact bend: done, full, a head
@@ -70,10 +70,11 @@ def rsh(+more: Bool, src: Tar.Cs) -> Bool:
     case _:
       False{}
 
-# FR(cf, F0, f0, c, z0, L, H): f0 the fill's starting fuel, c its data
-# allowance (2 from a head, 1 from data, 0 else: a read's fuel is at
-# least f0 - c), z0 whether it started in the zero blocks
-def FR(cf: Tar.Cf, +F0: Nat, +f0: Nat, +c: Nat, +z0: Bool, +L: Nat, +H: Nat) -> Type:
+# FR(cf, F0, f0, c, z0, L, H, lo): f0 the fill's starting fuel, c its
+# data allowance (2 from a head, 1 from data, 0 else: a read's fuel is at
+# least f0 - c), z0 whether it started in the zero blocks, lo a lower
+# bound of its starting position (positions only grow)
+def FR(cf: Tar.Cf, +F0: Nat, +f0: Nat, +c: Nat, +z0: Bool, +L: Nat, +H: Nat, +lo: Nat) -> Type:
   match cf:
     case Tar.CfNeed{+fuel, +more, s, fd, at, a, start, n, cap, +pos, path}:
       Sigma<&1, &1, {Nat.is_lt(fq(s, pos), F0) == True{} : Bool}, _ =>
@@ -82,18 +83,21 @@ def FR(cf: Tar.Cf, +F0: Nat, +f0: Nat, +c: Nat, +z0: Bool, +L: Nat, +H: Nat) -> 
       Sigma<&1, &1, {Nat.is_lt(f0, 1n+Nat.add(c, fuel)) == True{} : Bool}, _ =>
       Sigma<&1, &1, {sinv(s, H) == True{} : Bool}, _ =>
       Sigma<&1, &1, {rsh(more, s) == True{} : Bool}, _ =>
-      {Bool.not(z0) == True{} : Bool}>>>>>>
+      Sigma<&1, &1, {Bool.not(z0) == True{} : Bool}, _ =>
+      {Nat.is_lt(lo, 1n+U32.to_nat(pos)) == True{} : Bool}>>>>>>>
     case Tar.CfScan{+fuel, ob}:
       Sigma<&1, &1, {Nat.is_lt(U32.to_nat(C27.spos(ob)), 1n+F0) == True{} : Bool}, _ =>
       Sigma<&1, &1, {Nat.is_lt(U32.to_nat(C27.spos(ob)), L) == True{} : Bool}, _ =>
       Sigma<&1, &1, {Nat.is_lt(f0, 3n+fuel) == True{} : Bool}, _ =>
-      {Bool.not(z0) == True{} : Bool}>>>
+      Sigma<&1, &1, {Bool.not(z0) == True{} : Bool}, _ =>
+      {Nat.is_lt(lo, 1n+U32.to_nat(C27.spos(ob))) == True{} : Bool}>>>>
     case Tar.CfFull{s, ob, done}:
       Sigma<&1, &1, {Nat.is_lt(fq(s, C27.spos(ob)), 1n+F0) == True{} : Bool}, _ =>
       Sigma<&1, &1, {Nat.is_lt(U32.to_nat(C27.spos(ob)), 1n+L) == True{} : Bool}, _ =>
       Sigma<&1, &1, {sinv(s, H) == True{} : Bool}, _ =>
       Sigma<&1, &1, {bend(done, s, U32.to_nat(C27.spos(ob)), L, f0) == True{} : Bool}, _ =>
-      {zim(s, z0) == True{} : Bool}>>>>
+      Sigma<&1, &1, {zim(s, z0) == True{} : Bool}, _ =>
+      {Nat.is_lt(lo, 1n+U32.to_nat(C27.spos(ob))) == True{} : Bool}>>>>>
 
 # Nat moves
 # ---------
@@ -327,12 +331,12 @@ def SUBPOS(x: Nat, a: Nat, h: {Nat.is_lt(a, x) == True{} : Bool}) -> {Nat.is_lt(
 
 # cf_go's data case: a read of take bytes, 1 <= take, the potential
 # strictly lower
-def FND(+p: Nat, +fd: U32, +size: U64.U64, +at: U64.U64, +path: String, -a: Array<U32>, +cap: U32, +pos: U32, +limit: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +H: Nat, +F0: Nat, +f0: Nat, +c: Nat, +z0: Bool, +hz: {Bool.not(z0) == True{} : Bool},
+def FND(+p: Nat, +fd: U32, +size: U64.U64, +at: U64.U64, +path: String, -a: Array<U32>, +cap: U32, +pos: U32, +limit: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +H: Nat, +F0: Nat, +f0: Nat, +c: Nat, +z0: Bool, +hz: {Bool.not(z0) == True{} : Bool}, +lo: Nat, +hlo: {Nat.is_lt(lo, 1n+U32.to_nat(pos)) == True{} : Bool},
     +hF: {Nat.is_lt(fq(Tar.CsData{fd, size, at, path}, pos), 1n+F0) == True{} : Bool}, +hP: {Nat.is_lt(U32.to_nat(pos), U32.to_nat(limit)) == True{} : Bool},
     +hL: {Nat.is_lt(U32.to_nat(limit), U) == True{} : Bool}, +hs: {Nat.is_lt(U64.to_nat(at), U64.to_nat(size)) == True{} : Bool}, +hf: {Nat.is_lt(f0, 1n+Nat.add(c, p)) == True{} : Bool})
     -> FR(Tar.CfNeed{p, U32.is_lt((pos + U64.clamp(U64.sub(size, at), (limit - pos : U32)) : U32), limit),
           Bool.pick(Tar.Cs, U64.eq(U64.add_u32(at, U64.clamp(U64.sub(size, at), (limit - pos : U32))), size), Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, U64.add_u32(at, U64.clamp(U64.sub(size, at), (limit - pos : U32))), path}),
-          fd, at, a, pos, U64.clamp(U64.sub(size, at), (limit - pos : U32)), cap, (pos + U64.clamp(U64.sub(size, at), (limit - pos : U32)) : U32), path}, F0, f0, c, z0, U32.to_nat(limit), H):
+          fd, at, a, pos, U64.clamp(U64.sub(size, at), (limit - pos : U32)), cap, (pos + U64.clamp(U64.sub(size, at), (limit - pos : U32)) : U32), path}, F0, f0, c, z0, U32.to_nat(limit), H, lo):
   +X = U64.to_nat(size)
   +A = U64.to_nat(at)
   +P = U32.to_nat(pos)
@@ -365,4 +369,4 @@ def FND(+p: Nat, +fd: U32, +size: U64.U64, +at: U64.U64, +path: String, -a: Arra
     Equal.cong(Nat, Nat, z => Nat.add(z, Nat.double(C27.rem(Bool.pick(Tar.Cs, cb, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path})))), U32.to_nat(np), Nat.add(P, T), enp), h1a)
   +h1 = Nt.lt.le(Nat.add(P, Nat.double(Nat.add(Nat.sub(X, A), Pd))), fq(Bool.pick(Tar.Cs, cb, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path}), np), F0, h1b, hF)
   +h2 = Nt.le.rw(U32.to_nat(np), Nat.add(P, T), L, enp, hPTL)
-  (h1, (h2, (R3.ULT(np, limit), (hf, (SID(cb, fd, size, na, path, H, Nat.add(A, T), ena, hc, hATX), (RSHD(cb, fd, size, na, path, np, limit, P, T, X, A, hc, enp, eT, hAX), hz))))))
+  (h1, (h2, (R3.ULT(np, limit), (hf, (SID(cb, fd, size, na, path, H, Nat.add(A, T), ena, hc, hATX), (RSHD(cb, fd, size, na, path, np, limit, P, T, X, A, hc, enp, eT, hAX), (hz, Nt.le.trans(lo, P, U32.to_nat(np), hlo, Nt.le.rwr(U32.to_nat(np), Nat.add(P, T), P, enp, Nt.le.addr(P, T))))))))))

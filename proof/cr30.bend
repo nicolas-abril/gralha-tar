@@ -2,9 +2,10 @@
 # termination. im(st): the machine's own invariant (a Bool, next to C8.Q):
 # the batch's settings (checked, payload between 4 and 60 chunks of
 # 253952 bytes, dictionary at most 32768 bytes), and per state the fill's
-# facts (a scan point: fuel >= 2, position below the limit; a read: the
-# position at most the limit, more == position below it, the source a pad
-# with fuel >= 4 or data with more False; a pending head: sinv). The
+# facts (a scan point: fuel >= 2, position past the dictionary and below
+# the limit; a read: the position past the dictionary, at most the limit,
+# more == position below it, the source a pad with fuel >= 4 or data with
+# more False; a pending head: sinv). The
 # answer facts from J are crf's CRF.jf (JFACT). phi(C, st): the potential
 # (C = 2^62): 3 (C - tot) + [a member descriptor open] + [no warning yet]
 # + frames + per state: the batch's position + rz (2 rem + the zero
@@ -78,16 +79,20 @@ def ika(k: Tar.Ka) -> Bool:
     case Tar.KaTrailer{}:
       True{}
 
+# a scan point's position: past the dictionary, below the limit
+def ipl(+bx: Tar.Bx, +P: Nat) -> Bool:
+  Bool.and(Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+P), Nat.is_lt(P, U32.to_nat(Tar.bx_limit(bx))))
+
 def im(st: Tar.St) -> Bool:
   match st:
     case Tar.SCrHead{sc, +bx}:
       ibx(bx)
     case Tar.SScan{k, sc, fuel, ob, +bx}:
-      Bool.and(ibx(bx), Bool.and(Nat.is_lt(1n, fuel), Bool.and(Nat.is_lt(U32.to_nat(C27.spos(ob)), U32.to_nat(Tar.bx_limit(bx))), ik(k))))
+      Bool.and(ibx(bx), Bool.and(Nat.is_lt(1n, fuel), Bool.and(ipl(bx, U32.to_nat(C27.spos(ob))), ik(k))))
     case Tar.SCRead{+fuel, +more, src, cap, +pos, n, path, sc, +bx}:
-      Bool.and(ibx(bx), ird(fuel, more, src, pos, U32.to_nat(Tar.bx_limit(bx))))
+      Bool.and(ibx(bx), Bool.and(Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+U32.to_nat(pos)), ird(fuel, more, src, pos, U32.to_nat(Tar.bx_limit(bx)))))
     case Tar.SCRd{+fuel, +more, src, a, cap, +pos, sc, +bx}:
-      Bool.and(ibx(bx), ird(fuel, more, src, pos, U32.to_nat(Tar.bx_limit(bx))))
+      Bool.and(ibx(bx), Bool.and(Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+U32.to_nat(pos)), ird(fuel, more, src, pos, U32.to_nat(Tar.bx_limit(bx)))))
     case Tar.SCPlain{src, done, sc, +bx}:
       Bool.and(ibx(bx), C28.sinv(src, HM()))
     case Tar.SCParts{parts, k, sc, +bx}:
@@ -103,6 +108,12 @@ def KB() -> Nat:
 
 def ZB() -> Nat:
   22528n
+
+# 32768 + ZB: a closed sum Nat.add(big, _) is expanded one unit at a time
+# by the checker's evaluation and overflows its stack (22528 does, 12000
+# does not), so every sum here keeps its one big constant last
+def HZ() -> Nat:
+  55296n
 
 # the scan's part: 3 (C - tot), the member's descriptor, the warning, frames
 def wsc(+C: Nat, +sc: Tar.Sc) -> Nat:
@@ -152,9 +163,25 @@ def rz(src: Tar.Cs) -> Nat:
     case Tar.CsDone{}:
       0n
 
-# a batch to come from src: its start (position 32768 at most), Kb, stage
+# rz(src) + 32768 (the next batch's start: position 32768 at most)
+def rh(src: Tar.Cs) -> Nat:
+  match src:
+    case Tar.CsNext{}:
+      HZ()
+    case Tar.CsHead{h, len, fd, size, path}:
+      Nat.add(Nat.double(C27.rem(Tar.CsHead{h, len, fd, size, path})), HZ())
+    case Tar.CsData{fd, size, at, path}:
+      Nat.add(Nat.double(C27.rem(Tar.CsData{fd, size, at, path})), HZ())
+    case Tar.CsPad{left}:
+      Nat.add(Nat.double(C27.rem(Tar.CsPad{left})), HZ())
+    case Tar.CsZero{left}:
+      Nat.add(Nat.double(C27.rem(Tar.CsZero{left})), 32768n)
+    case Tar.CsDone{}:
+      32768n
+
+# a batch to come from src: its stage, Kb, rz and its start
 def nb(src: Tar.Cs) -> Nat:
-  Nat.add(32768n, Nat.add(rz(src), Nat.add(KB(), 10n)))
+  Nat.add(10n, Nat.add(KB(), rh(src)))
 
 def kb(k: Tar.Ka) -> Nat:
   match k:
@@ -166,13 +193,13 @@ def kb(k: Tar.Ka) -> Nat:
 def phi(+C: Nat, st: Tar.St) -> Nat:
   match st:
     case Tar.SCrHead{+sc, bx}:
-      Nat.add(wsc(C, sc), Nat.add(32768n, Nat.add(KB(), Nat.add(ZB(), 10n))))
+      Nat.add(wsc(C, sc), Nat.add(10n, Nat.add(KB(), HZ())))
     case Tar.SScan{k, +sc, fuel, ob, bx}:
-      Nat.add(wsc(C, sc), Nat.add(U32.to_nat(C27.spos(ob)), Nat.add(KB(), Nat.add(ZB(), ks(k)))))
+      Nat.add(wsc(C, sc), Nat.add(U32.to_nat(C27.spos(ob)), Nat.add(ks(k), Nat.add(KB(), ZB()))))
     case Tar.SCRead{fuel, more, src, cap, +pos, n, path, +sc, bx}:
-      Nat.add(wsc(C, sc), Nat.add(U32.to_nat(pos), Nat.add(rz(src), Nat.add(KB(), 11n))))
+      Nat.add(wsc(C, sc), Nat.add(U32.to_nat(pos), Nat.add(10n, Nat.add(KB(), rz(src)))))
     case Tar.SCRd{fuel, more, src, a, cap, +pos, +sc, bx}:
-      Nat.add(wsc(C, sc), Nat.add(U32.to_nat(pos), Nat.add(rz(src), Nat.add(KB(), 10n))))
+      Nat.add(wsc(C, sc), Nat.add(U32.to_nat(pos), Nat.add(10n, Nat.add(KB(), rz(src)))))
     case Tar.SCPlain{src, done, +sc, bx}:
       Nat.add(wsc(C, sc), Bool.pick(Nat, done, 0n, nb(src)))
     case Tar.SCParts{parts, k, +sc, bx}:

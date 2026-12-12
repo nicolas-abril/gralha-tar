@@ -317,8 +317,10 @@ import ./rl9.bend as RL9
 import ./rl11.bend as RL11
 import ./rl12.bend as RL12
 import ./rl13.bend as RL13
+import ./rl14.bend as RL14
 import ./rl15.bend as RL15
 import ./rl16.bend as RL16
+import ./rl18.bend as RL18
 import ./rl17.bend as RL17
 import ./rl19.bend as RL19
 import ./rl20.bend as RL20
@@ -443,6 +445,124 @@ def MEM_@NAME@(+p: Nat, @HDRP@, @EXP@@COMMON@)
       "RL11.DEV_EQ(w, %s, maj, min, mode, @UID@, @GID@, mtime, nx, @U0@, @G0@, @UN@, @GN@, hr1, {==}, {==})" % b,
       "Fs.EDev{@MF@, %s, maj, min}" % b, MF, "F6.ENT_DEV_R(pe, @MF@, %s, maj, min, @UN@, @GN@, w, fdsM, dfs, cs, td, dm, dks, hr1, hp, " % b + CP + ", hdn, hk, hcn)")
 
+
+  # hard links (target present / missing)
+  T["TC"] = "Tar.comps(link)"
+  T["TI"] = "Tar.ini(@TC@)"
+  T["N2"] = "RL13.npl(@TODO@, M.flen(fds))"
+  T["LKH"] = ("+tcs: List<&2, String>, +tdl: Nat, +tm: Fs.Meta, +tks: List<&2, Fs.Kid>, "
+    "+hto: {M.clean(link) == Some{tcs} : Maybe<&2, List<&2, String>>}, +hne: {M.seq(tcs, cs) == False{} : Bool},\n"
+    "    +httd: {F16.tres(M.sinit(tcs), @NS@, @CW@) == Some{tdl} : Maybe<&2, Nat>}, +htn: {M.nget(@NS@, tdl) == Fs.NDir{tm, tks} : Fs.Node}, +htc: {M.cname_ok(M.slast(tcs)) == True{} : Bool},\n"
+    "    +hbl: {Nat.is_lt(RL13.npl(@TI@, @N2@), U) == True{} : Bool}, ")
+  T["LKHa"] = "tcs, tdl, tm, tks, hto, hne, httd, htn, htc, hbl, "
+  T["LKJ"] = "+j: Nat, +htk: {M.kfind(tks, M.slast(tcs)) == Some{j} : Maybe<&2, Nat>}, +hjd: {M.is_dir(M.nget(@NS@, j)) == False{} : Bool}, +hjf: {M.is_free(M.nget(@NS@, j)) == False{} : Bool}, "
+  T["LKJa"] = "j, htk, hjd, hjf, "
+  T["LKM"] = "+htk: {M.kfind(tks, M.slast(tcs)) == None{} : Maybe<&2, Nat>}, "
+  T["LKMa"] = "htk, "
+  for R, sfx in ((False, "U"), (True, "R")):
+    for ok in (True, False):
+      setmode(R)
+      name = ("LINK_" if ok else "LINKM_") + sfx
+      T["NAME"] = name
+      T["KL"] = "49"
+      T["M1"] = "RL7.mh_k(" + hdr("@KL@", "@UID@", "@GID@") + ")"
+      T["TAIL"] = "p" if ok else "(4n + p : Nat)"
+      T["Q"] = "(2n + RL13.pf(@TI@, (2n + RL14.pt(RL14.tpush(@TI@, [], @N2@), @TAIL@) : Nat)) : Nat)"
+      T["FK"] = "RL13.pf2(@K@, RL13.pf(@TODO@, @Q@))"
+      T["F0"] = T["FRR"].replace(", F))", ", @FK@))") if R else "@FK@"
+      T["Z0"] = "RL7.FzX{Tar.x_pick(Tar.lnil(cs), Tar.has_dd(cs), False{}, " + mcp("@KL@", "uid", "gid") + ", @X0@), M.Ps{w, fds}}"
+      T["PRE"] = ("RL23.PRE_R(@FK@, @KL@, @HDRa@, cs, off, name, stk, @XFRa@, w, fds, pe, hp, hu, hneu, hg, hneg)" if R
+        else "RL23.PRE_U(@FK@, @KL@, @HDRa@, cs, off, name, stk, @XFUa@, w, fds, pe, hp, {==})")
+      T["WM"] = "M.addkid(w, td, M.slast(cs), j)" if ok else "w"
+      T["WT"] = "M.addkid(w, td, Tar.lst(cs), j)" if ok else "w"
+      T["XE"] = "M.x_ent(Fs.Xe{Fs.Ent{pe, Fs.ELink{link}}, @UN@, @GN@}, M.Xs{M.Ps{w, fdsM}, dfs})"
+      T["BADF"] = "bad" if ok else "True{}"
+      T["X3F"] = xs("@S3@", "@RF@", "@CU1@", "@CG1@", bad="@BADF@")
+      T["XFa3"] = "defer, " + xr("@CU1@", "@CG1@", bad="@BADF@")
+      T["LJ"] = "@LKJ@" if ok else "@LKM@"
+      T["LJa"] = "@LKJa@" if ok else "@LKMa@"
+      T["FXR"] = ("RL14.FX_LINK.R(p, " if ok else "RL14.FX_LINKM.R(p, ") + hdr("", "@UID@", "@GID@").replace("path, , ", "path, ") + ", Tar.lst(cs), cs, off, name, @Z@, @Z@, @X3@, w, fds2, @N2@, td" + (", j)" if ok else ")")
+      T["FXL"] = "RL14.FX_LINK" if ok else "RL14.FX_LINKM"
+      T["HTKT"] = ("Equal.trans(Maybe<&2, Nat>, M.kfind(M.kids_of(M.nget(@NS@, tdl)), Tar.lst(@TC@)), M.kfind(tks, M.slast(tcs)), " + ("Some{j}" if ok else "None{}") + ", "
+        "Equal.trans(Maybe<&2, Nat>, M.kfind(M.kids_of(M.nget(@NS@, tdl)), Tar.lst(@TC@)), M.kfind(M.kids_of(Fs.NDir{tm, tks}), Tar.lst(@TC@)), M.kfind(tks, M.slast(tcs)), "
+        "Equal.cong(Fs.Node, Maybe<&2, Nat>, z => M.kfind(M.kids_of(z), Tar.lst(@TC@)), M.nget(@NS@, tdl), Fs.NDir{tm, tks}, htn), "
+        "Equal.cong(String, Maybe<&2, Nat>, z => M.kfind(tks, z), Tar.lst(@TC@), M.slast(tcs), eL)), htk)")
+      T["ENTL"] = ("F6.ENT_LINK(pe, link, @UN@, @GN@, w, fdsM, dfs, cs, td, dm, dks, tcs, tdl, j, tm, tks, hp, @CPM@, hdn, hk, hcn, hto, hne, htn, htk, htc, hjd, hjf, @CPT@)" if ok
+        else "F6.ENT_LINK_M(pe, link, @UN@, @GN@, w, fdsM, dfs, cs, td, dm, dks, tcs, tdl, tm, tks, hp, @CPM@, hdn, hk, hcn, hto, hne, htn, htk, htc, @CPT@)")
+      T["CPM"] = "F11.CPB_CP(M.sinit(cs), @NS@, @CW@, td, F16.TRES_CPB(M.sinit(cs), @NS@, @CW@, td, htd))"
+      T["CPT"] = "F11.CPB_CP(M.sinit(tcs), @NS@, @CW@, tdl, F16.TRES_CPB(M.sinit(tcs), @NS@, @CW@, tdl, httd))"
+      if ok:
+        T["POSTW"] = ("hgr = F11.GROWS_ADD(w, td, M.slast(cs), j)", "RL21.CWD_ADD(w, td, M.slast(cs), j), RL21.ROOT_ADD(w, td, M.slast(cs), j), RL21.USERS_ADD(w, td, M.slast(cs), j), RL21.GROUPS_ADD(w, td, M.slast(cs), j)")
+        T["E3"] = "Equal.cong(String, RL7.Fz, z => RL7.fxr(p, RL7.FzX{Tar.FxSkip{@X3F@}, M.Ps{M.addkid(w, td, z, j), fds3}}), Tar.lst(cs), M.slast(cs), RL17.LST_EQ(cs))"
+      else:
+        T["POSTW"] = ("hgr = F11.GROWS_REFL(@NS@)", "{==}, {==}, {==}, {==}")
+        T["E3"] = "{==}"
+      T["HGR"], T["KEEP4"] = T["POSTW"]
+      a("""
+def MEM_@NAME@.l(+p: Nat, @HDRP@, @COMMON@, @LKH@@LJ@ZZEND, +fds2: List<&2, M.Fd>,
+    -C: RL7.Fz, +eAD: {RL7.fxr(@F0@, @Z0@) == RL7.fxr(@Q@, RL7.FzX{Tar.x_go(""" + mcm("@KL@", "@UID@", "@GID@", "[]", "0n") + """, @X3@), M.Ps{w, fds2}}) : RL7.Fz},
+    +h3: {RL4.stk_d(@S3@, fds2, @NS@, @CW@) == Some{td} : Maybe<&2, Nat>}, +h4: {RL4.sdec(@S3@, M.flen(fds2)) == True{} : Bool}, +h5: {M.flen(fds2) == @N2@ : Nat},
+    r: @FXR@)
+    -> MR(@F0@, @Z0@, p, @S3@, @XFa3@, @RF@, @WM@, @XE@):
+  match r:
+    case (+fds3, r1):
+      match r1:
+        case (+e2, r2):
+          match r2:
+            case (sg, +hlen):
+              +hrF = @HRF@
+              +hS3 = Equal.trans(Bool, RL4.sdec(@S3@, @N2@), RL4.sdec(@S3@, M.flen(fds2)), True{}, Equal.cong(Nat, Bool, z => RL4.sdec(@S3@, z), @N2@, M.flen(fds2), Equal.sym(Nat, M.flen(fds2), @N2@, h5)), h4)
+              +hs = Equal.trans(Maybe<&2, Nat>, RL4.stk_d(@S3@, fds3, @NS@, @CW@), RL4.stk_d(@S3@, fds2, @NS@, @CW@), Some{td}, sg(@S3@, @NS@, @CW@, hS3), h3)
+              +hq = RL18.SDEC_MONO(@S3@, @N2@, M.flen(fds3), hS3, hlen)
+              -A = RL7.fxr(@F0@, @Z0@)
+              -D = RL7.fxr(@Q@, RL7.FzX{Tar.x_go(""" + mcm("@KL@", "@UID@", "@GID@", "[]", "0n") + """, @X3@), M.Ps{w, fds2}})
+              -E = RL7.fxr(p, RL7.FzX{Tar.FxSkip{@X3F@}, M.Ps{@WT@, fds3}})
+              -G = RL7.fxr(p, RL7.FzX{Tar.FxSkip{@X3F@}, M.Ps{@WM@, fds3}})
+              +eq = Equal.trans(RL7.Fz, A, D, G, eAD, Equal.trans(RL7.Fz, D, E, G, e2, @E3@))
+              hx = @ENTL@
+              +@HGR@
+              +hgrow = RL21.DFR_GROW(defer, dfs, @NS@, Fs.nodes(@WM@), @CW@, M.is_root(w), Fs.users(w), Fs.groups(w), hgr, hd)
+              rx = RL23.RX_POST(@S3@, @XFa3@, @RF@, w, @WM@, fds3, @XE@, dfs, td, hx, hgr, @KEEP4@, hrF, hs, hq, hgrow, @ICU2@, @ICG2@)
+              (fds3, (eq, rx))
+
+def MEM_@NAME@.c(+p: Nat, @HDRP@, @COMMON@, @LKH@@LJ@ZZEND,
+    r: RL20.XP(@P@, @Q@, @M1@, Tar.lst(cs), cs, off, False{}, name, @Z@, @Z@, True{}, stk, defer, @RF@, @XFr1@, w, fds, td))
+    -> MR(@F0@, @Z0@, p, @S3@, @XFa3@, @RF@, @WM@, @XE@):
+  match r:
+    case (+fds2, r1):
+      match r1:
+        case (+e1, r2):
+          match r2:
+            case (+h2, r3):
+              match r3:
+                case (+h3, r4):
+                  match r4:
+                    case (+h4, +h5):
+                      -A = RL7.fxr(@F0@, @Z0@)
+                      -C = """ + go("@FK@", mcm("@KL@", "@UID@", "@GID@", "@TODO@", "@K@"), "@X2@") + """
+                      -D = """ + go("@Q@", mcm("@KL@", "@UID@", "@GID@", "[]", "0n"), "@X3@", "fds2") + """
+                      +e0 = @PRE@
+                      +eC = RL16.CLEAN_CS(link, tcs, hto)
+                      +eL = Equal.trans(String, Tar.lst(@TC@), Tar.lst(tcs), M.slast(tcs), Equal.cong(List<&2, String>, String, z => Tar.lst(z), @TC@, tcs, eC), RL17.LST_EQ(tcs))
+                      +eI = Equal.trans(List<&2, String>, @TI@, Tar.ini(tcs), M.sinit(tcs), Equal.cong(List<&2, String>, List<&2, String>, z => Tar.ini(z), @TC@, tcs, eC), RL17.INI_EQ(tcs))
+                      +hself = Equal.trans(Bool, M.seq(@TC@, cs), M.seq(tcs, cs), False{}, Equal.cong(List<&2, String>, Bool, z => M.seq(z, cs), @TC@, tcs, eC), hne)
+                      +hbad0 = Equal.trans(Bool, Bool.or(Tar.has_dd(@TC@), Tar.lnil(@TC@)), Bool.or(Tar.has_dd(tcs), Tar.lnil(tcs)), Bool.or(False{}, Tar.lnil(tcs)),
+                        Equal.cong(List<&2, String>, Bool, z => Bool.or(Tar.has_dd(z), Tar.lnil(z)), @TC@, tcs, eC),
+                        Equal.cong(Bool, Bool, z => Bool.or(z, Tar.lnil(tcs)), Tar.has_dd(tcs), False{}, RL22.CS_HASDD(link, tcs, hto)))
+                      +hbad = Equal.trans(Bool, Bool.or(Tar.has_dd(@TC@), Tar.lnil(@TC@)), Bool.or(False{}, Tar.lnil(tcs)), False{}, hbad0, RL22.CS_LNIL(link, tcs, hto))
+                      +htp = Equal.trans(Maybe<&2, Nat>, F16.tres(@TI@, @NS@, @CW@), F16.tres(M.sinit(tcs), @NS@, @CW@), Some{tdl}, Equal.cong(List<&2, String>, Maybe<&2, Nat>, z => F16.tres(z, @NS@, @CW@), @TI@, M.sinit(tcs), eI), httd)
+                      +htc2 = Equal.trans(Bool, M.cname_ok(Tar.lst(@TC@)), M.cname_ok(M.slast(tcs)), True{}, Equal.cong(String, Bool, z => M.cname_ok(z), Tar.lst(@TC@), M.slast(tcs), eL), htc)
+                      +htk2 = @HTKT@
+                      MEM_@NAME@.l(p, @HDRa@, @COMMONa@, @LKHa@@LJa@ZZEND, fds2, C, Equal.trans(RL7.Fz, A, C, D, e0, e1), h3, h4, h5,
+                        @FXL@(p, """ + hdr("", "@UID@", "@GID@").replace("path, , ", "path, ") + """, Tar.lst(cs), cs, off, name, @Z@, @Z@, @X3@, w, fds2, @N2@, td, dm, dks, tdl, U, eU, h5, h2, hdn, RL23.LST_K(cs, dks, hk), RL23.LST_C(cs, hcn),
+                          hself, hbad, F11.CPB_CP(@TI@, @NS@, @CW@, tdl, F16.TRES_CPB(@TI@, @NS@, @CW@, tdl, htp)), hbl, htc2, """ + ("j, htk2, hjd, hjf))" if ok else "htk2))") + """
+
+def MEM_@NAME@(+p: Nat, @HDRP@, @COMMON@, @LKH@@LJ@ZZEND)
+    -> MR(@F0@, @Z0@, p, @S3@, @XFa3@, @RF@, @WM@, @XE@):
+  MEM_@NAME@.c(p, @HDRa@, @COMMONa@, @LKHa@@LJa@ZZEND,
+    RL20.XGO_PAR(@P@, td, d0, @Q@, @M1@, Tar.lst(cs), cs, off, False{}, name, @Z@, @Z@, True{}, stk, defer, @RF@, @XFr1@, w, fds, U, eU, hS, hQ, RL23.INI_P(cs, @NS@, @CW@, td, htd), hb))
+""")
+
   # a device as non-root: skipped before the parents
   setmode(False)
   a('''
@@ -471,4 +591,4 @@ def MEM_DEV_U(+p: Nat, +k: U32, +b: Bool, @HDRP@, +u0: U32, +g0: U32, +un: Strin
   (fds, (eq, rx))
 ''')
 
-print("".join(o), end="")
+print("".join(o).replace(", ZZEND", ""), end="")

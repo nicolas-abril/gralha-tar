@@ -10,6 +10,10 @@
 #   FX_LINKM: target missing: linkat fails (ENOENT), the closes, then
 #             "Cannot hard link" (QErrText, QSay): world w (fsm5
 #             ELINK_MISS's), FxSkip{xs_bad(x)}.
+# Both also give the held stack's validity across the member's descriptor
+# changes (SG: the target's parents opened at and above flen(fds), then
+# closed: any stack whose words are below flen(fds) keeps its stk_d) and
+# flen(fds3) >= flen(fds).
 import Base
 import ../core.bend as Tar
 import ../hdr.bend as Hd
@@ -23,6 +27,10 @@ import ./fsm5.bend as F5
 import ./cr5.bend as C5
 import ./rl7.bend as RL7
 import ./rl13.bend as RL13
+import ./rl17.bend as RL17
+import ./fsm11.bend as F11
+import ./rl18.bend as RL18
+import ./rl4.bend as RL4
 import ../../bend2-libs/u64/u64.bend as U64
 
 # the target's held descriptors after opening todo's names (n, n+1, ..)
@@ -57,16 +65,70 @@ def TCL(tfds: List<&2, U32>, +ok: Bool, +err: U32, +p: Nat, +mc: Tar.Mc, +x: Tar
     case Con{+h, +t}:
       TCL(t, ok, err, p, mc, x, w, M.fset(fds, U32.to_nat(h), M.FdNone{}))
 
+# The held stack across descriptor changes at and above n
+# --------------------------------------------------------
+
+def SG(+fds: List<&2, M.Fd>, +fds2: List<&2, M.Fd>, +n: Nat) -> Type:
+  @+S: List<&2, Tar.Pd> -> @+ns: List<&2, Fs.Node> -> @+cwd: Nat -> @+hS: {RL4.sdec(S, n) == True{} : Bool} -> {RL4.stk_d(S, fds2, ns, cwd) == RL4.stk_d(S, fds, ns, cwd) : Maybe<&2, Nat>}
+
+# every word at or above n
+def wge(ws: List<&2, U32>, +n: Nat) -> Bool:
+  match ws:
+    case Nil{}:
+      True{}
+    case Con{h, t}:
+      Bool.and(Bool.not(Nat.is_lt(U32.to_nat(h), n)), wge(t, n))
+
+def TPW(todo: List<&2, String>, +tfds: List<&2, U32>, +k: Nat, +n: Nat, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
+    +hw: {wge(tfds, n) == True{} : Bool}, +hk: {Nat.is_lt(k, n) == False{} : Bool}, +hb: {Nat.is_lt(RL13.npl(todo, k), U) == True{} : Bool})
+    -> {wge(tpush(todo, tfds, k), n) == True{} : Bool}:
+  match todo:
+    case Nil{}:
+      hw
+    case Con{c, +t}:
+      +hT = C5.TN(k, U, eU, RL13.NPL_GE(t, 1n+k, U, hb))
+      +h1 = Equal.trans(Bool, Bool.not(Nat.is_lt(U32.to_nat(U32.from_nat(k)), n)), Bool.not(Nat.is_lt(k, n)), True{},
+        Equal.cong(Nat, Bool, z => Bool.not(Nat.is_lt(z, n)), U32.to_nat(U32.from_nat(k)), k, hT),
+        Equal.cong(Bool, Bool, z => Bool.not(z), Nat.is_lt(k, n), False{}, hk))
+      TPW(t, U32.from_nat(k) <> tfds, 1n+k, n, U, eU, F11.ANDT(Bool.not(Nat.is_lt(U32.to_nat(U32.from_nat(k)), n)), wge(tfds, n), h1, hw), F3.NLT_S(k, n, hk), hb)
+
+def TCL_S(tfds: List<&2, U32>, +f: List<&2, M.Fd>, +n: Nat, +hw: {wge(tfds, n) == True{} : Bool}, +S: List<&2, Tar.Pd>, +ns: List<&2, Fs.Node>, +cwd: Nat, +hS: {RL4.sdec(S, n) == True{} : Bool})
+    -> {RL4.stk_d(S, tcl(tfds, f), ns, cwd) == RL4.stk_d(S, f, ns, cwd) : Maybe<&2, Nat>}:
+  match tfds:
+    case Nil{}:
+      {==}
+    case Con{+h, +t}:
+      +A = Bool.not(Nat.is_lt(U32.to_nat(h), n))
+      +f1 = M.fset(f, U32.to_nat(h), M.FdNone{})
+      +hA = RL17.NOT_T(Nat.is_lt(U32.to_nat(h), n), RL17.AND_L(A, wge(t, n), hw))
+      Equal.trans(Maybe<&2, Nat>, RL4.stk_d(S, tcl(t, f1), ns, cwd), RL4.stk_d(S, f1, ns, cwd), RL4.stk_d(S, f, ns, cwd),
+        TCL_S(t, f1, n, RL17.AND_R(A, wge(t, n), hw), S, ns, cwd, hS), RL18.STK_FR_SET(S, f, U32.to_nat(h), M.FdNone{}, ns, cwd, n, hS, hA))
+
+def TCL_LEN(tfds: List<&2, U32>, +f: List<&2, M.Fd>) -> {M.flen(tcl(tfds, f)) == M.flen(f) : Nat}:
+  match tfds:
+    case Nil{}:
+      {==}
+    case Con{+h, +t}:
+      Equal.trans(Nat, M.flen(tcl(t, M.fset(f, U32.to_nat(h), M.FdNone{}))), M.flen(M.fset(f, U32.to_nat(h), M.FdNone{})), M.flen(f),
+        TCL_LEN(t, M.fset(f, U32.to_nat(h), M.FdNone{})), F3.FLS(f, U32.to_nat(h), M.FdNone{}))
+
+def NPL_NLT(todo: List<&2, String>, +n: Nat, +m: Nat, +h: {Nat.is_lt(n, m) == False{} : Bool}) -> {Nat.is_lt(RL13.npl(todo, n), m) == False{} : Bool}:
+  match todo:
+    case Nil{}:
+      h
+    case Con{c, +t}:
+      NPL_NLT(t, 1n+n, m, F3.NLT_S(n, m, h))
+
 # The target's parents opened
 # ---------------------------
 
 def LR(+todo: List<&2, String>, +tfds: List<&2, U32>, +p: Nat, +tlast: String, +mc: Tar.Mc, +x: Tar.Xs, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +e: Nat) -> Type:
   Sigma<&1, &1, List<&2, M.Fd>, fds2 => Sigma<&1, &1, {RL7.fxr(RL13.pf(todo, p), RL7.FzX{Tar.x_link_go(todo, tfds, tlast, mc, x), M.Ps{w, fds}}) == RL7.fxr(p, RL7.FzX{Tar.x_link_go([], tpush(todo, tfds, n), tlast, mc, x), M.Ps{w, fds2}}) : RL7.Fz}, h1 =>
-    Sigma<&1, &1, {M.dres(M.Ps{w, fds2}, Tar.m_dir(Tar.tfd_top(tpush(todo, tfds, n)))) == M.DOk{e} : M.Dr}, h2 => Sigma<&1, &1, F3.FR(fds, fds2, n), h3 => {M.flen(fds2) == RL13.npl(todo, n) : Nat}>>>>
+    Sigma<&1, &1, {M.dres(M.Ps{w, fds2}, Tar.m_dir(Tar.tfd_top(tpush(todo, tfds, n)))) == M.DOk{e} : M.Dr}, h2 => Sigma<&1, &1, F3.FR(fds, fds2, n), h3 => Sigma<&1, &1, SG(fds, fds2, n), h4 => {M.flen(fds2) == RL13.npl(todo, n) : Nat}>>>>>
 
 def LGO.c(+c: String, +t: List<&2, String>, +tfds: List<&2, U32>, +p: Nat, +tlast: String, +mc: Tar.Mc, +x: Tar.Xs, +w: Fs.World, +fds: List<&2, M.Fd>, +fds1: List<&2, M.Fd>, +n: Nat, +e: Nat,
     +e12: {RL7.fxr(RL13.pf(Con{c, t}, p), RL7.FzX{Tar.x_link_go(Con{c, t}, tfds, tlast, mc, x), M.Ps{w, fds}}) == RL7.fxr((1n + RL13.pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(n)}, M.Ps{w, fds1}}, Tar.XoLinkT{t, tfds, tlast}, mc, x}) : RL7.Fz},
-    hfr: @+j: Nat -> @+hj: {Nat.is_lt(j, n) == True{} : Bool} -> {M.fget(fds1, j) == M.fget(fds, j) : M.Fd},
+    hfr: @+j: Nat -> @+hj: {Nat.is_lt(j, n) == True{} : Bool} -> {M.fget(fds1, j) == M.fget(fds, j) : M.Fd}, hsg: SG(fds, fds1, n),
     r: LR(t, U32.from_nat(n) <> tfds, p, tlast, mc, x, w, fds1, 1n+n, e))
     -> LR(Con{c, t}, tfds, p, tlast, mc, x, w, fds, n, e):
   match r:
@@ -76,13 +138,17 @@ def LGO.c(+c: String, +t: List<&2, String>, +tfds: List<&2, U32>, +p: Nat, +tlas
           match r2:
             case (+hd2, r3):
               match r3:
-                case (fr, +hl):
-                  -L0 = RL7.fxr(RL13.pf(Con{c, t}, p), RL7.FzX{Tar.x_link_go(Con{c, t}, tfds, tlast, mc, x), M.Ps{w, fds}})
-                  -B2 = RL7.fxr((1n + RL13.pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(n)}, M.Ps{w, fds1}}, Tar.XoLinkT{t, tfds, tlast}, mc, x})
-                  -C = RL7.fxr(p, RL7.FzX{Tar.x_link_go([], tpush(Con{c, t}, tfds, n), tlast, mc, x), M.Ps{w, fds2}})
-                  (fds2, (Equal.trans(RL7.Fz, L0, B2, C, e12, eq), (hd2,
-                    (+j => +hj => Equal.trans(M.Fd, M.fget(fds2, j), M.fget(fds1, j), M.fget(fds, j),
-                        fr(j, F3.LT_TR(j, n, 1n+n, hj, F3.NLT_S(n, n, F3.NLT_REFL(n)))), hfr(j, hj)), hl))))
+                case (fr, r4):
+                  match r4:
+                    case (sg, +hl):
+                      -L0 = RL7.fxr(RL13.pf(Con{c, t}, p), RL7.FzX{Tar.x_link_go(Con{c, t}, tfds, tlast, mc, x), M.Ps{w, fds}})
+                      -B2 = RL7.fxr((1n + RL13.pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(n)}, M.Ps{w, fds1}}, Tar.XoLinkT{t, tfds, tlast}, mc, x})
+                      -C = RL7.fxr(p, RL7.FzX{Tar.x_link_go([], tpush(Con{c, t}, tfds, n), tlast, mc, x), M.Ps{w, fds2}})
+                      (fds2, (Equal.trans(RL7.Fz, L0, B2, C, e12, eq), (hd2,
+                        (+j => +hj => Equal.trans(M.Fd, M.fget(fds2, j), M.fget(fds1, j), M.fget(fds, j),
+                            fr(j, F3.LT_TR(j, n, 1n+n, hj, F3.NLT_S(n, n, F3.NLT_REFL(n)))), hfr(j, hj)),
+                        (+S => +ns => +cwd => +hS => Equal.trans(Maybe<&2, Nat>, RL4.stk_d(S, fds2, ns, cwd), RL4.stk_d(S, fds1, ns, cwd), RL4.stk_d(S, fds, ns, cwd),
+                            sg(S, ns, cwd, RL18.SDEC_MONO(S, n, 1n+n, hS, F3.NLT_S(n, n, F3.NLT_REFL(n)))), hsg(S, ns, cwd, hS)), hl)))))
 
 def LGO.s(+c: String, +t: List<&2, String>, +tfds: List<&2, U32>, +p: Nat, +tlast: String, +mc: Tar.Mc, +x: Tar.Xs, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +d: Nat, +e: Nat, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
     +hn: {M.flen(fds) == n : Nat}, +hD: {M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.tfd_top(tfds))) == M.DOk{d} : M.Dr},
@@ -107,6 +173,7 @@ def LGO.s(+c: String, +t: List<&2, String>, +tfds: List<&2, U32>, +p: Nat, +tlas
   -B2 = RL7.fxr((1n + RL13.pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(n)}, M.Ps{w, fds1}}, Tar.XoLinkT{t, tfds, tlast}, mc, x})
   LGO.c(c, t, tfds, p, tlast, mc, x, w, fds, fds1, n, e, Equal.trans(RL7.Fz, L0, B1, B2, e1, e2),
     +j => +hj => F3.FGA_LT(fds, j, X, Equal.trans(Bool, Nat.is_lt(j, M.flen(fds)), Nat.is_lt(j, n), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(j, z), M.flen(fds), n, hn), hj)),
+    +S => +ns => +cwd => +hS => RL18.STK_FR_ADD(S, fds, X, ns, cwd, n, hS, F3.NLT_RW(M.flen(fds), n, n, hn, F3.NLT_REFL(n))),
     ih(fds1, eF, hD1, hb))
 
 def LGO(todo: List<&2, String>, +tfds: List<&2, U32>, +p: Nat, +tlast: String, +mc: Tar.Mc, +x: Tar.Xs, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +d: Nat, +e: Nat, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
@@ -115,7 +182,7 @@ def LGO(todo: List<&2, String>, +tfds: List<&2, U32>, +p: Nat, +tlast: String, +
     -> LR(todo, tfds, p, tlast, mc, x, w, fds, n, e):
   match todo:
     case Nil{}:
-      (fds, ({==}, (Equal.trans(M.Dr, M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.tfd_top(tfds))), M.DOk{d}, M.DOk{e}, hD, Equal.cong(Nat, M.Dr, z => M.DOk{z}, d, e, hp)), (+j => +hj => {==}, hn))))
+      (fds, ({==}, (Equal.trans(M.Dr, M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.tfd_top(tfds))), M.DOk{d}, M.DOk{e}, hD, Equal.cong(Nat, M.Dr, z => M.DOk{z}, d, e, hp)), (+j => +hj => {==}, (+S => +ns => +cwd => +hS => {==}, hn)))))
     case Con{+c, +t}:
       match hp:
         case (+i, h1):
@@ -162,7 +229,7 @@ def S_LINKM(+p: Nat, +T: U32, +tc: String, +top: U32, +c: String, -xo: Tar.Xo, +
 
 def FX_LINK.R(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +c: String, +cs: List<&2, String>, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +d: Nat, +j: Nat) -> Type:
-  Sigma<&1, &1, List<&2, M.Fd>, fds3 => {RL7.fxr((2n + RL13.pf(Tar.ini(Tar.comps(link)), (2n + pt(tpush(Tar.ini(Tar.comps(link)), [], n), p) : Nat)) : Nat), RL7.FzX{Tar.x_final(False{}, False{}, RL7.mc0(RL7.mh_k(path, 49, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min), c, cs, off, raw, dev, ino), x), M.Ps{w, fds}}) == RL7.fxr(p, RL7.FzX{Tar.FxSkip{x}, M.Ps{M.addkid(w, d, c, j), fds3}}) : RL7.Fz}>
+  Sigma<&1, &1, List<&2, M.Fd>, fds3 => Sigma<&1, &1, {RL7.fxr((2n + RL13.pf(Tar.ini(Tar.comps(link)), (2n + pt(tpush(Tar.ini(Tar.comps(link)), [], n), p) : Nat)) : Nat), RL7.FzX{Tar.x_final(False{}, False{}, RL7.mc0(RL7.mh_k(path, 49, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min), c, cs, off, raw, dev, ino), x), M.Ps{w, fds}}) == RL7.fxr(p, RL7.FzX{Tar.FxSkip{x}, M.Ps{M.addkid(w, d, c, j), fds3}}) : RL7.Fz}, h1 => Sigma<&1, &1, SG(fds, fds3, n), h2 => {Nat.is_lt(M.flen(fds3), n) == False{} : Bool}>>>
 
 def FX_LINK.c(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +c: String, +cs: List<&2, String>, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs,
@@ -179,27 +246,32 @@ def FX_LINK.c(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U
           match r2:
             case (+hd3, r3):
               match r3:
-                case (fr3, +hl3):
-                  +MC = RL7.mc0(RL7.mh_k(path, 49, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min), c, cs, off, raw, dev, ino)
-                  +TP = tpush(Tar.ini(Tar.comps(link)), [], n)
-                  +PS = {M.Ps{w, fds} : M.Ps}
-                  +top = Tar.xs_top(x)
-                  +hm = F2.AT_MISS(PS, Tar.m_dir(top), d, c, hc, hD, F4.HKM(Fs.nodes(w), d, c, dm, dks, hdn, hk))
-                  +Q = RL13.pf(Tar.ini(Tar.comps(link)), (2n + pt(TP, p) : Nat))
-                  +hD2 = F5.DFR(w, fds, fds2, Tar.m_dir(top), d, hD, +i => +hi => fr3(i, Equal.trans(Bool, Nat.is_lt(i, n), Nat.is_lt(i, M.flen(fds)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(i, z), n, M.flen(fds), Equal.sym(Nat, M.flen(fds), n, hn)), hi)))
-                  -L0 = RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_final(False{}, False{}, MC, x), PS})
-                  -B0 = RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_self(False{}, MC, x), PS})
-                  -B1 = RL7.fxr((1n + Q : Nat), RL7.FzA{RL7.Ma{Tar.AKv{1, 2}, PS}, Tar.XoUnlink{False{}}, MC, x})
-                  -B2 = RL7.fxr(Q, RL7.FzX{Tar.x_link_go(Tar.ini(Tar.comps(link)), [], Tar.lst(Tar.comps(link)), MC, x), PS})
-                  -B3 = RL7.fxr((2n + pt(TP, p) : Nat), RL7.FzX{Tar.x_link_go([], TP, Tar.lst(Tar.comps(link)), MC, x), M.Ps{w, fds2}})
-                  -B4 = RL7.fxr((1n + pt(TP, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(0n)}, M.Ps{M.addkid(w, d, c, j), fds2}}, Tar.XoLink{TP}, MC, x})
-                  -C = RL7.fxr(p, RL7.FzX{Tar.FxSkip{x}, M.Ps{M.addkid(w, d, c, j), tcl(TP, fds2)}})
-                  +e0 = Equal.cong(Bool, RL7.Fz, z => RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_self(Bool.and(True{}, z), MC, x), PS}), M.seq(Tar.comps(link), cs), False{}, hself)
-                  +e1 = RL7.S_UNL((1n + Q : Nat), top, c, MC, x, PS, d, hm)
-                  +e2 = Equal.cong(Bool, RL7.Fz, z => RL7.fxr(Q, RL7.FzX{Tar.x_link_start(z, Tar.comps(link), MC, x), PS}), Bool.or(Tar.has_dd(Tar.comps(link)), Tar.lnil(Tar.comps(link))), False{}, hbad)
-                  +e4 = S_LINK((1n + pt(TP, p) : Nat), Tar.tfd_top(TP), Tar.lst(Tar.comps(link)), Tar.xs_top(x), c, Tar.XoLink{TP}, MC, x, w, fds2, td, j, d, dm, dks, hd3, htk, htc, hjd, hjf, hD2, hdn, hk, hc)
-                  +e5 = TCL(TP, True{}, U32.from_nat(0n), p, MC, x, M.addkid(w, d, c, j), fds2)
-                  (tcl(TP, fds2), Equal.trans(RL7.Fz, L0, B0, C, e0, Equal.trans(RL7.Fz, B0, B1, C, e1, Equal.trans(RL7.Fz, B1, B2, C, e2, Equal.trans(RL7.Fz, B2, B3, C, eq3, Equal.trans(RL7.Fz, B3, B4, C, e4, e5))))))
+                case (fr3, r4):
+                  match r4:
+                    case (sg3, +hl3):
+                      +MC = RL7.mc0(RL7.mh_k(path, 49, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min), c, cs, off, raw, dev, ino)
+                      +TP = tpush(Tar.ini(Tar.comps(link)), [], n)
+                      +PS = {M.Ps{w, fds} : M.Ps}
+                      +top = Tar.xs_top(x)
+                      +hm = F2.AT_MISS(PS, Tar.m_dir(top), d, c, hc, hD, F4.HKM(Fs.nodes(w), d, c, dm, dks, hdn, hk))
+                      +Q = RL13.pf(Tar.ini(Tar.comps(link)), (2n + pt(TP, p) : Nat))
+                      +hD2 = F5.DFR(w, fds, fds2, Tar.m_dir(top), d, hD, +i => +hi => fr3(i, Equal.trans(Bool, Nat.is_lt(i, n), Nat.is_lt(i, M.flen(fds)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(i, z), n, M.flen(fds), Equal.sym(Nat, M.flen(fds), n, hn)), hi)))
+                      -L0 = RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_final(False{}, False{}, MC, x), PS})
+                      -B0 = RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_self(False{}, MC, x), PS})
+                      -B1 = RL7.fxr((1n + Q : Nat), RL7.FzA{RL7.Ma{Tar.AKv{1, 2}, PS}, Tar.XoUnlink{False{}}, MC, x})
+                      -B2 = RL7.fxr(Q, RL7.FzX{Tar.x_link_go(Tar.ini(Tar.comps(link)), [], Tar.lst(Tar.comps(link)), MC, x), PS})
+                      -B3 = RL7.fxr((2n + pt(TP, p) : Nat), RL7.FzX{Tar.x_link_go([], TP, Tar.lst(Tar.comps(link)), MC, x), M.Ps{w, fds2}})
+                      -B4 = RL7.fxr((1n + pt(TP, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(0n)}, M.Ps{M.addkid(w, d, c, j), fds2}}, Tar.XoLink{TP}, MC, x})
+                      -C = RL7.fxr(p, RL7.FzX{Tar.FxSkip{x}, M.Ps{M.addkid(w, d, c, j), tcl(TP, fds2)}})
+                      +e0 = Equal.cong(Bool, RL7.Fz, z => RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_self(Bool.and(True{}, z), MC, x), PS}), M.seq(Tar.comps(link), cs), False{}, hself)
+                      +e1 = RL7.S_UNL((1n + Q : Nat), top, c, MC, x, PS, d, hm)
+                      +e2 = Equal.cong(Bool, RL7.Fz, z => RL7.fxr(Q, RL7.FzX{Tar.x_link_start(z, Tar.comps(link), MC, x), PS}), Bool.or(Tar.has_dd(Tar.comps(link)), Tar.lnil(Tar.comps(link))), False{}, hbad)
+                      +e4 = S_LINK((1n + pt(TP, p) : Nat), Tar.tfd_top(TP), Tar.lst(Tar.comps(link)), Tar.xs_top(x), c, Tar.XoLink{TP}, MC, x, w, fds2, td, j, d, dm, dks, hd3, htk, htc, hjd, hjf, hD2, hdn, hk, hc)
+                      +e5 = TCL(TP, True{}, U32.from_nat(0n), p, MC, x, M.addkid(w, d, c, j), fds2)
+                      +hw = TPW(Tar.ini(Tar.comps(link)), [], n, n, U, eU, {==}, F3.NLT_REFL(n), hb)
+                      +hlen = F3.NLT_RW(M.flen(tcl(TP, fds2)), RL13.npl(Tar.ini(Tar.comps(link)), n), n, Equal.trans(Nat, M.flen(tcl(TP, fds2)), M.flen(fds2), RL13.npl(Tar.ini(Tar.comps(link)), n), TCL_LEN(TP, fds2), hl3), NPL_NLT(Tar.ini(Tar.comps(link)), n, n, F3.NLT_REFL(n)))
+                      (tcl(TP, fds2), (Equal.trans(RL7.Fz, L0, B0, C, e0, Equal.trans(RL7.Fz, B0, B1, C, e1, Equal.trans(RL7.Fz, B1, B2, C, e2, Equal.trans(RL7.Fz, B2, B3, C, eq3, Equal.trans(RL7.Fz, B3, B4, C, e4, e5))))),
+                        (+S => +ns => +cwd => +hS => Equal.trans(Maybe<&2, Nat>, RL4.stk_d(S, tcl(TP, fds2), ns, cwd), RL4.stk_d(S, fds2, ns, cwd), RL4.stk_d(S, fds, ns, cwd), TCL_S(TP, fds2, n, hw, S, ns, cwd, hS), sg3(S, ns, cwd, hS)), hlen)))
 
 def FX_LINK(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +c: String, +cs: List<&2, String>, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs,
@@ -212,7 +284,7 @@ def FX_LINK(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64
 
 def FX_LINKM.R(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +c: String, +cs: List<&2, String>, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +d: Nat) -> Type:
-  Sigma<&1, &1, List<&2, M.Fd>, fds3 => {RL7.fxr((2n + RL13.pf(Tar.ini(Tar.comps(link)), (2n + pt(tpush(Tar.ini(Tar.comps(link)), [], n), (4n + p : Nat)) : Nat)) : Nat), RL7.FzX{Tar.x_final(False{}, False{}, RL7.mc0(RL7.mh_k(path, 49, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min), c, cs, off, raw, dev, ino), x), M.Ps{w, fds}}) == RL7.fxr(p, RL7.FzX{Tar.FxSkip{Tar.xs_bad(x)}, M.Ps{w, fds3}}) : RL7.Fz}>
+  Sigma<&1, &1, List<&2, M.Fd>, fds3 => Sigma<&1, &1, {RL7.fxr((2n + RL13.pf(Tar.ini(Tar.comps(link)), (2n + pt(tpush(Tar.ini(Tar.comps(link)), [], n), (4n + p : Nat)) : Nat)) : Nat), RL7.FzX{Tar.x_final(False{}, False{}, RL7.mc0(RL7.mh_k(path, 49, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min), c, cs, off, raw, dev, ino), x), M.Ps{w, fds}}) == RL7.fxr(p, RL7.FzX{Tar.FxSkip{Tar.xs_bad(x)}, M.Ps{w, fds3}}) : RL7.Fz}, h1 => Sigma<&1, &1, SG(fds, fds3, n), h2 => {Nat.is_lt(M.flen(fds3), n) == False{} : Bool}>>>
 
 def FX_LINKM.c(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +c: String, +cs: List<&2, String>, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs,
@@ -229,27 +301,32 @@ def FX_LINKM.c(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: 
           match r2:
             case (+hd3, r3):
               match r3:
-                case (fr3, +hl3):
-                  +MC = RL7.mc0(RL7.mh_k(path, 49, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min), c, cs, off, raw, dev, ino)
-                  +TP = tpush(Tar.ini(Tar.comps(link)), [], n)
-                  +PS = {M.Ps{w, fds} : M.Ps}
-                  +top = Tar.xs_top(x)
-                  +hm = F2.AT_MISS(PS, Tar.m_dir(top), d, c, hc, hD, F4.HKM(Fs.nodes(w), d, c, dm, dks, hdn, hk))
-                  +Q = RL13.pf(Tar.ini(Tar.comps(link)), (2n + pt(TP, (4n + p : Nat)) : Nat))
-                  +hD2 = F5.DFR(w, fds, fds2, Tar.m_dir(top), d, hD, +i => +hi => fr3(i, Equal.trans(Bool, Nat.is_lt(i, n), Nat.is_lt(i, M.flen(fds)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(i, z), n, M.flen(fds), Equal.sym(Nat, M.flen(fds), n, hn)), hi)))
-                  -L0 = RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_final(False{}, False{}, MC, x), PS})
-                  -B0 = RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_self(False{}, MC, x), PS})
-                  -B1 = RL7.fxr((1n + Q : Nat), RL7.FzA{RL7.Ma{Tar.AKv{1, 2}, PS}, Tar.XoUnlink{False{}}, MC, x})
-                  -B2 = RL7.fxr(Q, RL7.FzX{Tar.x_link_go(Tar.ini(Tar.comps(link)), [], Tar.lst(Tar.comps(link)), MC, x), PS})
-                  -B3 = RL7.fxr((2n + pt(TP, (4n + p : Nat)) : Nat), RL7.FzX{Tar.x_link_go([], TP, Tar.lst(Tar.comps(link)), MC, x), M.Ps{w, fds2}})
-                  -B4 = RL7.fxr((1n + pt(TP, (4n + p : Nat)) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{1, 2}, M.Ps{w, fds2}}, Tar.XoLink{TP}, MC, x})
-                  -C = RL7.fxr(p, RL7.FzX{Tar.FxSkip{Tar.xs_bad(x)}, M.Ps{w, tcl(TP, fds2)}})
-                  +e0 = Equal.cong(Bool, RL7.Fz, z => RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_self(Bool.and(True{}, z), MC, x), PS}), M.seq(Tar.comps(link), cs), False{}, hself)
-                  +e1 = RL7.S_UNL((1n + Q : Nat), top, c, MC, x, PS, d, hm)
-                  +e2 = Equal.cong(Bool, RL7.Fz, z => RL7.fxr(Q, RL7.FzX{Tar.x_link_start(z, Tar.comps(link), MC, x), PS}), Bool.or(Tar.has_dd(Tar.comps(link)), Tar.lnil(Tar.comps(link))), False{}, hbad)
-                  +e4 = S_LINKM((1n + pt(TP, (4n + p : Nat)) : Nat), Tar.tfd_top(TP), Tar.lst(Tar.comps(link)), Tar.xs_top(x), c, Tar.XoLink{TP}, MC, x, w, fds2, td, hd3, htk, htc)
-                  +e5 = TCL(TP, False{}, 2, (4n + p : Nat), MC, x, w, fds2)
-                  (tcl(TP, fds2), Equal.trans(RL7.Fz, L0, B0, C, e0, Equal.trans(RL7.Fz, B0, B1, C, e1, Equal.trans(RL7.Fz, B1, B2, C, e2, Equal.trans(RL7.Fz, B2, B3, C, eq3, Equal.trans(RL7.Fz, B3, B4, C, e4, e5))))))
+                case (fr3, r4):
+                  match r4:
+                    case (sg3, +hl3):
+                      +MC = RL7.mc0(RL7.mh_k(path, 49, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min), c, cs, off, raw, dev, ino)
+                      +TP = tpush(Tar.ini(Tar.comps(link)), [], n)
+                      +PS = {M.Ps{w, fds} : M.Ps}
+                      +top = Tar.xs_top(x)
+                      +hm = F2.AT_MISS(PS, Tar.m_dir(top), d, c, hc, hD, F4.HKM(Fs.nodes(w), d, c, dm, dks, hdn, hk))
+                      +Q = RL13.pf(Tar.ini(Tar.comps(link)), (2n + pt(TP, (4n + p : Nat)) : Nat))
+                      +hD2 = F5.DFR(w, fds, fds2, Tar.m_dir(top), d, hD, +i => +hi => fr3(i, Equal.trans(Bool, Nat.is_lt(i, n), Nat.is_lt(i, M.flen(fds)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(i, z), n, M.flen(fds), Equal.sym(Nat, M.flen(fds), n, hn)), hi)))
+                      -L0 = RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_final(False{}, False{}, MC, x), PS})
+                      -B0 = RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_self(False{}, MC, x), PS})
+                      -B1 = RL7.fxr((1n + Q : Nat), RL7.FzA{RL7.Ma{Tar.AKv{1, 2}, PS}, Tar.XoUnlink{False{}}, MC, x})
+                      -B2 = RL7.fxr(Q, RL7.FzX{Tar.x_link_go(Tar.ini(Tar.comps(link)), [], Tar.lst(Tar.comps(link)), MC, x), PS})
+                      -B3 = RL7.fxr((2n + pt(TP, (4n + p : Nat)) : Nat), RL7.FzX{Tar.x_link_go([], TP, Tar.lst(Tar.comps(link)), MC, x), M.Ps{w, fds2}})
+                      -B4 = RL7.fxr((1n + pt(TP, (4n + p : Nat)) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{1, 2}, M.Ps{w, fds2}}, Tar.XoLink{TP}, MC, x})
+                      -C = RL7.fxr(p, RL7.FzX{Tar.FxSkip{Tar.xs_bad(x)}, M.Ps{w, tcl(TP, fds2)}})
+                      +e0 = Equal.cong(Bool, RL7.Fz, z => RL7.fxr((2n + Q : Nat), RL7.FzX{Tar.x_self(Bool.and(True{}, z), MC, x), PS}), M.seq(Tar.comps(link), cs), False{}, hself)
+                      +e1 = RL7.S_UNL((1n + Q : Nat), top, c, MC, x, PS, d, hm)
+                      +e2 = Equal.cong(Bool, RL7.Fz, z => RL7.fxr(Q, RL7.FzX{Tar.x_link_start(z, Tar.comps(link), MC, x), PS}), Bool.or(Tar.has_dd(Tar.comps(link)), Tar.lnil(Tar.comps(link))), False{}, hbad)
+                      +e4 = S_LINKM((1n + pt(TP, (4n + p : Nat)) : Nat), Tar.tfd_top(TP), Tar.lst(Tar.comps(link)), Tar.xs_top(x), c, Tar.XoLink{TP}, MC, x, w, fds2, td, hd3, htk, htc)
+                      +e5 = TCL(TP, False{}, 2, (4n + p : Nat), MC, x, w, fds2)
+                      +hw = TPW(Tar.ini(Tar.comps(link)), [], n, n, U, eU, {==}, F3.NLT_REFL(n), hb)
+                      +hlen = F3.NLT_RW(M.flen(tcl(TP, fds2)), RL13.npl(Tar.ini(Tar.comps(link)), n), n, Equal.trans(Nat, M.flen(tcl(TP, fds2)), M.flen(fds2), RL13.npl(Tar.ini(Tar.comps(link)), n), TCL_LEN(TP, fds2), hl3), NPL_NLT(Tar.ini(Tar.comps(link)), n, n, F3.NLT_REFL(n)))
+                      (tcl(TP, fds2), (Equal.trans(RL7.Fz, L0, B0, C, e0, Equal.trans(RL7.Fz, B0, B1, C, e1, Equal.trans(RL7.Fz, B1, B2, C, e2, Equal.trans(RL7.Fz, B2, B3, C, eq3, Equal.trans(RL7.Fz, B3, B4, C, e4, e5))))),
+                        (+S => +ns => +cwd => +hS => Equal.trans(Maybe<&2, Nat>, RL4.stk_d(S, tcl(TP, fds2), ns, cwd), RL4.stk_d(S, fds2, ns, cwd), RL4.stk_d(S, fds, ns, cwd), TCL_S(TP, fds2, n, hw, S, ns, cwd, hS), sg3(S, ns, cwd, hS)), hlen)))
 
 def FX_LINKM(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +c: String, +cs: List<&2, String>, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs,

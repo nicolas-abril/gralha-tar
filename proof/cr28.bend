@@ -50,23 +50,50 @@ def hover(src: Tar.Cs, +P: Nat, +L: Nat) -> Bool:
 def bend(done: Bool, src: Tar.Cs, +P: Nat, +L: Nat, +f0: Nat) -> Bool:
   Bool.or(done, Bool.or(Nat.is_eq(P, L), Bool.or(hover(src, P, L), Nat.is_lt(f0, 2n))))
 
-def FR(cf: Tar.Cf, +F0: Nat, +f0: Nat, +L: Nat, +H: Nat) -> Type:
+# the zero-block phase: once in it, a fill stays in it
+def zim(src: Tar.Cs, +z0: Bool) -> Bool:
+  match src:
+    case Tar.CsZero{left}:
+      True{}
+    case Tar.CsDone{}:
+      True{}
+    case _:
+      Bool.not(z0)
+
+# a read's source after it: a pad, or data with more False
+def rsh(+more: Bool, src: Tar.Cs) -> Bool:
+  match src:
+    case Tar.CsPad{left}:
+      True{}
+    case Tar.CsData{fd, size, at, path}:
+      Bool.not(more)
+    case _:
+      False{}
+
+# FR(cf, F0, f0, c, z0, L, H): f0 the fill's starting fuel, c its data
+# allowance (2 from a head, 1 from data, 0 else: a read's fuel is at
+# least f0 - c), z0 whether it started in the zero blocks
+def FR(cf: Tar.Cf, +F0: Nat, +f0: Nat, +c: Nat, +z0: Bool, +L: Nat, +H: Nat) -> Type:
   match cf:
-    case Tar.CfNeed{+fuel, more, s, fd, at, a, start, n, cap, +pos, path}:
+    case Tar.CfNeed{+fuel, +more, s, fd, at, a, start, n, cap, +pos, path}:
       Sigma<&1, &1, {Nat.is_lt(fq(s, pos), F0) == True{} : Bool}, _ =>
       Sigma<&1, &1, {Nat.is_lt(U32.to_nat(pos), 1n+L) == True{} : Bool}, _ =>
       Sigma<&1, &1, {more == Nat.is_lt(U32.to_nat(pos), L) : Bool}, _ =>
-      Sigma<&1, &1, {Nat.is_lt(f0, 3n+fuel) == True{} : Bool}, _ =>
-      {sinv(s, H) == True{} : Bool}>>>>
+      Sigma<&1, &1, {Nat.is_lt(f0, 1n+Nat.add(c, fuel)) == True{} : Bool}, _ =>
+      Sigma<&1, &1, {sinv(s, H) == True{} : Bool}, _ =>
+      Sigma<&1, &1, {rsh(more, s) == True{} : Bool}, _ =>
+      {Bool.not(z0) == True{} : Bool}>>>>>>
     case Tar.CfScan{+fuel, ob}:
       Sigma<&1, &1, {Nat.is_lt(U32.to_nat(C27.spos(ob)), 1n+F0) == True{} : Bool}, _ =>
       Sigma<&1, &1, {Nat.is_lt(U32.to_nat(C27.spos(ob)), L) == True{} : Bool}, _ =>
-      {Nat.is_lt(f0, 3n+fuel) == True{} : Bool}>>
+      Sigma<&1, &1, {Nat.is_lt(f0, 3n+fuel) == True{} : Bool}, _ =>
+      {Bool.not(z0) == True{} : Bool}>>>
     case Tar.CfFull{s, ob, done}:
       Sigma<&1, &1, {Nat.is_lt(fq(s, C27.spos(ob)), 1n+F0) == True{} : Bool}, _ =>
       Sigma<&1, &1, {Nat.is_lt(U32.to_nat(C27.spos(ob)), 1n+L) == True{} : Bool}, _ =>
       Sigma<&1, &1, {sinv(s, H) == True{} : Bool}, _ =>
-      {bend(done, s, U32.to_nat(C27.spos(ob)), L, f0) == True{} : Bool}>>>
+      Sigma<&1, &1, {bend(done, s, U32.to_nat(C27.spos(ob)), L, f0) == True{} : Bool}, _ =>
+      {zim(s, z0) == True{} : Bool}>>>>
 
 # Nat moves
 # ---------
@@ -198,6 +225,58 @@ def EQN(a: Nat, b: Nat, h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}
 def EQLE(+a: Nat, +b: Nat, +e: {a == b : Nat}) -> {Nat.is_lt(a, 1n+b) == True{} : Bool}:
   Nt.le.rw(a, b, b, e, Nt.le.refl(b))
 
+def EQR(x: Nat) -> {Nat.is_eq(x, x) == True{} : Bool}:
+  match x:
+    case 0n:
+      {==}
+    case 1n+p:
+      EQR(p)
+
+# P + T < L: T < L - P
+def LTSUB(P: Nat, +T: Nat, L: Nat, h: {Nat.is_lt(Nat.add(P, T), L) == True{} : Bool}) -> {Nat.is_lt(T, Nat.sub(L, P)) == True{} : Bool}:
+  match P, L:
+    case 0n, +L:
+      %Equal.sym(Nat, Nat.sub(L, 0n), L, SUB0(L)) : {Nat.is_lt(T, _) == True{} : Bool}
+      h
+    case 1n+p, 0n:
+      Nt.clash.ft({Nat.is_lt(T, Nat.sub(0n, 1n+p)) == True{} : Bool}, Equal.trans(Bool, False{}, Nat.is_lt(1n+Nat.add(p, T), 0n), True{}, {==}, h))
+    case 1n+p, 1n+l:
+      LTSUB(p, T, l, h)
+
+# min(a, b) < b: min(a, b) == a
+def MINA(a: Nat, b: Nat, h: {Nat.is_lt(Nat.min(a, b), b) == True{} : Bool}) -> {Nat.min(a, b) == a : Nat}:
+  match a, b:
+    case 0n, +b:
+      {==}
+    case 1n+p, 0n:
+      Nt.clash.ft({Nat.min(1n+p, 0n) == 1n+p : Nat}, Equal.trans(Bool, False{}, Nat.is_lt(0n, 0n), True{}, {==}, h))
+    case 1n+(+p), 1n+(+q):
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.min(p, q), p, MINA(p, q, h))
+
+# data not at its end after the read: the batch is full (more False)
+def RSHF(b: Bool, +P: Nat, +T: Nat, +L: Nat, +X: Nat, +A: Nat, +hb: {Nat.is_lt(Nat.add(P, T), L) == b : Bool}, +hc: {Nat.is_eq(Nat.add(A, T), X) == False{} : Bool},
+    +eT: {T == Nat.min(Nat.sub(X, A), Nat.sub(L, P)) : Nat}, +hAX: {Nat.is_lt(A, 1n+X) == True{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      +h1 = LTSUB(P, T, L, hb)
+      +h2 = Nt.lt.rw(Nat.min(Nat.sub(X, A), Nat.sub(L, P)), T, Nat.sub(L, P), Equal.sym(Nat, T, Nat.min(Nat.sub(X, A), Nat.sub(L, P)), eT), h1)
+      +eTA = Equal.trans(Nat, T, Nat.min(Nat.sub(X, A), Nat.sub(L, P)), Nat.sub(X, A), eT, MINA(Nat.sub(X, A), Nat.sub(L, P), h2))
+      +eS = Equal.trans(Nat, Nat.add(A, T), Nat.add(A, Nat.sub(X, A)), X, Equal.cong(Nat, Nat, z => Nat.add(A, z), T, Nat.sub(X, A), eTA), C23.ADDSUB(A, X, hAX))
+      Nt.clash.ft({Bool.not(True{}) == True{} : Bool}, Equal.trans(Bool, False{}, Nat.is_eq(Nat.add(A, T), X), True{}, Equal.sym(Bool, Nat.is_eq(Nat.add(A, T), X), False{}, hc),
+        Equal.trans(Bool, Nat.is_eq(Nat.add(A, T), X), Nat.is_eq(X, X), True{}, Equal.cong(Nat, Bool, z => Nat.is_eq(z, X), Nat.add(A, T), X, eS), EQR(X))))
+
+def RSHD(cb: Bool, +fd: U32, +size: U64.U64, +na: U64.U64, +path: String, +np: U32, +limit: U32, +P: Nat, +T: Nat, +X: Nat, +A: Nat,
+    +hc: {Nat.is_eq(Nat.add(A, T), X) == cb : Bool}, +enp: {U32.to_nat(np) == Nat.add(P, T) : Nat}, +eT: {T == Nat.min(Nat.sub(X, A), Nat.sub(U32.to_nat(limit), P)) : Nat}, +hAX: {Nat.is_lt(A, 1n+X) == True{} : Bool})
+    -> {rsh(U32.is_lt(np, limit), Bool.pick(Tar.Cs, cb, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path})) == True{} : Bool}:
+  match cb:
+    case True{}:
+      {==}
+    case False{}:
+      +e1 = Equal.trans(Bool, U32.is_lt(np, limit), Nat.is_lt(U32.to_nat(np), U32.to_nat(limit)), Nat.is_lt(Nat.add(P, T), U32.to_nat(limit)), R3.ULT(np, limit), Equal.cong(Nat, Bool, z => Nat.is_lt(z, U32.to_nat(limit)), U32.to_nat(np), Nat.add(P, T), enp))
+      RSHF(U32.is_lt(np, limit), P, T, U32.to_nat(limit), X, A, Equal.sym(Bool, U32.is_lt(np, limit), Nat.is_lt(Nat.add(P, T), U32.to_nat(limit)), e1), hc, eT, hAX)
+
 # The data case
 # -------------
 
@@ -248,12 +327,12 @@ def SUBPOS(x: Nat, a: Nat, h: {Nat.is_lt(a, x) == True{} : Bool}) -> {Nat.is_lt(
 
 # cf_go's data case: a read of take bytes, 1 <= take, the potential
 # strictly lower
-def FND(+p: Nat, +fd: U32, +size: U64.U64, +at: U64.U64, +path: String, -a: Array<U32>, +cap: U32, +pos: U32, +limit: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +H: Nat, +F0: Nat, +f0: Nat,
+def FND(+p: Nat, +fd: U32, +size: U64.U64, +at: U64.U64, +path: String, -a: Array<U32>, +cap: U32, +pos: U32, +limit: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +H: Nat, +F0: Nat, +f0: Nat, +c: Nat, +z0: Bool, +hz: {Bool.not(z0) == True{} : Bool},
     +hF: {Nat.is_lt(fq(Tar.CsData{fd, size, at, path}, pos), 1n+F0) == True{} : Bool}, +hP: {Nat.is_lt(U32.to_nat(pos), U32.to_nat(limit)) == True{} : Bool},
-    +hL: {Nat.is_lt(U32.to_nat(limit), U) == True{} : Bool}, +hs: {Nat.is_lt(U64.to_nat(at), U64.to_nat(size)) == True{} : Bool}, +hf: {Nat.is_lt(f0, 3n+p) == True{} : Bool})
+    +hL: {Nat.is_lt(U32.to_nat(limit), U) == True{} : Bool}, +hs: {Nat.is_lt(U64.to_nat(at), U64.to_nat(size)) == True{} : Bool}, +hf: {Nat.is_lt(f0, 1n+Nat.add(c, p)) == True{} : Bool})
     -> FR(Tar.CfNeed{p, U32.is_lt((pos + U64.clamp(U64.sub(size, at), (limit - pos : U32)) : U32), limit),
           Bool.pick(Tar.Cs, U64.eq(U64.add_u32(at, U64.clamp(U64.sub(size, at), (limit - pos : U32))), size), Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, U64.add_u32(at, U64.clamp(U64.sub(size, at), (limit - pos : U32))), path}),
-          fd, at, a, pos, U64.clamp(U64.sub(size, at), (limit - pos : U32)), cap, (pos + U64.clamp(U64.sub(size, at), (limit - pos : U32)) : U32), path}, F0, f0, U32.to_nat(limit), H):
+          fd, at, a, pos, U64.clamp(U64.sub(size, at), (limit - pos : U32)), cap, (pos + U64.clamp(U64.sub(size, at), (limit - pos : U32)) : U32), path}, F0, f0, c, z0, U32.to_nat(limit), H):
   +X = U64.to_nat(size)
   +A = U64.to_nat(at)
   +P = U32.to_nat(pos)
@@ -278,12 +357,12 @@ def FND(+p: Nat, +fd: U32, +size: U64.U64, +at: U64.U64, +path: String, -a: Arra
   +np = (pos + tk : U32)
   +ena = UP.ADDU32FIT(at, tk, Nt.le.lt(Nat.add(A, T), X, U64.up(64n, 1n), hATX, UP.VAL(size)))
   +enp = B9.UADD(pos, tk, P, T, {==}, {==}, U, eU, Nt.le.lt(Nat.add(P, T), L, U, hPTL, hL))
-  +c = U64.eq(na, size)
-  +hc = Equal.trans(Bool, Nat.is_eq(Nat.add(A, T), X), Nat.is_eq(U64.to_nat(na), X), c, Equal.cong(Nat, Bool, z => Nat.is_eq(z, X), Nat.add(A, T), U64.to_nat(na), Equal.sym(Nat, U64.to_nat(na), Nat.add(A, T), ena)), Equal.sym(Bool, c, Nat.is_eq(U64.to_nat(na), X), UP.EQ(na, size)))
-  +er = RMD(c, fd, size, na, path, A, T, ena, hc, hATX)
-  +h1a = FQLT(P, T, C27.rem(Bool.pick(Tar.Cs, c, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path})), Nat.add(Nat.sub(X, A), Pd), EQLE(Nat.add(C27.rem(Bool.pick(Tar.Cs, c, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path})), T), Nat.add(Nat.sub(X, A), Pd), er), ht)
-  +h1b = Nt.lt.rw(fq(Bool.pick(Tar.Cs, c, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path}), np), Nat.add(Nat.add(P, T), Nat.double(C27.rem(Bool.pick(Tar.Cs, c, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path})))), Nat.add(P, Nat.double(Nat.add(Nat.sub(X, A), Pd))),
-    Equal.cong(Nat, Nat, z => Nat.add(z, Nat.double(C27.rem(Bool.pick(Tar.Cs, c, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path})))), U32.to_nat(np), Nat.add(P, T), enp), h1a)
-  +h1 = Nt.lt.le(Nat.add(P, Nat.double(Nat.add(Nat.sub(X, A), Pd))), fq(Bool.pick(Tar.Cs, c, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path}), np), F0, h1b, hF)
+  +cb = U64.eq(na, size)
+  +hc = Equal.trans(Bool, Nat.is_eq(Nat.add(A, T), X), Nat.is_eq(U64.to_nat(na), X), cb, Equal.cong(Nat, Bool, z => Nat.is_eq(z, X), Nat.add(A, T), U64.to_nat(na), Equal.sym(Nat, U64.to_nat(na), Nat.add(A, T), ena)), Equal.sym(Bool, cb, Nat.is_eq(U64.to_nat(na), X), UP.EQ(na, size)))
+  +er = RMD(cb, fd, size, na, path, A, T, ena, hc, hATX)
+  +h1a = FQLT(P, T, C27.rem(Bool.pick(Tar.Cs, cb, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path})), Nat.add(Nat.sub(X, A), Pd), EQLE(Nat.add(C27.rem(Bool.pick(Tar.Cs, cb, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path})), T), Nat.add(Nat.sub(X, A), Pd), er), ht)
+  +h1b = Nt.lt.rw(fq(Bool.pick(Tar.Cs, cb, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path}), np), Nat.add(Nat.add(P, T), Nat.double(C27.rem(Bool.pick(Tar.Cs, cb, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path})))), Nat.add(P, Nat.double(Nat.add(Nat.sub(X, A), Pd))),
+    Equal.cong(Nat, Nat, z => Nat.add(z, Nat.double(C27.rem(Bool.pick(Tar.Cs, cb, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path})))), U32.to_nat(np), Nat.add(P, T), enp), h1a)
+  +h1 = Nt.lt.le(Nat.add(P, Nat.double(Nat.add(Nat.sub(X, A), Pd))), fq(Bool.pick(Tar.Cs, cb, Tar.CsPad{Ustar.padding(size)}, Tar.CsData{fd, size, na, path}), np), F0, h1b, hF)
   +h2 = Nt.le.rw(U32.to_nat(np), Nat.add(P, T), L, enp, hPTL)
-  (h1, (h2, (R3.ULT(np, limit), (hf, SID(c, fd, size, na, path, H, Nat.add(A, T), ena, hc, hATX)))))
+  (h1, (h2, (R3.ULT(np, limit), (hf, (SID(cb, fd, size, na, path, H, Nat.add(A, T), ena, hc, hATX), (RSHD(cb, fd, size, na, path, np, limit, P, T, X, A, hc, enp, eT, hAX), hz))))))

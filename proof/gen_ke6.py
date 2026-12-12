@@ -58,7 +58,7 @@ CTX = """+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     +hchk: {Tar.cfg_chk(C) == True{} : Bool}, +hverb: {Tar.cfg_verbose(C) == False{} : Bool},
     +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64,
     +bx: Tar.Bx, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
-    fuel: Nat, +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}"""
+    -fuel: Nat, +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}"""
 CTXA = "w, roots0, C, D, L, hd, h2, hBL, hg, hout, hchk, hverb, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, mu, log, fuel, ms, xs, acc, pp, N, eN"
 SINK = """tie: CE9.TIE(w, roots0, ms, xs, tot),
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},

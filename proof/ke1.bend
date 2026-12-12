@@ -56,7 +56,7 @@ def KFILL(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32
     +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String},
     +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +ms: List<&2, CE1.Mm>, +mm: CE1.Mm, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32,
-    +H: String, +fd: U32, +sz: U64.U64, +ph: String, +d: List<&2, U32>, fuel: Nat,
+    +H: String, +fd: U32, +sz: U64.U64, +ph: String, +d: List<&2, U32>, -fuel: Nat,
     tie: CE9.TIE(w, roots0, CE2.mapp(ms, Con{mm, Nil{}}), xs, Tar.sc_tot(sc)), +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
     +hP: {U32.to_nat(pp) == Pk.lenn(acc) : Nat}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
     +hba: {BL.bytes_ok(acc) == True{} : Bool}, +hoa: {Lk.rev_onto(out, Lk.rev_onto(acc, [])) == CE2.plain(ms, 0n) : List<&2, U32>},

@@ -73,7 +73,7 @@ COMMON = """+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U
     +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64,
     +bx: Tar.Bx, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +t: U32, +md: U32, +u: U32, +g: U32, +size: U64.U64, +tm: U64.U64, +x: U32, +dev: U64.U64, +ino: U64.U64, +nlink: U32,
-    +p: String, +fd: U32, +un: String, +gn: String, fuel: Nat,
+    +p: String, +fd: U32, +un: String, +gn: String, -fuel: Nat,
     +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32"""
 
 MHP = "+path: String, +kind: U32, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32"

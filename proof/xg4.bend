@@ -20,6 +20,7 @@ import ./rl29.bend as RL29
 import ./rl34.bend as RL34
 import ./tm2.bend as T2
 import ../../bend2-libs/gzip-frame/reader.bend as Rr
+import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/u64/u64.bend as U64
 
@@ -70,3 +71,68 @@ def RDYR(f: Nat, +o: U64.U64, -w: Tar.Want, -q: Rr.Gq, +ip: String, +x: Tar.Xs, 
         Equal.cong(Nat, Bool, z => Nat.is_lt(z, 2n+Nat.add(RL34.pf(X), O2)), U64.to_nat(o), 1n+O2, T2.YE(o, hz)),
         Nt.le.addl(RL34.pf(X), O2))
       (1n, (RL34.pf(X), (o2, (eq, bd))))
+
+# Composable runs (no live Mt needed: RL29.MS_ADD matches its Mt, so a
+# walk whose look holds erased parts -- the Want, the request -- cannot use
+# it). SE(C, X, Y): C steps from X reach Y, and then any K more steps.
+def SE(+C: Nat, -X: Tar.Mt, -Y: Tar.Mt) -> Type:
+  @+K: Nat -> {Tar.m_steps(Nat.add(C, K), X) == Tar.m_steps(K, Y) : Tar.Mt}
+
+# Exported: SE composes
+def SEC(+C1: Nat, +C2: Nat, -X: Tar.Mt, -Y: Tar.Mt, -Z: Tar.Mt, e1: SE(C1, X, Y), e2: SE(C2, Y, Z)) -> SE(Nat.add(C1, C2), X, Z):
+  +K => Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(Nat.add(C1, C2), K), X), Tar.m_steps(Nat.add(C1, Nat.add(C2, K)), X), Tar.m_steps(K, Z),
+    Equal.cong(Nat, Tar.Mt, k => Tar.m_steps(k, X), Nat.add(Nat.add(C1, C2), K), Nat.add(C1, Nat.add(C2, K)), Arr.C4.Nat.add_assoc(C1, C2, K)),
+    Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C1, Nat.add(C2, K)), X), Tar.m_steps(Nat.add(C2, K), Y), Tar.m_steps(K, Z), e1(Nat.add(C2, K)), e2(K)))
+
+# Exported: SE along an equation of its end
+def SEY(+C: Nat, -X: Tar.Mt, -Y1: Tar.Mt, -Y2: Tar.Mt, +e: {Y1 == Y2 : Tar.Mt}, s: SE(C, X, Y1)) -> SE(C, X, Y2):
+  +K => Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C, K), X), Tar.m_steps(K, Y1), Tar.m_steps(K, Y2), s(K), Equal.cong(Tar.Mt, Tar.Mt, y => Tar.m_steps(K, y), Y1, Y2, e))
+
+# Exported: SE as a plain run
+def SE0(+C: Nat, -X: Tar.Mt, -Y: Tar.Mt, s: SE(C, X, Y)) -> {Tar.m_steps(C, X) == Y : Tar.Mt}:
+  Equal.trans(Tar.Mt, Tar.m_steps(C, X), Tar.m_steps(Nat.add(C, 0n), X), Y, Equal.cong(Nat, Tar.Mt, k => Tar.m_steps(k, X), C, Nat.add(C, 0n), Equal.sym(Nat, Nat.add(C, 0n), C, Arr.C4.Nat.add_zero(C))), s(0n))
+
+# Exported: FILLI as SE
+def FILLK(p: Nat, +o: U64.U64, -w: Tar.Want, -a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, -gs: Rr.Gs, +x: Tar.Xs, +v: Bool,
+    -os: Tar.Oq, +ps: M.Ps, +z: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
+    -> SE(1n, Tar.m_turn(Tar.pl_go(1n+p, o, Tar.AcRd{w, Rr.GFill{a, off, start, k, gs}, "/dev/stdin"}, x, v), Tar.Mw{os, ps, z, out, th, tr, ms, log}),
+          Tar.m_turn(Tar.pl_go(p, o, Tar.AcRd{w, GZR1.fq(a, off, start, k, gs, z), "/dev/stdin"}, x, v), Tar.Mw{os, ps, z, out, th, tr, ms, log})):
+  match p:
+    case 0n:
+      +K => {==}
+    case 1n+q:
+      +K => {==}
+
+def PARKK(+o: U64.U64, -w: Tar.Want, -q: Rr.Gq, +ip: String, +x: Tar.Xs, +v: Bool,
+    -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +hz: {U64.is_zero(o) == False{} : Bool}, +K: Nat)
+    -> {Tar.m_steps(1n+K, Tar.m_turn(Tar.pl_go(0n, o, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}))
+        == Tar.m_steps(K, Tar.m_turn(Tar.pl_go(Tar.xinner(U64.sub_u32(o, 1)), U64.sub_u32(o, 1), Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})) : Tar.Mt}:
+  %Equal.sym(Bool, U64.is_zero(o), False{}, hz) : {Tar.m_steps(1n+K, Tar.m_turn(Tar.park_rd(_, o, w, q, ip, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})) == Tar.m_steps(K, Tar.m_turn(Tar.pl_go(Tar.xinner(U64.sub_u32(o, 1)), U64.sub_u32(o, 1), Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})) : Tar.Mt}
+  {==}
+
+def RDYK.t(+f: Nat, +o: U64.U64, -w: Tar.Want, -q: Rr.Gq, +ip: String, +x: Tar.Xs, +v: Bool,
+    -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+  Sigma<&1, &1, Nat, c => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 =>
+    Sigma<&1, &1, SE(c, Tar.m_turn(Tar.pl_go(f, o, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),
+      e => {Nat.is_lt(RL29.lw(f, o), 1n+RL29.lw(1n+f2, o2)) == True{} : Bool}>>>>
+
+# Exported: RDYR as SE
+def RDYK(f: Nat, +o: U64.U64, -w: Tar.Want, -q: Rr.Gq, +ip: String, +x: Tar.Xs, +v: Bool,
+    -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +hz: {RL28.kz(f, o) == False{} : Bool}) -> RDYK.t(f, o, w, q, ip, x, v, os, ps, inp, out, th, tr, ms, log):
+  match f:
+    case 1n+(+p):
+      (0n, (p, (o, (+K => {==}, Nt.le.refl(RL29.lw(1n+p, o))))))
+    case 0n:
+      +o2 = U64.sub_u32(o, 1)
+      +X = Tar.xinner(o2)
+      +O2 = U64.to_nat(o2)
+      +bd = Equal.trans(Bool, Nat.is_lt(U64.to_nat(o), 2n+Nat.add(RL34.pf(X), O2)), Nat.is_lt(1n+O2, 2n+Nat.add(RL34.pf(X), O2)), True{},
+        Equal.cong(Nat, Bool, z => Nat.is_lt(z, 2n+Nat.add(RL34.pf(X), O2)), U64.to_nat(o), 1n+O2, T2.YE(o, hz)),
+        Nt.le.addl(RL34.pf(X), O2))
+      (1n, (RL34.pf(X), (o2, (+K => Equal.trans(Tar.Mt, Tar.m_steps(1n+K, Tar.m_turn(Tar.pl_go(0n, o, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),
+        Tar.m_steps(K, Tar.m_turn(Tar.pl_go(X, o2, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),
+        Tar.m_steps(K, Tar.m_turn(Tar.pl_go(1n+RL34.pf(X), o2, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),
+        PARKK(o, w, q, ip, x, v, os, ps, inp, out, th, tr, ms, log, hz, K),
+        Equal.cong(Nat, Tar.Mt, k => Tar.m_steps(K, Tar.m_turn(Tar.pl_go(k, o2, Tar.AcRd{w, q, ip}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})), X, 1n+RL34.pf(X), RL34.FS(X, RL34.XNZ(o2)))), bd))))

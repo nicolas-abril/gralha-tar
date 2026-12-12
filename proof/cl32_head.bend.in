@@ -1,0 +1,75 @@
+# bridge-cli 13, FTAIL part 3: the file run's tail at fuel 1 + p (cl30
+# SIM0E is fuel 0). The end's 1024 zeros (a file is not padded) go into
+# the batch at pos: take = min(1024, L - pos) (ce4 PTc). Whole (1024 <
+# L - pos, or L - pos = 1024): one batch out (QAppend A[0..pos + take]),
+# then cr_finish. Split (L - pos < 1024): the batch goes out full (pos +
+# take = L, so the fill stops: more = False), then a fresh batch takes the
+# nl = 1024 - take zeros left (nl < L) and goes out, then cr_finish.
+import Base
+import ../core.bend as Tar
+import ../../bend2-libs/byte-words/words.bend as Words
+import ../../bend2-libs/u64/u64.bend as U64
+import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/proof-kit/packed.bend as Pk
+import ../../bend2-libs/proof-kit/nat.bend as Nt
+import ./ce4.bend as CE4
+import ./cl23.bend as C23
+import ./cl29.bend as C29
+import ./cl30.bend as C30
+
+# a done source fills nothing
+def CGD(f: Nat, m: Bool, -out: Words.Sink, +lim: U32) -> {Tar.cf_go(f, m, Tar.CsDone{}, out, lim) == Tar.CfFull{Tar.CsDone{}, out, True{}} : Tar.Cf}:
+  match f m:
+    case 0n True{}:
+      {==}
+    case 0n False{}:
+      {==}
+    case 1n+q True{}:
+      {==}
+    case 1n+q False{}:
+      {==}
+
+# a stopped fill ends the batch
+def CGF(f: Nat, -out: Words.Sink, +nl: U32, +lim: U32) -> {Tar.cf_go(f, False{}, Tar.CsZero{nl}, out, lim) == Tar.CfFull{Tar.CsZero{nl}, out, False{}} : Tar.Cf}:
+  match f:
+    case 0n:
+      {==}
+    case 1n+q:
+      {==}
+
+# a word of nonzero value tests unequal to 0
+def UNE0(+x: U32, +k: Nat, +h: {U32.to_nat(x) == 1n+k : Nat}) -> {U32.is_eq(x, 0) == False{} : Bool}:
+  +e1 = Equal.sym(Cmp, Nat.cmp(U32.to_nat(x), U32.to_nat(0)), U32.cmp(x, 0), Arr.BP.U.cmp(x, 0))
+  +e2 = Equal.cong(Nat, Cmp, z => Nat.cmp(z, U32.to_nat(0)), U32.to_nat(x), 1n+k, h)
+  +e3 = Equal.cong(Nat, Cmp, z => Nat.cmp(1n+k, z), U32.to_nat(0), 0n, Arr.BP.U.zero())
+  Equal.cong(Cmp, Bool, z => Cmp.is_eq(z), U32.cmp(x, 0), Nat.cmp(1n+k, 0n),
+    Equal.trans(Cmp, U32.cmp(x, 0), Nat.cmp(U32.to_nat(x), U32.to_nat(0)), Nat.cmp(1n+k, 0n), e1,
+      Equal.trans(Cmp, Nat.cmp(U32.to_nat(x), U32.to_nat(0)), Nat.cmp(1n+k, U32.to_nat(0)), Nat.cmp(1n+k, 0n), e2, e3)))
+
+def SUBN(n: Nat) -> {Nat.sub(n, n) == 0n : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+m:
+      SUBN(m)
+
+# the fill's first round, as a function of the test is_lt(1024, L - pos)
+def CFX(+x: Bool, +p: Nat, A: Array<U32>, +cap: U32, +pos: U32, +L: U32) -> Tar.Cf:
+  Tar.cf_go(p, U32.is_lt((pos + Tar.pick(x, 1024, (L - pos : U32)) : U32), L),
+    Bool.pick(Tar.Cs, U32.is_eq((1024 - Tar.pick(x, 1024, (L - pos : U32)) : U32), 0), Tar.CsDone{}, Tar.CsZero{(1024 - Tar.pick(x, 1024, (L - pos : U32)) : U32)}),
+    Words.Sink{A, cap, (pos + Tar.pick(x, 1024, (L - pos : U32)) : U32)}, L)
+
+def CFY(y: Bool, +p: Nat, A: Array<U32>, +cap: U32, +pos: U32, +L: U32) -> Tar.Cf:
+  Tar.cf_go(p, U32.is_lt((pos + (L - pos : U32) : U32), L), Bool.pick(Tar.Cs, y, Tar.CsDone{}, Tar.CsZero{(1024 - (L - pos : U32) : U32)}), Words.Sink{A, cap, (pos + (L - pos : U32) : U32)}, L)
+
+def CFZ(m: Bool, +p: Nat, A: Array<U32>, +cap: U32, +pos: U32, +L: U32) -> Tar.Cf:
+  Tar.cf_go(p, m, Tar.CsZero{(1024 - (L - pos : U32) : U32)}, Words.Sink{A, cap, (pos + (L - pos : U32) : U32)}, L)
+
+# the fresh batch's round (nl zeros, nl < L)
+def CFW(+x: Bool, +nl: U32, +dp: U32, +cp: U32, +L: U32) -> Tar.Cf:
+  Tar.cf_go(16383n, U32.is_lt((0 + Tar.pick(x, nl, (L - 0 : U32)) : U32), L),
+    Bool.pick(Tar.Cs, U32.is_eq((nl - Tar.pick(x, nl, (L - 0 : U32)) : U32), 0), Tar.CsDone{}, Tar.CsZero{(nl - Tar.pick(x, nl, (L - 0 : U32)) : U32)}),
+    Words.Sink{C30.NB(dp), cp, (0 + Tar.pick(x, nl, (L - 0 : U32)) : U32)}, L)
+
+def CFV(y: Bool, +nl: U32, +dp: U32, +cp: U32, +L: U32) -> Tar.Cf:
+  Tar.cf_go(16383n, U32.is_lt((0 + nl : U32), L), Bool.pick(Tar.Cs, y, Tar.CsDone{}, Tar.CsZero{(nl - nl : U32)}), Words.Sink{C30.NB(dp), cp, (0 + nl : U32)}, L)

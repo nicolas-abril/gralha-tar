@@ -4,10 +4,8 @@
 # 253952 bytes, dictionary at most 32768 bytes), and per state the fill's
 # facts (a scan point: fuel >= 2, position below the limit; a read: the
 # position at most the limit, more == position below it, the source a pad
-# with fuel >= 4 or data with more False; a pending head: sinv). jf(st, a):
-# the answer facts the step needs from J (bridge-jfact's JFACT, given
-# create_ok): a scan request answered well (no stat / open / readlink
-# error, no socket, not the archive itself). phi(C, st): the potential
+# with fuel >= 4 or data with more False; a pending head: sinv). The
+# answer facts from J are crf's CRF.jf (JFACT). phi(C, st): the potential
 # (C = 2^62): 3 (C - tot) + [a member descriptor open] + [no warning yet]
 # + frames + per state: the batch's position + rz (2 rem + the zero
 # blocks' reserve), Kb = 72 (a
@@ -94,31 +92,6 @@ def im(st: Tar.St) -> Bool:
       Bool.and(ibx(bx), C28.sinv(src, HM()))
     case Tar.SCParts{parts, k, sc, +bx}:
       Bool.and(ibx(bx), ika(k))
-    case _:
-      True{}
-
-# The answer facts (from J, given create_ok)
-# ----------------
-
-def jfk(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc) -> Bool:
-  match k, a:
-    case Tar.KStat{d, name, path}, Tar.AStat{k2, v, ws}:
-      Bool.and(U32.is_eq(k2, 0), Bool.not(U32.is_eq(Tar.stt_t(Tar.stt_of(ws)), 7)))
-    case Tar.KOpenF{path}, Tar.AKv{k2, v}:
-      U32.is_eq(k2, 0)
-    case Tar.KFstat{fd, path}, Tar.AStat{k2, v, ws}:
-      Bool.and(U32.is_eq(k2, 0), Bool.not(Tar.sc_self(sc, Tar.stt_of(ws))))
-    case Tar.KOpenD{st, path}, Tar.AKv{k2, v}:
-      U32.is_eq(k2, 0)
-    case Tar.KLink{st, path}, Tar.AStr{e, s}:
-      U32.is_eq(e, 0)
-    case k2, a2:
-      True{}
-
-def jf(st: Tar.St, a: Tar.Ans) -> Bool:
-  match st:
-    case Tar.SScan{k, +sc, fuel, ob, bx}:
-      jfk(k, a, sc)
     case _:
       True{}
 

@@ -44,7 +44,7 @@ def XG(zz: Bool, a: Array<U32>, +x: Bool, +v: Bool, +size: U64.U64, +k: U32, +P:
     -> B1.CG(Tar.x_gz(zz, a, x, v, P, size, k), Tar.x_gz(zz, a, x, v, "in", size, k), P, e, A):
   match zz:
     case True{}:
-      PLQ(A, Tar.xinner(size), size, Tar.WHead{0}, Rr.gs_start(a, k, size, 1048576), B1.GST(a, k, size, 1048576, A, hs), x, v, P, e, he)
+      PLQ(A, Tar.xinner(size), Tar.u64_max(), Tar.WHead{0}, Rr.gs_start(a, k, size, 1048576), B1.GST(a, k, size, 1048576, A, hs), x, v, P, e, he)
     case False{}:
       B2.PLG(Tar.xinner(size), size, Tar.AcWin{Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, ""}}, x, v, P, e, he, A, Unit{})
 

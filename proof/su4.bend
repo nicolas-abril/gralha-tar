@@ -838,7 +838,7 @@ def XW(ok: Bool, +err: U32, w: Tar.Want, a: Array<U32>, src: Tar.Src, f: Nat, +o
 def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_gz(z, a, x, v, path, size, k)):
   match z:
     case True{}:
-      PLR(Tar.xinner(size), size, Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path, x, v, hx)
+      PLR(Tar.xinner(size), Tar.u64_max(), Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path, x, v, hx)
     case False{}:
       PLW(Tar.xinner(size), size, Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, path}, x, v, hx)
 

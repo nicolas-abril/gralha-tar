@@ -6,7 +6,8 @@
 # e by zk), and the members list as the model's entries: J's SPT at a done
 # scan (no roots, frames or model frames: DXJ) makes J's xs the whole walk
 # F with tot == rtot, rfit; ce13's UNIQ then gives O's xs == F, and
-# rdall(ms) == reverse(xs) == entries(w, roots0).
+# rdall(ms) == reverse(xs) == entries(w, roots0); TIE's msok(ms) and
+# |tarb(ms)| <= tot give FE's msok and |plain(ms, z)| < 2^64 (FEND, ce22).
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -20,6 +21,9 @@ import ./ce2.bend as CE2
 import ./ce9.bend as CE9
 import ./ce11.bend as CE11
 import ./ce13.bend as CE13
+import ./ce21.bend as CE21
+import ./ce22.bend as CE22
+import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ./cr4.bend as C4
 import ./cr7.bend as C7
 import ./cr8.bend as C8
@@ -113,8 +117,35 @@ def RVG(xs: List<&2, U32>, +acc: List<&2, U32>) -> {List.reverse.go(&2, U32, xs,
       RVG(t, Con{h, acc})
 
 # O's entries at the end: O's TIE and J's EJ give rdall(ms) == entries
-def TEND(+w: Fs.World, +roots0: List<&2, String>, +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +tot: U64.U64, tie: CE9.TIE(w, roots0, ms, xs, tot), ej: EJ(w, roots0, tot))
+def TEND(+w: Fs.World, +roots0: List<&2, String>, +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +tot: U64.U64, +preO: List<&2, Fs.Xe>,
+    +eO: {CE9.F(w, roots0) == List.append(&2, Fs.Xe, preO, xs) : List<&2, Fs.Xe>}, +er: {CE2.rdall(ms) == List.reverse(&2, Fs.Xe, xs) : List<&2, Fs.Xe>},
+    +et: {tot == C7.rtot(xs) : U64.U64}, +fO: {C7.rfit(xs) == True{} : Bool}, ej: EJ(w, roots0, tot))
     -> {CE2.rdall(ms) == M.entries(w, roots0) : List<&2, Fs.Xe>}:
+  match ej:
+    case (+xJ, j1):
+      match j1:
+        case (+eF, j2):
+          match j2:
+            case (+tJ, +fJ):
+              -L = List<&2, Fs.Xe>
+              +F = CE9.F(w, roots0)
+              +eq = CE13.UNIQ(F, preO, xs, [], xJ, eO, eF, Equal.trans(U64.U64, C7.rtot(xs), tot, C7.rtot(xJ), Equal.sym(U64.U64, tot, C7.rtot(xs), et), tJ), fO, fJ)
+              +exF = Equal.trans(L, xs, xJ, F, eq, Equal.sym(L, F, xJ, eF))
+              Equal.trans(L, CE2.rdall(ms), List.reverse(&2, Fs.Xe, xs), List.reverse(&2, Fs.Xe, F), er, Equal.cong(L, L, z => List.reverse(&2, Fs.Xe, z), xs, F, exF))
+
+# the end's output: FINO's SEnd claim
+def FE(+w: Fs.World, +roots0: List<&2, String>, +out: List<&2, U32>) -> Type:
+  Sigma<&1, &1, List<&2, CE1.Mm>, ms => Sigma<&1, &1, Nat, z =>
+  Sigma<&1, &1, {List.reverse(&2, U32, out) == CE2.plain(ms, z) : List<&2, U32>}, _ =>
+  Sigma<&1, &1, {CE2.rdall(ms) == M.entries(w, roots0) : List<&2, Fs.Xe>}, _ =>
+  Sigma<&1, &1, {CE21.msok(ms) == True{} : Bool}, _ =>
+  Sigma<&1, &1, U64.U64, T => Sigma<&1, &1, {Nat.is_lt(Pk.lenn(CE2.plain(ms, z)), 1n+U64.to_nat(T)) == True{} : Bool}, _ =>
+  Sigma<&1, &1, Nat, e => {z == Nat.add(U32.to_nat(1024), e) : Nat}>>>>>>>>
+
+# FE from O's TIE, J's EJ, the output and the zeros' form (ce22 ENDB: the length)
+def FEND(+w: Fs.World, +roots0: List<&2, String>, +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +tot: U64.U64, +out: List<&2, U32>, +z: Nat,
+    tie: CE9.TIE(w, roots0, ms, xs, tot), ej: EJ(w, roots0, tot), +hr: {List.reverse(&2, U32, out) == CE2.plain(ms, z) : List<&2, U32>}, zks: CE9.ZE(z))
+    -> FE(w, roots0, out):
   match tie:
     case (+preO, t1):
       match t1:
@@ -122,25 +153,19 @@ def TEND(+w: Fs.World, +roots0: List<&2, String>, +ms: List<&2, CE1.Mm>, +xs: Li
           match t2:
             case (+er, t3):
               match t3:
-                case (+et, +fO):
-                  match ej:
-                    case (+xJ, j1):
-                      match j1:
-                        case (+eF, j2):
-                          match j2:
-                            case (+tJ, +fJ):
-                              -L = List<&2, Fs.Xe>
-                              +F = CE9.F(w, roots0)
-                              +eq = CE13.UNIQ(F, preO, xs, [], xJ, eO, eF, Equal.trans(U64.U64, C7.rtot(xs), tot, C7.rtot(xJ), Equal.sym(U64.U64, tot, C7.rtot(xs), et), tJ), fO, fJ)
-                              +exF = Equal.trans(L, xs, xJ, F, eq, Equal.sym(L, F, xJ, eF))
-                              Equal.trans(L, CE2.rdall(ms), List.reverse(&2, Fs.Xe, xs), List.reverse(&2, Fs.Xe, F), er, Equal.cong(L, L, z => List.reverse(&2, Fs.Xe, z), xs, F, exF))
-
-# the end's output: FINO's SEnd claim
-def FE(+w: Fs.World, +roots0: List<&2, String>, +out: List<&2, U32>) -> Type:
-  Sigma<&1, &1, List<&2, CE1.Mm>, ms => Sigma<&1, &1, Nat, z =>
-  Sigma<&1, &1, {List.reverse(&2, U32, out) == CE2.plain(ms, z) : List<&2, U32>}, _ =>
-  Sigma<&1, &1, {CE2.rdall(ms) == M.entries(w, roots0) : List<&2, Fs.Xe>}, _ =>
-  Sigma<&1, &1, Nat, e => {z == Nat.add(U32.to_nat(1024), e) : Nat}>>>>>
+                case (+et, t4):
+                  match t4:
+                    case (+fO, t5):
+                      match t5:
+                        case (+hm, +hl):
+                          match zks:
+                            case (+e, z1):
+                              match z1:
+                                case (+hz, z2):
+                                  match z2:
+                                    case (+zw, +hw):
+                                      (ms, (z, (hr, (TEND(w, roots0, ms, xs, tot, preO, eO, er, et, fO, ej), (hm,
+                                        (U64.add(Tar.arch_cap(), CE13.ONE()), (CE22.ENDB(ms, z, xs, tot, zw, hw, hl, et, fO, Tar.arch_cap(), {==}), (e, hz))))))))
 
 def OFS(src: Tar.Cs, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64,
@@ -171,10 +196,7 @@ def OFS(src: Tar.Cs, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: N
                                             case (dds, o10):
                                               match o10:
                                                 case (zks, hf):
-                                                  match zks:
-                                                    case (+e, +hz):
-                                                      (ms, (z, (Equal.trans(List<&2, U32>, List.reverse(&2, U32, out), Lk.rev_onto(out, []), CE2.plain(ms, z), RVG(out, []), ho),
-                                                        (TEND(w, roots0, ms, xs, tot, tie, ej), (e, hz)))))
+                                                  FEND(w, roots0, ms, xs, tot, out, z, tie, ej, Equal.trans(List<&2, U32>, List.reverse(&2, U32, out), Lk.rev_onto(out, []), CE2.plain(ms, z), RVG(out, []), ho), zks)
     case Tar.CsNext{}:
       match o:
         case (+ms, o1):

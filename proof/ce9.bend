@@ -8,7 +8,8 @@
 # list F, rdall(ms) == reverse(xs), and the scan's bound tot == rtot(xs)
 # (cr7: J's CMT has tot == rtot(xs_J) for J's own xs_J; two suffixes of F
 # with the same rfit'd rtot are one list, so O's xs is J's at every
-# emission and at the end); and the stream: the output so far (out, last
+# emission and at the end), the members are ms_ok (ce21 msok) and their
+# bytes fit in tot (|tarb(ms)| <= tot); and the stream: the output so far (out, last
 # first) ++ what the batch and the member in flight still owe is
 # plain(ms, z), z the end's zero bytes (0 until the end's fill: zk).
 #   SScan (a scan point, the batch sink snk(D, acc, pp) holds acc: OSCN;
@@ -20,8 +21,8 @@
 #     cb(src, d) (ce4), its data d the file's (dd);
 #   every other state (gzip's, a short read's): Empty (unreachable in
 #     plain mode, or ruled out by J's answer kinds).
-# A stopped run: at SEnd the output is plain(ms, z), z = 1024 + e, and
-# rdall(ms) is the model's entries.
+# A stopped run: at SEnd the output is plain(ms, z), z = 1024 + e,
+# rdall(ms) is the model's entries, msok(ms), and |plain(ms, z)| < 2^64.
 # The fill keeps the data facts: CFDK (pd: descriptor fd is open on node i
 # whose data is d; a fill started at src with dd(src) gives rf(cf): a
 # pread's descriptor has pd, the next src dd, the zero count's form zk,
@@ -49,6 +50,7 @@ import ../fst.bend as Ft
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ./ke0.bend as KE0
+import ./ce21.bend as CE21
 
 def imp(a: Bool, +b: Bool) -> Bool:
   Bool.or(Bool.not(a), b)
@@ -82,13 +84,25 @@ def dd(+w: Fs.World, +fds: List<&2, M.Fd>, src: Tar.Cs, +d: List<&2, U32>) -> Ty
     case _:
       Unit
 
+# z = 1024 + e (e: the blocking), z a U32 word's value (so z < 2^32; no
+# closed bound in the type: the stock checker expands closed literals in
+# types it normalizes)
+def ZE(+z: Nat) -> Type:
+  Sigma<&1, &1, Nat, e => Sigma<&1, &1, {z == Nat.add(U32.to_nat(1024), e) : Nat}, _ => Sigma<&1, &1, U32, zw => {z == U32.to_nat(zw) : Nat}>>>
+
+# ZE at the end's zero count (ce7 ZB's ZF, the word itself)
+def ZEW(+zw: U32, zf: CE7.ZF(zw)) -> ZE(U32.to_nat(zw)):
+  match zf:
+    case (+e, +h):
+      (e, (h, (zw, {==})))
+
 # the end's zero bytes: z = 1024 + e once the stream is in them, else 0
 def zk(src: Tar.Cs, +z: Nat) -> Type:
   match src:
     case Tar.CsZero{left}:
-      Sigma<&1, &1, Nat, e => {z == Nat.add(U32.to_nat(1024), e) : Nat}>
+      ZE(z)
     case Tar.CsDone{}:
-      Sigma<&1, &1, Nat, e => {z == Nat.add(U32.to_nat(1024), e) : Nat}>
+      ZE(z)
     case _:
       {z == 0n : Nat}
 
@@ -194,7 +208,7 @@ def DDZ(c: Bool, +w: Fs.World, +fds: List<&2, M.Fd>, +x: U32, +d: List<&2, U32>)
     case False{}:
       Unit{}
 
-def ZDZ(c: Bool, +x: U32, +z: Nat, hz: Sigma<&1, &1, Nat, e => {z == Nat.add(U32.to_nat(1024), e) : Nat}>) -> zk(Bool.pick(Tar.Cs, c, Tar.CsDone{}, Tar.CsZero{x}), z):
+def ZDZ(c: Bool, +x: U32, +z: Nat, hz: ZE(z)) -> zk(Bool.pick(Tar.Cs, c, Tar.CsDone{}, Tar.CsZero{x}), z):
   match c:
     case True{}:
       hz
@@ -292,7 +306,9 @@ def TIE(+w: Fs.World, +roots0: List<&2, String>, +ms: List<&2, CE1.Mm>, +xs: Lis
   Sigma<&1, &1, {F(w, roots0) == List.append(&2, Fs.Xe, pre, xs) : List<&2, Fs.Xe>}, _ =>
   Sigma<&1, &1, {CE2.rdall(ms) == List.reverse(&2, Fs.Xe, xs) : List<&2, Fs.Xe>}, _ =>
   Sigma<&1, &1, {tot == C7.rtot(xs) : U64.U64}, _ =>
-  {C7.rfit(xs) == True{} : Bool}>>>>
+  Sigma<&1, &1, {C7.rfit(xs) == True{} : Bool}, _ =>
+  Sigma<&1, &1, {CE21.msok(ms) == True{} : Bool}, _ =>
+  {Nat.is_lt(Pk.lenn(CE2.tarb(ms)), 1n+U64.to_nat(tot)) == True{} : Bool}>>>>>>
 
 # The member at a name lookup (KX, for KUser{pm} / KGroup{pm, un})
 # ----------------------------------------------------------------
@@ -403,7 +419,9 @@ def FINO(+w: Fs.World, +roots0: List<&2, String>, st: Tar.St, mw: Tar.Mw) -> Typ
           Sigma<&1, &1, List<&2, CE1.Mm>, ms => Sigma<&1, &1, Nat, z =>
           Sigma<&1, &1, {List.reverse(&2, U32, out) == CE2.plain(ms, z) : List<&2, U32>}, _ =>
           Sigma<&1, &1, {CE2.rdall(ms) == M.entries(w, roots0) : List<&2, Fs.Xe>}, _ =>
-          Sigma<&1, &1, Nat, e => {z == Nat.add(U32.to_nat(1024), e) : Nat}>>>>>
+          Sigma<&1, &1, {CE21.msok(ms) == True{} : Bool}, _ =>
+          Sigma<&1, &1, U64.U64, T => Sigma<&1, &1, {Nat.is_lt(Pk.lenn(CE2.plain(ms, z)), 1n+U64.to_nat(T)) == True{} : Bool}, _ =>
+          Sigma<&1, &1, Nat, e => {z == Nat.add(U32.to_nat(1024), e) : Nat}>>>>>>>>
     case _:
       Unit
 
@@ -618,7 +636,7 @@ def OZ(+fuel: Nat, ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +C: 
           CFDK(fuel, True{}, Tar.CsZero{Tar.zeros(B, pp)}, CE4.snk(D, acc, pp), L, w, fds, d, Z,
             cf => CE5.R(cf, D, d, V2, L) -> OM(w, roots0, C, D, L, Tar.m_turn(Tar.cf_end(cf, sc, B), MW)),
             cf => f2 => r2 => OEND(cf, w, roots0, C, D, L, hd, hBL, hg, hout, sc, B, fds, inp, out, th, tr, mu, log, ms, xs, d, V2, Z, tie, (ec, eL), hb2, ho2, r2, f2),
-            Unit{}, CE7.ZB(dict, crc, total, base, bad, cfg, pp))(CE5.CFG(D, d, V2, L, hd, h2, hBL, fuel, True{}, Tar.CsZero{Tar.zeros(B, pp)}, acc, pp, hP, hl, Unit{}, {==}))
+            Unit{}, ZEW(Tar.zeros(B, pp), CE7.ZB(dict, crc, total, base, bad, cfg, pp)))(CE5.CFG(D, d, V2, L, hd, h2, hBL, fuel, True{}, Tar.CsZero{Tar.zeros(B, pp)}, acc, pp, hP, hl, Unit{}, {==}))
 
 # the fill stopped for the scan: a scan point (the scan's move, ksc), or,
 # the scan done, the end's zero blocks

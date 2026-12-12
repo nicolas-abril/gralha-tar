@@ -2,7 +2,9 @@
 # bridge-entries 2's mok_m, agreed with bridge-real 12 / bridge-list): per
 # member rx0's mok of its header, the data its header's size, a kind
 # 48..54 whose size is 0 unless 48, a path whose components are not empty
-# and hold no ".." / NUL (x_pick: such a member is skipped). msok over a
+# and hold no ".." / NUL (x_pick: such a member is skipped), a path that
+# is str_ok (bytes, no NUL: it reads back whole) and data that are bytes
+# (tar t masks the window to bytes). msok over a
 # list; MSAPP grows it by one member (TIE's growth at an emission); MSN:
 # the empty archive. MSAPPL: tarb's length over mapp.
 import Base
@@ -14,19 +16,23 @@ import ../../bend2-libs/proof-kit/array.bend as Arr
 import ./ce1.bend as CE1
 import ./ce2.bend as CE2
 import ./rx0.bend as RX0
+import ../fsm.bend as M
+import ../../bend2-libs/byte-words/lists.bend as BL
 
 def kok(+k: U32, +s: U64.U64) -> Bool:
   Bool.and(Bool.and(U32.is_le(48, k), U32.is_le(k, 54)), Bool.or(U32.is_eq(k, 48), U64.is_zero(s)))
 
 def mokm(mm: CE1.Mm) -> Bool:
   match mm:
-    case CE1.Mm{h, d}:
+    case CE1.Mm{h, +d}:
       match h:
         case Hd.Mh{+path, +k, +mode, +uid, +gid, +sz, +mtime, +ns, +uname, +gname, +link, +maj, +min}:
           Bool.and(RX0.mok(Hd.Mh{path, k, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min}),
             Bool.and(Nat.is_eq(Pk.lenn(d), U64.to_nat(sz)),
               Bool.and(kok(k, sz),
-                Bool.and(Bool.not(Tar.lnil(Tar.comps(path))), Bool.not(Tar.has_dd(Tar.comps(path)))))))
+                Bool.and(Bool.not(Tar.lnil(Tar.comps(path))),
+                  Bool.and(Bool.not(Tar.has_dd(Tar.comps(path))),
+                    Bool.and(M.str_ok(path), BL.bytes_ok(d)))))))
 
 def msok(ms: List<&2, CE1.Mm>) -> Bool:
   match ms:

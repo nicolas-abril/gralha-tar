@@ -309,12 +309,12 @@ def DSPP(-g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +w: Fs.World, +roots0: List<&2
       kf(e)
 
 # a member's owner names asked (KUser / KGroup): O with the member's KXP
-def LEAFU(+pm: Tar.Pm, +sc: Tar.Sc, -fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP + """,
+def LEAFU(+pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP + """,
     o: CE9.OSCN(""" + CX + """, sc, ob, bx, out), kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm))
     -> """ + OM("Tar.Go{Tar.QUserName{Tar.pm_uid(pm)}, Tar.SScan{Tar.KUser{pm}, sc, fuel, ob, bx}}") + """:
   (fds, ({==}, (o, kx)))
 
-def LEAFG(+pm: Tar.Pm, +un: String, +sc: Tar.Sc, -fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP + """,
+def LEAFG(+pm: Tar.Pm, +un: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP + """,
     o: CE9.OSCN(""" + CX + """, sc, ob, bx, out), kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm))
     -> """ + OM("Tar.Go{Tar.QGroupName{Tar.pm_gid(pm)}, Tar.SScan{Tar.KGroup{pm, un}, sc, fuel, ob, bx}}") + """:
   (fds, ({==}, (o, kx)))
@@ -503,6 +503,38 @@ def KE(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +
   @e: EMT(w, roots0, C, D, L, """ + SKS + """, fuel, ob, fds, out) ->
   """ + OM(SKS) + """
 
+# KEL's result per (k, a): O after the step at the four pm_link sites
+# (KStat/AStat, KFstat/AStat, KReadD/ANames, KLink/AStr), Unit elsewhere
+def KELR(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx,
+    +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+  match k:
+    case Tar.KStat{+d, +name, +path}:
+      match a:
+        case Tar.AStat{k2, +v, ws}:
+          """ + OM("Tar.sk_step(Tar.KStat{d, name, path}, Tar.AStat{k2, v, ws}, sc, fuel, ob, bx)") + """
+        case _:
+          Unit
+    case Tar.KFstat{+fd, +path}:
+      match a:
+        case Tar.AStat{k2, +v, ws}:
+          """ + OM("Tar.sk_step(Tar.KFstat{fd, path}, Tar.AStat{k2, v, ws}, sc, fuel, ob, bx)") + """
+        case _:
+          Unit
+    case Tar.KReadD{+st, +fd, +path}:
+      match a:
+        case Tar.ANames{e, ns}:
+          """ + OM("Tar.sk_step(Tar.KReadD{st, fd, path}, Tar.ANames{e, ns}, sc, fuel, ob, bx)") + """
+        case _:
+          Unit
+    case Tar.KLink{+st, +path}:
+      match a:
+        case Tar.AStr{e, s}:
+          """ + OM("Tar.sk_step(Tar.KLink{st, path}, Tar.AStr{e, s}, sc, fuel, ob, bx)") + """
+        case _:
+          Unit
+    case _:
+      Unit
+
 # the pm_link sites' step (bridge-emit): a scan point (KStat, KFstat,
 # KReadD, KLink) with its answer, J's JK and O's OSCN there keeps O -- the
 # whole step (its error / non-member branches and the pm_go one: from J's
@@ -512,7 +544,7 @@ def KEL(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, 
   @fds: List<&2, M.Fd> -> @inp: List<&2, U32> -> @out: List<&2, U32> -> @th: U32 -> @tr: List<&2, Ft.Ev> -> @mu: List<&2, Fs.Mut> -> @log: List<&2, Fs.Xe> ->
   @hak: {C8.sk_ok(k, a) == True{} : Bool} -> @j: C8.JK(""" + G5 + """, k, a, sc, bx, fds) ->
   @o: CE9.OSCN(""" + CX + """, sc, ob, bx, out) ->
-  """ + OM(SKS) + """
+  KELR(""" + CX + """, k, a, sc, fuel, ob, bx, """ + MWA + """)
 
 # pm_go with the member's KXP keeps O, the emission (with its KXP) given
 def PGOK(+pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP + """, """ + OP + """, kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm),

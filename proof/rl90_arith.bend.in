@@ -1,0 +1,88 @@
+# The directory's arithmetic
+# --------------------------
+
+# the bound on fc's growth over a directory's step
+def G53(+U: Nat, +cs: List<&2, String>) -> Nat:
+  RL13.pf2(RL13.npl(Tar.ini(cs), U), RL13.pf(cs, Nat.add((4n + 0n : Nat), Nat.add(RL70.fcq(U, Tar.ini(cs)), RL70.fcq(U, cs)))))
+
+# the stack after the parents phase: at most npl(P, slen stk)
+def S2L(+stk: List<&2, Tar.Pd>, +P: List<&2, String>, +n: Nat)
+    -> {Nat.is_lt(RL13.slen(RL13.spush(RL19.ptodo(stk, P), RL13.sdrop(RL19.pk(stk, P), stk), n)), 1n+RL13.npl(P, RL13.slen(stk))) == True{} : Bool}:
+  +S = RL13.slen(stk)
+  +T = RL19.ptodo(stk, P)
+  +D = RL13.slen(RL13.sdrop(RL19.pk(stk, P), stk))
+  +e0 = RL31.SLEN_SPUSH(T, RL13.sdrop(RL19.pk(stk, P), stk), n)
+  +ha = RL31.NPL_MN(T, D, S, RL31.SLEN_SDROP(RL19.pk(stk, P), stk))
+  +hb = RL31.NPL_DROP(RL19.pc(stk, P), P, S)
+  Nt.le.rw(RL13.slen(RL13.spush(T, RL13.sdrop(RL19.pk(stk, P), stk), n)), RL13.npl(T, D), RL13.npl(P, S), e0, Nt.le.trans(RL13.npl(T, D), RL13.npl(T, S), RL13.npl(P, S), ha, hb))
+
+# fc of the deferred list at a shifted stack length: V <= Q + F
+def GDV(+defer: List<&2, Tar.Dm>, +cs: List<&2, String>, +s2: Nat, +S: Nat, +U: Nat,
+    +hs2: {Nat.is_lt(s2, 1n+RL13.npl(Tar.ini(cs), S)) == True{} : Bool}, +hdU: {Nat.is_lt(List.length(&2, Tar.Dm, defer), 1n+U) == True{} : Bool})
+    -> {Nat.is_lt(RL31.fc(defer, RL13.npl(cs, s2)), 1n+Nat.add(Nat.add(RL70.fcq(U, Tar.ini(cs)), RL70.fcq(U, cs)), RL31.fc(defer, S))) == True{} : Bool}:
+  +P = Tar.ini(cs)
+  +T = RL13.npl(P, S)
+  +F = RL31.fc(defer, S)
+  +k = List.length(&2, Tar.Dm, defer)
+  +a1 = RL31.FC_M(defer, RL13.npl(cs, s2), RL13.npl(cs, T), RL31.NPL_MN(cs, s2, T, hs2))
+  +a2 = RL70.FCN(defer, cs, T)
+  +a3 = RL70.FCN(defer, P, S)
+  +b1 = Nt.add.le.l(RL31.fc(defer, T), Nat.add(F, RL70.fcq(k, P)), RL70.fcq(k, cs), a3)
+  +b2 = Nt.add.le(Nat.add(F, RL70.fcq(k, P)), RL70.fcq(k, cs), Nat.add(F, RL70.fcq(U, P)), RL70.fcq(U, cs),
+    Nt.add.le.r(F, RL70.fcq(k, P), RL70.fcq(U, P), RL70.FCQ_M(k, U, P, hdU)), RL70.FCQ_M(k, U, cs, hdU))
+  +Q = Nat.add(RL70.fcq(U, P), RL70.fcq(U, cs))
+  +e1 = Equal.trans(Nat, Nat.add(Nat.add(F, RL70.fcq(U, P)), RL70.fcq(U, cs)), Nat.add(F, Q), Nat.add(Q, F),
+    Arr.C4.Nat.add_assoc(F, RL70.fcq(U, P), RL70.fcq(U, cs)), Nt.add.comm(F, Q))
+  +b3 = Nt.le.rwb(Nat.add(RL31.fc(defer, T), RL70.fcq(k, cs)), Nat.add(Nat.add(F, RL70.fcq(U, P)), RL70.fcq(U, cs)), Nat.add(Q, F), e1, Nt.le.trans(Nat.add(RL31.fc(defer, T), RL70.fcq(k, cs)), Nat.add(Nat.add(F, RL70.fcq(k, P)), RL70.fcq(k, cs)), Nat.add(Nat.add(F, RL70.fcq(U, P)), RL70.fcq(U, cs)), b1, b2))
+  Nt.le.trans(RL31.fc(defer, RL13.npl(cs, s2)), RL31.fc(defer, RL13.npl(cs, T)), Nat.add(Q, F), a1,
+    Nt.le.trans(RL31.fc(defer, RL13.npl(cs, T)), Nat.add(RL31.fc(defer, T), RL70.fcq(k, cs)), Nat.add(Q, F), a2, b3))
+
+# the cost of a new Dm on top: pf2(s2, pf(cs, 4 + V)) <= G53 + F
+def GDP(+defer: List<&2, Tar.Dm>, +cs: List<&2, String>, +s2: Nat, +S: Nat, +U: Nat,
+    +hs2: {Nat.is_lt(s2, 1n+RL13.npl(Tar.ini(cs), S)) == True{} : Bool}, +hSU: {Nat.is_lt(S, 1n+U) == True{} : Bool}, +hdU: {Nat.is_lt(List.length(&2, Tar.Dm, defer), 1n+U) == True{} : Bool})
+    -> {Nat.is_lt(RL13.pf2(s2, RL13.pf(cs, Nat.add((4n + 0n : Nat), RL31.fc(defer, RL13.npl(cs, s2))))), 1n+Nat.add(RL31.fc(defer, S), G53(U, cs))) == True{} : Bool}:
+  +P = Tar.ini(cs)
+  +F = RL31.fc(defer, S)
+  +V = RL31.fc(defer, RL13.npl(cs, s2))
+  +Q = Nat.add(RL70.fcq(U, P), RL70.fcq(U, cs))
+  +F4 = (4n + 0n : Nat)
+  +Y = RL13.pf(cs, Nat.add(F4, Q))
+  +NU = RL13.npl(P, U)
+  +c1 = Nt.add.le.r(F4, V, Nat.add(Q, F), GDV(defer, cs, s2, S, U, hs2, hdU))
+  +c2 = Nt.le.rwb(Nat.add(F4, V), Nat.add(F4, Nat.add(Q, F)), Nat.add(Nat.add(F4, Q), F), Equal.sym(Nat, Nat.add(Nat.add(F4, Q), F), Nat.add(F4, Nat.add(Q, F)), Arr.C4.Nat.add_assoc(F4, Q, F)), c1)
+  +d1 = RL31.PF_MP(cs, Nat.add(F4, V), Nat.add(Nat.add(F4, Q), F), c2)
+  +d2 = Nt.le.rwb(RL13.pf(cs, Nat.add(F4, V)), RL13.pf(cs, Nat.add(Nat.add(F4, Q), F)), Nat.add(Y, F), Equal.sym(Nat, Nat.add(Y, F), RL13.pf(cs, Nat.add(Nat.add(F4, Q), F)), RL31.PF_ADD(cs, Nat.add(F4, Q), F)), d1)
+  +f1 = RL31.PF2_MP(s2, RL13.pf(cs, Nat.add(F4, V)), Nat.add(Y, F), d2)
+  +f2 = Nt.le.rwb(RL13.pf2(s2, RL13.pf(cs, Nat.add(F4, V))), RL13.pf2(s2, Nat.add(Y, F)), Nat.add(RL13.pf2(s2, Y), F), Equal.sym(Nat, Nat.add(RL13.pf2(s2, Y), F), RL13.pf2(s2, Nat.add(Y, F)), RL31.PF2_ADD(s2, Y, F)), f1)
+  +hsU = Nt.le.trans(s2, RL13.npl(P, S), NU, hs2, RL31.NPL_MN(P, S, U, hSU))
+  +g1 = Nt.add.le.l(RL13.pf2(s2, Y), RL13.pf2(NU, Y), F, RL31.PF2_MK(s2, NU, Y, hsU))
+  Nt.le.rwb(RL13.pf2(s2, RL13.pf(cs, Nat.add(F4, V))), Nat.add(RL13.pf2(NU, Y), F), Nat.add(F, G53(U, cs)), Nt.add.comm(RL13.pf2(NU, Y), F),
+    Nt.le.trans(RL13.pf2(s2, RL13.pf(cs, Nat.add(F4, V))), Nat.add(RL13.pf2(s2, Y), F), Nat.add(RL13.pf2(NU, Y), F), f2, g1))
+
+# Exported: fc after the directory's step
+def GD(+defer: List<&2, Tar.Dm>, +stk: List<&2, Tar.Pd>, +cs: List<&2, String>, +n: Nat, +h: Hd.Mh, +L: Nat, +U: Nat,
+    +hdU: {Nat.is_lt(List.length(&2, Tar.Dm, defer), 1n+U) == True{} : Bool}, +hSU: {Nat.is_lt(RL13.slen(stk), 1n+U) == True{} : Bool})
+    -> {Nat.is_lt(RL31.fc(Con{RL12.dm_new(cs, h, L), defer}, RL13.slen(RL13.spush(RL19.ptodo(stk, Tar.ini(cs)), RL13.sdrop(RL19.pk(stk, Tar.ini(cs)), stk), n))), 1n+Nat.add(RL31.fc(defer, RL13.slen(stk)), G53(U, cs))) == True{} : Bool}:
+  GDP(defer, cs, RL13.slen(RL13.spush(RL19.ptodo(stk, Tar.ini(cs)), RL13.sdrop(RL19.pk(stk, Tar.ini(cs)), stk), n)), RL13.slen(stk), U,
+    S2L(stk, Tar.ini(cs), n), hSU, hdU)
+
+# the directory's descriptor budget gives rl72 KU's
+def KUD(+C: Nat, +fl: Nat, +D: Nat, +U: Nat, +fb: {Nat.is_lt(Nat.add(fl, Nat.add(Nat.add(Nat.add(1n+C, 0n), 1n+C), D)), U) == True{} : Bool})
+    -> {Nat.is_lt(Nat.add(Nat.add(C, fl), D), U) == True{} : Bool}:
+  +A = Nat.add(1n+C, 0n)
+  RL72.KU(C, fl, D, U, Nt.le.lt(Nat.add(fl, Nat.add(Nat.add(A, 0n), D)), Nat.add(fl, Nat.add(Nat.add(A, 1n+C), D)), U,
+    Nt.add.le.r(fl, Nat.add(Nat.add(A, 0n), D), Nat.add(Nat.add(A, 1n+C), D), Nt.add.le.l(Nat.add(A, 0n), Nat.add(A, 1n+C), D, Nt.add.le.r(A, 0n, 1n+C, {==}))), fb))
+
+# the budget after the directory's step
+def FBD(+NP: Nat, +L: Nat, +C: Nat, +fl: Nat, +D: Nat, +hnp: {Nat.is_lt(NP, 1n+Nat.add(C, fl)) == True{} : Bool}, +hL: {Nat.is_lt(L, 1n+C) == True{} : Bool})
+    -> {Nat.is_lt(Nat.add(NP, Nat.add(1n+L, D)), 1n+Nat.add(fl, Nat.add(Nat.add(Nat.add(1n+C, 0n), 1n+C), D))) == True{} : Bool}:
+  +A = Nat.add(1n+C, 0n)
+  +X = Nat.add(1n+C, D)
+  +s1 = Nt.add.le(NP, Nat.add(1n+L, D), Nat.add(C, fl), X, hnp, Nt.add.le.l(1n+L, 1n+C, D, hL))
+  +e1 = Equal.trans(Nat, Nat.add(Nat.add(C, fl), X), Nat.add(C, Nat.add(fl, X)), Nat.add(fl, Nat.add(C, X)), Arr.C4.Nat.add_assoc(C, fl, X), RL53.SW(C, fl, X))
+  +hCA = Nt.le.rwb(C, 1n+C, A, Equal.sym(Nat, A, 1n+C, Arr.C4.Nat.add_zero(1n+C)), Nt.le.addl(1n, C))
+  +h2 = Nt.add.le.l(Nat.add(C, 1n+C), Nat.add(A, 1n+C), D, Nt.add.le.l(C, A, 1n+C, hCA))
+  +s2 = Nt.le.rw(Nat.add(C, X), Nat.add(Nat.add(C, 1n+C), D), Nat.add(Nat.add(A, 1n+C), D), Equal.sym(Nat, Nat.add(Nat.add(C, 1n+C), D), Nat.add(C, X), Arr.C4.Nat.add_assoc(C, 1n+C, D)), h2)
+  Nt.le.trans(Nat.add(NP, Nat.add(1n+L, D)), Nat.add(fl, Nat.add(C, X)), Nat.add(fl, Nat.add(Nat.add(A, 1n+C), D)),
+    Nt.le.rwb(Nat.add(NP, Nat.add(1n+L, D)), Nat.add(Nat.add(C, fl), X), Nat.add(fl, Nat.add(C, X)), e1, s1),
+    Nt.add.le.r(fl, Nat.add(C, X), Nat.add(Nat.add(A, 1n+C), D), s2))

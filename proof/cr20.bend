@@ -26,7 +26,7 @@ import ../../bend2-libs/proof-kit/array.bend as Arr
 # The run
 # -------
 
-def RUN.b(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +p: Nat, -T: Tar.Mt, c: C8.MQ(w, roots0, U, B40, B64, Tar.m_run(p, T)), k: @y: Tar.Mt -> C8.Q(w, roots0, U, B40, B64, y) -> C8.MQ(w, roots0, U, B40, B64, Tar.m_run(p, y)))
+def RUN.b(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +p: Nat, -T: Tar.Mt, c: C8.MQ(w, roots0, U, B40, B64, Tar.m_run(p, T)), k: @y: Tar.Mt -> C8.Q(w, roots0, U, B40, B64, y) -> C8.MQ(w, roots0, U, B40, B64, Tar.m_run(p, y)))
     -> C8.MQ(w, roots0, U, B40, B64, Tar.m_run(p, Tar.m_run(p, T))):
   match c:
     case (y, q):
@@ -36,24 +36,24 @@ def RUN.b(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat
           k(y, hy)
 
 # Q at any depth
-def RUN(+d: Nat, t: Tar.Mt, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, h: C8.Q(w, roots0, U, B40, B64, t)) -> C8.MQ(w, roots0, U, B40, B64, Tar.m_run(d, t)):
+def RUN(+d: Nat, t: Tar.Mt, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, h: C8.Q(w, roots0, U, B40, B64, t)) -> C8.MQ(w, roots0, U, B40, B64, Tar.m_run(d, t)):
   match d, t:
     case 0n, Tar.Mt{st, Tar.Mr{ans, mw, True{}}}:
       (Tar.Mt{st, Tar.Mr{ans, mw, True{}}}, ({==}, h))
     case 0n, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}:
-      C19.STEP(st, ans, mw, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hno, hcd, h)
+      C19.STEP(st, ans, mw, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, h)
     case 1n+p, Tar.Mt{st, Tar.Mr{ans, mw, True{}}}:
       (Tar.Mt{st, Tar.Mr{ans, mw, True{}}}, ({==}, h))
     case 1n+(+p), Tar.Mt{st, Tar.Mr{ans, mw, False{}}}:
-      RUN.b(w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hno, hcd, p, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}, RUN(p, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hno, hcd, h), y => hy => RUN(p, y, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hno, hcd, hy))
+      RUN.b(w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, p, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}, RUN(p, Tar.Mt{st, Tar.Mr{ans, mw, False{}}}, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, h), y => hy => RUN(p, y, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hy))
 
-def RUNM(+d: Nat, -t: Tar.Mt, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, c: C8.MQ(w, roots0, U, B40, B64, t)) -> C8.MQ(w, roots0, U, B40, B64, Tar.m_run(d, t)):
+def RUNM(+d: Nat, -t: Tar.Mt, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, c: C8.MQ(w, roots0, U, B40, B64, t)) -> C8.MQ(w, roots0, U, B40, B64, Tar.m_run(d, t)):
   match c:
     case (y, q):
       match q:
         case (e, hy):
           %Equal.sym(Tar.Mt, t, y, e) : C8.MQ(w, roots0, U, B40, B64, Tar.m_run(d, _))
-          RUN(d, y, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hno, hcd, hy)
+          RUN(d, y, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, hy)
 
 # The start
 # ---------
@@ -63,7 +63,7 @@ def GZH(ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: 
     -> C8.G(w, roots0, U, B40, B64, Tar.cr_gzhead(ob, Tar.Sc{roots0, [], Tar.no_fd(), [], [], [], False{}, U64.zero(), U64.zero(), U64.zero()}, Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}), Tar.Mw{Tar.OqM{}, M.Ps{w, []}, [], [], threads, [], [], []}):
   match ob:
     case Words.Sink{a, cap, +pos}:
-      C10.WRS(String.eq(Tar.cr_out(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hs.utf8(Tar.cr_out(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})})), Tar.SCrHead{Tar.Sc{roots0, [], Tar.no_fd(), [], [], [], False{}, U64.zero(), U64.zero(), U64.zero()}, Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}}, w, roots0, U, B40, B64, [], [], [], threads, [], [], [], C10.OUT_T(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}, {==}), a2 => ([], ([], ([], (C7.INIT(w, roots0, U, B40, B64, hk), ({==}, ({==}, {==})))))))
+      C10.WRS(String.eq(Tar.cr_out(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hs.utf8(Tar.cr_out(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})})), Tar.SCrHead{Tar.Sc{roots0, [], Tar.no_fd(), [], [], [], False{}, U64.zero(), U64.zero(), U64.zero()}, Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}}, w, roots0, U, B40, B64, [], [], [], threads, [], [], [], C10.OUT_T(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}, {==}), x => {==}, a2 => ([], ([], ([], (C7.INIT(w, roots0, U, B40, B64, hk), ({==}, ({==}, {==})))))))
 
 def START(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +gz: Bool, +level: U32, +threads: U32, +hk: {Sm.kb_roots(roots0, w, B40) == True{} : Bool})
     -> C8.MQ(w, roots0, U, B40, B64, Tar.m_turn(Tar.cr_begin(True{}, roots0, Tar.m_cfg(gz, level, threads, True{})), Tar.mw_new(Tar.OqM{}, w, [], threads))):
@@ -71,7 +71,7 @@ def START(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat
     case True{}:
       GZH(Gzip.header(Words.sink_new(), level), w, roots0, U, B40, B64, eU, level, threads, hk)
     case False{}:
-      C10.CFN(16384n, True{}, Tar.CsNext{}, Tar.batch_new(Tar.cfg_depth(Tar.bx_cfg(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(False{}, level, threads, True{})})), Tar.cfg_cap(Tar.bx_cfg(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(False{}, level, threads, True{})}))), Tar.bx_limit(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(False{}, level, threads, True{})}), w, roots0, U, B40, B64, eU, we, roots0, [], Tar.no_fd(), [], [], [], False{}, U64.zero(), U64.zero(), U64.zero(), Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(False{}, level, threads, True{})}, [], [], [], threads, [], [], [], {==}, ([], ([], ([], (C7.INIT(w, roots0, U, B40, B64, hk), ({==}, ({==}, {==})))))))
+      C10.CFN(16384n, True{}, Tar.CsNext{}, Tar.batch_new(Tar.cfg_depth(Tar.bx_cfg(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(False{}, level, threads, True{})})), Tar.cfg_cap(Tar.bx_cfg(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(False{}, level, threads, True{})}))), Tar.bx_limit(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(False{}, level, threads, True{})}), w, roots0, U, B40, B64, eU, we, roots0, [], Tar.no_fd(), [], [], [], False{}, U64.zero(), U64.zero(), U64.zero(), Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(False{}, level, threads, True{})}, [], [], [], threads, [], [], [], {==}, Unit{}, ([], ([], ([], (C7.INIT(w, roots0, U, B40, B64, hk), ({==}, ({==}, {==})))))))
 
 # The end
 # -------
@@ -115,9 +115,10 @@ def TC(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +
   +hnlen = C6.LE_LT1(M.nlen(Fs.nodes(w)), B64, F1.andl(Nat.is_le(M.nlen(Fs.nodes(w)), B64), Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U), ha))
   +hnl = F1.andr(Nat.is_le(M.nlen(Fs.nodes(w)), B64), Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U), ha)
   +hk = F1.andr(Sm.sz_ok(Fs.nodes(w), B64), Sm.kb_roots(roots0, w, B40), hb)
+  +hsz = F1.andl(Sm.sz_ok(Fs.nodes(w), B64), Sm.kb_roots(roots0, w, B40), hb)
   +hcd = F1.andr(M.is_dir(M.nget(Fs.nodes(w), Fs.root(w))), M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))), F1.andl(Bool.and(M.is_dir(M.nget(Fs.nodes(w), Fs.root(w))), M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w)))), Bool.and(M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)), Bool.and(M.vfull(M.nlen(Fs.nodes(w)), M.subkids(M.nget(Fs.nodes(w), Fs.root(w))), Fs.nodes(w)), M.vfull(M.nlen(Fs.nodes(w)), M.subkids(M.nget(Fs.nodes(w), Fs.cwd(w))), Fs.nodes(w)))), ok))
   +hno = F1.andl(M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)), Bool.and(M.vfull(M.nlen(Fs.nodes(w)), M.subkids(M.nget(Fs.nodes(w), Fs.root(w))), Fs.nodes(w)), M.vfull(M.nlen(Fs.nodes(w)), M.subkids(M.nget(Fs.nodes(w), Fs.cwd(w))), Fs.nodes(w))), F1.andr(Bool.and(M.is_dir(M.nget(Fs.nodes(w), Fs.root(w))), M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w)))), Bool.and(M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)), Bool.and(M.vfull(M.nlen(Fs.nodes(w)), M.subkids(M.nget(Fs.nodes(w), Fs.root(w))), Fs.nodes(w)), M.vfull(M.nlen(Fs.nodes(w)), M.subkids(M.nget(Fs.nodes(w), Fs.cwd(w))), Fs.nodes(w)))), ok))
-  %Equal.sym(Bool, Tar.mt_ended(Tar.create_run(w, roots0, gz, level, threads, True{})), False{}, CK(Tar.create_run(w, roots0, gz, level, threads, True{}), w, roots0, U, B40, B64, bad, RUNM(Tar.depth(), Tar.m_turn(Tar.cr_begin(True{}, roots0, Tar.m_cfg(gz, level, threads, True{})), Tar.mw_new(Tar.OqM{}, w, [], threads)), w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hno, hcd, START(w, roots0, U, B40, B64, eU, we, gz, level, threads, hk)))) : {Bool.not(_) == True{} : Bool}
+  %Equal.sym(Bool, Tar.mt_ended(Tar.create_run(w, roots0, gz, level, threads, True{})), False{}, CK(Tar.create_run(w, roots0, gz, level, threads, True{}), w, roots0, U, B40, B64, bad, RUNM(Tar.depth(), Tar.m_turn(Tar.cr_begin(True{}, roots0, Tar.m_cfg(gz, level, threads, True{})), Tar.mw_new(Tar.OqM{}, w, [], threads)), w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, START(w, roots0, U, B40, B64, eU, we, gz, level, threads, hk)))) : {Bool.not(_) == True{} : Bool}
   {==}
 
 # Laws.tar_check with small unfolded (small(w, roots) is small_b at the

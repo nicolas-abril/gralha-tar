@@ -7,9 +7,9 @@ W5F = "+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat"
 G5 = "w, roots0, U, B40, B64"
 HF = (W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, "
       "+hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, "
-      "+hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, "
+      "+hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, "
       "+hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}")
-HA = G5 + ", eU, we, eB, e40, hsm, hnl, hnlen, hno, hcd"
+HA = G5 + ", eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd"
 CFG = "Tar.m_cfg(gz, level, threads, True{})"
 SC0F = "roots0, [], Tar.no_fd(), [], [], [], False{}, U64.zero(), U64.zero(), U64.zero()"
 SC0 = "Tar.Sc{" + SC0F + "}"
@@ -75,13 +75,13 @@ P("def GZH(ob: Words.Sink, " + W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +leve
 BXT = BXF("Tar.m_cfg(True{}, level, threads, True{})")
 P("  match ob:\n    case Words.Sink{a, cap, +pos}:\n")
 P("      C10.WRS(String.eq(Tar.cr_out(" + BXT + "), \"/dev/stdout\"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hs.utf8(Tar.cr_out(" + BXT + ")), Tar.SCrHead{" + SC0 + ", " + BXT + "}, " + G5 + ", [], " + MW0A
-  + ", C10.OUT_T(" + BXT + ", {==}), a2 => " + SPT0 + ")\n\n")
+  + ", C10.OUT_T(" + BXT + ", {==}), x => {==}, a2 => " + SPT0 + ")\n\n")
 P("def START(" + W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +gz: Bool, +level: U32, +threads: U32, +hk: {Sm.kb_roots(roots0, w, B40) == True{} : Bool})\n"
   "    -> C8.MQ(" + G5 + ", " + T0 + "):\n")
 P("  match gz:\n    case True{}:\n      GZH(Gzip.header(Words.sink_new(), level), " + G5 + ", eU, level, threads, hk)\n")
 BXFF = BXF("Tar.m_cfg(False{}, level, threads, True{})")
 P("    case False{}:\n      C10.CFN(16384n, True{}, Tar.CsNext{}, Tar.batch_new(Tar.cfg_depth(Tar.bx_cfg(" + BXFF + ")), Tar.cfg_cap(Tar.bx_cfg(" + BXFF + "))), Tar.bx_limit(" + BXFF + "), "
-  + G5 + ", eU, we, " + SC0F + ", " + BXFF + ", [], " + MW0A + ", {==}, " + SPT0 + ")\n\n")
+  + G5 + ", eU, we, " + SC0F + ", " + BXFF + ", [], " + MW0A + ", {==}, Unit{}, " + SPT0 + ")\n\n")
 
 P("# The end\n# -------\n\n")
 P("def IMPF(x: Bool, +c: Bool, +hc: {c == False{} : Bool}, +h: {C8.imp(x, c) == True{} : Bool}) -> {x == False{} : Bool}:\n")
@@ -112,6 +112,7 @@ P("  +hb = F1.andr(" + A_ + ", " + B_ + ", hab)\n")
 P("  +hnlen = C6.LE_LT1(M.nlen(" + NS + "), B64, F1.andl(Nat.is_le(M.nlen(" + NS + "), B64), Sm.nl_ok(" + NS + ", " + NS + ", 0n, U), ha))\n")
 P("  +hnl = F1.andr(Nat.is_le(M.nlen(" + NS + "), B64), Sm.nl_ok(" + NS + ", " + NS + ", 0n, U), ha)\n")
 P("  +hk = F1.andr(Sm.sz_ok(" + NS + ", B64), Sm.kb_roots(roots0, w, B40), hb)\n")
+P("  +hsz = F1.andl(Sm.sz_ok(" + NS + ", B64), Sm.kb_roots(roots0, w, B40), hb)\n")
 P("  +hcd = F1.andr(M.is_dir(" + NR + "), M.is_dir(" + NC + "), F1.andl(" + D1 + ", Bool.and(" + NO + ", " + VF + "), ok))\n")
 P("  +hno = F1.andl(" + NO + ", " + VF + ", F1.andr(" + D1 + ", Bool.and(" + NO + ", " + VF + "), ok))\n")
 P("  %Equal.sym(Bool, Tar.mt_ended(Tar.create_run(w, roots0, gz, level, threads, True{})), False{}, CK(Tar.create_run(w, roots0, gz, level, threads, True{}), " + G5 + ", bad, RUNM(Tar.depth(), " + T0 + ", " + HA

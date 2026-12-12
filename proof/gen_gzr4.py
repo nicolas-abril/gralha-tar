@@ -15,7 +15,7 @@ TEXT = r'''# tar_gz_bad, layer 4: the walk over one window. Between two refills 
 # walks the window the gzip source handed out, toArr(T) with the source
 # CGz{gs, n0, False, "/dev/stdin"} (gzr2's EF: eof is False). Whatever the
 # walk does next keeps both (aj): a look at the window holds the same array
-# and source; a refill asks the source for gz_next(toArr(T), gs, d), the
+# and source; a refill asks the source for gz_next(toArr(T), gs, drop_for(n0, s)), the
 # array handed back (gzr1's WS1 then gives the next request); a request's
 # state holds them, and its request is one the model answers and goes on
 # with (gzr5's ns; the fs layer's SX/SXEntW in CxWalk, the print's SOIn,
@@ -63,17 +63,25 @@ def ij(s: Tar.St, -src: Tar.Src, CP) -> Type:
   match s:
     case Tar.SWalk{p, a, off, size, n, x, v}:
       wa(a, src, CA)
-    case Tar.SXSay{p, a, name, off, size, n, x, v}:
-      wa(a, src, CA)
     case _:
-      Unit
+      Empty
+
+# a request that ends the run, whoever answers (a death's: QDie, QExit)
+def dz(q: Tar.Req) -> Bool:
+  match q:
+    case Tar.QDie{l}:
+      True{}
+    case Tar.QExit{c, l}:
+      True{}
+    case _:
+      False{}
 
 def gj(g: Tar.Go, CP) -> Type:
   match g:
     case Tar.Go{q, st}:
       match st:
         case Tar.SDie{}:
-          Unit
+          {dz(q) == True{} : Bool}
         case Tar.SX{mc, xo, x, k}:
           Pair(NS, cj(k, CA))
         case Tar.SXEntW{r, k}:
@@ -102,7 +110,7 @@ def aj(act: Tar.Act, CP) -> Type:
     case Tar.AcWin{w, a, src}:
       wa(a, src, CA)
     case Tar.AcRd{w, q, path}:
-      Pair(Sigma<&1, &1, U32, d => {q == Tar.gz_next(TA, gs, d) : Rr.Gq}>, {path == "/dev/stdin" : String})
+      Pair(Sigma<&1, &1, U32, d => {q == Tar.gz_next(TA, gs, Rr.drop_for(n0, d)) : Rr.Gq}>, {path == "/dev/stdin" : String})
 
 # The deferred pass with a line
 # -----------------------------
@@ -112,15 +120,15 @@ def XQF(r: Tar.Fx, -t: List<&2, Tar.Dm>, +c: U32, +line: String, +f: Nat, +o: U6
     case Tar.FxQ{q, xo, mc, x}:
       (hr, hl)
     case Tar.FxSkip{x}:
-      Unit{}
+      {==}
     case Tar.FxData{x, fd, m}:
-      Unit{}
+      {==}
 
 def XFN(rest: List<&2, Tar.Dm>, +x: Tar.Xs, +line: String, +f: Nat, +o: U64.U64, CP, +hl: LN) -> gj(Tar.x_fin_next(rest, x, line, f, o), CA):
   match rest:
     case Nil{}:
       %Equal.sym(Bool, String.eq(line, ""), False{}, hl) : gj(Tar.x_end(_, Tar.xs_is_bad(x), line), CA)
-      Unit{}
+      {==}
     case Con{d, +t}:
       match d:
         case Tar.Dm{+cs, +m, +dev, +ino}:
@@ -135,15 +143,15 @@ def XQW(r: Tar.Fx, -t: List<&2, Tar.Dm>, +c: U32, +line: String, -f0: Nat, -o0: 
     case Tar.FxQ{q, xo, mc, x}:
       (hr, hl)
     case Tar.FxSkip{x}:
-      Unit{}
+      {==}
     case Tar.FxData{x, fd, m}:
-      Unit{}
+      {==}
 
 def XFNW(rest: List<&2, Tar.Dm>, +x: Tar.Xs, +line: String, -f0: Nat, -o0: U64.U64, -src: Tar.Src, +f: Nat, +o: U64.U64, CP, +hl: LN) -> gj(Tar.wrap(Tar.x_fin_next(rest, x, line, f0, o0), src, f, o), CA):
   match rest:
     case Nil{}:
       %Equal.sym(Bool, String.eq(line, ""), False{}, hl) : gj(Tar.wrap(Tar.x_end(_, Tar.xs_is_bad(x), line), src, f, o), CA)
-      Unit{}
+      {==}
     case Con{d, +t}:
       match d:
         case Tar.Dm{+cs, +m, +dev, +ino}:
@@ -210,7 +218,7 @@ def WRN(+name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +x: Tar.X
 
 # a refill: the source asked for the window handed back
 def RF(+f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +x: Tar.Xs, +v: Bool, CP) -> aj(Tar.refill(f, o, w, s, TA, SS, x, v), CA):
-  ((Rr.drop_for(n0, s), {==}), {==})
+  ((s, {==}), {==})
 
 def HN(long: Bool, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, CP) -> aj(Tar.hd_name(long, TA, name, size, kind, off, n, SS, f, o, x, v), CA):
   match long:

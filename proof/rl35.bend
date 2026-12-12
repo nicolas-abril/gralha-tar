@@ -9,7 +9,7 @@
 #            0 is 0 (TK0), so the look after a filling write is DT_REFILL.
 #   READY:   any look of the walk (kz(f, o) false: not the step limit) is
 #            reached at fuel 1 + f2 after c in {0, 1} steps (a park:
-#            rl34 PARK + XNZ/FS), keeping lw: lw(f, o) <= c + lw(1 + f2, o2)
+#            rl34 PARK + XNZ/FS), keeping lw: lw(f, o) <= 1 + lw(1 + f2, o2)
 #            (rl29's measure; a park raises it).
 import Base
 import ../core.bend as Tar
@@ -134,14 +134,14 @@ def RDY(+f: Nat, +o: U64.U64, -W: Tar.Want, -a: Array<U32>, -src: Tar.Src, +x: T
   Sigma<&1, &1, Nat, c => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 =>
     Sigma<&1, &1, {Tar.m_steps(c, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{W, a, src}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}))
         == Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{W, a, src}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}) : Tar.Mt},
-      e => {Nat.is_lt(RL29.lw(f, o), 1n+Nat.add(c, RL29.lw(1n+f2, o2))) == True{} : Bool}>>>>
+      e => {Nat.is_lt(RL29.lw(f, o), 2n+RL29.lw(1n+f2, o2)) == True{} : Bool}>>>>
 
 def READY(f: Nat, +o: U64.U64, -W: Tar.Want, -a: Array<U32>, -src: Tar.Src, +x: Tar.Xs, +v: Bool,
     +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +hz: {RL28.kz(f, o) == False{} : Bool}) -> RDY(f, o, W, a, src, x, v, ps, inp, out, th, tr, ms, log):
   match f:
     case 1n+(+q):
-      (0n, (q, (o, ({==}, Nt.le.refl(RL29.lw(1n+q, o))))))
+      (0n, (q, (o, ({==}, Nt.lt.succ(RL29.lw(1n+q, o), 1n+RL29.lw(1n+q, o), Nt.lt.self2(RL29.lw(1n+q, o)))))))
     case 0n:
       +o2 = U64.sub_u32(o, 1)
       +X = Tar.xinner(o2)

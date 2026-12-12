@@ -7,8 +7,8 @@ import sys
 W = "+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}"
 WA = "w, roots0, U, B40, B64, eU, we"
 WB = WA + ", eB"
-SMF = "+hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}"
-SMA = "hnl, hnlen"
+SMF = "+hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}"
+SMA = "hnl, hnlen, hsz"
 G5 = "w, roots0, U, B40, B64"
 SCF = "+roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64"
 SCA = "roots, frames, open, links, users, groups, warned, odev, oino, tot"
@@ -92,6 +92,7 @@ import ./cr8.bend as C8
 import ./cr9.bend as C9
 import ./cr15.bend as C15
 import ./cr16.bend as C16
+import ./cr23.bend as C23
 import ./rl1.bend as R1
 import ./rl2.bend as R2
 import ./fsm1.bend as F1
@@ -189,9 +190,9 @@ def emit_lines(lines, ind):
         P(" " * ind + l)
 
 
-def pl_call(t, sz, ma, mi, path, link, kind, fd, k, fds, fds1, hB, fr, hc, op, hp0, hlk="{==}", hsz="{==}"):
+def pl_call(t, sz, ma, mi, path, link, kind, fd, k, fds, fds1, hB, fr, hc, op, hp0, hlk="{==}", hsz="{==}", dz="Inl{{==}}"):
     return ("C16.PL(" + WB + ", " + SCA + ", bx, " + fds + ", fuel, ob, " + MWA + ", " + t + ", mode, uid, gid, " + sz + ", mt, ns, " + ma + ", " + mi + ", i, " + NL + ", "
-            + path + ", " + link + ", " + kind + ", " + fd + ", " + k + ", p, mfs, xs, hl, B, " + fds1 + ", cw2, " + hB + ", " + fr + ", " + CTA + ", " + hc + ", bh, bk, " + op + ", "
+            + path + ", " + link + ", " + kind + ", " + fd + ", " + k + ", p, mfs, xs, hl, B, " + fds1 + ", cw2, " + hB + ", " + fr + ", " + CTA + ", " + hc + ", bh, bk, " + dz + ", " + op + ", "
             + hp0 + ", {==}, " + hlk + ", " + hsz + ", {==}, hnU, hiB, {==})")
 
 
@@ -223,7 +224,7 @@ def hit_site(name, doc, extra_f, node, t, kind, k, ma, mi):
     P(" " * ind + "%Equal.sym(Fs.Node, " + NG + ", " + node + ", hn) : " + G("Tar.sk_step(Tar.KStat{d, name, p}, Tar.st_ans(M.st_node(_, i, " + NL + ")), " + SC + ", fuel, ob, bx)") + "\n")
     P(" " * ind + "%Equal.sym(Tar.Stt, " + STT_OF(t, "0n", ma, mi) + ", " + STT_V(t, "0n", ma, mi) + ", " + STTV(t, "0n", ma, mi) + ") : " + G("Tar.pm_link(_, p, \"\", " + kind + ", Tar.no_fd(), " + SC + ", fuel, ob, bx)") + "\n")
     emit_lines(pre_pl(node, "hn"), ind)
-    P(" " * ind + pl_call(t, "U64.from_nat(0n)", ma, mi, "p", "\"\"", kind, "Tar.no_fd()", k, "fds", "fds", "hB0", "fr0", "HC0(fds)", "Inl{{==}}", "{==}") + "\n\n")
+    P(" " * ind + pl_call(t, "U64.from_nat(0n)", ma, mi, "p", "\"\"", kind, "Tar.no_fd()", k, "fds", "fds", "hB0", "fr0", "HC0(fds)", "Inl{{==}}", "{==}", dz="Inl{C23.DZ0(U32.is_eq(" + kind + ", 48))}") + "\n\n")
 
 
 hit_site("KH_FIFO", "# a fifo hit: archived (no data), through pm_link\n", "", "Fs.NFifo{" + MET + "}", "4", "Tar.pm_kind(4)", "Fs.EFifo{" + MET + "}", "0", "0")
@@ -356,7 +357,7 @@ P(I + "+p = path\n")
 emit_lines(pre_pl(REG, "hn"), ind)
 P(I + "+FO = M.FdOpen{i, False{}, 0n}\n")
 OPI = "Inr{(M.flen(fds1), (hfd, C16.AND_TT(Bool.and(Nat.is_lt(B, 1n+M.flen(fds1)), Nat.is_lt(M.flen(fds1), M.flen(" + FADD + "))), Nat.is_lt(1n+M.flen(fds1), U), C16.AND_TT(Nat.is_lt(B, 1n+M.flen(fds1)), Nat.is_lt(M.flen(fds1), M.flen(" + FADD + ")), hB0, LTF(fds1, FO)), hU1)))}"
-P(I + pl_call("1", "U64.from_nat(List.length(&2, U32, data))", "0", "0", "path", "\"\"", "48", "fd", "Fs.EReg{" + MET + ", data}", FADD, "fds1", "HBA(B, fds1, FO, hB0)", "C7.FR_ADD(frames, mfs, w, fds1, FO, B, U, hB0, fr0)", "HCA(fds1, FO)", OPI, "{==}") + "\n\n")
+P(I + pl_call("1", "U64.from_nat(List.length(&2, U32, data))", "0", "0", "path", "\"\"", "48", "fd", "Fs.EReg{" + MET + ", data}", FADD, "fds1", "HBA(B, fds1, FO, hB0)", "C7.FR_ADD(frames, mfs, w, fds1, FO, B, U, hB0, fr0)", "HCA(fds1, FO)", OPI, "{==}", dz="Inr{C23.DRKg(w, " + FADD + ", i, " + MET + ", data, fd, U64.from_nat(List.length(&2, U32, data)), C23.HFX(fds1, i, fd, U, eU, hU1, hfd), hn, C23.SZL(w, i, " + MET + ", data, B64, eB, hn, hsz))}") + "\n\n")
 
 REGM = "Fs.NReg{m, data}"
 P("def KFSTAT2(m: Fs.Meta, " + BASEF + ", +fd: U32, +path: String, a: Tar.Ans, " + OPF + ", +data: List<&2, U32>, " + JFH + ",\n"
@@ -413,7 +414,7 @@ MFS2 = "C4.Mf{String.append(path, \"/\"), M.subkids(" + NG + "), g} <> mfs"
 P(I + "cw2 = C16.TCW(w, roots0, B40, roots, " + MFS2 + ", " + VEP(NG) + ", M.Va{" + XD + " <> xs, hl}, Equal.cong(Fs.Node, M.Va, z => " + VEP("z") + ", " + NG + ", " + DIR + ", hn), cw0)\n")
 FR1 = "(hfd, (F3.FGA_EQ(fds1, FO), ({==}, (hsort, DIRB(w, i, M.flen(fds1), M.flen(" + FADD + "), U, " + MEA + ", ks, hn, hno, LTF(fds1, FO), hU1)))))"
 FRN = "(M.flen(fds1), (i, (" + FR1 + ", FR_WK(frames, mfs, w, " + FADD + ", B, M.flen(fds1), U, hB0, C7.FR_ADD(frames, mfs, w, fds1, FO, B, U, hB0, fr0)))))"
-EMD = tup([MFS2, "xs", "hl", "M.flen(" + FADD + ")", XD, "fds1", "cw2", "Nt.lt.self(M.flen(" + FADD + "))", FRN, "ct", "HCA(fds1, FO)", "bh", "bk", "({==}, ({==}, ({==}, ({==}, {==}))))", "Inl{{==}}"])
+EMD = tup([MFS2, "xs", "hl", "M.flen(" + FADD + ")", XD, "fds1", "cw2", "Nt.lt.self(M.flen(" + FADD + "))", FRN, "ct", "HCA(fds1, FO)", "bh", "bk", "({==}, ({==}, ({==}, ({==}, {==}))))", "Inl{{==}}", "Inl{{==}}"])
 PMD = "Tar.Pm{" + STVD + ", String.append(path, \"/\"), \"\", 53, Tar.no_fd()}"
 P(I + "C15.PGO(" + PMD + ", " + WA + ", roots, Tar.Fr{fd, String.append(path, \"/\"), Hs.sort(" + NAMES + ")} <> frames, open, links, users, groups, warned, odev, oino, tot, bx, " + FADD + ", fuel, ob, " + MWA + ",\n")
 P(I + "  " + EMD + ")\n\n")

@@ -541,4 +541,78 @@ def HENDL({LVP}, eof: Bool, rd: RL48.RDYH(eof, t, n), +hd: {{{HAT} == {HDR_E} : 
       LV_R(f, o, T, t, n, base, ip, x, v, rd, {HDR_E}, hd)
 """)
 
+# ---------------- SJ level
+BINI = "RL43.bin(inp, base, n)"
+ZI = APP(LA("T", Nn, "0n"), BINI)
+SJT = "RL48.SJ(T, t, n, base, eof, inp, S)"
+SJP = "+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +inp: List<&2, U32>, +S: List<&2, U32>"
+def SJM(body, ind="  "):
+    # destructure j: (hp, (hJ, (hN, (hB, (hq, he)))))
+    out = [f"{ind}match j:", f"{ind}  case (+hp, j1):", f"{ind}    match j1:", f"{ind}      case (+hJ, j2):", f"{ind}        match j2:",
+           f"{ind}          case (+hN, j3):", f"{ind}            match j3:", f"{ind}              case (+hB, j4):", f"{ind}                match j4:",
+           f"{ind}                  case (hq, he):"]
+    I2 = ind + " " * 20
+    return "\n".join(out + [I2 + l for l in body])
+HZ = "BL.zeros(512n)"
+KZ = f"Pk.lenn({HZ})"
+SRCJ = SRCe("eof")
+P(f"""# At a ready look with SJ
+# ----------------------
+
+# the head is held whole: at the input's end always, with room when asked
+def FITQ(e: Bool, +t: U32, +n: U32, +K: Nat) -> Type:
+  match e:
+    case True{{}}:
+      Unit
+    case False{{}}:
+      {{Nat.is_lt({Nn}, Nat.add({Tn}, K)) == False{{}} : Bool}}
+
+# a head of at most 32 KiB is held whole with room
+def FITQ_S(e: Bool, +t: U32, +n: U32, +K: Nat, rd: RL48.RDYH(e, t, n), +hs: {{Nat.is_lt({C32}, K) == False{{}} : Bool}}) -> FITQ(e, t, n, K):
+  match e:
+    case True{{}}:
+      Unit{{}}
+    case False{{}}:
+      FITLE({Tn}, {Nn}, K, {C32}, FIT_ROOM(t, n, rd), hs)
+
+# the zero block at a ready look: the look at WEnd
+def HENDM({SJP}, +Q: {LU}, j: {SJT}, rd: RL48.RDYH(eof, t, n), +hS: {{S == {BAPP(HZ, 'Q')} : {LU}}}, {HQT})
+    -> {{{LOOKG('1n+f', 'eof')} == Tar.pl_go(f, o, Tar.AcWin{{Tar.WEnd{{}}, {A_}, {SRCJ}}}, x, v) : Tar.Go}}:
+  match eof:
+    case True{{}}:
+""" + SJM([
+    f"+hf = FIT_EOF(T, t, n, {BINI}, S, {HZ}, Q, hJ, he, hS, {{==}})",
+    f"HENDL(f, o, T, t, n, base, ip, x, v, True{{}}, Unit{{}}, HEND(T, t, n, {BINI}, S, Q, hJ, hS, hf, hN, q, eq))"], "      ") + """
+    case False{{}}:
+""".replace("{{", "{").replace("}}", "}") + SJM([
+    "+hr : {RL48.hroom(t, n) == True{} : Bool} = rd",
+    f"+hf = FITLE({Tn}, {Nn}, {KZ}, {C32}, FIT_ROOM(t, n, hr), {{==}})",
+    f"HENDL(f, o, T, t, n, base, ip, x, v, False{{}}, hr, HEND(T, t, n, {BINI}, S, Q, hJ, hS, hf, hN, q, eq))"], "      ") + "\n")
+
+HL_ = "Hd.head_len(h)"
+KH = f"Pk.lenn({HH})"
+HDRM2 = HDR_M
+WALKM = f"Tar.wrap(Tar.walk_next(1n, {HDR_M}, n, {XS}, v), {SRCJ}, f, o)"
+OFFH = f"(t + {HL_} - 512 : U32)"
+def hfH(hf):
+    return trans("Bool", f"Nat.is_lt({Nn}, {ADD(Tn, f'U32.to_nat({HL_})')})", f"Nat.is_lt({Nn}, {ADD(Tn, KH)})", "False{}",
+                 cong("Nat", "Bool", f"z => Nat.is_lt({Nn}, Nat.add({Tn}, z))", f"U32.to_nat({HL_})", KH, sym("Nat", KH, f"U32.to_nat({HL_})", "HK(h, N, eN, ok)")), hf)
+def memb_tail(e, rdx):
+    return [f"+hd = HREAD(T, t, n, {BINI}, S, Q, hJ, h, hS, hf, hN, q, eq, N, eN, ok)",
+            f"+hfit = FOK(t, n, {HL_}, {hfH('hf')}, HL5(h, N, eN, ok), hN, 4294966784, {{==}}, {{==}})",
+            f"HLIVE(f, o, T, t, n, base, ip, x, v, {e}, {rdx}, UT.mh_path(h), UT.mh_size(h), UT.mh_kind(h), {OFFH}, hd, hfit, hm, hl)"]
+P(f"""# a member's head at a ready look, held whole (fq): walk_next on its header
+def MEMB({SJP}, +Q: {LU}, j: {SJT}, rd: RL48.RDYH(eof, t, n), +h: Hd.Mh, +hS: {{S == {BAPP(HH, 'Q')} : {LU}}}, fq: FITQ(eof, t, n, {KH}), {HQT},
+    +N: Nat, +eN: {{1n+Lk.Bd(14n) == N : Nat}}, +ok: {{UT.h_okn(N, h) == True{{}} : Bool}},
+    +hm: {{Tar.meta_kind(UT.mh_kind(h)) == False{{}} : Bool}}, +hl: {{U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{{}} : Bool}})
+    -> {{{LOOKG('1n+f', 'eof')} == {WALKM} : Tar.Go}}:
+  match eof:
+    case True{{}}:
+""" + SJM([
+    f"+hK = POSK({KH}, Equal.trans(Bool, Nat.is_lt({KH}, 512n), Nat.is_lt(U32.to_nat({HL_}), 512n), False{{}}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, 512n), {KH}, U32.to_nat({HL_}), HK(h, N, eN, ok)), HL5(h, N, eN, ok)))",
+    f"+hf = FIT_EOF(T, t, n, {BINI}, S, {HH}, Q, hJ, he, hS, hK)",
+] + memb_tail("True{}", "Unit{}"), "      ") + """
+    case False{}:
+""" + SJM(["+hf : {Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h))))) == False{} : Bool} = fq"] + memb_tail("False{}", "rd"), "      ") + "\n")
+
 print("\n".join(L))

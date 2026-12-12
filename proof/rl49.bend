@@ -388,3 +388,92 @@ def HENDL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, 
     case False{}:
       LV_R(f, o, T, t, n, base, ip, x, v, rd, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd)
 
+# At a ready look with SJ
+# ----------------------
+
+# the head is held whole: at the input's end always, with room when asked
+def FITQ(e: Bool, +t: U32, +n: U32, +K: Nat) -> Type:
+  match e:
+    case True{}:
+      Unit
+    case False{}:
+      {Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), K)) == False{} : Bool}
+
+# a head of at most 32 KiB is held whole with room
+def FITQ_S(e: Bool, +t: U32, +n: U32, +K: Nat, rd: RL48.RDYH(e, t, n), +hs: {Nat.is_lt(U32.to_nat(32768), K) == False{} : Bool}) -> FITQ(e, t, n, K):
+  match e:
+    case True{}:
+      Unit{}
+    case False{}:
+      FITLE(U32.to_nat(t), U32.to_nat(n), K, U32.to_nat(32768), FIT_ROOM(t, n, rd), hs)
+
+# the zero block at a ready look: the look at WEnd
+def HENDM(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +inp: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>, j: RL48.SJ(T, t, n, base, eof, inp, S), rd: RL48.RDYH(eof, t, n), +hS: {S == BL.app(BL.zeros(512n), Q) : List<&2, U32>}, +q: Nat, +eq: {U32.to_nat(t) == RL41.dd(q) : Nat})
+    -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, v) : Tar.Go}:
+  match eof:
+    case True{}:
+      match j:
+        case (+hp, j1):
+          match j1:
+            case (+hJ, j2):
+              match j2:
+                case (+hN, j3):
+                  match j3:
+                    case (+hB, j4):
+                      match j4:
+                        case (hq, he):
+                          +hf = FIT_EOF(T, t, n, RL43.bin(inp, base, n), S, BL.zeros(512n), Q, hJ, he, hS, {==})
+                          HENDL(f, o, T, t, n, base, ip, x, v, True{}, Unit{}, HEND(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, hS, hf, hN, q, eq))
+    case False{}:
+      match j:
+        case (+hp, j1):
+          match j1:
+            case (+hJ, j2):
+              match j2:
+                case (+hN, j3):
+                  match j3:
+                    case (+hB, j4):
+                      match j4:
+                        case (hq, he):
+                          +hr : {RL48.hroom(t, n) == True{} : Bool} = rd
+                          +hf = FITLE(U32.to_nat(t), U32.to_nat(n), Pk.lenn(BL.zeros(512n)), U32.to_nat(32768), FIT_ROOM(t, n, hr), {==})
+                          HENDL(f, o, T, t, n, base, ip, x, v, False{}, hr, HEND(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, hS, hf, hN, q, eq))
+
+# a member's head at a ready look, held whole (fq): walk_next on its header
+def MEMB(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +inp: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>, j: RL48.SJ(T, t, n, base, eof, inp, S), rd: RL48.RDYH(eof, t, n), +h: Hd.Mh, +hS: {S == BL.app(BL.str_bytes(Hd.head(h)), Q) : List<&2, U32>}, fq: FITQ(eof, t, n, Pk.lenn(BL.str_bytes(Hd.head(h)))), +q: Nat, +eq: {U32.to_nat(t) == RL41.dd(q) : Nat},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} : Bool},
+    +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hl: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool})
+    -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, v) == Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), UT.mh_path(h), UT.mh_size(h), UT.mh_kind(h), (t + Hd.head_len(h) - 512 : U32), False{}}, n, Tar.xs_set_at(x, t), v), Tar.CIn{n, base, eof, ip}, f, o) : Tar.Go}:
+  match eof:
+    case True{}:
+      match j:
+        case (+hp, j1):
+          match j1:
+            case (+hJ, j2):
+              match j2:
+                case (+hN, j3):
+                  match j3:
+                    case (+hB, j4):
+                      match j4:
+                        case (hq, he):
+                          +hK = POSK(Pk.lenn(BL.str_bytes(Hd.head(h))), Equal.trans(Bool, Nat.is_lt(Pk.lenn(BL.str_bytes(Hd.head(h))), 512n), Nat.is_lt(U32.to_nat(Hd.head_len(h)), 512n), False{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, 512n), Pk.lenn(BL.str_bytes(Hd.head(h))), U32.to_nat(Hd.head_len(h)), HK(h, N, eN, ok)), HL5(h, N, eN, ok)))
+                          +hf = FIT_EOF(T, t, n, RL43.bin(inp, base, n), S, BL.str_bytes(Hd.head(h)), Q, hJ, he, hS, hK)
+                          +hd = HREAD(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, h, hS, hf, hN, q, eq, N, eN, ok)
+                          +hfit = FOK(t, n, Hd.head_len(h), Equal.trans(Bool, Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), U32.to_nat(Hd.head_len(h)))), Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h))))), False{}, Equal.cong(Nat, Bool, z => Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), z)), U32.to_nat(Hd.head_len(h)), Pk.lenn(BL.str_bytes(Hd.head(h))), Equal.sym(Nat, Pk.lenn(BL.str_bytes(Hd.head(h))), U32.to_nat(Hd.head_len(h)), HK(h, N, eN, ok))), hf), HL5(h, N, eN, ok), hN, 4294966784, {==}, {==})
+                          HLIVE(f, o, T, t, n, base, ip, x, v, True{}, Unit{}, UT.mh_path(h), UT.mh_size(h), UT.mh_kind(h), (t + Hd.head_len(h) - 512 : U32), hd, hfit, hm, hl)
+    case False{}:
+      match j:
+        case (+hp, j1):
+          match j1:
+            case (+hJ, j2):
+              match j2:
+                case (+hN, j3):
+                  match j3:
+                    case (+hB, j4):
+                      match j4:
+                        case (hq, he):
+                          +hf : {Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h))))) == False{} : Bool} = fq
+                          +hd = HREAD(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, h, hS, hf, hN, q, eq, N, eN, ok)
+                          +hfit = FOK(t, n, Hd.head_len(h), Equal.trans(Bool, Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), U32.to_nat(Hd.head_len(h)))), Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h))))), False{}, Equal.cong(Nat, Bool, z => Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), z)), U32.to_nat(Hd.head_len(h)), Pk.lenn(BL.str_bytes(Hd.head(h))), Equal.sym(Nat, Pk.lenn(BL.str_bytes(Hd.head(h))), U32.to_nat(Hd.head_len(h)), HK(h, N, eN, ok))), hf), HL5(h, N, eN, ok), hN, 4294966784, {==}, {==})
+                          HLIVE(f, o, T, t, n, base, ip, x, v, False{}, rd, UT.mh_path(h), UT.mh_size(h), UT.mh_kind(h), (t + Hd.head_len(h) - 512 : U32), hd, hfit, hm, hl)
+

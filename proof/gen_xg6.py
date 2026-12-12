@@ -162,7 +162,8 @@ def GRF(+f: Nat, +o: U64.U64, -w: Tar.Want, -q: Rr.Gq, +b: U64.U64, +c: Nat, %(C
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 => Sigma<&1, &1, Arr.D.BT, T2 => Sigma<&1, &1, U32, n2 => Sigma<&1, &1, Bool, e2 => Sigma<&1, &1, Rr.Gs, gs2 => Sigma<&1, &1, Nat, c2 =>
   Sigma<&1, &1, XG4.SE(C, %(L0)s, %(LW2)s), _ =>
   Sigma<&1, &1, %(GQ2)s, _ =>
-  {Nat.is_lt(Nat.add(%(LW)s(f, o), c), 2n+Nat.add(%(LW)s(f2, o2), c2)) == True{} : Bool}>>>>>>>>>>
+  Sigma<&1, &1, {Nat.is_lt(Nat.add(%(LW)s(f, o), c), 2n+Nat.add(%(LW)s(f2, o2), c2)) == True{} : Bool}, _ =>
+  {Nat.is_lt(c, 1n+c2) == True{} : Bool}>>>>>>>>>>>
 
 # one fill done: C1 steps to a look at the source's next request q3
 def MORE(+f: Nat, +o: U64.U64, -w: Tar.Want, -q: Rr.Gq, +b: U64.U64, +c: Nat, %(CTX)s) -> Type:
@@ -187,7 +188,7 @@ s += """def STEP.w(%(HD0)s, g: %(GQ0)s, %(HM)s, %(RD)s,
       +eL = Equal.trans(Tar.Mt, %(L1)s, %(L1W)s, %(LWF)s, Equal.cong(Rr.Gq, Tar.Mt, y => %(L1Y)s, q, %(GWT)s, hq),
           Equal.cong(Tar.Go, Tar.Mt, y => Tar.m_turn(y, %(MW)s), Tar.pl_go(1n+f2, o2, Tar.AcRd{w, %(GWT)s, %(IP)s}, x, v), Tar.pl_go(f2, o2, Tar.AcWin{w, Arr.AR.toArr(T2), Tar.CGz{gs, n, eof, %(IP)s}}, x, v), XF19.RDW(f2, o2, w, Arr.AR.toArr(T2), n, eof, gs, %(IP)s, x, v)))
       +hb = Nt.add.le.l(%(LW)s(f, o), %(LW)s(1n+f2, o2), c, bd1)
-      Inl{(c1, (f2, (o2, (T2, (n, (eof, (gs, (c, (XG4.SEY(c1, %(L0)s, %(L1)s, %(LWF)s, eL, eq1), (XG3.GQT(kb, z, D, q, %(GWT)s, hq, b, c, g), hb))))))))))}
+      Inl{(c1, (f2, (o2, (T2, (n, (eof, (gs, (c, (XG4.SEY(c1, %(L0)s, %(L1)s, %(LWF)s, eL, eq1), (XG3.GQT(kb, z, D, q, %(GWT)s, hq, b, c, g), (hb, Nt.le.refl(c))))))))))))}
 
 """ % d
 
@@ -265,10 +266,12 @@ s += """def COMP(+f: Nat, +o: U64.U64, -w: Tar.Want, -q: Rr.Gq, +b: U64.U64, +c:
                                   match r8:
                                     case (eqR, r9):
                                       match r9:
-                                        case (g4, +mR):
-                                          eqT = XG4.SEC(C1, C2, %(L0)s, %(L3)s, %(LW4)s, eq, eqR)
-                                          +hA = Nt.le.rwb(Nat.add(%(LW)s(f, o), c), 1n+Nat.add(%(LW)s(f3, o3), c), Nat.add(%(LW)s(f3, o3), 1n+c), Equal.sym(Nat, Nat.add(%(LW)s(f3, o3), 1n+c), 1n+Nat.add(%(LW)s(f3, o3), c), Arr.C4.Nat.add_succ(%(LW)s(f3, o3), c)), Nt.add.le.l(%(LW)s(f, o), 1n+%(LW)s(f3, o3), c, bd))
-                                          (Nat.add(C1, C2), (f4, (o4, (T4, (n4, (e4, (gs4, (c4, (eqT, (g4, Nt.lelt(Nat.add(%(LW)s(f, o), c), Nat.add(%(LW)s(f3, o3), 1n+c), 2n+Nat.add(%(LW)s(f4, o4), c4), hA, mR)))))))))))
+                                        case (g4, r10):
+                                          match r10:
+                                            case (+mR, +mC):
+                                              eqT = XG4.SEC(C1, C2, %(L0)s, %(L3)s, %(LW4)s, eq, eqR)
+                                              +hA = Nt.le.rwb(Nat.add(%(LW)s(f, o), c), 1n+Nat.add(%(LW)s(f3, o3), c), Nat.add(%(LW)s(f3, o3), 1n+c), Equal.sym(Nat, Nat.add(%(LW)s(f3, o3), 1n+c), 1n+Nat.add(%(LW)s(f3, o3), c), Arr.C4.Nat.add_succ(%(LW)s(f3, o3), c)), Nt.add.le.l(%(LW)s(f, o), 1n+%(LW)s(f3, o3), c, bd))
+                                              (Nat.add(C1, C2), (f4, (o4, (T4, (n4, (e4, (gs4, (c4, (eqT, (g4, (Nt.lelt(Nat.add(%(LW)s(f, o), c), Nat.add(%(LW)s(f3, o3), 1n+c), 2n+Nat.add(%(LW)s(f4, o4), c4), hA, mR), Nt.lt.succ(c, c4, mC))))))))))))
 
 """ % dict(d, L3=L("f3", "o3", "q3"), LW4=LWN("f4", "o4", "Arr.AR.toArr(T4)", "gs4, n4, e4"), GR3=GR3)
 

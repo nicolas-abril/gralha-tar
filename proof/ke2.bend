@@ -29,7 +29,9 @@ import ./ce2.bend as CE2
 import ./ce4.bend as CE4
 import ./ce9.bend as CE9
 import ./cr7.bend as C7
+import ./ce21.bend as CE21
 import ./ke1.bend as KE1
+import ./ke11.bend as KE11
 
 def AND_TT(+a: Bool, +b: Bool, +ha: {a == True{} : Bool}, +hb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
   %Equal.sym(Bool, a, True{}, ha) : {Bool.and(_, b) == True{} : Bool}
@@ -89,6 +91,9 @@ def KCK(ok: Bool, rm: Bool, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg
     +hrd: {CE2.rdall(CE2.mapp(ms, Con{mm, Nil{}})) == List.reverse(&2, Fs.Xe, Con{x, xs}) : List<&2, Fs.Xe>},
     +htot: {T2 == C7.xtot(x, C7.rtot(xs)) : U64.U64}, +erf: {C7.rfit(xs) == True{} : Bool},
     +hxk: {C7.xok(x, C7.rtot(xs)) == Bool.and(ok, rm) : Bool},
+    +hms0: {CE21.msok(ms) == True{} : Bool},
+    hmk: @hk: {ok == True{} : Bool} -> {CE21.mokm(mm) == True{} : Bool},
+    hlg: @hk: {ok == True{} : Bool} -> @hr: {rm == True{} : Bool} -> {Nat.is_lt(Pk.lenn(CE2.tarb(CE2.mapp(ms, Con{mm, Nil{}}))), 1n+U64.to_nat(T2)) == True{} : Bool},
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
     +hP: {U32.to_nat(pp) == Pk.lenn(acc) : Nat}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
     +hba: {BL.bytes_ok(acc) == True{} : Bool}, +hoa: {Lk.rev_onto(out, Lk.rev_onto(acc, [])) == CE2.plain(ms, 0n) : List<&2, U32>},
@@ -120,7 +125,7 @@ def KCK(ok: Bool, rm: Bool, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg
       %Equal.sym(Bool, Tar.cfg_verbose(C), False{}, hverb) : CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_out(_, H, fd, sz, ph, SC, fuel, CE4.snk(D, acc, pp), bx), MW))
       KE1.KFILL(w, roots0, C, D, L, hd, h2, hBL, hg, hout, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, bx, fds, inp, out, th, tr, mu, log,
         ms, mm, Con{x, xs}, acc, pp, H, fd, sz, ph, d, fuel,
-        (pre, (hF, (hrd, (htot, AND_TT(C7.rfit(xs), C7.xok(x, C7.rtot(xs)), erf, hxk))))), ec, eL, hP, hl, hba, hoa, hbc({==}), hcb, hs({==}), dds, ksc)
+        (pre, (hF, (hrd, (htot, (AND_TT(C7.rfit(xs), C7.xok(x, C7.rtot(xs)), erf, hxk), (CE21.MSAPP(ms, mm, hms0, hmk({==})), hlg({==}, {==}))))))), ec, eL, hP, hl, hba, hoa, hbc({==}), hcb, hs({==}), dds, ksc)
 
 # pm_emit of a member at a scan point (O's SScan facts with ob = snk(D,
 # acc, pp)): the model's entry x = Xe{Ent{p, k}, u, g} of the member is
@@ -143,6 +148,8 @@ def KEMIT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32
     +e3: {Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()) == Wo.e_size(k) : U64.U64},
     +e4: {un == u : String}, +e5: {gn == g : String},
     +hrdm: {CE1.rd(mm) == Fs.Xe{Fs.Ent{p, k}, u, g} : Fs.Xe},
+    +hdz: {Pk.lenn(d) == U64.to_nat(Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero())) : Nat},
+    hmk: @h4: {Tar.str4_ok(path, link, un, gn) == True{} : Bool} -> {CE21.mokm(mm) == True{} : Bool},
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
     +hP: {U32.to_nat(pp) == Pk.lenn(acc) : Nat}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
     +hba: {BL.bytes_ok(acc) == True{} : Bool}, +hoa: {Lk.rev_onto(out, Lk.rev_onto(acc, [])) == CE2.plain(ms, 0n) : List<&2, U32>},
@@ -159,17 +166,22 @@ def KEMIT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32
           match t2:
             case (+hrd0, t3):
               match t3:
-                case (+htot0, +erf):
-                  match hxF:
-                    case (+pre, +hF):
-                      +SZ = {Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()) : U64.U64}
-                      +T2 = {Tar.tot_next(tot, SZ, Tar.mcost(Hd.slen(path), Hd.slen(link), Hd.slen(un), Hd.slen(gn), SZ)) : U64.U64}
-                      +R = {C7.rtot(xs) : U64.U64}
-                      +x = {Fs.Xe{Fs.Ent{p, k}, u, g} : Fs.Xe}
-                      KCK(Tar.str4_ok(path, link, un, gn), Tar.room(T2), w, roots0, C, D, L, hd, h2, hBL, hg, hout, hchk, hverb,
-                        roots, frames, links, users, groups, warned, odev, oino, T2, bx, fds, inp, out, th, tr, mu, log,
-                        ms, mm, xs, x, acc, pp, Hd.head(Hd.Mh{path, kind, mode, uid, gid, SZ, mtime, ns, un, gn, link, maj, min}), fd, SZ, path, d, fuel,
-                        pre, hF, RDX(ms, mm, xs, x, hrd0, hrdm),
-                        XT(p, k, u, g, R, path, link, SZ, un, gn, tot, e1, e2, e3, e4, e5, htot0), erf,
-                        Equal.sym(Bool, Bool.and(Tar.str4_ok(path, link, un, gn), Tar.room(T2)), C7.xok(x, R), XOK(p, k, u, g, R, path, link, SZ, un, gn, tot, e1, e2, e3, e4, e5, htot0)),
-                        ec, eL, hP, hl, hba, hoa, hbc, hcb, hs, dds, ksc)
+                case (+htot0, t4):
+                 match t4:
+                  case (+erf, t5):
+                   match t5:
+                    case (+hms0, +hl0):
+                     match hxF:
+                       case (+pre, +hF):
+                         +SZ = {Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()) : U64.U64}
+                         +T2 = {Tar.tot_next(tot, SZ, Tar.mcost(Hd.slen(path), Hd.slen(link), Hd.slen(un), Hd.slen(gn), SZ)) : U64.U64}
+                         +R = {C7.rtot(xs) : U64.U64}
+                         +x = {Fs.Xe{Fs.Ent{p, k}, u, g} : Fs.Xe}
+                         KCK(Tar.str4_ok(path, link, un, gn), Tar.room(T2), w, roots0, C, D, L, hd, h2, hBL, hg, hout, hchk, hverb,
+                           roots, frames, links, users, groups, warned, odev, oino, T2, bx, fds, inp, out, th, tr, mu, log,
+                           ms, mm, xs, x, acc, pp, Hd.head(Hd.Mh{path, kind, mode, uid, gid, SZ, mtime, ns, un, gn, link, maj, min}), fd, SZ, path, d, fuel,
+                           pre, hF, RDX(ms, mm, xs, x, hrd0, hrdm),
+                           XT(p, k, u, g, R, path, link, SZ, un, gn, tot, e1, e2, e3, e4, e5, htot0), erf,
+                           Equal.sym(Bool, Bool.and(Tar.str4_ok(path, link, un, gn), Tar.room(T2)), C7.xok(x, R), XOK(p, k, u, g, R, path, link, SZ, un, gn, tot, e1, e2, e3, e4, e5, htot0)),
+                           hms0, hmk, h4 => hr => KE11.LG(ms, mm, tot, path, kind, mode, uid, gid, SZ, mtime, ns, un, gn, link, maj, min, fd, d, hl0, hcb, hdz, h4, hr),
+                           ec, eL, hP, hl, hba, hoa, hbc, hcb, hs, dds, ksc)

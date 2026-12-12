@@ -100,7 +100,7 @@ for pat, kv, lem, extra, kk in CASES:
     GN = "M.acct_name(Fs.groups(w), g)"
     P(f"    case {pat}, {ME}:")
     ind = "      "
-    names = ["mo", "hp", "hne", "hsp", "hsu", "hsg"]
+    names = ["mo", "hp", "hne", "hsp", "hco", "hsu", "hsg"]
     cur = "kb"
     for i, nm in enumerate(names):
         nxt = f"kb{i+1}" if i < len(names)-1 else "kbk"
@@ -127,7 +127,7 @@ for pat, kv, lem, extra, kk in CASES:
     if kk == "reg": h.append("d")
     h += ["hm", "hx", "hp"]
     if kk != "dir": h.append("hne")
-    h += ["hsp", "hsu", "hsg"]
+    h += ["hsp", "hsu", "hsg", "hco"]
     if kk in ("sym", "lnk"): h.append("kbk")
     h += ["N", "eN"]
     if kk == "reg": h += ["hdl", "hbd", "dds"]

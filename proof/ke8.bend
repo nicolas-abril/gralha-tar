@@ -8,6 +8,10 @@
 # single name, fsm7 RP); vemit keeps vq (entries and the link memory's
 # paths good: VEM, VSEEN); efold keeps it (EFI). XKB: the member's entry
 # x = xe(w, p, k, m) on F (F == pre ++ x :: xs) gives pok(p) and kq.
+# pok also holds ke0's cok(p) (its components are good names): the walk
+# carries, per prefix pre, fsm16's VPD(pre, cs) with fsm7 all_cn(cs)
+# (a kid's path pre ++ n splits as cs ++ [n]: fsm7 COMPS_P / CLEAN_P;
+# a directory's children get VPDS), COKC turning clean's Some into cok.
 import Base
 import ../fs.bend as Fs
 import ../fsm.bend as M
@@ -17,6 +21,10 @@ import ./fsm1.bend as F1
 import ./fsm7.bend as F7
 import ./fsm28.bend as F28
 import ./fsl1.bend as L1
+import ./fsm16.bend as F16
+import ./rl16.bend as RL16
+import ./rl22.bend as RL22
+import ./ke0.bend as KE0
 
 # Predicates
 # ----------
@@ -29,9 +37,13 @@ def nsl0(s: String) -> Bool:
     case SCon{Chr{+x}, t}:
       Bool.not(U32.is_eq(x, 47))
 
-# a good path: bytes 1..255, not empty, not ending in '/'
-def pok(+p: String) -> Bool:
+# a good path: bytes 1..255, not empty, not ending in '/', its components
+# good (ke0 cok)
+def pok0(+p: String) -> Bool:
   Bool.and(Bool.and(M.str_ok(p), Bool.not(String.is_empty(p))), nsl0(Ustar.srev(p, "")))
+
+def pok(+p: String) -> Bool:
+  Bool.and(pok0(p), KE0.cok(p))
 
 # a hard link's first path is good
 def kq(k: Fs.EKind) -> Bool:
@@ -143,7 +155,15 @@ def NOTF(+b: Bool, +h: {b == False{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
   {==}
 
 # pre ++ a good name is a good path
-def POKN(+pre: String, +name: String, +hpre: {M.str_ok(pre) == True{} : Bool}, +hcn: {M.cname_ok(name) == True{} : Bool}) -> {pok(String.append(pre, name)) == True{} : Bool}:
+# cok from clean's Some
+def COKC(+p: String, +cs: List<&2, String>, +h: {M.clean(p) == Some{cs} : Maybe<&2, List<&2, String>>}) -> {KE0.cok(p) == True{} : Bool}:
+  +L = M.no_dots(M.comps(p))
+  +e = RL16.CLEAN_GO(M.cs_ok(L), L, cs, h)
+  Equal.trans(Bool, M.cs_ok(L), M.cs_ok(cs), True{}, Equal.cong(List<&2, String>, Bool, z => M.cs_ok(z), L, cs, e), RL22.CLEAN_OK(p, cs, h))
+
+def POKN(+pre: String, +name: String, +hpre: {M.str_ok(pre) == True{} : Bool}, +cs: List<&2, String>,
+    +hv: {F16.spst(pre, "", []) == F16.Sps{"", List.reverse(&2, String, cs)} : F16.Sps}, +hac: {F7.all_cn(cs) == True{} : Bool},
+    +hcn: {M.cname_ok(name) == True{} : Bool}) -> {pok(String.append(pre, name)) == True{} : Bool}:
   +p = String.append(pre, name)
   +hcb = F1.cn_cb(name, hcn)
   +hne = F1.cn_ne(name, hcn)
@@ -151,16 +171,24 @@ def POKN(+pre: String, +name: String, +hpre: {M.str_ok(pre) == True{} : Bool}, +
   +hn = NOTF(String.is_empty(p), NEA(pre, name, hne))
   +hr = Equal.trans(Bool, nsl0(Ustar.srev(p, "")), nsl0(Ustar.srev(name, Ustar.srev(pre, ""))), True{},
     Equal.cong(String, Bool, z => nsl0(z), Ustar.srev(p, ""), Ustar.srev(name, Ustar.srev(pre, "")), SAPP(pre, name, "")), NSR(name, Ustar.srev(pre, ""), hcb, hne))
-  L1.AND_TT(Bool.and(M.str_ok(p), Bool.not(String.is_empty(p))), nsl0(Ustar.srev(p, "")), L1.AND_TT(M.str_ok(p), Bool.not(String.is_empty(p)), hs, hn), hr)
+  +ec = F7.COMPS_P(pre, cs, name, hcn, F16.VPD_VP(pre, cs, hv))
+  +hc = COKC(p, M.sapp(cs, [name]), F7.CLEAN_P(p, cs, name, ec, hac, hcn))
+  L1.AND_TT(pok0(p), KE0.cok(p), L1.AND_TT(Bool.and(M.str_ok(p), Bool.not(String.is_empty(p))), nsl0(Ustar.srev(p, "")), L1.AND_TT(M.str_ok(p), Bool.not(String.is_empty(p)), hs, hn), hr), hc)
+
+def POK0(+p: String, +h: {pok(p) == True{} : Bool}) -> {pok0(p) == True{} : Bool}:
+  F1.andl(pok0(p), KE0.cok(p), h)
+
+def POKC(+p: String, +h: {pok(p) == True{} : Bool}) -> {KE0.cok(p) == True{} : Bool}:
+  F1.andr(pok0(p), KE0.cok(p), h)
 
 def POKS(+p: String, +h: {pok(p) == True{} : Bool}) -> {M.str_ok(p) == True{} : Bool}:
-  F1.andl(M.str_ok(p), Bool.not(String.is_empty(p)), F1.andl(Bool.and(M.str_ok(p), Bool.not(String.is_empty(p))), nsl0(Ustar.srev(p, "")), h))
+  F1.andl(M.str_ok(p), Bool.not(String.is_empty(p)), F1.andl(Bool.and(M.str_ok(p), Bool.not(String.is_empty(p))), nsl0(Ustar.srev(p, "")), POK0(p, h)))
 
 def POKE(+p: String, +h: {pok(p) == True{} : Bool}) -> {String.is_empty(p) == False{} : Bool}:
-  F1.nott(String.is_empty(p), F1.andr(M.str_ok(p), Bool.not(String.is_empty(p)), F1.andl(Bool.and(M.str_ok(p), Bool.not(String.is_empty(p))), nsl0(Ustar.srev(p, "")), h)))
+  F1.nott(String.is_empty(p), F1.andr(M.str_ok(p), Bool.not(String.is_empty(p)), F1.andl(Bool.and(M.str_ok(p), Bool.not(String.is_empty(p))), nsl0(Ustar.srev(p, "")), POK0(p, h))))
 
 def POKD(+p: String, +h: {pok(p) == True{} : Bool}) -> {M.drop_sl(Ustar.srev(p, "")) == Ustar.srev(p, "") : String}:
-  NSD(Ustar.srev(p, ""), F1.andr(Bool.and(M.str_ok(p), Bool.not(String.is_empty(p))), nsl0(Ustar.srev(p, "")), h))
+  NSD(Ustar.srev(p, ""), F1.andr(Bool.and(M.str_ok(p), Bool.not(String.is_empty(p))), nsl0(Ustar.srev(p, "")), POK0(p, h)))
 
 # Events
 # ------
@@ -202,7 +230,8 @@ def NOK_KIDS(n: Fs.Node, +ns: List<&2, Fs.Node>, +h: {M.node_ok(n, ns) == True{}
 def SKOK(+w: Fs.World, +i: Nat, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}) -> {M.kids_ok(M.subkids(M.nget(Fs.nodes(w), i)), Fs.nodes(w)) == True{} : Bool}:
   F28.KOK_KSORT(M.kids_of(M.nget(Fs.nodes(w), i)), Fs.nodes(w), NOK_KIDS(M.nget(Fs.nodes(w), i), Fs.nodes(w), NOK(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w), i, hno)))
 
-def EVS(+fuel: Nat, kids: List<&2, Fs.Kid>, +w: Fs.World, +pre: String, +hpre: {M.str_ok(pre) == True{} : Bool}, +hk: {M.kids_ok(kids, Fs.nodes(w)) == True{} : Bool},
+def EVS(+fuel: Nat, kids: List<&2, Fs.Kid>, +w: Fs.World, +pre: String, +hpre: {M.str_ok(pre) == True{} : Bool},
+    +cs: List<&2, String>, +hv: {F16.spst(pre, "", []) == F16.Sps{"", List.reverse(&2, String, cs)} : F16.Sps}, +hac: {F7.all_cn(cs) == True{} : Bool}, +hk: {M.kids_ok(kids, Fs.nodes(w)) == True{} : Bool},
     +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}) -> {eq8(L1.evs(fuel, kids, w, pre)) == True{} : Bool}:
   match fuel, kids:
     case f, Nil{}:
@@ -216,19 +245,21 @@ def EVS(+fuel: Nat, kids: List<&2, Fs.Kid>, +w: Fs.World, +pre: String, +hpre: {
       +hcn = F1.andl(M.cname_ok(name), Bool.not(M.is_free(M.nget(ns, i))), F1.andl(a1, b1, hk))
       +hr = F1.andr(M.kfresh(rest, name), M.kids_ok(rest, ns), F1.andr(a1, b1, hk))
       +p = String.append(pre, name)
-      +hp = POKN(pre, name, hpre, hcn)
+      +hp = POKN(pre, name, hpre, cs, hv, hac, hcn)
+      +cs2 = M.sapp(cs, [name])
       +hsl = STRA(p, "/", POKS(p, hp), {==})
       L1.AND_TT(pok(p), eq8(List.append(&2, L1.Ev, L1.evs(f, M.subkids(M.nget(ns, i)), w, String.append(p, "/")), L1.evs(1n+f, rest, w, pre))), hp,
         EQA(L1.evs(f, M.subkids(M.nget(ns, i)), w, String.append(p, "/")), L1.evs(1n+f, rest, w, pre),
-          EVS(f, M.subkids(M.nget(ns, i)), w, String.append(p, "/"), hsl, SKOK(w, i, hno), hno),
-          EVS(1n+f, rest, w, pre, hpre, hr, hno)))
+          EVS(f, M.subkids(M.nget(ns, i)), w, String.append(p, "/"), hsl, cs2, F16.VPDS(pre, cs, name, hcn, hv), F7.ALLC_SNOC(cs, name, hac, hcn), SKOK(w, i, hno), hno),
+          EVS(1n+f, rest, w, pre, hpre, cs, hv, hac, hr, hno)))
 
 def EVRT(rv: M.Rv, +w: Fs.World, +p: String, +hp: {pok(p) == True{} : Bool},
+    +cs: List<&2, String>, +hv: {F16.spst(String.append(p, "/"), "", []) == F16.Sps{"", List.reverse(&2, String, cs)} : F16.Sps}, +hac: {F7.all_cn(cs) == True{} : Bool},
     +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}) -> {eq8(L1.evroot(rv, w, p)) == True{} : Bool}:
   match rv:
     case M.VHit{d, nm, +i}:
       L1.AND_TT(pok(p), eq8(L1.evs(M.nlen(Fs.nodes(w)), M.subkids(M.nget(Fs.nodes(w), i)), w, String.append(p, "/"))), hp,
-        EVS(M.nlen(Fs.nodes(w)), M.subkids(M.nget(Fs.nodes(w), i)), w, String.append(p, "/"), STRA(p, "/", POKS(p, hp), {==}), SKOK(w, i, hno), hno))
+        EVS(M.nlen(Fs.nodes(w)), M.subkids(M.nget(Fs.nodes(w), i)), w, String.append(p, "/"), STRA(p, "/", POKS(p, hp), {==}), cs, hv, hac, SKOK(w, i, hno), hno))
     case M.VMiss{d, nm}:
       {==}
     case M.VErr{e}:
@@ -244,8 +275,11 @@ def EVR(roots: List<&2, String>, +w: Fs.World, +ks: List<&2, Fs.Kid>, +hr: {M.ro
       +b1 = Bool.and(M.sfresh(t, b), M.roots_ok(t, ks))
       +hcn = F1.andl(M.cname_ok(b), Maybe.is_some(&2, Nat, M.kfind(ks, b)), F1.andl(a1, b1, hr))
       +ht = F1.andr(M.sfresh(t, b), M.roots_ok(t, ks), F1.andr(a1, b1, hr))
-      +hpr = Equal.trans(Bool, pok(M.root_path(b)), pok(b), True{}, Equal.cong(String, Bool, z => pok(z), M.root_path(b), b, F7.RP(b, hcn)), POKN("", b, {==}, hcn))
-      EQA(L1.evroot(M.res(w, Fs.cwd(w), b, False{}), w, M.root_path(b)), L1.evr(t, w), EVRT(M.res(w, Fs.cwd(w), b, False{}), w, M.root_path(b), hpr, hno), EVR(t, w, ks, ht, hno))
+      +erp = F7.RP(b, hcn)
+      +hpr = Equal.trans(Bool, pok(M.root_path(b)), pok(b), True{}, Equal.cong(String, Bool, z => pok(z), M.root_path(b), b, erp), POKN("", b, {==}, [], {==}, {==}, hcn))
+      +hvr = Equal.trans(F16.Sps, F16.spst(String.append(M.root_path(b), "/"), "", []), F16.spst(String.append(b, "/"), "", []), F16.Sps{"", List.reverse(&2, String, [b])},
+        Equal.cong(String, F16.Sps, z => F16.spst(String.append(z, "/"), "", []), M.root_path(b), b, erp), F16.VPDS("", [], b, hcn, {==}))
+      EQA(L1.evroot(M.res(w, Fs.cwd(w), b, False{}), w, M.root_path(b)), L1.evr(t, w), EVRT(M.res(w, Fs.cwd(w), b, False{}), w, M.root_path(b), hpr, [b], hvr, L1.AND_TT(M.cname_ok(b), True{}, hcn, {==}), hno), EVR(t, w, ks, ht, hno))
 
 # The walk's accumulator
 # ----------------------

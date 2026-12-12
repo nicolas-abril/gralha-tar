@@ -99,7 +99,7 @@ def KBM(+w: Fs.World, +roots0: List<&2, String>, {WH}, +pre: List<&2, Fs.Xe>, +p
     kbk: KE0.KBK(k0)) -> KE0.KB(w, p, k0, m):
   +hx = KE8.XKB(w, roots0, {WHA}, pre, p, KE0.ksx(k0, m), m, xs, eF)
   +hp = F1.andl(KE8.pok(p), KE8.kq(M.kx(KE0.ksx(k0, m), p, M.acct_name(Fs.users(w), M.m_uid(m)), M.acct_name(Fs.groups(w), M.m_gid(m)))), hx)
-  (hmo, (KE8.POKD(p, hp), (KE8.POKE(p, hp), (KE8.POKS(p, hp), (hus, (hgs, kbk))))))
+  (hmo, (KE8.POKD(p, hp), (KE8.POKE(p, hp), (KE8.POKS(p, hp), (KE8.POKC(p, hp), (hus, (hgs, kbk)))))))
 
 # the member's KXP, its own kind
 def KXPB(+w: Fs.World, +roots0: List<&2, String>, {WH}, +fds: List<&2, M.Fd>, +tot: U64.U64, +xs: List<&2, Fs.Xe>, +p: String, +k: Fs.EKind, +k0: Fs.EKind, +m: Fs.Meta,

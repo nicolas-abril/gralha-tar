@@ -23,6 +23,7 @@ import ./ce9.bend as CE9
 import ./ce12.bend as CE12
 import ./ce13.bend as CE13
 import ./ce15.bend as CE15
+import ./ce21.bend as CE21
 import ./cr7.bend as C7
 import ./ke0.bend as KE0
 import ./ke6.bend as KE6
@@ -83,6 +84,7 @@ def KEM2(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32,
     +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32,
     +pre: List<&2, Fs.Xe>, +eF: {CE9.F(w, roots0) == List.append(&2, Fs.Xe, pre, xs) : List<&2, Fs.Xe>},
     +erd: {CE2.rdall(ms) == List.reverse(&2, Fs.Xe, xs) : List<&2, Fs.Xe>}, +et: {tot == C7.rtot(xs) : U64.U64}, +ef: {C7.rfit(xs) == True{} : Bool},
+    +ems: {CE21.msok(ms) == True{} : Bool}, +eln: {Nat.is_lt(Pk.lenn(CE2.tarb(ms)), 1n+U64.to_nat(tot)) == True{} : Bool},
     +ec: {Tar.bx_cfg(bx2) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx2) == L : U32},
     +eob: {ob == CE4.snk(U32.to_nat(Tar.cfg_depth(C)), acc, pp) : Words.Sink}, +hP: {U32.to_nat(pp) == Pk.lenn(acc) : Nat}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
     +hba: {BL.bytes_ok(acc) == True{} : Bool}, +hoa: {Lk.rev_onto(out, Lk.rev_onto(acc, [])) == CE2.plain(ms, 0n) : List<&2, U32>},
@@ -97,7 +99,7 @@ def KEM2(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32,
               %Equal.sym(Words.Sink, ob, CE4.snk(U32.to_nat(Tar.cfg_depth(C)), acc, pp), eob) : CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, Tar.m_turn(Tar.pm_emit(pm, un, gn, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, _, bx2), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}))
               kx2 = XEQ(w, roots0, fds, xs1, xs, pm, tot, kx, et1, ef1, pre, eF, et, ef)
               KE6.KXF(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, hd, h2, hBL, hg, hout, hchk, hverb, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx2, fds, inp, out, th, tr, mu, log,
-                fuel, ms, xs, acc, pp, N, eN, pm, un, gn, kx2, eu, egn, (pre, (eF, (erd, (et, ef)))), ec, eL, hP, hl, hba, hoa)(
+                fuel, ms, xs, acc, pp, N, eN, pm, un, gn, kx2, eu, egn, (pre, (eF, (erd, (et, (ef, (ems, eln)))))), ec, eL, hP, hl, hba, hoa)(
                 CE15.SKA_P(w, roots0, C, L, hd, h2, hBL, hg, hout)(KE6.sck2(pm, un, gn, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}), bx2, fds, inp, out, th, tr, mu, log))
 
 # the emission's move keeps O (EMT taken apart, in binder order)
@@ -144,21 +146,25 @@ def KEM(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32,
                                                                       match t2:
                                                                         case (+erd, t3):
                                                                           match t3:
-                                                                            case (+et, +ef):
-                                                                              match o5:
-                                                                                case (bxk, o6):
-                                                                                  match bxk:
-                                                                                    case (+ec, +eL):
-                                                                                      match o6:
-                                                                                        case (+eob, o7):
-                                                                                          match o7:
-                                                                                            case (+hP, o8):
-                                                                                              match o8:
-                                                                                                case (+hl, o9):
-                                                                                                  match o9:
-                                                                                                    case (+hba, +hoa):
-                                                                                                      KEM2(w, roots0, C, L, hd, h2, hBL, hg, hout, hchk, hverb, N, eN, g, fuel, ob, fds, inp, out, th, tr, mu, log, pm, un, gn, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx2, eg, eu, egn,
-                                                                                                        ms, xs, acc, pp, pre, eF, erd, et, ef, ec, eL, eob, hP, hl, hba, hoa, kxp)
+                                                                            case (+et, t4):
+                                                                             match t4:
+                                                                              case (+ef, t5):
+                                                                               match t5:
+                                                                                case (+ems, +eln):
+                                                                                    match o5:
+                                                                                      case (bxk, o6):
+                                                                                        match bxk:
+                                                                                          case (+ec, +eL):
+                                                                                            match o6:
+                                                                                              case (+eob, o7):
+                                                                                                match o7:
+                                                                                                  case (+hP, o8):
+                                                                                                    match o8:
+                                                                                                      case (+hl, o9):
+                                                                                                        match o9:
+                                                                                                          case (+hba, +hoa):
+                                                                                                            KEM2(w, roots0, C, L, hd, h2, hBL, hg, hout, hchk, hverb, N, eN, g, fuel, ob, fds, inp, out, th, tr, mu, log, pm, un, gn, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx2, eg, eu, egn,
+                                                                                                              ms, xs, acc, pp, pre, eF, erd, et, ef, ems, eln, ec, eL, eob, hP, hl, hba, hoa, kxp)
 
 # ce15's KE
 def KE7(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +U: Nat, +B40: Nat, +B64: Nat,

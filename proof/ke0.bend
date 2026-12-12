@@ -5,7 +5,9 @@
 # KB(w, p, k, m) is what ke4/ke6 need of it beyond KX: meta_ok(m), p not
 # ending in '/' and non-empty, p and the owner names str_ok, a symlink's
 # target / a hard link's first path str_ok, a regular file's data bytes
-# with |d| below 2^64 (to_nat(from_nat |d|) == |d|).
+# with |d| below 2^64 (to_nat(from_nat |d|) == |d|), and cok(p): p's
+# components (fsm's split, '.' dropped) are safe (no "..", no NUL) and
+# not none (ke11 CQ turns it into ce21 mokm's comps facts).
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -30,6 +32,9 @@ def ksx(k: Fs.EKind, +m: Fs.Meta) -> Fs.EKind:
     case Fs.ELink{+q}:
       Fs.ELink{q}
 
+def cok(+p: String) -> Bool:
+  M.cs_ok(M.no_dots(M.comps(p)))
+
 def KBK(k: Fs.EKind) -> Type:
   match k:
     case Fs.EReg{m2, +d}:
@@ -46,6 +51,7 @@ def KB(+w: Fs.World, +p: String, k: Fs.EKind, +m: Fs.Meta) -> Type:
   Sigma<&1, &1, {M.drop_sl(Ustar.srev(p, "")) == Ustar.srev(p, "") : String}, _ =>
   Sigma<&1, &1, {String.is_empty(p) == False{} : Bool}, _ =>
   Sigma<&1, &1, {M.str_ok(p) == True{} : Bool}, _ =>
+  Sigma<&1, &1, {cok(p) == True{} : Bool}, _ =>
   Sigma<&1, &1, {M.str_ok(M.acct_name(Fs.users(w), M.m_uid(m))) == True{} : Bool}, _ =>
   Sigma<&1, &1, {M.str_ok(M.acct_name(Fs.groups(w), M.m_gid(m))) == True{} : Bool}, _ =>
-  KBK(k)>>>>>>
+  KBK(k)>>>>>>>

@@ -58,6 +58,10 @@ def OSR(g):
     return "OSR(" + CX + ", " + g + ", fuel, ob, " + MWA + ")"
 
 
+def OSP(g):
+    return "OSP(" + CX + ", " + g + ", fuel, ob, " + MWA + ")"
+
+
 def fields(n, pre):
     return ", ".join(pre + str(k) for k in range(n))
 
@@ -169,12 +173,13 @@ def LG(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, g
     case Tar.Go{q, st}:
       match st:
         case Tar.SScan{k, +sc, fuel, ob, +bx}:
-          Sigma<&1, &1, QS(q), _ => CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out)>
+          Sigma<&1, &1, QS(q), _ => Sigma<&1, &1, CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), _ =>
+          @f: List<&2, M.Fd> -> CE9.KXS(w, roots0, f, Tar.sc_tot(sc), k)>>
         case _:
           Empty
 
 def LEAF2(-k: Tar.Sk, +sc: Tar.Sc, -fuel: Nat, -ob: Words.Sink, +bx: Tar.Bx, -r0: Tar.Mr, """ + CTXP + """,
-    ar: AR(r0, w, out), o: CE9.OSCN(""" + CX + """, sc, ob, bx, out))
+    ar: AR(r0, w, out), o: CE9.OSCN(""" + CX + """, sc, ob, bx, out), kf: @f: List<&2, M.Fd> -> CE9.KXS(w, roots0, f, Tar.sc_tot(sc), k))
     -> CE9.OM(""" + CX + """, Tar.Mt{Tar.SScan{k, sc, fuel, ob, bx}, r0}):
   match ar:
     case (r, p):
@@ -196,7 +201,7 @@ def LEAF2(-k: Tar.Sk, +sc: Tar.Sc, -fuel: Nat, -ob: Words.Sink, +bx: Tar.Bx, -r0
                             case (hps, hout):
                               %Equal.sym(Tar.Mr, r0, Tar.Mr{a, Tar.Mw{os, ps, inp2, out2, th2, tr2, mu2, log2}, False{}}, e) : CE9.OM(""" + CX + """, Tar.Mt{Tar.SScan{k, sc, fuel, ob, bx}, _})
                               %Equal.sym(List<&2, U32>, out2, out, hout) : CE9.OM(""" + CX + """, Tar.Mt{Tar.SScan{k, sc, fuel, ob, bx}, Tar.Mr{a, Tar.Mw{os, ps, inp2, _, th2, tr2, mu2, log2}, False{}}})
-                              (fds2, (hps, o))
+                              (fds2, (hps, (o, kf(fds2))))
 
 # LEAF: a scan move answered by the model keeps O
 def LEAF(g: Tar.Go, """ + CTXP + """, h: LG(""" + CX + """, g, out)) -> """ + OM("g") + """:
@@ -206,29 +211,62 @@ def LEAF(g: Tar.Go, """ + CTXP + """, h: LG(""" + CX + """, g, out)) -> """ + OM
 """)
 for s, n in STS:
     if s == "SScan":
-        P("        case Tar.SScan{k, +sc, fuel, ob, +bx}:\n          match h:\n            case (hq, o):\n")
-        P("              LEAF2(k, sc, fuel, ob, bx, Tar.m_answer(q, " + MW + "), " + CTXA + ", ANSO(q, w, " + MWA + ", hq), o)\n")
+        P("        case Tar.SScan{k, +sc, fuel, ob, +bx}:\n          match h:\n            case (hq, ok):\n              match ok:\n                case (o, kf):\n")
+        P("                  LEAF2(k, sc, fuel, ob, bx, Tar.m_answer(q, " + MW + "), " + CTXA + ", ANSO(q, w, " + MWA + ", hq), o, kf)\n")
     else:
         stv = "Tar." + s + "{" + fields(n, "f") + "}"
         P("        case " + stv + ":\n          Empty.absurd(" + OM("Tar.Go{q, " + stv + "}") + ", h)\n")
 P("""
-# the emission: the move is pm_emit's, at a scan point with O's facts
-def EMT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, -g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +out: List<&2, U32>) -> Type:
+# the emission: the move is pm_emit's, at a scan point with O's facts and
+# the member's KXP (pm is the model's next entry's Pm)
+def EMT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, -g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +fds: List<&2, M.Fd>, +out: List<&2, U32>) -> Type:
   Sigma<&1, &1, Tar.Pm, pm => Sigma<&1, &1, String, un => Sigma<&1, &1, String, gn => Sigma<&1, &1, Tar.Sc, sc2 => Sigma<&1, &1, Tar.Bx, bx2 =>
   Sigma<&1, &1, {g == Tar.pm_emit(pm, un, gn, sc2, fuel, ob, bx2) : Tar.Go}, _ =>
-  CE9.OSCN(w, roots0, C, D, L, sc2, ob, bx2, out)>>>>>>
+  Sigma<&1, &1, CE9.OSCN(w, roots0, C, D, L, sc2, ob, bx2, out), _ =>
+  CE9.KXP(w, roots0, fds, Tar.sc_tot(sc2), pm)>>>>>>>
 
 # O of the move, or the emission
 def OSR(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, -g: Tar.Go, -fuel: Nat, -ob: Words.Sink, """ + MWP + """) -> Type:
-  Either<&1, &1, """ + OM("g") + """, EMT(w, roots0, C, D, L, g, fuel, ob, out)>
+  Either<&1, &1, """ + OM("g") + """, EMT(w, roots0, C, D, L, g, fuel, ob, fds, out)>
+
+# the move reaches pm_go (a member's owner names next), at a scan point
+# with O's facts: from a pm_link site (bridge-emit's KEL takes it on, with
+# J's facts there, giving the member's KXP to PGOK)
+def PGO(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, -g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +out: List<&2, U32>) -> Type:
+  Sigma<&1, &1, Tar.Pm, pm => Sigma<&1, &1, Tar.Sc, sc2 => Sigma<&1, &1, Tar.Bx, bx2 =>
+  Sigma<&1, &1, {g == Tar.pm_go(pm, sc2, fuel, ob, bx2) : Tar.Go}, _ =>
+  CE9.OSCN(w, roots0, C, D, L, sc2, ob, bx2, out)>>>>
+
+# O of the move, or pm_go reached
+def OSP(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, -g: Tar.Go, -fuel: Nat, -ob: Words.Sink, """ + MWP + """) -> Type:
+  Either<&1, &1, """ + OM("g") + """, PGO(w, roots0, C, D, L, g, fuel, ob, out)>
 
 def DSP(-g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, """ + MWP + """,
-    r: """ + OSR("g") + """, kf: @e: EMT(w, roots0, C, D, L, g, fuel, ob, out) -> """ + OM("g") + """) -> """ + OM("g") + """:
+    r: """ + OSR("g") + """, kf: @e: EMT(w, roots0, C, D, L, g, fuel, ob, fds, out) -> """ + OM("g") + """) -> """ + OM("g") + """:
   match r:
     case Inl{x}:
       x
     case Inr{e}:
       kf(e)
+
+def DSPP(-g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, """ + MWP + """,
+    r: """ + OSP("g") + """, kf: @e: PGO(w, roots0, C, D, L, g, fuel, ob, out) -> """ + OM("g") + """) -> """ + OM("g") + """:
+  match r:
+    case Inl{x}:
+      x
+    case Inr{e}:
+      kf(e)
+
+# a member's owner names asked (KUser / KGroup): O with the member's KXP
+def LEAFU(+pm: Tar.Pm, +sc: Tar.Sc, -fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP + """,
+    o: CE9.OSCN(""" + CX + """, sc, ob, bx, out), kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm))
+    -> """ + OM("Tar.Go{Tar.QUserName{Tar.pm_uid(pm)}, Tar.SScan{Tar.KUser{pm}, sc, fuel, ob, bx}}") + """:
+  (fds, ({==}, (o, kx)))
+
+def LEAFG(+pm: Tar.Pm, +un: String, +sc: Tar.Sc, -fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP + """,
+    o: CE9.OSCN(""" + CX + """, sc, ob, bx, out), kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm))
+    -> """ + OM("Tar.Go{Tar.QGroupName{Tar.pm_gid(pm)}, Tar.SScan{Tar.KGroup{pm, un}, sc, fuel, ob, bx}}") + """:
+  (fds, ({==}, (o, kx)))
 
 # Per scan def
 # ------------
@@ -237,10 +275,13 @@ def DSP(-g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +w: Fs.World, +roots0: List<&2,
 LEMMAS = []
 
 
-def lemma(name, params, args, body, kind="M"):
+KXPP = "kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm)"
+
+
+def lemma(name, params, args, body, kind="M", extra=""):
     g = "Tar." + name + "(" + args + ")"
-    goal = OM(g) if kind == "M" else OSR(g)
-    t = "def L." + name + "(" + params + ", " + CTXP + ", " + OP + ")\n    -> " + goal + ":\n"
+    goal = {"M": OM, "R": OSR, "P": OSP}[kind](g)
+    t = "def L." + name + "(" + params + ", " + CTXP + ", " + OP + extra + ")\n    -> " + goal + ":\n"
     t += "".join("  " + l + "\n" for l in body.strip("\n").split("\n"))
     P("\n" + t)
 
@@ -252,18 +293,18 @@ def leaf(call, ind, msc=False, R=False):
         s += ind + "match sc:\n" + ind + "  case Tar.Sc{" + SCP + "}:\n"
         ind += "    "
         call = re.sub(r"\bsc\b", SCV, call)
-    x = "LEAF(" + call + ", " + CTXA + ", ({==}, o))"
+    x = "LEAF(" + call + ", " + CTXA + ", ({==}, (o, f => Unit{})))"
     s += ind + ("Inl{" + x + "}" if R else x) + "\n"
     return s
 
 
-def call(name, args, ind, msc=False, wrap=False):
+def call(name, args, ind, msc=False, wrap=False, extra=""):
     s = ""
     if msc:
         s += ind + "match sc:\n" + ind + "  case Tar.Sc{" + SCP + "}:\n"
         ind += "    "
         args = re.sub(r"\bsc\b", SCV, args)
-    x = "L." + name + "(" + args + ", " + CTXA + ", o)"
+    x = "L." + name + "(" + args + ", " + CTXA + ", o" + extra + ")"
     s += ind + ("Inl{" + x + "}" if wrap else x) + "\n"
     return s
 
@@ -321,7 +362,7 @@ def L.sc_cont(+sc: Tar.Sc, +fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP +
 BXP = "+dd, +cc, +tt, +bb, +bad, +cfg"
 BXV = "Tar.Bx{dd, cc, tt, bb, bad, cfg}"
 lemma("sc_err", "+path: String, +what: String, +err: U32, +sc: Tar.Sc, " + SC, "path, what, err, sc, fuel, ob, bx",
-      "match bx:\n  case Tar.Bx{" + BXP + "}:\n    LEAF(Tar.sc_err(path, what, err, sc, fuel, ob, " + BXV + "), " + CTXA + ", ({==}, o))")
+      "match bx:\n  case Tar.Bx{" + BXP + "}:\n    LEAF(Tar.sc_err(path, what, err, sc, fuel, ob, " + BXV + "), " + CTXA + ", ({==}, (o, f => Unit{})))")
 lemma("sk_openf", "ok: Bool, +v: U32, +path: String, +sc: Tar.Sc, " + SC, "ok, v, path, sc, fuel, ob, bx",
       "match ok:\n  case True{}:\n" + leaf("Tar.sk_openf(True{}, v, path, sc, fuel, ob, bx)", "    ")
       + "  case False{}:\n" + call("sc_err", "path, \"Cannot open\", v, sc, fuel, ob, bx", "    "))
@@ -329,30 +370,45 @@ lemma("sk_opend", "ok: Bool, +st: Tar.Stt, +v: U32, +path: String, +sc: Tar.Sc, 
       "match ok:\n  case True{}:\n" + leaf("Tar.sk_opend(True{}, st, v, path, sc, fuel, ob, bx)", "    ")
       + "  case False{}:\n" + call("sc_err", "path, \"Cannot open directory\", v, sc, fuel, ob, bx", "    "))
 
-# the defs that can reach pm_emit: OSR
+# the defs that can reach pm_emit: pm_ids / pm_go (OSR, with the member's
+# KXP: the owner-name leaves carry it, the emission gets it)
 b = "match fu, fg:\n"
 for fu in ["True", "False"]:
     for fg in ["True", "False"]:
         b += "  case Tar.Fnd{" + fu + "{}, a}, Tar.Fnd{" + fg + "{}, b}:\n"
         if fu == "True" and fg == "True":
-            b += "    Inr{(pm, (a, (b, (sc, (bx, ({==}, o))))))}\n"
+            b += "    Inr{(pm, (a, (b, (sc, (bx, ({==}, (o, kx)))))))}\n"
+        elif fu == "True":
+            b += "    Inl{LEAFG(pm, a, sc, fuel, ob, bx, " + CTXA + ", o, kx)}\n"
         else:
-            b += leaf("Tar.pm_ids(Tar.Fnd{" + fu + "{}, a}, Tar.Fnd{" + fg + "{}, b}, pm, sc, fuel, ob, bx)", "    ", False, True)
-lemma("pm_ids", "fu: Tar.Fnd, fg: Tar.Fnd, +pm: Tar.Pm, +sc: Tar.Sc, " + SC, "fu, fg, pm, sc, fuel, ob, bx", b, "R")
+            b += "    Inl{LEAFU(pm, sc, fuel, ob, bx, " + CTXA + ", o, kx)}\n"
+lemma("pm_ids", "fu: Tar.Fnd, fg: Tar.Fnd, +pm: Tar.Pm, +sc: Tar.Sc, " + SC, "fu, fg, pm, sc, fuel, ob, bx", b, "R", ", " + KXPP)
 lemma("pm_go", "+pm: Tar.Pm, +sc: Tar.Sc, " + SC, "pm, sc, fuel, ob, bx",
-      call("pm_ids", "Tar.nm_find(Tar.sc_users(sc), Tar.pm_uid(pm)), Tar.nm_find(Tar.sc_groups(sc), Tar.pm_gid(pm)), pm, sc, fuel, ob, bx", ""), "R")
+      call("pm_ids", "Tar.nm_find(Tar.sc_users(sc), Tar.pm_uid(pm)), Tar.nm_find(Tar.sc_groups(sc), Tar.pm_gid(pm)), pm, sc, fuel, ob, bx", "", extra=", kx"), "R", ", " + KXPP)
+# the pm_link sites' defs: OSP (O, or pm_go reached: PGO)
 STT = "Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}"
 STTP = "Tar.Stt{+t, +mode, +uid, +gid, +size, +mtime, +ns, +dev, +ino, +nlink, +maj, +min}"
+
+
+def pgo(pm, scx, ind, msc):
+    s = ""
+    if msc:
+        s += ind + "match sc:\n" + ind + "  case Tar.Sc{" + SCP + "}:\n"
+        ind += "    "
+        scx = re.sub(r"\bsc\b", SCV, scx)
+    return s + ind + "Inr{(" + pm + ", (" + scx + ", (bx, ({==}, o))))}\n"
+
+
 b = "match f, many:\n"
-b += "  case Tar.Fnd{True{}, p}, True{}:\n    match st:\n      case " + STTP + ":\n" + call("pm_go", "Tar.Pm{" + STT + ", path, p, 49, fd}, Tar.sc_use_link(sc, dev, ino), fuel, ob, bx", "        ", True)
-b += "  case Tar.Fnd{True{}, p}, False{}:\n    match st:\n      case " + STTP + ":\n" + call("pm_go", "Tar.Pm{" + STT + ", path, p, 49, fd}, Tar.sc_use_link(sc, dev, ino), fuel, ob, bx", "        ", True)
-b += "  case Tar.Fnd{False{}, p}, True{}:\n    match st:\n      case " + STTP + ":\n" + call("pm_go", "Tar.Pm{" + STT + ", path, link, kind, fd}, Tar.sc_add_link(sc, dev, ino, path, (nlink - 1 : U32)), fuel, ob, bx", "        ", True)
-b += "  case Tar.Fnd{False{}, p}, False{}:\n" + call("pm_go", "Tar.Pm{st, path, link, kind, fd}, sc, fuel, ob, bx", "    ")
+b += "  case Tar.Fnd{True{}, p}, True{}:\n    match st:\n      case " + STTP + ":\n" + pgo("Tar.Pm{" + STT + ", path, p, 49, fd}", "Tar.sc_use_link(sc, dev, ino)", "        ", True)
+b += "  case Tar.Fnd{True{}, p}, False{}:\n    match st:\n      case " + STTP + ":\n" + pgo("Tar.Pm{" + STT + ", path, p, 49, fd}", "Tar.sc_use_link(sc, dev, ino)", "        ", True)
+b += "  case Tar.Fnd{False{}, p}, True{}:\n    match st:\n      case " + STTP + ":\n" + pgo("Tar.Pm{" + STT + ", path, link, kind, fd}", "Tar.sc_add_link(sc, dev, ino, path, (nlink - 1 : U32))", "        ", True)
+b += "  case Tar.Fnd{False{}, p}, False{}:\n" + pgo("Tar.Pm{st, path, link, kind, fd}", "sc", "    ", False)
 lemma("pm_hl", "f: Tar.Fnd, many: Bool, +st: Tar.Stt, +path: String, +link: String, +kind: U32, +fd: U32, +sc: Tar.Sc, " + SC,
-      "f, many, st, path, link, kind, fd, sc, fuel, ob, bx", b, "R")
+      "f, many, st, path, link, kind, fd, sc, fuel, ob, bx", b, "P")
 lemma("pm_link", "+st: Tar.Stt, +path: String, +link: String, +kind: U32, +fd: U32, +sc: Tar.Sc, " + SC, "st, path, link, kind, fd, sc, fuel, ob, bx",
       "match st:\n  case " + STTP + ":\n    +many = Bool.not(U32.is_eq(kind, 53)) && U32.is_lt(1, nlink)\n"
-      + call("pm_hl", "Bool.pick(Tar.Fnd, many, Tar.hl_look(Tar.sc_links(sc), dev, ino, Tar.hl_head_is(Tar.sc_links(sc), dev, ino)), Tar.Fnd{False{}, \"\"}), many, " + STT + ", path, link, kind, fd, sc, fuel, ob, bx", "    "), "R")
+      + call("pm_hl", "Bool.pick(Tar.Fnd, many, Tar.hl_look(Tar.sc_links(sc), dev, ino, Tar.hl_head_is(Tar.sc_links(sc), dev, ino)), Tar.Fnd{False{}, \"\"}), many, " + STT + ", path, link, kind, fd, sc, fuel, ob, bx", "    "), "P")
 SKA = "t, st, d, name, path, sc, fuel, ob, bx"
 b = "match r:\n  case True{}:\n" + leaf("Tar.sk_type_go(True{}, dr, sy, so, " + SKA + ")", "    ", False, True)
 b += "  case False{}:\n    match dr:\n      case True{}:\n" + leaf("Tar.sk_type_go(False{}, True{}, sy, so, " + SKA + ")", "        ", False, True)
@@ -360,21 +416,21 @@ b += "      case False{}:\n        match sy:\n          case True{}:\n" + leaf("
 b += "          case False{}:\n            match so:\n              case True{}:\n" + leaf("Tar.sk_type_go(False{}, False{}, False{}, True{}, " + SKA + ")", "                ", False, True)
 b += "              case False{}:\n" + call("pm_link", "st, path, \"\", Tar.pm_kind(t), Tar.no_fd(), sc, fuel, ob, bx", "                ")
 lemma("sk_type_go", "r: Bool, dr: Bool, sy: Bool, so: Bool, +t: U32, +st: Tar.Stt, +d: U32, +name: String, +path: String, +sc: Tar.Sc, " + SC,
-      "r, dr, sy, so, " + SKA, b, "R")
+      "r, dr, sy, so, " + SKA, b, "P")
 lemma("sk_type", "+t: U32, +st: Tar.Stt, +d: U32, +name: String, +path: String, +sc: Tar.Sc, " + SC, SKA,
-      call("sk_type_go", "U32.is_eq(t, 1), U32.is_eq(t, 2), U32.is_eq(t, 3), U32.is_eq(t, 7), " + SKA, ""), "R")
+      call("sk_type_go", "U32.is_eq(t, 1), U32.is_eq(t, 2), U32.is_eq(t, 3), U32.is_eq(t, 7), " + SKA, ""), "P")
 lemma("sk_stat", "ok: Bool, +d: U32, +name: String, +path: String, +v: U32, ws: List<U32>, +sc: Tar.Sc, " + SC, "ok, d, name, path, v, ws, sc, fuel, ob, bx",
       "match ok:\n  case False{}:\n" + call("sc_err", "path, \"Cannot stat\", v, sc, fuel, ob, bx", "    ", False, True)
-      + "  case True{}:\n    +st = Tar.stt_of(ws)\n" + call("sk_type", "Tar.stt_t(st), st, d, name, path, sc, fuel, ob, bx", "    "), "R")
+      + "  case True{}:\n    +st = Tar.stt_of(ws)\n" + call("sk_type", "Tar.stt_t(st), st, d, name, path, sc, fuel, ob, bx", "    "), "P")
 b = "match ok, self:\n"
 for s in ["True", "False"]:
     b += "  case False{}, " + s + "{}:\n" + call("sc_err", "path, \"Cannot stat\", v, Tar.sc_set_open(sc, fd), fuel, ob, bx", "    ", True, True)
 b += "  case True{}, True{}:\n" + leaf("Tar.sk_fstat(True{}, True{}, fd, path, v, st, sc, fuel, ob, bx)", "    ", True, True)
 b += "  case True{}, False{}:\n" + call("pm_link", "st, path, \"\", 48, fd, sc, fuel, ob, bx", "    ")
-lemma("sk_fstat", "ok: Bool, self: Bool, +fd: U32, +path: String, +v: U32, +st: Tar.Stt, +sc: Tar.Sc, " + SC, "ok, self, fd, path, v, st, sc, fuel, ob, bx", b, "R")
+lemma("sk_fstat", "ok: Bool, self: Bool, +fd: U32, +path: String, +v: U32, +st: Tar.Stt, +sc: Tar.Sc, " + SC, "ok, self, fd, path, v, st, sc, fuel, ob, bx", b, "P")
 lemma("sk_link", "ok: Bool, +st: Tar.Stt, +path: String, +s: String, +e: U32, +sc: Tar.Sc, " + SC, "ok, st, path, s, e, sc, fuel, ob, bx",
       "match ok:\n  case True{}:\n" + call("pm_link", "st, path, s, 50, Tar.no_fd(), sc, fuel, ob, bx", "    ")
-      + "  case False{}:\n" + call("sc_err", "path, \"Cannot readlink\", e, sc, fuel, ob, bx", "    ", False, True), "R")
+      + "  case False{}:\n" + call("sc_err", "path, \"Cannot readlink\", e, sc, fuel, ob, bx", "    ", False, True), "P")
 
 # KE and KS
 G5 = "w, roots0, U, B40, B64"
@@ -383,18 +439,36 @@ P("""
 # The scan's step
 # ---------------
 
-# the emission's step: the hypothesis left (bridge-emit): a scan point with
-# J's JK whose move is pm_emit's (EMT, with O's facts there) keeps O
+# the emission's step (bridge-emit), at KUser / KGroup: a scan point with
+# J's JK whose move is pm_emit's (EMT: O's facts there and the member's
+# KXP) keeps O
 def KE(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +U: Nat, +B40: Nat, +B64: Nat) -> Type:
   @-k: Tar.Sk -> @-sc: Tar.Sc -> @-fuel: Nat -> @-ob: Words.Sink -> @-bx: Tar.Bx -> @-a: Tar.Ans ->
   @fds: List<&2, M.Fd> -> @inp: List<&2, U32> -> @out: List<&2, U32> -> @th: U32 -> @tr: List<&2, Ft.Ev> -> @mu: List<&2, Fs.Mut> -> @log: List<&2, Fs.Xe> ->
   @hak: {C8.sk_ok(k, a) == True{} : Bool} -> @j: C8.JK(""" + G5 + """, k, a, sc, bx, fds) ->
-  @e: EMT(w, roots0, C, D, L, """ + SKS + """, fuel, ob, out) ->
+  @e: EMT(w, roots0, C, D, L, """ + SKS + """, fuel, ob, fds, out) ->
   """ + OM(SKS) + """
+
+# the pm_link sites' step (bridge-emit): a scan point with J's JK (KStat,
+# KFstat, KReadD, KLink) whose move reaches pm_go (PGO) keeps O -- from J's
+# facts there, the member's KXP, then PGOK
+def KEL(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +U: Nat, +B40: Nat, +B64: Nat) -> Type:
+  @-k: Tar.Sk -> @-sc: Tar.Sc -> @-fuel: Nat -> @-ob: Words.Sink -> @-bx: Tar.Bx -> @-a: Tar.Ans ->
+  @fds: List<&2, M.Fd> -> @inp: List<&2, U32> -> @out: List<&2, U32> -> @th: U32 -> @tr: List<&2, Ft.Ev> -> @mu: List<&2, Fs.Mut> -> @log: List<&2, Fs.Xe> ->
+  @hak: {C8.sk_ok(k, a) == True{} : Bool} -> @j: C8.JK(""" + G5 + """, k, a, sc, bx, fds) ->
+  @p: PGO(w, roots0, C, D, L, """ + SKS + """, fuel, ob, out) ->
+  """ + OM(SKS) + """
+
+# pm_go with the member's KXP keeps O, the emission (with its KXP) given
+def PGOK(+pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP + """, """ + OP + """, kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm),
+    ke: @e: EMT(w, roots0, C, D, L, Tar.pm_go(pm, sc, fuel, ob, bx), fuel, ob, fds, out) -> """ + OM("Tar.pm_go(pm, sc, fuel, ob, bx)") + """)
+    -> """ + OM("Tar.pm_go(pm, sc, fuel, ob, bx)") + """:
+  DSP(Tar.pm_go(pm, sc, fuel, ob, bx), fuel, ob, """ + CX + """, """ + MWA + """, L.pm_go(pm, sc, fuel, ob, bx, """ + CTXA + """, o, kx), ke)
 
 # a scan point's step, per Sk and answer
 def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP + """, +U: Nat, +B40: Nat, +B64: Nat,
-    +hak: {C8.sk_ok(k, a) == True{} : Bool}, j: C8.JK(""" + G5 + """, k, a, sc, bx, fds), """ + OP + """, ke: KE(w, roots0, C, D, L, U, B40, B64))
+    +hak: {C8.sk_ok(k, a) == True{} : Bool}, j: C8.JK(""" + G5 + """, k, a, sc, bx, fds), """ + OP + """, kx: CE9.KXS(w, roots0, fds, Tar.sc_tot(sc), k),
+    ke: KE(w, roots0, C, D, L, U, B40, B64), kel: KEL(w, roots0, C, D, L, U, B40, B64))
     -> """ + OM(SKS) + """:
   match k:
 """)
@@ -410,7 +484,7 @@ def ks_case(kpat, kval, want, apat, aval, body):
     return s
 
 
-def dsp(kval, aval, lem, args, msc=False):
+def dsp(kval, aval, lem, args, msc=False, pgo=True, extra=""):
     def f(ind, kv, av):
         s = ""
         a2 = args
@@ -421,8 +495,8 @@ def dsp(kval, aval, lem, args, msc=False):
         g = "Tar.sk_step(" + kv + ", " + av + ", sc, fuel, ob, bx)"
         if msc:
             g = re.sub(r"\bsc\b", SCV, g)
-        s += (ind + "DSP(" + g + ", fuel, ob, " + CX + ", " + MWA + ", L." + lem + "(" + a2 + ", " + CTXA + ", o),\n"
-              + ind + "  e => ke(" + kv + ", " + (SCV if msc else "sc") + ", fuel, ob, bx, " + av + ", " + MWA + ", hak, j, e))\n")
+        s += (ind + ("DSPP(" if pgo else "DSP(") + g + ", fuel, ob, " + CX + ", " + MWA + ", L." + lem + "(" + a2 + ", " + CTXA + ", o" + extra + "),\n"
+              + ind + "  e => " + ("kel(" if pgo else "ke(") + kv + ", " + (SCV if msc else "sc") + ", fuel, ob, bx, " + av + ", " + MWA + ", hak, j, e))\n")
         return s
     return f
 
@@ -446,16 +520,16 @@ P(ks_case("Tar.KReadD{+st, +fd, +path}", "Tar.KReadD{st, fd, path}", "ANames", "
 P(ks_case("Tar.KLink{+st, +path}", "Tar.KLink{st, path}", "AStr", "Tar.AStr{+err, +s}", "Tar.AStr{err, s}",
           dsp(None, None, "sk_link", "U32.is_eq(err, 0), st, path, s, err, sc, fuel, ob, bx")))
 P(ks_case("Tar.KErr{+line}", None, "AStr", "Tar.AStr{+err, +s}", None,
-          lambda ind, kv, av: ind + "LEAF(Tar.sk_step(Tar.KErr{line}, Tar.AStr{err, s}, sc, fuel, ob, bx), " + CTXA + ", ({==}, o))\n"))
+          lambda ind, kv, av: ind + "LEAF(Tar.sk_step(Tar.KErr{line}, Tar.AStr{err, s}, sc, fuel, ob, bx), " + CTXA + ", ({==}, (o, f => Unit{})))\n"))
 P(ks_case("Tar.KUser{+pm}", "Tar.KUser{pm}", "AStr", "Tar.AStr{+err, +s}", "Tar.AStr{err, s}",
-          dsp(None, None, "pm_go", "pm, Tar.sc_add_user(sc, Tar.pm_uid(pm), s), fuel, ob, bx", True)))
+          dsp(None, None, "pm_go", "pm, Tar.sc_add_user(sc, Tar.pm_uid(pm), s), fuel, ob, bx", True, False, ", kx")))
 
 
 def kgroup(ind, kv, av):
     s = ind + "match sc:\n" + ind + "  case Tar.Sc{" + SCP + "}:\n"
     ind += "    "
     s += (ind + "ke(Tar.KGroup{pm, un}, " + SCV + ", fuel, ob, bx, Tar.AStr{err, s}, " + MWA + ", hak, j,\n"
-          + ind + "  (pm, (un, (s, (Tar.sc_add_group(" + SCV + ", Tar.pm_gid(pm), s), (bx, ({==}, o)))))))\n")
+          + ind + "  (pm, (un, (s, (Tar.sc_add_group(" + SCV + ", Tar.pm_gid(pm), s), (bx, ({==}, (o, kx))))))))\n")
     return s
 
 
@@ -472,17 +546,27 @@ P("""
 def SKA_P(""" + HP + """) -> CE10.SKA(w, roots0, C, L):
   sc => bx => fds => inp => out => th => tr => mu => log => fuel => ob => h => L.sc_next(sc, fuel, ob, bx, """ + HA + """, """ + MWA + """, h)
 
-# ce10's KSA from KE
-def KSA_P(""" + HP + """, +U: Nat, +B40: Nat, +B64: Nat, ke: KE(w, roots0, C, """ + D0 + """, L, U, B40, B64)) -> CE10.KSA(w, roots0, C, L, U, B40, B64):
-  k => sc => fuel => ob => bx => a => fds => inp => out => th => tr => mu => log => hak => j => o => KS(k, a, sc, fuel, ob, bx, """ + HA + """, """ + MWA + """, U, B40, B64, hak, j, o, ke)
+# O at a scan point split: OSCN and the member's KXS
+def KSO(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, """ + CTXP + """, +U: Nat, +B40: Nat, +B64: Nat,
+    +hak: {C8.sk_ok(k, a) == True{} : Bool}, j: C8.JK(""" + G5 + """, k, a, sc, bx, fds),
+    o: Sigma<&1, &1, CE9.OSCN(""" + CX + """, sc, ob, bx, out), _ => CE9.KXS(w, roots0, fds, Tar.sc_tot(sc), k)>,
+    ke: KE(w, roots0, C, D, L, U, B40, B64), kel: KEL(w, roots0, C, D, L, U, B40, B64))
+    -> """ + OM(SKS) + """:
+  match o:
+    case (o1, kx):
+      KS(k, a, sc, fuel, ob, bx, """ + CTXA + """, U, B40, B64, hak, j, o1, kx, ke, kel)
 
-# ce10's OSTEP with SKA and KSA discharged: KE the one hypothesis
+# ce10's KSA from KE and KEL
+def KSA_P(""" + HP + """, +U: Nat, +B40: Nat, +B64: Nat, ke: KE(w, roots0, C, """ + D0 + """, L, U, B40, B64), kel: KEL(w, roots0, C, """ + D0 + """, L, U, B40, B64)) -> CE10.KSA(w, roots0, C, L, U, B40, B64):
+  k => sc => fuel => ob => bx => a => fds => inp => out => th => tr => mu => log => hak => j => o => KSO(k, a, sc, fuel, ob, bx, """ + HA + """, """ + MWA + """, U, B40, B64, hak, j, o, ke, kel)
+
+# ce10's OSTEP with SKA and KSA discharged: KE and KEL the hypotheses left
 def OSTEPK(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, """ + HP + """, +U: Nat, +B40: Nat, +B64: Nat,
     +hcap: {Tar.cfg_cap(C) == U32.shln(1, """ + D0 + """) : U32}, j: C8.J(""" + G5 + """, st, a, mw), o: CE9.O(w, roots0, C, """ + D0 + """, L, st, a, mw),
-    ke: KE(w, roots0, C, """ + D0 + """, L, U, B40, B64))
+    ke: KE(w, roots0, C, """ + D0 + """, L, U, B40, B64), kel: KEL(w, roots0, C, """ + D0 + """, L, U, B40, B64))
     -> CE9.OM(w, roots0, C, """ + D0 + """, L, Tar.m_turn(Tar.step(st, a), mw)):
   CE10.OSTEP(st, a, mw, w, roots0, C, L, U, B40, B64, hd, h2, hBL, hg, hout, hcap, j, o,
-    KSA_P(w, roots0, C, L, hd, h2, hBL, hg, hout, U, B40, B64, ke), SKA_P(w, roots0, C, L, hd, h2, hBL, hg, hout))
+    KSA_P(w, roots0, C, L, hd, h2, hBL, hg, hout, U, B40, B64, ke, kel), SKA_P(w, roots0, C, L, hd, h2, hBL, hg, hout))
 """)
 
 sys.stdout.write("".join(out))

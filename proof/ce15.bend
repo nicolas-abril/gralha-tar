@@ -169,12 +169,13 @@ def LG(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, g
     case Tar.Go{q, st}:
       match st:
         case Tar.SScan{k, +sc, fuel, ob, +bx}:
-          Sigma<&1, &1, QS(q), _ => CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out)>
+          Sigma<&1, &1, QS(q), _ => Sigma<&1, &1, CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), _ =>
+          @f: List<&2, M.Fd> -> CE9.KXS(w, roots0, f, Tar.sc_tot(sc), k)>>
         case _:
           Empty
 
 def LEAF2(-k: Tar.Sk, +sc: Tar.Sc, -fuel: Nat, -ob: Words.Sink, +bx: Tar.Bx, -r0: Tar.Mr, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
-    ar: AR(r0, w, out), o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
+    ar: AR(r0, w, out), o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), kf: @f: List<&2, M.Fd> -> CE9.KXS(w, roots0, f, Tar.sc_tot(sc), k))
     -> CE9.OM(w, roots0, C, D, L, Tar.Mt{Tar.SScan{k, sc, fuel, ob, bx}, r0}):
   match ar:
     case (r, p):
@@ -196,7 +197,7 @@ def LEAF2(-k: Tar.Sk, +sc: Tar.Sc, -fuel: Nat, -ob: Words.Sink, +bx: Tar.Bx, -r0
                             case (hps, hout):
                               %Equal.sym(Tar.Mr, r0, Tar.Mr{a, Tar.Mw{os, ps, inp2, out2, th2, tr2, mu2, log2}, False{}}, e) : CE9.OM(w, roots0, C, D, L, Tar.Mt{Tar.SScan{k, sc, fuel, ob, bx}, _})
                               %Equal.sym(List<&2, U32>, out2, out, hout) : CE9.OM(w, roots0, C, D, L, Tar.Mt{Tar.SScan{k, sc, fuel, ob, bx}, Tar.Mr{a, Tar.Mw{os, ps, inp2, _, th2, tr2, mu2, log2}, False{}}})
-                              (fds2, (hps, o))
+                              (fds2, (hps, (o, kf(fds2))))
 
 # LEAF: a scan move answered by the model keeps O
 def LEAF(g: Tar.Go, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, h: LG(w, roots0, C, D, L, g, out)) -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(g, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
@@ -289,8 +290,10 @@ def LEAF(g: Tar.Go, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Na
           Empty.absurd(CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.Go{q, Tar.SCrHead{f0, f1}}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), h)
         case Tar.SScan{k, +sc, fuel, ob, +bx}:
           match h:
-            case (hq, o):
-              LEAF2(k, sc, fuel, ob, bx, Tar.m_answer(q, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ANSO(q, w, fds, inp, out, th, tr, mu, log, hq), o)
+            case (hq, ok):
+              match ok:
+                case (o, kf):
+                  LEAF2(k, sc, fuel, ob, bx, Tar.m_answer(q, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ANSO(q, w, fds, inp, out, th, tr, mu, log, hq), o, kf)
         case Tar.SCRead{f0, f1, f2, f3, f4, f5, f6, f7, f8}:
           Empty.absurd(CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.Go{q, Tar.SCRead{f0, f1, f2, f3, f4, f5, f6, f7, f8}}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), h)
         case Tar.SCRd{f0, f1, f2, f3, f4, f5, f6, f7}:
@@ -306,23 +309,56 @@ def LEAF(g: Tar.Go, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Na
         case Tar.SDie{}:
           Empty.absurd(CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.Go{q, Tar.SDie{}}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), h)
 
-# the emission: the move is pm_emit's, at a scan point with O's facts
-def EMT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, -g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +out: List<&2, U32>) -> Type:
+# the emission: the move is pm_emit's, at a scan point with O's facts and
+# the member's KXP (pm is the model's next entry's Pm)
+def EMT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, -g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +fds: List<&2, M.Fd>, +out: List<&2, U32>) -> Type:
   Sigma<&1, &1, Tar.Pm, pm => Sigma<&1, &1, String, un => Sigma<&1, &1, String, gn => Sigma<&1, &1, Tar.Sc, sc2 => Sigma<&1, &1, Tar.Bx, bx2 =>
   Sigma<&1, &1, {g == Tar.pm_emit(pm, un, gn, sc2, fuel, ob, bx2) : Tar.Go}, _ =>
-  CE9.OSCN(w, roots0, C, D, L, sc2, ob, bx2, out)>>>>>>
+  Sigma<&1, &1, CE9.OSCN(w, roots0, C, D, L, sc2, ob, bx2, out), _ =>
+  CE9.KXP(w, roots0, fds, Tar.sc_tot(sc2), pm)>>>>>>>
 
 # O of the move, or the emission
 def OSR(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, -g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
-  Either<&1, &1, CE9.OM(w, roots0, C, D, L, Tar.m_turn(g, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), EMT(w, roots0, C, D, L, g, fuel, ob, out)>
+  Either<&1, &1, CE9.OM(w, roots0, C, D, L, Tar.m_turn(g, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), EMT(w, roots0, C, D, L, g, fuel, ob, fds, out)>
+
+# the move reaches pm_go (a member's owner names next), at a scan point
+# with O's facts: from a pm_link site (bridge-emit's KEL takes it on, with
+# J's facts there, giving the member's KXP to PGOK)
+def PGO(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, -g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +out: List<&2, U32>) -> Type:
+  Sigma<&1, &1, Tar.Pm, pm => Sigma<&1, &1, Tar.Sc, sc2 => Sigma<&1, &1, Tar.Bx, bx2 =>
+  Sigma<&1, &1, {g == Tar.pm_go(pm, sc2, fuel, ob, bx2) : Tar.Go}, _ =>
+  CE9.OSCN(w, roots0, C, D, L, sc2, ob, bx2, out)>>>>
+
+# O of the move, or pm_go reached
+def OSP(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, -g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+  Either<&1, &1, CE9.OM(w, roots0, C, D, L, Tar.m_turn(g, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), PGO(w, roots0, C, D, L, g, fuel, ob, out)>
 
 def DSP(-g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
-    r: OSR(w, roots0, C, D, L, g, fuel, ob, fds, inp, out, th, tr, mu, log), kf: @e: EMT(w, roots0, C, D, L, g, fuel, ob, out) -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(g, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}))) -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(g, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+    r: OSR(w, roots0, C, D, L, g, fuel, ob, fds, inp, out, th, tr, mu, log), kf: @e: EMT(w, roots0, C, D, L, g, fuel, ob, fds, out) -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(g, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}))) -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(g, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
   match r:
     case Inl{x}:
       x
     case Inr{e}:
       kf(e)
+
+def DSPP(-g: Tar.Go, -fuel: Nat, -ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    r: OSP(w, roots0, C, D, L, g, fuel, ob, fds, inp, out, th, tr, mu, log), kf: @e: PGO(w, roots0, C, D, L, g, fuel, ob, out) -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(g, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}))) -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(g, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+  match r:
+    case Inl{x}:
+      x
+    case Inr{e}:
+      kf(e)
+
+# a member's owner names asked (KUser / KGroup): O with the member's KXP
+def LEAFU(+pm: Tar.Pm, +sc: Tar.Sc, -fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm))
+    -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.Go{Tar.QUserName{Tar.pm_uid(pm)}, Tar.SScan{Tar.KUser{pm}, sc, fuel, ob, bx}}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+  (fds, ({==}, (o, kx)))
+
+def LEAFG(+pm: Tar.Pm, +un: String, +sc: Tar.Sc, -fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm))
+    -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.Go{Tar.QGroupName{Tar.pm_gid(pm)}, Tar.SScan{Tar.KGroup{pm, un}, sc, fuel, ob, bx}}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+  (fds, ({==}, (o, kx)))
 
 # Per scan def
 # ------------
@@ -333,11 +369,11 @@ def L.sc_root(warn: Bool, +b: String, rt: List<&2, String>, +sc: Tar.Sc, fuel: N
     case True{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-          LEAF(Tar.sc_root(True{}, b, rt, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))
+          LEAF(Tar.sc_root(True{}, b, rt, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))
     case False{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-          LEAF(Tar.sc_root(False{}, b, rt, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))
+          LEAF(Tar.sc_root(False{}, b, rt, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))
 
 def L.sc_roots(rs: List<&2, String>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sc_roots(rs, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
@@ -353,11 +389,11 @@ def L.sc_names(ns: List<&2, String>, +fd: U32, +pre: String, rest: List<&2, Tar.
     case Nil{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-          LEAF(Tar.sc_names(Nil{}, fd, pre, rest, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))
+          LEAF(Tar.sc_names(Nil{}, fd, pre, rest, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))
     case Con{n, nt}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-          LEAF(Tar.sc_names(Con{n, nt}, fd, pre, rest, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))
+          LEAF(Tar.sc_names(Con{n, nt}, fd, pre, rest, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))
 
 def L.sc_frames(frames: List<&2, Tar.Fr>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sc_frames(frames, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
@@ -373,7 +409,7 @@ def L.sc_next_go(closed: Bool, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.
     case False{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-          LEAF(Tar.sc_next_go(False{}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))
+          LEAF(Tar.sc_next_go(False{}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))
     case True{}:
       L.sc_frames(Tar.sc_frames_of(sc), sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
 
@@ -411,13 +447,13 @@ def L.sc_err(+path: String, +what: String, +err: U32, +sc: Tar.Sc, fuel: Nat, ob
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sc_err(path, what, err, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
   match bx:
     case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
-      LEAF(Tar.sc_err(path, what, err, sc, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, cfg}), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))
+      LEAF(Tar.sc_err(path, what, err, sc, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, cfg}), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))
 
 def L.sk_openf(ok: Bool, +v: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sk_openf(ok, v, path, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
   match ok:
     case True{}:
-      LEAF(Tar.sk_openf(True{}, v, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))
+      LEAF(Tar.sk_openf(True{}, v, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))
     case False{}:
       L.sc_err(path, "Cannot open", v, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
 
@@ -425,83 +461,83 @@ def L.sk_opend(ok: Bool, +st: Tar.Stt, +v: U32, +path: String, +sc: Tar.Sc, fuel
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sk_opend(ok, st, v, path, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
   match ok:
     case True{}:
-      LEAF(Tar.sk_opend(True{}, st, v, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))
+      LEAF(Tar.sk_opend(True{}, st, v, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))
     case False{}:
       L.sc_err(path, "Cannot open directory", v, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
 
-def L.pm_ids(fu: Tar.Fnd, fg: Tar.Fnd, +pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
+def L.pm_ids(fu: Tar.Fnd, fg: Tar.Fnd, +pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm))
     -> OSR(w, roots0, C, D, L, Tar.pm_ids(fu, fg, pm, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
   match fu, fg:
     case Tar.Fnd{True{}, a}, Tar.Fnd{True{}, b}:
-      Inr{(pm, (a, (b, (sc, (bx, ({==}, o))))))}
+      Inr{(pm, (a, (b, (sc, (bx, ({==}, (o, kx)))))))}
     case Tar.Fnd{True{}, a}, Tar.Fnd{False{}, b}:
-      Inl{LEAF(Tar.pm_ids(Tar.Fnd{True{}, a}, Tar.Fnd{False{}, b}, pm, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))}
+      Inl{LEAFG(pm, a, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o, kx)}
     case Tar.Fnd{False{}, a}, Tar.Fnd{True{}, b}:
-      Inl{LEAF(Tar.pm_ids(Tar.Fnd{False{}, a}, Tar.Fnd{True{}, b}, pm, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))}
+      Inl{LEAFU(pm, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o, kx)}
     case Tar.Fnd{False{}, a}, Tar.Fnd{False{}, b}:
-      Inl{LEAF(Tar.pm_ids(Tar.Fnd{False{}, a}, Tar.Fnd{False{}, b}, pm, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))}
+      Inl{LEAFU(pm, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o, kx)}
 
-def L.pm_go(+pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
+def L.pm_go(+pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm))
     -> OSR(w, roots0, C, D, L, Tar.pm_go(pm, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
-  L.pm_ids(Tar.nm_find(Tar.sc_users(sc), Tar.pm_uid(pm)), Tar.nm_find(Tar.sc_groups(sc), Tar.pm_gid(pm)), pm, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
+  L.pm_ids(Tar.nm_find(Tar.sc_users(sc), Tar.pm_uid(pm)), Tar.nm_find(Tar.sc_groups(sc), Tar.pm_gid(pm)), pm, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o, kx)
 
 def L.pm_hl(f: Tar.Fnd, many: Bool, +st: Tar.Stt, +path: String, +link: String, +kind: U32, +fd: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
-    -> OSR(w, roots0, C, D, L, Tar.pm_hl(f, many, st, path, link, kind, fd, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
+    -> OSP(w, roots0, C, D, L, Tar.pm_hl(f, many, st, path, link, kind, fd, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
   match f, many:
     case Tar.Fnd{True{}, p}, True{}:
       match st:
         case Tar.Stt{+t, +mode, +uid, +gid, +size, +mtime, +ns, +dev, +ino, +nlink, +maj, +min}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-              L.pm_go(Tar.Pm{Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, p, 49, fd}, Tar.sc_use_link(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, dev, ino), fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
+              Inr{(Tar.Pm{Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, p, 49, fd}, (Tar.sc_use_link(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, dev, ino), (bx, ({==}, o))))}
     case Tar.Fnd{True{}, p}, False{}:
       match st:
         case Tar.Stt{+t, +mode, +uid, +gid, +size, +mtime, +ns, +dev, +ino, +nlink, +maj, +min}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-              L.pm_go(Tar.Pm{Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, p, 49, fd}, Tar.sc_use_link(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, dev, ino), fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
+              Inr{(Tar.Pm{Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, p, 49, fd}, (Tar.sc_use_link(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, dev, ino), (bx, ({==}, o))))}
     case Tar.Fnd{False{}, p}, True{}:
       match st:
         case Tar.Stt{+t, +mode, +uid, +gid, +size, +mtime, +ns, +dev, +ino, +nlink, +maj, +min}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-              L.pm_go(Tar.Pm{Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, link, kind, fd}, Tar.sc_add_link(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, dev, ino, path, (nlink - 1 : U32)), fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
+              Inr{(Tar.Pm{Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, link, kind, fd}, (Tar.sc_add_link(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, dev, ino, path, (nlink - 1 : U32)), (bx, ({==}, o))))}
     case Tar.Fnd{False{}, p}, False{}:
-      L.pm_go(Tar.Pm{st, path, link, kind, fd}, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
+      Inr{(Tar.Pm{st, path, link, kind, fd}, (sc, (bx, ({==}, o))))}
 
 def L.pm_link(+st: Tar.Stt, +path: String, +link: String, +kind: U32, +fd: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
-    -> OSR(w, roots0, C, D, L, Tar.pm_link(st, path, link, kind, fd, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
+    -> OSP(w, roots0, C, D, L, Tar.pm_link(st, path, link, kind, fd, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
   match st:
     case Tar.Stt{+t, +mode, +uid, +gid, +size, +mtime, +ns, +dev, +ino, +nlink, +maj, +min}:
       +many = Bool.not(U32.is_eq(kind, 53)) && U32.is_lt(1, nlink)
       L.pm_hl(Bool.pick(Tar.Fnd, many, Tar.hl_look(Tar.sc_links(sc), dev, ino, Tar.hl_head_is(Tar.sc_links(sc), dev, ino)), Tar.Fnd{False{}, ""}), many, Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, link, kind, fd, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
 
 def L.sk_type_go(r: Bool, dr: Bool, sy: Bool, so: Bool, +t: U32, +st: Tar.Stt, +d: U32, +name: String, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
-    -> OSR(w, roots0, C, D, L, Tar.sk_type_go(r, dr, sy, so, t, st, d, name, path, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
+    -> OSP(w, roots0, C, D, L, Tar.sk_type_go(r, dr, sy, so, t, st, d, name, path, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
   match r:
     case True{}:
-      Inl{LEAF(Tar.sk_type_go(True{}, dr, sy, so, t, st, d, name, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))}
+      Inl{LEAF(Tar.sk_type_go(True{}, dr, sy, so, t, st, d, name, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))}
     case False{}:
       match dr:
         case True{}:
-          Inl{LEAF(Tar.sk_type_go(False{}, True{}, sy, so, t, st, d, name, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))}
+          Inl{LEAF(Tar.sk_type_go(False{}, True{}, sy, so, t, st, d, name, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))}
         case False{}:
           match sy:
             case True{}:
-              Inl{LEAF(Tar.sk_type_go(False{}, False{}, True{}, so, t, st, d, name, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))}
+              Inl{LEAF(Tar.sk_type_go(False{}, False{}, True{}, so, t, st, d, name, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))}
             case False{}:
               match so:
                 case True{}:
-                  Inl{LEAF(Tar.sk_type_go(False{}, False{}, False{}, True{}, t, st, d, name, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))}
+                  Inl{LEAF(Tar.sk_type_go(False{}, False{}, False{}, True{}, t, st, d, name, path, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))}
                 case False{}:
                   L.pm_link(st, path, "", Tar.pm_kind(t), Tar.no_fd(), sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
 
 def L.sk_type(+t: U32, +st: Tar.Stt, +d: U32, +name: String, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
-    -> OSR(w, roots0, C, D, L, Tar.sk_type(t, st, d, name, path, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
+    -> OSP(w, roots0, C, D, L, Tar.sk_type(t, st, d, name, path, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
   L.sk_type_go(U32.is_eq(t, 1), U32.is_eq(t, 2), U32.is_eq(t, 3), U32.is_eq(t, 7), t, st, d, name, path, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
 
 def L.sk_stat(ok: Bool, +d: U32, +name: String, +path: String, +v: U32, ws: List<U32>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
-    -> OSR(w, roots0, C, D, L, Tar.sk_stat(ok, d, name, path, v, ws, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
+    -> OSP(w, roots0, C, D, L, Tar.sk_stat(ok, d, name, path, v, ws, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
   match ok:
     case False{}:
       Inl{L.sc_err(path, "Cannot stat", v, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)}
@@ -510,7 +546,7 @@ def L.sk_stat(ok: Bool, +d: U32, +name: String, +path: String, +v: U32, ws: List
       L.sk_type(Tar.stt_t(st), st, d, name, path, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
 
 def L.sk_fstat(ok: Bool, self: Bool, +fd: U32, +path: String, +v: U32, +st: Tar.Stt, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
-    -> OSR(w, roots0, C, D, L, Tar.sk_fstat(ok, self, fd, path, v, st, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
+    -> OSP(w, roots0, C, D, L, Tar.sk_fstat(ok, self, fd, path, v, st, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
   match ok, self:
     case False{}, True{}:
       match sc:
@@ -523,12 +559,12 @@ def L.sk_fstat(ok: Bool, self: Bool, +fd: U32, +path: String, +v: U32, +st: Tar.
     case True{}, True{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-          Inl{LEAF(Tar.sk_fstat(True{}, True{}, fd, path, v, st, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))}
+          Inl{LEAF(Tar.sk_fstat(True{}, True{}, fd, path, v, st, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))}
     case True{}, False{}:
       L.pm_link(st, path, "", 48, fd, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
 
 def L.sk_link(ok: Bool, +st: Tar.Stt, +path: String, +s: String, +e: U32, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out))
-    -> OSR(w, roots0, C, D, L, Tar.sk_link(ok, st, path, s, e, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
+    -> OSP(w, roots0, C, D, L, Tar.sk_link(ok, st, path, s, e, sc, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, mu, log):
   match ok:
     case True{}:
       L.pm_link(st, path, s, 50, Tar.no_fd(), sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o)
@@ -538,18 +574,36 @@ def L.sk_link(ok: Bool, +st: Tar.Stt, +path: String, +s: String, +e: U32, +sc: T
 # The scan's step
 # ---------------
 
-# the emission's step: the hypothesis left (bridge-emit): a scan point with
-# J's JK whose move is pm_emit's (EMT, with O's facts there) keeps O
+# the emission's step (bridge-emit), at KUser / KGroup: a scan point with
+# J's JK whose move is pm_emit's (EMT: O's facts there and the member's
+# KXP) keeps O
 def KE(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +U: Nat, +B40: Nat, +B64: Nat) -> Type:
   @-k: Tar.Sk -> @-sc: Tar.Sc -> @-fuel: Nat -> @-ob: Words.Sink -> @-bx: Tar.Bx -> @-a: Tar.Ans ->
   @fds: List<&2, M.Fd> -> @inp: List<&2, U32> -> @out: List<&2, U32> -> @th: U32 -> @tr: List<&2, Ft.Ev> -> @mu: List<&2, Fs.Mut> -> @log: List<&2, Fs.Xe> ->
   @hak: {C8.sk_ok(k, a) == True{} : Bool} -> @j: C8.JK(w, roots0, U, B40, B64, k, a, sc, bx, fds) ->
-  @e: EMT(w, roots0, C, D, L, Tar.sk_step(k, a, sc, fuel, ob, bx), fuel, ob, out) ->
+  @e: EMT(w, roots0, C, D, L, Tar.sk_step(k, a, sc, fuel, ob, bx), fuel, ob, fds, out) ->
   CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sk_step(k, a, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}))
+
+# the pm_link sites' step (bridge-emit): a scan point with J's JK (KStat,
+# KFstat, KReadD, KLink) whose move reaches pm_go (PGO) keeps O -- from J's
+# facts there, the member's KXP, then PGOK
+def KEL(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +U: Nat, +B40: Nat, +B64: Nat) -> Type:
+  @-k: Tar.Sk -> @-sc: Tar.Sc -> @-fuel: Nat -> @-ob: Words.Sink -> @-bx: Tar.Bx -> @-a: Tar.Ans ->
+  @fds: List<&2, M.Fd> -> @inp: List<&2, U32> -> @out: List<&2, U32> -> @th: U32 -> @tr: List<&2, Ft.Ev> -> @mu: List<&2, Fs.Mut> -> @log: List<&2, Fs.Xe> ->
+  @hak: {C8.sk_ok(k, a) == True{} : Bool} -> @j: C8.JK(w, roots0, U, B40, B64, k, a, sc, bx, fds) ->
+  @p: PGO(w, roots0, C, D, L, Tar.sk_step(k, a, sc, fuel, ob, bx), fuel, ob, out) ->
+  CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sk_step(k, a, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}))
+
+# pm_go with the member's KXP keeps O, the emission (with its KXP) given
+def PGOK(+pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), kx: CE9.KXP(w, roots0, fds, Tar.sc_tot(sc), pm),
+    ke: @e: EMT(w, roots0, C, D, L, Tar.pm_go(pm, sc, fuel, ob, bx), fuel, ob, fds, out) -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_go(pm, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})))
+    -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_go(pm, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+  DSP(Tar.pm_go(pm, sc, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.pm_go(pm, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o, kx), ke)
 
 # a scan point's step, per Sk and answer
 def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +U: Nat, +B40: Nat, +B64: Nat,
-    +hak: {C8.sk_ok(k, a) == True{} : Bool}, j: C8.JK(w, roots0, U, B40, B64, k, a, sc, bx, fds), o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), ke: KE(w, roots0, C, D, L, U, B40, B64))
+    +hak: {C8.sk_ok(k, a) == True{} : Bool}, j: C8.JK(w, roots0, U, B40, B64, k, a, sc, bx, fds), o: CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), kx: CE9.KXS(w, roots0, fds, Tar.sc_tot(sc), k),
+    ke: KE(w, roots0, C, D, L, U, B40, B64), kel: KEL(w, roots0, C, D, L, U, B40, B64))
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sk_step(k, a, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
   match k:
     case Tar.KGo{}:
@@ -573,8 +627,8 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
         case Tar.AKv{x0, x1}:
           Unit{}
         case Tar.AStat{k2, +v, ws}:
-          DSP(Tar.sk_step(Tar.KStat{d, name, path}, Tar.AStat{k2, v, ws}, sc, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.sk_stat(U32.is_eq(k2, 0), d, name, path, v, ws, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
-            e => ke(Tar.KStat{d, name, path}, sc, fuel, ob, bx, Tar.AStat{k2, v, ws}, fds, inp, out, th, tr, mu, log, hak, j, e))
+          DSPP(Tar.sk_step(Tar.KStat{d, name, path}, Tar.AStat{k2, v, ws}, sc, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.sk_stat(U32.is_eq(k2, 0), d, name, path, v, ws, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
+            e => kel(Tar.KStat{d, name, path}, sc, fuel, ob, bx, Tar.AStat{k2, v, ws}, fds, inp, out, th, tr, mu, log, hak, j, e))
         case Tar.ANames{x0, x1}:
           Unit{}
         case Tar.AStr{x0, x1}:
@@ -639,8 +693,8 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
           Unit{}
         case Tar.AStat{k2, +v, ws}:
           +st = Tar.stt_of(ws)
-          DSP(Tar.sk_step(Tar.KFstat{fd, path}, Tar.AStat{k2, v, ws}, sc, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(sc, st), fd, path, v, st, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
-            e => ke(Tar.KFstat{fd, path}, sc, fuel, ob, bx, Tar.AStat{k2, v, ws}, fds, inp, out, th, tr, mu, log, hak, j, e))
+          DSPP(Tar.sk_step(Tar.KFstat{fd, path}, Tar.AStat{k2, v, ws}, sc, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(sc, st), fd, path, v, st, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
+            e => kel(Tar.KFstat{fd, path}, sc, fuel, ob, bx, Tar.AStat{k2, v, ws}, fds, inp, out, th, tr, mu, log, hak, j, e))
         case Tar.ANames{x0, x1}:
           Unit{}
         case Tar.AStr{x0, x1}:
@@ -708,8 +762,8 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
         case Tar.ANames{err, names}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-              DSP(Tar.sk_step(Tar.KReadD{st, fd, path}, Tar.ANames{err, names}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.pm_link(st, path ++ "/", "", 53, Tar.no_fd(), Tar.sc_push(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, Tar.Fr{fd, path ++ "/", Hs.sort(names)}), fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
-                e => ke(Tar.KReadD{st, fd, path}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx, Tar.ANames{err, names}, fds, inp, out, th, tr, mu, log, hak, j, e))
+              DSPP(Tar.sk_step(Tar.KReadD{st, fd, path}, Tar.ANames{err, names}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.pm_link(st, path ++ "/", "", 53, Tar.no_fd(), Tar.sc_push(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, Tar.Fr{fd, path ++ "/", Hs.sort(names)}), fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
+                e => kel(Tar.KReadD{st, fd, path}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx, Tar.ANames{err, names}, fds, inp, out, th, tr, mu, log, hak, j, e))
         case Tar.AStr{x0, x1}:
           Unit{}
         case Tar.ARead{x0, x1, x2}:
@@ -743,8 +797,8 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
         case Tar.ANames{x0, x1}:
           Unit{}
         case Tar.AStr{+err, +s}:
-          DSP(Tar.sk_step(Tar.KLink{st, path}, Tar.AStr{err, s}, sc, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.sk_link(U32.is_eq(err, 0), st, path, s, err, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
-            e => ke(Tar.KLink{st, path}, sc, fuel, ob, bx, Tar.AStr{err, s}, fds, inp, out, th, tr, mu, log, hak, j, e))
+          DSPP(Tar.sk_step(Tar.KLink{st, path}, Tar.AStr{err, s}, sc, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.sk_link(U32.is_eq(err, 0), st, path, s, err, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
+            e => kel(Tar.KLink{st, path}, sc, fuel, ob, bx, Tar.AStr{err, s}, fds, inp, out, th, tr, mu, log, hak, j, e))
         case Tar.ARead{x0, x1, x2}:
           Unit{}
         case Tar.AWr{x0, x1}:
@@ -776,7 +830,7 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
         case Tar.ANames{x0, x1}:
           Unit{}
         case Tar.AStr{+err, +s}:
-          LEAF(Tar.sk_step(Tar.KErr{line}, Tar.AStr{err, s}, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, o))
+          LEAF(Tar.sk_step(Tar.KErr{line}, Tar.AStr{err, s}, sc, fuel, ob, bx), w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, ({==}, (o, f => Unit{})))
         case Tar.ARead{x0, x1, x2}:
           Unit{}
         case Tar.AWr{x0, x1}:
@@ -810,7 +864,7 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
         case Tar.AStr{+err, +s}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
-              DSP(Tar.sk_step(Tar.KUser{pm}, Tar.AStr{err, s}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.pm_go(pm, Tar.sc_add_user(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, Tar.pm_uid(pm), s), fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o),
+              DSP(Tar.sk_step(Tar.KUser{pm}, Tar.AStr{err, s}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx), fuel, ob, w, roots0, C, D, L, fds, inp, out, th, tr, mu, log, L.pm_go(pm, Tar.sc_add_user(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, Tar.pm_uid(pm), s), fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, o, kx),
                 e => ke(Tar.KUser{pm}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx, Tar.AStr{err, s}, fds, inp, out, th, tr, mu, log, hak, j, e))
         case Tar.ARead{x0, x1, x2}:
           Unit{}
@@ -846,7 +900,7 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
               ke(Tar.KGroup{pm, un}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, fuel, ob, bx, Tar.AStr{err, s}, fds, inp, out, th, tr, mu, log, hak, j,
-                (pm, (un, (s, (Tar.sc_add_group(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, Tar.pm_gid(pm), s), (bx, ({==}, o)))))))
+                (pm, (un, (s, (Tar.sc_add_group(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9}, Tar.pm_gid(pm), s), (bx, ({==}, (o, kx))))))))
         case Tar.ARead{x0, x1, x2}:
           Unit{}
         case Tar.AWr{x0, x1}:
@@ -862,14 +916,24 @@ def KS(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.B
 def SKA_P(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}) -> CE10.SKA(w, roots0, C, L):
   sc => bx => fds => inp => out => th => tr => mu => log => fuel => ob => h => L.sc_next(sc, fuel, ob, bx, w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, h)
 
-# ce10's KSA from KE
-def KSA_P(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +U: Nat, +B40: Nat, +B64: Nat, ke: KE(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, U, B40, B64)) -> CE10.KSA(w, roots0, C, L, U, B40, B64):
-  k => sc => fuel => ob => bx => a => fds => inp => out => th => tr => mu => log => hak => j => o => KS(k, a, sc, fuel, ob, bx, w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, U, B40, B64, hak, j, o, ke)
+# O at a scan point split: OSCN and the member's KXS
+def KSO(k: Tar.Sk, a: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +U: Nat, +B40: Nat, +B64: Nat,
+    +hak: {C8.sk_ok(k, a) == True{} : Bool}, j: C8.JK(w, roots0, U, B40, B64, k, a, sc, bx, fds),
+    o: Sigma<&1, &1, CE9.OSCN(w, roots0, C, D, L, sc, ob, bx, out), _ => CE9.KXS(w, roots0, fds, Tar.sc_tot(sc), k)>,
+    ke: KE(w, roots0, C, D, L, U, B40, B64), kel: KEL(w, roots0, C, D, L, U, B40, B64))
+    -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.sk_step(k, a, sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+  match o:
+    case (o1, kx):
+      KS(k, a, sc, fuel, ob, bx, w, roots0, C, D, L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, U, B40, B64, hak, j, o1, kx, ke, kel)
 
-# ce10's OSTEP with SKA and KSA discharged: KE the one hypothesis
+# ce10's KSA from KE and KEL
+def KSA_P(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +U: Nat, +B40: Nat, +B64: Nat, ke: KE(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, U, B40, B64), kel: KEL(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, U, B40, B64)) -> CE10.KSA(w, roots0, C, L, U, B40, B64):
+  k => sc => fuel => ob => bx => a => fds => inp => out => th => tr => mu => log => hak => j => o => KSO(k, a, sc, fuel, ob, bx, w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, hd, h2, hBL, hg, hout, fds, inp, out, th, tr, mu, log, U, B40, B64, hak, j, o, ke, kel)
+
+# ce10's OSTEP with SKA and KSA discharged: KE and KEL the hypotheses left
 def OSTEPK(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(C)), 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(U32.to_nat(Tar.cfg_depth(C)))) == True{} : Bool}, +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String}, +U: Nat, +B40: Nat, +B64: Nat,
     +hcap: {Tar.cfg_cap(C) == U32.shln(1, U32.to_nat(Tar.cfg_depth(C))) : U32}, j: C8.J(w, roots0, U, B40, B64, st, a, mw), o: CE9.O(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, st, a, mw),
-    ke: KE(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, U, B40, B64))
+    ke: KE(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, U, B40, B64), kel: KEL(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, U, B40, B64))
     -> CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, Tar.m_turn(Tar.step(st, a), mw)):
   CE10.OSTEP(st, a, mw, w, roots0, C, L, U, B40, B64, hd, h2, hBL, hg, hout, hcap, j, o,
-    KSA_P(w, roots0, C, L, hd, h2, hBL, hg, hout, U, B40, B64, ke), SKA_P(w, roots0, C, L, hd, h2, hBL, hg, hout))
+    KSA_P(w, roots0, C, L, hd, h2, hBL, hg, hout, U, B40, B64, ke, kel), SKA_P(w, roots0, C, L, hd, h2, hBL, hg, hout))

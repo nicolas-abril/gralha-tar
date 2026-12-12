@@ -11,7 +11,9 @@
 # emission and at the end); and the stream: the output so far (out, last
 # first) ++ what the batch and the member in flight still owe is
 # plain(ms, z), z the end's zero bytes (0 until the end's fill: zk).
-#   SScan (a scan point, the batch sink snk(D, acc, pp) holds acc);
+#   SScan (a scan point, the batch sink snk(D, acc, pp) holds acc: OSCN;
+#     at KUser{pm} / KGroup{pm, un}, also KXP: pm is the Pm of the model's
+#     next entry, its node's kind, meta and data);
 #   SCRead with its answer ARead{arr, ..}: the fill resumed on the
 #     pread's array is ce5's R, and its src's data facts hold (dd, zk);
 #   SCPlain (after the batch's append): the member in flight owes
@@ -346,13 +348,21 @@ def KX(+w: Fs.World, +roots0: List<&2, String>, +fds: List<&2, M.Fd>, +xs: List<
   Sigma<&1, &1, List<&2, Fs.Xe>, pre =>
   {F(w, roots0) == List.append(&2, Fs.Xe, pre, Con{M.xe(w, p, kset(k, m), m), xs}) : List<&2, Fs.Xe>}>>>>>>>>>>>>>>
 
-# KX at a name lookup's Sk, Unit at the others
-def KXS(+w: Fs.World, +roots0: List<&2, String>, +fds: List<&2, M.Fd>, +xs: List<&2, Fs.Xe>, k: Tar.Sk) -> Type:
+# KX for some xs' with the scan's bound tot == rtot(xs'), rfit(xs') (by
+# ce13's XSEQ, xs' is O's own xs wherever O's TIE has the same tot)
+def KXP(+w: Fs.World, +roots0: List<&2, String>, +fds: List<&2, M.Fd>, +tot: U64.U64, pm: Tar.Pm) -> Type:
+  Sigma<&1, &1, List<&2, Fs.Xe>, xs =>
+  Sigma<&1, &1, KX(w, roots0, fds, xs, pm), _ =>
+  Sigma<&1, &1, {tot == C7.rtot(xs) : U64.U64}, _ =>
+  {C7.rfit(xs) == True{} : Bool}>>>
+
+# KXP at a name lookup's Sk, Unit at the others
+def KXS(+w: Fs.World, +roots0: List<&2, String>, +fds: List<&2, M.Fd>, +tot: U64.U64, k: Tar.Sk) -> Type:
   match k:
     case Tar.KUser{pm}:
-      KX(w, roots0, fds, xs, pm)
+      KXP(w, roots0, fds, tot, pm)
     case Tar.KGroup{pm, un}:
-      KX(w, roots0, fds, xs, pm)
+      KXP(w, roots0, fds, tot, pm)
     case _:
       Unit
 
@@ -364,14 +374,7 @@ def BXK(+C: Tar.Cfg, +L: U32, +bx: Tar.Bx) -> Type:
 def OS(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, st: Tar.St, a: Tar.Ans, +out: List<&2, U32>, +fds: List<&2, M.Fd>) -> Type:
   match st:
     case Tar.SScan{k, +sc, fuel, ob, +bx}:
-      Sigma<&1, &1, List<&2, CE1.Mm>, ms => Sigma<&1, &1, List<&2, Fs.Xe>, xs => Sigma<&1, &1, List<&2, U32>, acc => Sigma<&1, &1, U32, pp =>
-      Sigma<&1, &1, TIE(w, roots0, ms, xs, Tar.sc_tot(sc)), _ =>
-      Sigma<&1, &1, BXK(C, L, bx), _ =>
-      Sigma<&1, &1, {ob == CE4.snk(D, acc, pp) : Words.Sink}, _ =>
-      Sigma<&1, &1, {U32.to_nat(pp) == Pk.lenn(acc) : Nat}, _ =>
-      Sigma<&1, &1, {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool}, _ =>
-      Sigma<&1, &1, {BL.bytes_ok(acc) == True{} : Bool}, _ =>
-      {Lk.rev_onto(out, Lk.rev_onto(acc, [])) == CE2.plain(ms, 0n) : List<&2, U32>}>>>>>>>>>>
+      Sigma<&1, &1, OSCN(w, roots0, C, D, L, sc, ob, bx, out), _ => KXS(w, roots0, fds, Tar.sc_tot(sc), k)>
     case Tar.SCRead{fuel, more, src, cap, pos, n, path, +sc, +bx}:
       match a:
         case Tar.ARead{arr, err, got}:

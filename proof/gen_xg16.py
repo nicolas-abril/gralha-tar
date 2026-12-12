@@ -375,7 +375,9 @@ def GESQ(+e: Nat, %(EU)s, %(GX)s, +A: Nat, +eA: %(EAT)s, %(GPRE)s,
                                                   match rx:
                                                     case (+ea, +hrx):
                                                       match i5:
-                                                        case (+hx, +hF):
+                                                        case (+hx, i6):
+                                                         match i6:
+                                                          case (+hF, fxp):
                                                           %%ea : RL60.RTM(%(LQ)s, RL53.xw(CE2.rdall([]), M.Xs{M.Ps{_, fdsX}, dfs}))
                                                           GESR(e, U, eU, %(GXA)s, A, eA, %(GPRA)s, %(XA)s, w, fds, fdsX, dfs, f, o, T, t, n, b, eof, c, tr, ms, log,
                                                             gs, g, qb, eb, qt, et, hS, hF, hrx, fb, hf)

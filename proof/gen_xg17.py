@@ -13,8 +13,8 @@ def GL(q, gs):
 CTX = "+kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +X: M.Xs"
 CTA = "kb, ip, x, v, ps, inp, z, D, out, th, tr, ms, log, X"
 PRE = ("+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(kb) : Bool}, "
-       "+hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, rx: RL4.RX(x, ps, X), +hx: {RL53.xq(x) == True{} : Bool}")
-PRA = "gzv, hz, hn, hF, rx, hx"
+       "+hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, rx: RL4.RX(x, ps, X), +hx: {RL53.xq(x) == True{} : Bool}, fx: XG15.gfx(kb, ps, ip, z)")
+PRA = "gzv, hz, hn, hF, rx, hx, fx"
 
 d = dict(BM=BM, MW=MW, LR=LR, Q0=Q0, GLQ=GL("q0", "gs0"), GL0=GL(Q0, "gs2"), CTX=CTX, CTA=CTA, PRE=PRE, PRA=PRA,
          RF="XG6.GRF(f, o, Tar.WHead{0}, q, U64.zero(), 0n, kb, ip, x, v, Tar.OqM{}, ps, inp, z, D, out, th, tr, ms, log)")
@@ -24,7 +24,7 @@ out = '''# bridge-xgz 6, layer 17: XGS, the gzip walk's start on xg15 GINV, for
 #   From the source's first look AcRd{WHead{0}, q, ip} at (f, o) under OqM
 #   with xg3 GQ<kb, z, D, q, 0, 0> (stdin: XG13.GQ0I, q = GZR1.sq(z, a,
 #   k0); file: XF23.XSTART_Z, q = XF23.ZQ0(B)), RX(x, ps, X), xq(x), fsrc
-#   and Bm < lw(f, o) (Bm = |z| + |D| + 2): xg6 GREF (Kf := Bm) reaches the
+#   the file frame XG15.gfx (Unit for stdin) and Bm < lw(f, o) (Bm = |z| + |D| + 2): xg6 GREF (Kf := Bm) reaches the
 #   first window, a look GL(q0, gs0) with GINV(q0, gs0, .., D, X) (b = 0,
 #   t = 0: the stream is all of D), lw(f, o) < 2 + gpot(q0), x and ps
 #   unchanged (so gqfc / gqfl are the start's).
@@ -99,7 +99,7 @@ def XS2(+f: Nat, +o: U64.U64, -q: Rr.Gq, %(CTX)s, %(PRE)s, r: %(RF)s) -> XGST(f,
                                         case (g2, r10):
                                           match r10:
                                             case (+hp, +hc):
-                                              (C, (%(Q0)s, (gs2, (se, ((g2, (DR0(D), ((0n, {==}), ((0n, {==}), (rx, (hx, hF)))))),
+                                              (C, (%(Q0)s, (gs2, (se, ((g2, (DR0(D), ((0n, {==}), ((0n, {==}), (rx, (hx, (hF, fx))))))),
                                                 (POT(RL29.lw(f, o), RL29.lw(f2, o2), c2, hp), ({==}, {==})))))))
 
 # Exported: the start

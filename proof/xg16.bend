@@ -304,7 +304,9 @@ def GESQ(+e: Nat, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +kb: Bool, +ip: St
                                                   match rx:
                                                     case (+ea, +hrx):
                                                       match i5:
-                                                        case (+hx, +hF):
+                                                        case (+hx, i6):
+                                                         match i6:
+                                                          case (+hF, fxp):
                                                           %ea : RL60.RTM(Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, Tar.Xs{on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk}, v), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), RL53.xw(CE2.rdall([]), M.Xs{M.Ps{_, fdsX}, dfs}))
                                                           GESR(e, U, eU, kb, ip, v, inp, z, D, out, th, A, eA, gzv, hz, hn, hI, on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds, fdsX, dfs, f, o, T, t, n, b, eof, c, tr, ms, log,
                                                             gs, g, qb, eb, qt, et, hS, hF, hrx, fb, hf)

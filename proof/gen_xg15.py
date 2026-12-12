@@ -17,8 +17,8 @@ out = '''# bridge-xgz 5, layer 15: the gzip walk's look invariant GINV and the r
 #   GINV(q, gs, kb, ip, inp, z, D, S, X): xg3 GQ<kb, z, D, GWin{toArr T, n, eof, gs},
 #     b, c> (linear), drop(D, b + t) == S (so xg8 GLK gives rl48 SJ(T, t,
 #     n, b, eof, D, S) at the look), 4 | b, 4 | t, rl4 RX(x, ps, X), xq(x),
-#     and the source still holds z (xg6 fsrc: the file's bytes in ps's
-#     world; stdin: inp == z).
+#     the source still holds z (xg6 fsrc: the file's bytes in ps's
+#     world; stdin: inp == z), and gfx: for the file, xf8 FX(ps, utf8 ip, iF, z).
 #   gpot(q) = (c + c) + lw(f, o): the potential (xg11 FUEL: refills never
 #     lower it; a look needs it above A = 3 (|z| + |D| + 2) + 1).
 #   GMST's steps are xg4 SE (C steps, any K after).
@@ -48,6 +48,8 @@ import ./fsm39.bend as F39
 import ./xg3.bend as XG3
 import ./xg4.bend as XG4
 import ./xg6.bend as XG6
+import ./xf8.bend as XF8
+import ../hdr.bend as Hs
 import ../small.bend as SM
 import ../../bend2-libs/gzip-frame/reader.bend as Rr
 import ../../bend2-libs/proof-kit/array.bend as Arr
@@ -142,6 +144,15 @@ def gqfc(q: Gx) -> Nat:
     case Gx{+f, +o, +T, +t, +n, +b, +eof, +c, +x, +ps, +tr, +ms, +log}:
       RL31.fc(Tar.xs_take_defer(x), RL13.slen(Tar.xs_stk(x)))
 
+# Exported: the archive file's frame at the look's Ps (kb True: xf8 FX of z
+# at some node iF; kb False, the standard input: Unit)
+def gfx(kb: Bool, +ps: M.Ps, +ip: String, +z: List<&2, U32>) -> Type:
+  match kb:
+    case True{}:
+      Sigma<&1, &1, Nat, iF => XF8.FX(ps, Hs.utf8(ip), iF, z)>
+    case False{}:
+      Unit
+
 # Exported: the invariant at a look
 def GINV(q: Gx, gs: Rr.Gs, +kb: Bool, +ip: String, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +S: List<&2, U32>, +X: M.Xs) -> Type:
   match q:
@@ -152,7 +163,8 @@ def GINV(q: Gx, gs: Rr.Gs, +kb: Bool, +ip: String, +inp: List<&2, U32>, +z: List
       Sigma<&1, &1, Sigma<&1, &1, Nat, qt => {U32.to_nat(t) == RL41.dd(qt) : Nat}>, at =>
       Sigma<&1, &1, RL4.RX(x, ps, X), rx =>
       Sigma<&1, &1, {RL53.xq(x) == True{} : Bool}, hx =>
-      {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}>>>>>>
+      Sigma<&1, &1, {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, hF =>
+      gfx(kb, ps, ip, z)>>>>>>>
 
 # Exported: the run from a look
 def GRT(+ms: List<&2, CE1.Mm>, +q: Gx, -gs: Rr.Gs, +X: M.Xs, %(CX)s) -> Type:

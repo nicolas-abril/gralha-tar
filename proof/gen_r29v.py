@@ -32,11 +32,12 @@ def edit_calls(text, name, fn):
 PE = 'Ustar.srev(M.drop_sl(Ustar.srev(path, "")), "")'
 CS = 'Tar.comps(path)'
 
-def vlift(src, mod, kinds):
+def vlift(src, mod, kinds, stages=None):
     D = L.local_defs(src)
-    stages = []
-    for K in kinds:
-        stages += [K + '.x', K + '.m', K + '.s', K + '.t', K]
+    if stages is None:
+        stages = []
+        for K in kinds:
+            stages += [K + '.x', K + '.m', K + '.s', K + '.t', K]
     defs = []
     for n in stages:
         p, r, b = L.sig(src, n)

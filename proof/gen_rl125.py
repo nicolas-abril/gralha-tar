@@ -15,7 +15,7 @@ JOBS = {
 }
 MEMS = {'RL71.MEMF': 'RL123.WMEMF', 'RL80.MEMFR': 'RL123.WMEMFR', 'RL84.MEMSU': 'RL123.WMEMSU', 'RL84.MEMSR': 'RL123.WMEMSR',
         'RL84.MEMCR': 'RL123.WMEMCR', 'RL84.MEMBR': 'RL123.WMEMBR', 'RL90.MEMDIRU': 'RL123.WMEMDIRU', 'RL90.MEMDIRR': 'RL123.WMEMDIRR'}
-def wlift(src, mod, kinds, num, f, V=True, extra_imports=(), header=None):
+def wlift(src, mod, kinds, num, f, V=True, extra_imports=(), header=None, xms_only=False):
     D = L.local_defs(src)
     MP = (mod + '.') if mod else ''
     FSRH = 'RL76.FSRV' if V else 'RL72.FSR'
@@ -98,7 +98,7 @@ def wlift(src, mod, kinds, num, f, V=True, extra_imports=(), header=None):
         out += [Q(l) for l in pre]
         out.append(' ' * ci + 'W' + K + '.m(' + ', '.join(Q(a) for a in args) + ', iF, ' + last + ')\n')
         # .t and the top
-        for lay, nxt in [('.t', '.s'), ('', '.t')]:
+        for lay, nxt in ([] if xms_only else [('.t', '.s'), ('', '.t')]):
             p, r, b = L.sig(src, K + lay)
             pre, ci, callee, args = L.final_call(b)
             assert callee == K + nxt, callee

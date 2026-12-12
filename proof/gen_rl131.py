@@ -1,4 +1,4 @@
-# python3 proof/gen_rl131.py N > proof/rlN.bend  (bridge-real 29), N in 131..135
+# python3 proof/gen_rl131.py N > proof/rlN.bend  (bridge-real 29), N in 131..135, 139
 # Twins of the per-kind rl77 FK providers over XF33.FKW (FK': the fs layer
 # at ANY v with the write-descriptor fact): the same stages (.o / .w / .i,
 # the root split .k) with +v, FSP -> XF33.FSPW, FK -> XF33.FKW, the fs layer
@@ -14,11 +14,12 @@ JOBS = {
     '134': ('rl89', 'RL89', ['FK51U.o', 'FK51U.w', 'FK51U.i', 'FK51U', 'FK51R.o', 'FK51R.w', 'FK51R.i', 'FK51R', 'FK51.k', 'FK51',
                              'FK52U.o', 'FK52U.w', 'FK52U.i', 'FK52U', 'FK52R.o', 'FK52R.w', 'FK52R.i', 'FK52R', 'FK52.k', 'FK52']),
     '135': ('rl92', 'RL92', ['FK53U.o', 'FK53U.w', 'FK53U.i', 'FK53U', 'FK53R.o', 'FK53R.w', 'FK53R.i', 'FK53R', 'FK53.k', 'FK53']),
+    '139': ('rl105', 'RL105', ['FK49U.o', 'FK49U.w', 'FK49U.i', 'FK49U', 'FK49R.o', 'FK49R.w', 'FK49R.i', 'FK49R', 'FK49.k', 'FK49']),
 }
 FSL = {'RL72.FSL54U': ('RL125.FSLW54UV', 'rl72'), 'RL81.FSL54R': ('RL126.FSLW54RV', 'rl81'), 'RL85.FSL50U': ('RL127.FSLW50UV', 'rl85'),
        'RL85.FSL50R': ('RL127.FSLW50RV', 'rl85'), 'RL86.FSL51R': ('RL128.FSLW51RV', 'rl86'), 'RL86.FSL52R': ('RL128.FSLW52RV', 'rl86'),
        'RL88.FSL51U': ('RL130.FSLW51UV', 'rl88'), 'RL88.FSL52U': ('RL130.FSLW52UV', 'rl88'), 'RL91.FSL53U': ('RL129.FSLW53UV', 'rl91'),
-       'RL91.FSL53R': ('RL129.FSLW53RV', 'rl91')}
+       'RL91.FSL53R': ('RL129.FSLW53RV', 'rl91'), 'RL103.FSL49U': ('RL137.FSLW49UV', 'rl103'), 'RL104.FSL49R': ('RL138.FSLW49RV', 'rl104')}
 EXTFK = {'RL78.FK54U': 'RL131.FKW54U'}
 num = sys.argv[1]
 f, mod, names = JOBS[num]

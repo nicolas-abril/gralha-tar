@@ -342,6 +342,16 @@ HWT = "+hW: {Nat.is_lt(Nat.add(U32.to_nat(L), 266241n), Arr.C4.Nat.up(32n, 1n)) 
 def unit_cases(t, start, stop):
     i = t.index(start); j = t.index(stop, i)
     return t[i:j]
+
+def valdef(name, ty, callee):
+    KN = kelb_names()
+    lam = " => ".join(KN.split(", ") + ["T0", "w0", "Bz"])
+    return f"""
+# {callee} as a value of its closed type (for gzo 33)
+def {name}() -> G8K2.{ty}():
+  {lam} =>
+    {callee}({KN}, T0, w0, Bz)
+"""
 def gen6():
     t = open("keb7.bend").read()
     kb = t[t.index("\ndef KB(") + 1:t.index("\n# KEB: ")]
@@ -449,7 +459,7 @@ def KEBX({KP}, +T0: Arr.D.BT, +w0: Nat, +Bz: Tar.Bx) -> G8K2.KEBXT(w, roots0, C,
 if __name__ == "__main__" and sys.argv[1] == "6":
     hdr = build(6, "keb7 KB's twin and KEBX (tar cz's KUser / KGroup step, gzip on)", [],
                 ["./ce4.bend as CE4", "./ce9.bend as CE9", "./ce15.bend as CE15", "./cr7.bend as C7", "./cr8.bend as C8", "./cg3.bend as CG3", "./cr19.bend as C19", "./cg5.bend as CG5", "./cg8b.bend as CG8B", "./cg8k0.bend as G8K0", "./cg8k2.bend as G8K2", "./cg8k5.bend as G8K5", "./ke5.bend as KE5"])
-    sys.stdout.write(hdr + "\n" + gen6())
+    sys.stdout.write(hdr + "\n" + gen6() + valdef("KEBXV", "KEBXS", "KEBX"))
 
 # ---- step 8k7: KELMX (keb12 KELMP's twin), SPLL, KELBX: the image's G from C19.STEP, the answer's
 # list (AStat's ws, ANames' names) copied first (DUPW / DUPN), the copies tied by equalities
@@ -643,4 +653,4 @@ if __name__ == "__main__" and sys.argv[1] == "7":
     hdr = build(7, "keb12 KELMP's twin and KELBX (tar cz's stat / fstat / readdir / link step, gzip on)", [],
                 ["./ce4.bend as CE4", "./ce9.bend as CE9", "./cr8.bend as C8", "./cg3.bend as CG3", "./cg3f.bend as CG3F", "./cg3g2.bend as CG3G2", "./cr19.bend as C19",
                  "./cg5.bend as CG5", "./cg8b.bend as CG8B", "./cg8k0.bend as G8K0", "./cg8k2.bend as G8K2", "./cg8k7c.bend as G8K7C", "./ke5.bend as KE5"])
-    sys.stdout.write(hdr + "\n" + gen7())
+    sys.stdout.write(hdr + "\n" + gen7() + valdef("KELBXV", "KELBXS", "KELBX"))

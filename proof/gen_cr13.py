@@ -209,9 +209,9 @@ P(f"""
 # ------------------------------------
 
 # KGo: the scan's turn in the fill
-def KGO({W}, +we: {{Sm.walks_end(w) == True{{}} : Bool}}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, {MWF}, a: Tar.Ans,
+def KGO({W}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, {MWF}, a: Tar.Ans,
     h: C8.SPT({G5}, {SC}, bx, fds)) -> {G("Tar.sk_step(Tar.KGo{}, a, " + SC + ", fuel, ob, bx)")}:
-  C10.CFN2(Tar.CfScan{{fuel, ob}}, {G5}, eU, we, {SCA}, bx, fds, {MWA}, Unit{{}}, Unit{{}}, h)
+  C10.CFN2(Tar.CfScan{{fuel, ob}}, {G5}, eU, {SCA}, bx, fds, {MWA}, Unit{{}}, Unit{{}}, h)
 
 # KErr: the error's text said, then KGo
 def KERR({G5P}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, {MWF}, +line: String, a: Tar.Ans,

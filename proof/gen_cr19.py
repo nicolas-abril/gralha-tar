@@ -45,11 +45,11 @@ SCAN_CASES = [("KGo", "C13.KGO"), ("KStat", "C18.KSTAT"), ("KOpenF", "C14.KOPENF
 
 W5F = "+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat"
 G5 = "w, roots0, U, B40, B64"
-HF = (W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, "
+HF = (W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, "
       "+hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, "
       "+hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, "
       "+hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}")
-HA = G5 + ", eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd"
+HA = G5 + ", eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd"
 SCP = "+roots, +frames, +open, +links, +users, +groups, +warned, +odev, +oino, +tot"
 SCA = "roots, frames, open, links, users, groups, warned, odev, oino, tot"
 MWF = "inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>"
@@ -112,10 +112,10 @@ P("# a scan step\n")
 P("def SCAN(k: Tar.Sk, " + HF + ", " + SCP.replace("+", "+").replace(", +", ", +") .replace("+roots", "+roots: List<&2, String>").replace("+frames", "+frames: List<&2, Tar.Fr>").replace("+open", "+open: U32").replace("+links", "+links: List<&2, Tar.Hl>").replace("+users", "+users: List<&2, Tar.Nm>").replace("+groups", "+groups: List<&2, Tar.Nm>").replace("+warned", "+warned: Bool").replace("+odev", "+odev: U64.U64").replace("+oino", "+oino: U64.U64").replace("+tot", "+tot: U64.U64")
   + ", +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, " + MWF + ", a: Tar.Ans, +hak: {C8.sk_ok(k, a) == True{} : Bool}, j: C8.JK(" + G5 + ", k, a, Tar.Sc{" + SCA + "}, bx, fds))\n"
   "    -> " + G("Tar.sk_step(k, a, Tar.Sc{" + SCA + "}, fuel, ob, bx)") + ":\n")
-B17 = G5 + ", eU, we, eB, hnl, hnlen, hsz, " + TL
+B17 = G5 + ", eU, eB, hnl, hnlen, hsz, " + TL
 B18 = HA + ", " + TL
 P("  match k:\n")
-P("    case Tar.KGo{}:\n      C13.KGO(" + G5 + ", eU, hsm, we, " + TL + ", a, j)\n")
+P("    case Tar.KGo{}:\n      C13.KGO(" + G5 + ", eU, hsm, " + TL + ", a, j)\n")
 P("    case Tar.KStat{+d, +name, +path}:\n      C18.KSTAT(" + B18 + ", d, name, path, a, j)\n")
 P("    case Tar.KOpenF{+path}:\n      C14.KOPENF(" + G5 + ", eU, hsm, " + TL + ", path, a, j)\n")
 P("    case Tar.KFstat{+fd, +path}:\n      C17.KFSTAT(" + B17 + ", fd, path, a, j)\n")
@@ -123,8 +123,8 @@ P("    case Tar.KOpenD{+st, +path}:\n      C14.KOPEND(" + G5 + ", eU, hsm, " + T
 P("    case Tar.KReadD{+st, +fd, +path}:\n      C17.KREADD(" + B17 + ", hno, e40, st, fd, path, a, j)\n")
 P("    case Tar.KLink{+st, +path}:\n      C17.KLINK(" + B17 + ", path, st, a, j)\n")
 P("    case Tar.KErr{+line}:\n      C13.KERR(" + G5 + ", " + TL + ", line, a, hak, j)\n")
-P("    case Tar.KUser{+pm}:\n      C15.KUSER(a, " + G5 + ", eU, we, " + TL + ", pm, j)\n")
-P("    case Tar.KGroup{+pm, +un}:\n      C15.KGROUP(a, " + G5 + ", eU, we, " + TL + ", pm, un, j)\n")
+P("    case Tar.KUser{+pm}:\n      C15.KUSER(a, " + G5 + ", eU, " + TL + ", pm, j)\n")
+P("    case Tar.KGroup{+pm, +un}:\n      C15.KGROUP(a, " + G5 + ", eU, " + TL + ", pm, un, j)\n")
 P("    case Tar.KEmit{h, fd, size, path}:\n      Empty.absurd(" + G("Tar.sk_step(Tar.KEmit{h, fd, size, path}, a, Tar.Sc{" + SCA + "}, fuel, ob, bx)") + ", j)\n\n")
 
 P("# a step from a state with the machine's descriptors\n")
@@ -134,7 +134,7 @@ SCM = "Tar.Sc{" + SCP + "}"
 for (s, n) in STS:
     if s == "SCrHead":
         P("    case Tar.SCrHead{sc, +bx}:\n      match sc:\n        case " + SCM + ":\n          match a:\n            case Tar.AArr{arr}:\n")
-        P("              C11.S_HEAD(" + G5 + ", eU, we, " + SCA + ", bx, fds, arr, " + MWA + ", js)\n")
+        P("              C11.S_HEAD(" + G5 + ", eU, " + SCA + ", bx, fds, arr, " + MWA + ", js)\n")
         P(die_cases(12, "AArr", s))
     elif s == "SScan":
         P("    case Tar.SScan{k, sc, +fuel, ob, +bx}:\n      match sc:\n        case " + SCM + ":\n")
@@ -142,17 +142,17 @@ for (s, n) in STS:
     elif s == "SCRead":
         P("    case Tar.SCRead{fuel, more, src, +cap, +pos, +n, +path, sc, +bx}:\n      match sc:\n        case " + SCM + ":\n          match a:\n            case Tar.ARead{arr, +err, +got}:\n")
         P("              match js:\n                case (di, js2):\n                  match js2:\n                    case (h, +hz):\n")
-        P("                      C11.S_READ(U32.is_eq(err, 0) && U32.is_eq(got, n), fuel, more, src, arr, cap, pos, path, " + G5 + ", eU, we, " + SCA + ", bx, fds, " + MWA + ", hak, hz, di, h)\n")
+        P("                      C11.S_READ(U32.is_eq(err, 0) && U32.is_eq(got, n), fuel, more, src, arr, cap, pos, path, " + G5 + ", eU, " + SCA + ", bx, fds, " + MWA + ", hak, hz, di, h)\n")
         P(die_cases(12, "ARead", s))
     elif s == "SCRd":
         P("    case Tar.SCRd{fuel, more, src, arr, +cap, +pos, sc, +bx}:\n      match sc:\n        case " + SCM + ":\n          match a:\n            case Tar.AGo{}:\n")
         P("              match js:\n                case (di, js2):\n                  match js2:\n                    case (h, +hz):\n")
-        P("                      C11.S_RD(fuel, more, src, arr, cap, pos, " + G5 + ", eU, we, " + SCA + ", bx, fds, " + MWA + ", hz, di, h)\n")
+        P("                      C11.S_RD(fuel, more, src, arr, cap, pos, " + G5 + ", eU, " + SCA + ", bx, fds, " + MWA + ", hz, di, h)\n")
         P(die_cases(12, "AGo", s))
     elif s == "SCPlain":
         P("    case Tar.SCPlain{src, done, sc, +bx}:\n      match sc:\n        case " + SCM + ":\n          match a:\n            case Tar.AArr{arr}:\n")
         P("              match js:\n                case (di, js2):\n                  match js2:\n                    case (h, q):\n                      match q:\n                        case (+hz1, +hz2):\n")
-        P("                          C11.S_PLAIN(done, src, " + G5 + ", eU, we, " + SCA + ", bx, fds, " + MWA + ", hz1, hz2, di, h)\n")
+        P("                          C11.S_PLAIN(done, src, " + G5 + ", eU, " + SCA + ", bx, fds, " + MWA + ", hz1, hz2, di, h)\n")
         P(die_cases(12, "AArr", s))
     elif s == "SCParts":
         P("    case Tar.SCParts{parts, kk, sc, +bx}:\n      match sc:\n        case " + SCM + ":\n          match a:\n            case Tar.AArr{arr}:\n")
@@ -162,7 +162,7 @@ for (s, n) in STS:
         I = " " * 34
         P(I + "match h3:\n" + I + "  case (ci, bk):\n" + I + "    match bk:\n" + I + "      case (+c1, bk2):\n" + I + "        match bk2:\n" + I + "          case (+c2, +eout):\n")
         I = " " * 46
-        P(I + "C11.S_PARTS(parts, kk, " + G5 + ", eU, we, " + SCA + ", bx, fds, " + MWA + ", hk, dk, (eout, (mfs, (xs, (hl, (ci, (c1, (c2, eout))))))))\n")
+        P(I + "C11.S_PARTS(parts, kk, " + G5 + ", eU, " + SCA + ", bx, fds, " + MWA + ", hk, dk, (eout, (mfs, (xs, (hl, (ci, (c1, (c2, eout))))))))\n")
         P(die_cases(12, "AArr", s))
     elif s == "SCTrail":
         P("    case Tar.SCTrail{+bx}:\n      match a:\n        case Tar.AArr{arr}:\n")

@@ -4,8 +4,8 @@
 # The long parameter lists are macros: W (the invariant's constants), SCF
 # (a scan's fields), SC (the scan), MWF / MW (the machine's world).
 
-W = "+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}"
-WA = "w, roots0, U, B40, B64, eU, we"
+W = "+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}"
+WA = "w, roots0, U, B40, B64, eU"
 G5 = "w, roots0, U, B40, B64"
 SCF = "+roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64"
 SCA = "roots, frames, open, links, users, groups, warned, odev, oino, tot"

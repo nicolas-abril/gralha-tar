@@ -5,11 +5,11 @@ import sys
 
 W5F = "+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat"
 G5 = "w, roots0, U, B40, B64"
-HF = (W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, "
+HF = (W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, "
       "+hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, "
       "+hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, "
       "+hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}")
-HA = G5 + ", eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd"
+HA = G5 + ", eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd"
 CFG = "Tar.m_cfg(gz, level, threads, True{})"
 SC0F = "roots0, [], Tar.no_fd(), [], [], [], False{}, U64.zero(), U64.zero(), U64.zero()"
 SC0 = "Tar.Sc{" + SC0F + "}"
@@ -41,6 +41,7 @@ import ./cr7.bend as C7
 import ./cr8.bend as C8
 import ./cr10.bend as C10
 import ./cr19.bend as C19
+import ./crw.bend as CRW
 import ./fsm1.bend as F1
 import ../fst.bend as Ft
 import ../../bend2-libs/u64/u64.bend as U64
@@ -70,18 +71,18 @@ P("          %Equal.sym(Tar.Mt, t, y, e) : C8.MQ(" + G5 + ", Tar.m_run(d, _))\n 
 
 P("# The start\n# ---------\n\n")
 P("# the gzip header written: SCrHead, at the scan's start\n")
-P("def GZH(ob: Words.Sink, " + W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +level: U32, +threads: U32, +hk: {Sm.kb_roots(roots0, w, B40) == True{} : Bool})\n"
+P("def GZH(ob: Words.Sink, " + W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +level: U32, +threads: U32, +hk: {C7.kbr(roots0, w, B40) == True{} : Bool})\n"
   "    -> C8.G(" + G5 + ", Tar.cr_gzhead(ob, " + SC0 + ", " + BXF("Tar.m_cfg(True{}, level, threads, True{})") + "), " + MW0 + "):\n")
 BXT = BXF("Tar.m_cfg(True{}, level, threads, True{})")
 P("  match ob:\n    case Words.Sink{a, cap, +pos}:\n")
 P("      C10.WRS(String.eq(Tar.cr_out(" + BXT + "), \"/dev/stdout\"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hs.utf8(Tar.cr_out(" + BXT + ")), Tar.SCrHead{" + SC0 + ", " + BXT + "}, " + G5 + ", [], " + MW0A
   + ", C10.OUT_T(" + BXT + ", {==}), x => {==}, a2 => " + SPT0 + ")\n\n")
-P("def START(" + W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +gz: Bool, +level: U32, +threads: U32, +hk: {Sm.kb_roots(roots0, w, B40) == True{} : Bool})\n"
+P("def START(" + W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +gz: Bool, +level: U32, +threads: U32, +hk: {C7.kbr(roots0, w, B40) == True{} : Bool})\n"
   "    -> C8.MQ(" + G5 + ", " + T0 + "):\n")
 P("  match gz:\n    case True{}:\n      GZH(Gzip.header(Words.sink_new(), level), " + G5 + ", eU, level, threads, hk)\n")
 BXFF = BXF("Tar.m_cfg(False{}, level, threads, True{})")
 P("    case False{}:\n      C10.CFN(16384n, True{}, Tar.CsNext{}, Tar.batch_new(Tar.cfg_depth(Tar.bx_cfg(" + BXFF + ")), Tar.cfg_cap(Tar.bx_cfg(" + BXFF + "))), Tar.bx_limit(" + BXFF + "), "
-  + G5 + ", eU, we, " + SC0F + ", " + BXFF + ", [], " + MW0A + ", {==}, Unit{}, " + SPT0 + ")\n\n")
+  + G5 + ", eU, " + SC0F + ", " + BXFF + ", [], " + MW0A + ", {==}, Unit{}, " + SPT0 + ")\n\n")
 
 P("# The end\n# -------\n\n")
 P("def CK0(t: Tar.Mt, " + W5F + ", +bad: {Wo.create_ok(w, roots0) == False{} : Bool}, q: C8.Q(" + G5 + ", t)) -> {Tar.mt_ended(t) == False{} : Bool}:\n")
@@ -114,7 +115,7 @@ P("  +hsz = F1.andl(Sm.sz_ok(" + NS + ", B64), Sm.kb_roots(roots0, w, B40), hb)\
 P("  +hcd = F1.andr(M.is_dir(" + NR + "), M.is_dir(" + NC + "), F1.andl(" + D1 + ", Bool.and(" + NO + ", " + VF + "), ok))\n")
 P("  +hno = F1.andl(" + NO + ", " + VF + ", F1.andr(" + D1 + ", Bool.and(" + NO + ", " + VF + "), ok))\n")
 P("  %Equal.sym(Bool, Tar.mt_ended(Tar.create_run(w, roots0, gz, level, threads, True{})), False{}, CK(Tar.create_run(w, roots0, gz, level, threads, True{}), " + G5 + ", bad, RUNM(Tar.depth(), " + T0 + ", " + HA
-  + ", START(" + G5 + ", eU, we, gz, level, threads, hk)))) : {Bool.not(_) == True{} : Bool}\n")
+  + ", START(" + G5 + ", eU, gz, level, threads, C7.KBR(roots0, w, B40, hk, CRW.RFW(roots0, w, we)))))) : {Bool.not(_) == True{} : Bool}\n")
 P("  {==}\n\n")
 P("# Laws.tar_check with small unfolded (small(w, roots) is small_b at the\n# closed bounds; the stock checker cannot convert one to the other: it\n# expands 2^32 when comparing, a stack overflow)\n")
 P("def TAR_CHECK(+w: Fs.World, +roots: List<&2, String>, +gz: Bool, +level: U32, +threads: U32, +ok: {Wo.fs_ok(w) == True{} : Bool}, +we: {Sm.walks_end(w) == True{} : Bool},\n"

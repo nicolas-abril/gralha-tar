@@ -22,34 +22,34 @@ import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
 # a scan step
-def SCAN(k: Tar.Sk, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, a: Tar.Ans, +hak: {C8.sk_ok(k, a) == True{} : Bool}, j: C8.JK(w, roots0, U, B40, B64, k, a, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds))
+def SCAN(k: Tar.Sk, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, a: Tar.Ans, +hak: {C8.sk_ok(k, a) == True{} : Bool}, j: C8.JK(w, roots0, U, B40, B64, k, a, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds))
     -> C8.G(w, roots0, U, B40, B64, Tar.sk_step(k, a, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match k:
     case Tar.KGo{}:
-      C13.KGO(w, roots0, U, B40, B64, eU, hsm, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, a, j)
+      C13.KGO(w, roots0, U, B40, B64, eU, hsm, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, a, j)
     case Tar.KStat{+d, +name, +path}:
-      C18.KSTAT(w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, d, name, path, a, j)
+      C18.KSTAT(w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, d, name, path, a, j)
     case Tar.KOpenF{+path}:
       C14.KOPENF(w, roots0, U, B40, B64, eU, hsm, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, path, a, j)
     case Tar.KFstat{+fd, +path}:
-      C17.KFSTAT(w, roots0, U, B40, B64, eU, we, eB, hnl, hnlen, hsz, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, fd, path, a, j)
+      C17.KFSTAT(w, roots0, U, B40, B64, eU, eB, hnl, hnlen, hsz, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, fd, path, a, j)
     case Tar.KOpenD{+st, +path}:
       C14.KOPEND(w, roots0, U, B40, B64, eU, hsm, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, st, path, a, j)
     case Tar.KReadD{+st, +fd, +path}:
-      C17.KREADD(w, roots0, U, B40, B64, eU, we, eB, hnl, hnlen, hsz, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, hno, e40, st, fd, path, a, j)
+      C17.KREADD(w, roots0, U, B40, B64, eU, eB, hnl, hnlen, hsz, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, hno, e40, st, fd, path, a, j)
     case Tar.KLink{+st, +path}:
-      C17.KLINK(w, roots0, U, B40, B64, eU, we, eB, hnl, hnlen, hsz, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, path, st, a, j)
+      C17.KLINK(w, roots0, U, B40, B64, eU, eB, hnl, hnlen, hsz, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, path, st, a, j)
     case Tar.KErr{+line}:
       C13.KERR(w, roots0, U, B40, B64, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, line, a, hak, j)
     case Tar.KUser{+pm}:
-      C15.KUSER(a, w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, pm, j)
+      C15.KUSER(a, w, roots0, U, B40, B64, eU, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, pm, j)
     case Tar.KGroup{+pm, +un}:
-      C15.KGROUP(a, w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, pm, un, j)
+      C15.KGROUP(a, w, roots0, U, B40, B64, eU, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, pm, un, j)
     case Tar.KEmit{h, fd, size, path}:
       Empty.absurd(C8.G(w, roots0, U, B40, B64, Tar.sk_step(Tar.KEmit{h, fd, size, path}, a, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), j)
 
 # a step from a state with the machine's descriptors
-def STEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, +hak: {C8.ak(st, a) == True{} : Bool}, js: C8.JS(w, roots0, U, B40, B64, st, a, fds))
+def STEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, +hak: {C8.ak(st, a) == True{} : Bool}, js: C8.JS(w, roots0, U, B40, B64, st, a, fds))
     -> C8.G(w, roots0, U, B40, B64, Tar.step(st, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match st:
     case Tar.SArgs{}:
@@ -139,7 +139,7 @@ def STEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: N
         case Tar.Sc{+roots, +frames, +open, +links, +users, +groups, +warned, +odev, +oino, +tot}:
           match a:
             case Tar.AArr{arr}:
-              C11.S_HEAD(w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, arr, inp, out, th, tr, ms, log, js)
+              C11.S_HEAD(w, roots0, U, B40, B64, eU, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, arr, inp, out, th, tr, ms, log, js)
             case Tar.AGo{}:
               C8.DIEF(w, roots0, U, B40, B64, "tar: internal: an answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
             case Tar.AArgs{x0}:
@@ -171,7 +171,7 @@ def STEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: N
     case Tar.SScan{k, sc, +fuel, ob, +bx}:
       match sc:
         case Tar.Sc{+roots, +frames, +open, +links, +users, +groups, +warned, +odev, +oino, +tot}:
-          SCAN(k, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, a, hak, js)
+          SCAN(k, w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, a, hak, js)
     case Tar.SCRead{fuel, more, src, +cap, +pos, +n, +path, sc, +bx}:
       match sc:
         case Tar.Sc{+roots, +frames, +open, +links, +users, +groups, +warned, +odev, +oino, +tot}:
@@ -181,7 +181,7 @@ def STEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: N
                 case (di, js2):
                   match js2:
                     case (h, +hz):
-                      C11.S_READ(U32.is_eq(err, 0) && U32.is_eq(got, n), fuel, more, src, arr, cap, pos, path, w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, hak, hz, di, h)
+                      C11.S_READ(U32.is_eq(err, 0) && U32.is_eq(got, n), fuel, more, src, arr, cap, pos, path, w, roots0, U, B40, B64, eU, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, hak, hz, di, h)
             case Tar.AGo{}:
               C8.DIEF(w, roots0, U, B40, B64, "tar: internal: an answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
             case Tar.AArgs{x0}:
@@ -219,7 +219,7 @@ def STEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: N
                 case (di, js2):
                   match js2:
                     case (h, +hz):
-                      C11.S_RD(fuel, more, src, arr, cap, pos, w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, hz, di, h)
+                      C11.S_RD(fuel, more, src, arr, cap, pos, w, roots0, U, B40, B64, eU, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, hz, di, h)
             case Tar.AArgs{x0}:
               C8.DIEF(w, roots0, U, B40, B64, "tar: internal: an answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
             case Tar.AEnv{x0}:
@@ -259,7 +259,7 @@ def STEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: N
                     case (h, q):
                       match q:
                         case (+hz1, +hz2):
-                          C11.S_PLAIN(done, src, w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, hz1, hz2, di, h)
+                          C11.S_PLAIN(done, src, w, roots0, U, B40, B64, eU, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, hz1, hz2, di, h)
             case Tar.AGo{}:
               C8.DIEF(w, roots0, U, B40, B64, "tar: internal: an answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
             case Tar.AArgs{x0}:
@@ -309,7 +309,7 @@ def STEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: N
                                         case (+c1, bk2):
                                           match bk2:
                                             case (+c2, +eout):
-                                              C11.S_PARTS(parts, kk, w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, hk, dk, (eout, (mfs, (xs, (hl, (ci, (c1, (c2, eout))))))))
+                                              C11.S_PARTS(parts, kk, w, roots0, U, B40, B64, eU, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, hk, dk, (eout, (mfs, (xs, (hl, (ci, (c1, (c2, eout))))))))
             case Tar.AGo{}:
               C8.DIEF(w, roots0, U, B40, B64, "tar: internal: an answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
             case Tar.AArgs{x0}:
@@ -376,17 +376,17 @@ def STEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: N
       Empty.absurd(C8.G(w, roots0, U, B40, B64, Tar.step(Tar.SDie{}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), js)
 
 # the queue the model's, the descriptors the machine's
-def STEP2(os: Tar.Oq, st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, +hos: {Bool.and(C8.is_oqm(os), C8.ak(st, a)) == True{} : Bool}, js: C8.JS(w, roots0, U, B40, B64, st, a, fds))
+def STEP2(os: Tar.Oq, st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, +hos: {Bool.and(C8.is_oqm(os), C8.ak(st, a)) == True{} : Bool}, js: C8.JS(w, roots0, U, B40, B64, st, a, fds))
     -> C8.G(w, roots0, U, B40, B64, Tar.step(st, a), Tar.Mw{os, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match os:
     case Tar.OqM{}:
-      STEP3(st, a, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, fds, inp, out, th, tr, ms, log, hos, js)
+      STEP3(st, a, w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, fds, inp, out, th, tr, ms, log, hos, js)
     case Tar.OqL{as}:
       Arr.C1.Bool.clash.ft(C8.G(w, roots0, U, B40, B64, Tar.step(st, a), Tar.Mw{Tar.OqL{as}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), hos)
     case Tar.OqY{n}:
       Arr.C1.Bool.clash.ft(C8.G(w, roots0, U, B40, B64, Tar.step(st, a), Tar.Mw{Tar.OqY{n}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), hos)
 
-def STEP(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, j: C8.J(w, roots0, U, B40, B64, st, a, mw))
+def STEP(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}, +hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, +hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}, j: C8.J(w, roots0, U, B40, B64, st, a, mw))
     -> C8.G(w, roots0, U, B40, B64, Tar.step(st, a), mw):
   match mw:
     case Tar.Mw{os, +ps, inp, out, +th, tr, ms, log}:
@@ -397,4 +397,4 @@ def STEP(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, +w: Fs.World, +roots0: List<&2, Str
               match j2:
                 case (+hos, js):
                   %Equal.sym(M.Ps, ps, M.Ps{w, fds}, hps) : C8.G(w, roots0, U, B40, B64, Tar.step(st, a), Tar.Mw{os, _, inp, out, th, tr, ms, log})
-                  STEP2(os, st, a, w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, fds, inp, out, th, tr, ms, log, hos, js)
+                  STEP2(os, st, a, w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, fds, inp, out, th, tr, ms, log, hos, js)

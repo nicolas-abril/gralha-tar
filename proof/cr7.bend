@@ -272,11 +272,52 @@ def kbs(mfs: List<&2, C4.Mf>, +ns: List<&2, Fs.Node>, +B40: Nat) -> Bool:
     case Con{C4.Mf{pre, ks, +f}, t}:
       Bool.and(Sm.kb_w(f, ks, ns, B40), kbs(t, ns, B40))
 
+# a root found at i: the walk below it is full (fs_ok's vfull); a miss or
+# an error: nothing to walk
+def rfull(rv: M.Rv, +ns: List<&2, Fs.Node>) -> Bool:
+  match rv:
+    case M.VHit{d, nm, +i}:
+      M.vfull(M.nlen(ns), M.subkids(M.nget(ns, i)), ns)
+    case M.VMiss{d, nm}:
+      True{}
+    case M.VErr{e}:
+      True{}
+
+# every root's walk is full (tar_dies/tar_check: from walks_end, crw RFW;
+# tar_entries/tar_cli: from rt_ok)
+def roots_full(+w: Fs.World, roots: List<&2, String>) -> Bool:
+  match roots:
+    case Nil{}:
+      True{}
+    case Con{+b, t}:
+      Bool.and(rfull(M.res(w, Fs.cwd(w), b, False{}), Fs.nodes(w)), roots_full(w, t))
+
+# small's kb_roots with each root's fullness
+def kbr(roots: List<&2, String>, +w: Fs.World, +B40: Nat) -> Bool:
+  match roots:
+    case Nil{}:
+      True{}
+    case Con{+b, t}:
+      Bool.and(Bool.and(Sm.kb_root(M.res(w, Fs.cwd(w), b, False{}), Fs.nodes(w), B40), rfull(M.res(w, Fs.cwd(w), b, False{}), Fs.nodes(w))), kbr(t, w, B40))
+
+def KBR(roots: List<&2, String>, +w: Fs.World, +B40: Nat, +hk: {Sm.kb_roots(roots, w, B40) == True{} : Bool}, +hf: {roots_full(w, roots) == True{} : Bool}) -> {kbr(roots, w, B40) == True{} : Bool}:
+  match roots:
+    case Nil{}:
+      {==}
+    case Con{+b, +t}:
+      +R = M.res(w, Fs.cwd(w), b, False{})
+      +ns = Fs.nodes(w)
+      +k1 = F1.andl(Sm.kb_root(R, ns, B40), Sm.kb_roots(t, w, B40), hk)
+      +f1 = F1.andl(rfull(R, ns), roots_full(w, t), hf)
+      +e1 = Equal.trans(Bool, Bool.and(Sm.kb_root(R, ns, B40), rfull(R, ns)), Bool.and(True{}, rfull(R, ns)), True{}, Equal.cong(Bool, Bool, z => Bool.and(z, rfull(R, ns)), Sm.kb_root(R, ns, B40), True{}, k1), f1)
+      +e2 = KBR(t, w, B40, F1.andr(Sm.kb_root(R, ns, B40), Sm.kb_roots(t, w, B40), hk), F1.andr(rfull(R, ns), roots_full(w, t), hf))
+      Equal.trans(Bool, Bool.and(Bool.and(Sm.kb_root(R, ns, B40), rfull(R, ns)), kbr(t, w, B40)), Bool.and(True{}, kbr(t, w, B40)), True{}, Equal.cong(Bool, Bool, z => Bool.and(z, kbr(t, w, B40)), Bool.and(Sm.kb_root(R, ns, B40), rfull(R, ns)), True{}, e1), e2)
+
 # the walk's part: the roots left, then the frames (innermost first), take
 # va to the whole walk; each frame's walk ends; small's name bound along it
 def CW(+w: Fs.World, +roots0: List<&2, String>, +B40: Nat, +roots: List<&2, String>, +mfs: List<&2, C4.Mf>, +va: M.Va) -> Type:
   Sigma<&1, &1, {M.vroots(roots, True{}, w, C4.vks(mfs, w, va)) == M.vroots(roots0, True{}, w, M.Va{[], []}) : M.Va}, _ =>
-  {Bool.and(C4.mfull(mfs, Fs.nodes(w)), Bool.and(kbs(mfs, Fs.nodes(w), B40), Sm.kb_roots(roots, w, B40))) == True{} : Bool}>
+  {Bool.and(C4.mfull(mfs, Fs.nodes(w)), Bool.and(kbs(mfs, Fs.nodes(w), B40), kbr(roots, w, B40))) == True{} : Bool}>
 
 # every inode in the model's hard-link table has two names or more (only
 # those are recorded): a node of one name is never found there
@@ -339,7 +380,7 @@ def CI(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +
   BH(bad, Wo.roots_hit(w, roots0), Wo.roots_hit(w, Tar.sc_roots_of(sc)))>>>
 
 # the start: tar c to stdout, nothing taken
-def INIT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +hk: {Sm.kb_roots(roots0, w, B40) == True{} : Bool})
+def INIT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +hk: {kbr(roots0, w, B40) == True{} : Bool})
     -> CI(w, roots0, U, B40, B64, Tar.sc_new(roots0, U64.zero(), U64.zero()), False{}, [], [], [], []):
-  +hw = Equal.cong(Bool, Bool, z => Bool.and(True{}, Bool.and(True{}, z)), Sm.kb_roots(roots0, w, B40), True{}, hk)
+  +hw = Equal.cong(Bool, Bool, z => Bool.and(True{}, Bool.and(True{}, z)), kbr(roots0, w, B40), True{}, hk)
   (({==}, hw), (0n, (({==}, (Unit{}, (Inl{{==}}, ({==}, ({==}, (Unit{}, (Unit{}, ({==}, ({==}, ({==}, {==})))))))))), {==})))

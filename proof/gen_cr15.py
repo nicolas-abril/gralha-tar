@@ -2,8 +2,8 @@
 # Writes proof/cr15.bend (tar_check, part 9: a member's emission).
 #   python3 proof/gen_cr15.py > proof/cr15.bend
 
-W = "+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}"
-WA = "w, roots0, U, B40, B64, eU, we"
+W = "+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}"
+WA = "w, roots0, U, B40, B64, eU"
 G5 = "w, roots0, U, B40, B64"
 SCF = "+roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64"
 SCA = "roots, frames, open, links, users, groups, warned, odev, oino, tot"
@@ -140,7 +140,7 @@ P("      +rf = AND_TT(C7.rfit(xs), C7.xok(x, C7.rtot(xs)), erf, hx)\n")
 P("      +cnt = Nt.le.trans(M.flen(fds), 1n+M.flen(fds1), 1n+List.length(&2, Fs.Xe, xs), hc, ecn)\n")
 CMT2 = "(c1, (c2, (nu, (ng, (hT, (rf, (eod, cnt)))))))"
 SPT = "(mfs, (x <> xs, (hl, ((cw, (B, ((hB, (fr, (op, " + CMT2 + "))), bh))), (hchk, (hverb, hout))))))"
-P("      C10.CFN(16384n, True{}, Tar.CsHead{h, Hd.slen(h), fd, sz, path}, ob, Tar.bx_limit(bx), " + G5 + ", eU, we, roots, frames, fd, links, users, groups, warned, odev, oino, T2, bx, fds, " + MWA + ", {==}, dz,\n        " + SPT + ")\n\n")
+P("      C10.CFN(16384n, True{}, Tar.CsHead{h, Hd.slen(h), fd, sz, path}, ob, Tar.bx_limit(bx), " + G5 + ", eU, roots, frames, fd, links, users, groups, warned, odev, oino, T2, bx, fds, " + MWA + ", {==}, dz,\n        " + SPT + ")\n\n")
 
 # PEM3: x taken apart, em_ok's equations give XT / XOK
 EMTAIL = ("+mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, +fds1: List<&2, M.Fd>, "

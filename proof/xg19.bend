@@ -9,8 +9,9 @@
 #   GHYPS(): for every member list rl64 CENF names (z = 1024), any gzip'd
 #     stream B of plain(ms, 1024) with |B| < 1 + T2, U = 2^32, A = (Bm +
 #     Bm) + (1 + Bm) (Bm = |B| + |plain| + 2, xg11's need) and o =
-#     u64_max: costs cs, xg15 GHYP(ms, cs, 1024, U, A, False, "/dev/stdin",
-#     v, B, B, plain(ms, 1024), [], 1) and 2 + fs(cs, A + 8) < lw(xinner
+#     u64_max: costs cs, xg15 GHYP(ms, cs, 1024, U, A, F0, False,
+#     "/dev/stdin", v, B, B, plain(ms, 1024), [], 1) with the frame F0 =
+#     rl79 fr(clear(w, roots)) (= rl83 F0W(w, roots)) and 2 + fs(cs, A + 8) < lw(xinner
 #     o, o). (bridge-real supplies it, from xg15 GMS per member.)
 #   HLZ: Bm < lw from that fuel (Bm < A <= A + 8 <= fs(cs, A + 8)): no
 #     closed 2^k bound needed for XSTDIN's hL.
@@ -18,7 +19,7 @@
 #     and qfc(q0) = fc(xs_new) = 0.
 #   WLD: 4 steps + SE + the run's C steps, then the run's world (rl65
 #     RUNXV's route, at gz True).
-#   WALKZ(.., H, hf0) : {mt_world(m_run(xdepth_in B, S0Z(B, C, v))) ==
+#   WALKZ(.., H, hf0) (H at F0 = fr(C); GRUN's hw is {==} at X0(C)) : {mt_world(m_run(xdepth_in B, S0Z(B, C, v))) ==
 #     fs_apply(rdall ms, C)}.
 import Base
 import ../core.bend as Tar
@@ -35,6 +36,7 @@ import ./rl53.bend as RL53
 import ./rl62.bend as RL62
 import ./rl63.bend as RL63
 import ./rl64.bend as RL64
+import ./rl79.bend as RL79
 import ./ce1.bend as CE1
 import ./ce2.bend as CE2
 import ./fsm39.bend as F39
@@ -63,7 +65,7 @@ def GHYPS() -> Type:
     @+A: Nat -> @+eA: {A == Nat.add(Nat.add(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(CE2.plain(ms, 1024n))), 2n), Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(CE2.plain(ms, 1024n))), 2n)), 1n+Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(CE2.plain(ms, 1024n))), 2n)) : Nat} ->
     @+o: U64.U64 -> @+ho: {o == Tar.u64_max() : U64.U64} ->
     Sigma<&1, &1, List<&2, Nat>, cs =>
-    Sigma<&1, &1, XG15.GHYP(ms, cs, 1024n, U, A, False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1), H =>
+    Sigma<&1, &1, XG15.GHYP(ms, cs, 1024n, U, A, RL79.fr(M.clear(w, roots)), False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1), H =>
       {Nat.is_lt(2n+RL53.fs(cs, Nat.add(A, 8n)), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}>>)
 
 # Bm < lw from 2 + fs(cs, A + 8) < lw
@@ -159,7 +161,7 @@ def WALKZ.s(+B: List<&2, U32>, +ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +m
     +hI: {Nat.is_lt(List.length(&2, U32, CE2.plain(ms, 1024n)), U64.up(64n, 1n)) == True{} : Bool},
     +ta: {F39.tame_all(CE2.rdall(ms), RL62.X0(C)) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(M.flen(M.ps_fds(M.Ps{C, [M.FdNone{}]})), Nat.add(SM.xfd_go(CE2.rdall(ms)), RL53.dresX(RL62.X0(C)))), U) == True{} : Bool},
-    +cs: List<&2, Nat>, H: XG15.GHYP(ms, cs, 1024n, U, A, False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1),
+    +cs: List<&2, Nat>, H: XG15.GHYP(ms, cs, 1024n, U, A, RL79.fr(C), False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1),
     +hf0: {Nat.is_lt(2n+RL53.fs(cs, Nat.add(A, 8n)), RL29.lw(Tar.xinner(o), o)) == True{} : Bool},
     s: XG18.XSTDINT(B, C, v, mm, ks, hc, k0, ek, o, ho, CE2.plain(ms, 1024n)))
     -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(B), XG18.S0Z(B, C, v))) == M.fs_apply(CE2.rdall(ms), C) : Fs.World}:
@@ -182,11 +184,11 @@ def WALKZ.s(+B: List<&2, U32>, +ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +m
                                   match x6:
                                     case (+hfc, +hfl):
                                       WALKZ.r(B, ms, C, v, k0, o, t, Cs, q0, gs0, e4, se,
-                                        XG15.GRUN(ms, cs, 1024n, U, A, False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1, q0, gs0, RL62.X0(C), H,
+                                        XG15.GRUN(ms, cs, 1024n, U, A, RL79.fr(C), False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1, q0, gs0, RL62.X0(C), H,
                                           ESK(U, A, v, B, CE2.plain(ms, 1024n), XG16.GES_P(512n, U, eU, False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1, A, eA, gzv, hz, {==}, hI)),
                                           gi, ta,
                                           FBQ(XG15.gqfl(q0), M.flen(M.ps_fds(M.Ps{C, [M.FdNone{}]})), Nat.add(SM.xfd_go(CE2.rdall(ms)), RL53.dresX(RL62.X0(C))), U, hfl, fb),
-                                          HFZ(RL53.fs(cs, Nat.add(A, 8n)), RL29.lw(Tar.xinner(o), o), XG15.gpot(q0), XG15.gqfc(q0), hf0, hlw, hfc)))
+                                          HFZ(RL53.fs(cs, Nat.add(A, 8n)), RL29.lw(Tar.xinner(o), o), XG15.gpot(q0), XG15.gqfc(q0), hf0, hlw, hfc), {==}))
 
 # Exported: the gzip'd standard input's tar x walk, member steps typed
 def WALKZ(+B: List<&2, U32>, +ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +mm: Fs.Meta, +ks: List<&2, Fs.Kid>, +hc: {M.nget(Fs.nodes(C), Fs.cwd(C)) == Fs.NDir{mm, ks} : Fs.Node},
@@ -200,7 +202,7 @@ def WALKZ(+B: List<&2, U32>, +ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +mm:
     +hI: {Nat.is_lt(List.length(&2, U32, CE2.plain(ms, 1024n)), U64.up(64n, 1n)) == True{} : Bool},
     +ta: {F39.tame_all(CE2.rdall(ms), RL62.X0(C)) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(M.flen(M.ps_fds(M.Ps{C, [M.FdNone{}]})), Nat.add(SM.xfd_go(CE2.rdall(ms)), RL53.dresX(RL62.X0(C)))), U) == True{} : Bool},
-    +cs: List<&2, Nat>, H: XG15.GHYP(ms, cs, 1024n, U, A, False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1),
+    +cs: List<&2, Nat>, H: XG15.GHYP(ms, cs, 1024n, U, A, RL79.fr(C), False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1),
     +hf0: {Nat.is_lt(2n+RL53.fs(cs, Nat.add(A, 8n)), RL29.lw(Tar.xinner(o), o)) == True{} : Bool})
     -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(B), XG18.S0Z(B, C, v))) == M.fs_apply(CE2.rdall(ms), C) : Fs.World}:
   WALKZ.s(B, ms, C, v, mm, ks, hc, k0, ek, o, ho, U, eU, A, eA, gzv, hz, hI, ta, fb, cs, H, hf0,

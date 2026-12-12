@@ -22,6 +22,7 @@ import ./rl53.bend as RL53
 import ./rl62.bend as RL62
 import ./rl64.bend as RL64
 import ./rl65.bend as RL65
+import ./rl79.bend as RL79
 import ./ce1.bend as CE1
 import ./ce2.bend as CE2
 import ./ce21.bend as CE21
@@ -79,7 +80,7 @@ def XGV.h(+B: List<&2, U32>, +ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +mm:
     +ta: {F39.tame_all(CE2.rdall(ms), RL62.X0(C)) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(M.flen(M.ps_fds(M.Ps{C, [M.FdNone{}]})), Nat.add(SM.xfd_go(CE2.rdall(ms)), RL53.dresX(RL62.X0(C)))), U) == True{} : Bool},
     r: Sigma<&1, &1, List<&2, Nat>, cs =>
-       Sigma<&1, &1, XG15.GHYP(ms, cs, 1024n, U, A, False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1), H =>
+       Sigma<&1, &1, XG15.GHYP(ms, cs, 1024n, U, A, RL79.fr(C), False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1), H =>
        {Nat.is_lt(2n+RL53.fs(cs, Nat.add(A, 8n)), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}>>)
     -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(B), XG18.S0Z(B, C, v))) == M.fs_apply(CE2.rdall(ms), C) : Fs.World}:
   match r:

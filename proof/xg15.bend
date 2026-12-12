@@ -14,14 +14,15 @@
 #   gpot(q) = (c + c) + lw(f, o): the potential (xg11 FUEL: refills never
 #     lower it; a look needs it above A = 3 (|z| + |D| + 2) + 1).
 #   GMST's steps are xg4 SE (C steps, any K after).
-#   GMS(m, t, zz, c, U, A): one member, from any look with GINV for
-#     plain(m <> t, zz), member tame, descriptors as rl53 MS, and c + A <
-#     gpot(q): C steps to a look with GINV for plain(t, zz) at x_ent, the
+#   GMS(m, t, zz, c, U, A, F0): one member, from any look with GINV for
+#     plain(m <> t, zz), member tame, descriptors as rl53 MS, c + A <
+#     gpot(q) and the world's frame fr(xw X) == F0 (rl79): C steps to a look with GINV for plain(t, zz) at x_ent, the
 #     potential spent at most c (as rl53 MST with qlw := gpot).
 #   GES(zz, U, A): the end (zeros(zz)) from any look with GINV, (A + 8) +
 #     qfc < gpot: the run stops with xw([], X).
-#   GRUN: induction on the members (rl53 RUN), the run's fuel fs(cs, A + 8)
-#     + qfc(q) < gpot(q).
+#   GHYP: a GMS and an rl79 PRS per member.
+#   GRUN: induction on the members (rl79 RUNF), the run's fuel fs(cs, A + 8)
+#     + qfc(q) < gpot(q), the frame threaded by each member's PRS.
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -33,6 +34,7 @@ import ./rl29.bend as RL29
 import ./rl31.bend as RL31
 import ./rl41.bend as RL41
 import ./rl53.bend as RL53
+import ./rl79.bend as RL79
 import ./ce1.bend as CE1
 import ./ce2.bend as CE2
 import ./fsm6.bend as F6
@@ -173,11 +175,12 @@ def GMST(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +q: Gx, -gs: Rr.Gs
   {Nat.is_lt(Nat.add(gpot(q), gqfc(q2)), 1n+Nat.add(c, Nat.add(gpot(q2), gqfc(q)))) == True{} : Bool}>>>>>>
 
 # Exported: the member step (typed; bridge-real's rl57 MS on CGz)
-def GMS(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +U: Nat, +A: Nat, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+def GMS(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
   @+q: Gx -> @gs: Rr.Gs -> @+X: M.Xs -> @i: GINV(q, gs, kb, ip, inp, z, D, CE2.plain(Con{m, t}, zz), X) ->
   @+tm: {F39.tame_e(CE1.rd(m), F6.xw(X)) == True{} : Bool} ->
   @+fb: {Nat.is_lt(Nat.add(gqfl(q), Nat.add(SM.x_one(CE1.rd(m)), RL53.dresX(X))), U) == True{} : Bool} ->
-  @+hf: {Nat.is_lt(Nat.add(c, A), gpot(q)) == True{} : Bool} -> GMST(m, t, zz, c, q, gs, X, kb, ip, v, inp, z, D, out, th)
+  @+hf: {Nat.is_lt(Nat.add(c, A), gpot(q)) == True{} : Bool} ->
+  @+hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr} -> GMST(m, t, zz, c, q, gs, X, kb, ip, v, inp, z, D, out, th)
 
 # Exported: the end (typed; xg16 GES_P proves it)
 def GES(+zz: Nat, +U: Nat, +A: Nat, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
@@ -185,7 +188,7 @@ def GES(+zz: Nat, +U: Nat, +A: Nat, +kb: Bool, +ip: String, +v: Bool, +inp: List
   @+fb: {Nat.is_lt(Nat.add(gqfl(q), RL53.dresX(X)), U) == True{} : Bool} ->
   @+hf: {Nat.is_lt(Nat.add(Nat.add(A, 8n), gqfc(q)), gpot(q)) == True{} : Bool} -> GRT([], q, gs, X, kb, ip, v, inp, z, D, out, th)
 
-def GHYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+def GHYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
   match ms, cs:
     case Nil{}, Nil{}:
       Unit
@@ -194,7 +197,7 @@ def GHYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +k
     case Con{m, t}, Nil{}:
       Empty
     case Con{+m, +t}, Con{+c, r}:
-      Sigma<&1, &1, GMS(m, t, zz, c, U, A, kb, ip, v, inp, z, D, out, th), s => GHYP(t, r, zz, U, A, kb, ip, v, inp, z, D, out, th)>
+      Sigma<&1, &1, GMS(m, t, zz, c, U, A, F0, kb, ip, v, inp, z, D, out, th), s => Sigma<&1, &1, RL79.PRS(m), p => GHYP(t, r, zz, U, A, F0, kb, ip, v, inp, z, D, out, th)>>
 
 # E <= fs(cs, E)
 def FSE(+cs: List<&2, Nat>, +E: Nat) -> {Nat.is_lt(E, 1n+RL53.fs(cs, E)) == True{} : Bool}:
@@ -251,11 +254,12 @@ def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +R: Nat, +U: Nat, 
                               RL53.FUEL(c, R, gqfc(q), gpot(q), gqfc(q2), gpot(q2), hf, d)))
 
 # Exported: the run over the members, then the end
-def GRUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32,
-    +q: Gx, gs: Rr.Gs, +X: M.Xs, H: GHYP(ms, cs, zz, U, A, kb, ip, v, inp, z, D, out, th), es: GES(zz, U, A, kb, ip, v, inp, z, D, out, th),
+def GRUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+    +q: Gx, gs: Rr.Gs, +X: M.Xs, H: GHYP(ms, cs, zz, U, A, F0, kb, ip, v, inp, z, D, out, th), es: GES(zz, U, A, kb, ip, v, inp, z, D, out, th),
     i: GINV(q, gs, kb, ip, inp, z, D, CE2.plain(ms, zz), X), +ta: {F39.tame_all(CE2.rdall(ms), X) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(gqfl(q), Nat.add(SM.xfd_go(CE2.rdall(ms)), RL53.dresX(X))), U) == True{} : Bool},
-    +hf: {Nat.is_lt(Nat.add(RL53.fs(cs, Nat.add(A, 8n)), gqfc(q)), gpot(q)) == True{} : Bool}) -> GRT(ms, q, gs, X, kb, ip, v, inp, z, D, out, th):
+    +hf: {Nat.is_lt(Nat.add(RL53.fs(cs, Nat.add(A, 8n)), gqfc(q)), gpot(q)) == True{} : Bool},
+    +hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr}) -> GRT(ms, q, gs, X, kb, ip, v, inp, z, D, out, th):
   match ms, cs:
     case Nil{}, Nil{}:
       es(q, gs, X, i, fb, hf)
@@ -265,10 +269,13 @@ def GRUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +k
       match H:
     case Con{+m, +t}, Con{+c, +r}:
       match H:
-        case (s, hr):
-          +tm = Arr.BP.and.l(F39.tame_e(CE1.rd(m), F6.xw(X)), F39.tame_all(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), ta)
-          +tr = Arr.BP.and.r(F39.tame_e(CE1.rd(m), F6.xw(X)), F39.tame_all(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), ta)
-          +R = RL53.fs(r, Nat.add(A, 8n))
-          STEP(m, t, zz, c, R, U, q, gs, X, kb, ip, v, inp, z, D, out, th,
-            s(q, gs, X, i, tm, RL53.FB1(gqfl(q), SM.x_one(CE1.rd(m)), SM.xfd_go(CE2.rdall(t)), RL53.dresX(X), U, fb), FA(c, R, gqfc(q), gpot(q), A, FSE(r, Nat.add(A, 8n)), hf)), hf, fb,
-            q2 => gs2 => i2 => fb2 => hf2 => GRUN(t, r, zz, U, A, kb, ip, v, inp, z, D, out, th, q2, gs2, M.x_ent(CE1.rd(m), X), hr, es, i2, tr, fb2, hf2))
+        case (s, h1):
+          match h1:
+            case (p, hr):
+              +tm = Arr.BP.and.l(F39.tame_e(CE1.rd(m), F6.xw(X)), F39.tame_all(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), ta)
+              +tr = Arr.BP.and.r(F39.tame_e(CE1.rd(m), F6.xw(X)), F39.tame_all(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), ta)
+              +hw2 = Equal.trans(RL79.Fr, RL79.fr(F6.xw(M.x_ent(CE1.rd(m), X))), RL79.fr(F6.xw(X)), F0, p(X, tm), hw)
+              +R = RL53.fs(r, Nat.add(A, 8n))
+              STEP(m, t, zz, c, R, U, q, gs, X, kb, ip, v, inp, z, D, out, th,
+                s(q, gs, X, i, tm, RL53.FB1(gqfl(q), SM.x_one(CE1.rd(m)), SM.xfd_go(CE2.rdall(t)), RL53.dresX(X), U, fb), FA(c, R, gqfc(q), gpot(q), A, FSE(r, Nat.add(A, 8n)), hf), hw), hf, fb,
+                q2 => gs2 => i2 => fb2 => hf2 => GRUN(t, r, zz, U, A, F0, kb, ip, v, inp, z, D, out, th, q2, gs2, M.x_ent(CE1.rd(m), X), hr, es, i2, tr, fb2, hf2, hw2))

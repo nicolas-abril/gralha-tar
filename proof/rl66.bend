@@ -12,7 +12,9 @@
 #     (XB Right, or Left via ce23 CE_PLAIN), run_list(B) by LS_PLAIN (pls).
 #   Gzip (gz = True, XB Left): xf23 XSTART_Z (2 steps to ZLOOK0, xg3 GQ
 #     there) with CE_GZ's gzip of plain(ms, 1024) (ce24 CGZ), and the gzip
-#     walk XRFZ from ZLOOK0 (typed: bridge-xgz, over xg6 GREF).
+#     walk XRFZ from ZLOOK0 (typed: bridge-xfile xf28, over xg15 GRUN), at
+#     CEZ's ms (RL64.CENF's facts, as XRFP) to fs_apply(rdall(ms), ..);
+#     run_list(B, True) == rdall(ms) by LS_GZ (lgz: CE24.LGZ).
 #   The archive file's frame at the extraction world (FX0T: kfind F in the
 #     cwd of clear(W1(..), roots), its bytes B) and the first window's
 #     magic (HMWT: the file twin of ls2 MGF) are typed parameters too.
@@ -159,17 +161,21 @@ def XRFP() -> Type:
     RTP(ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots), v, Wo.typed(f), CE2.plain(ms, z)))
 
 # the gzip'd file's walk from xf23 ZLOOK0 (bridge-xgz, over xg6 GREF)
-def RTZ(+C: Fs.World, +v: Bool, +p: String, +B: List<&2, U32>) -> Type:
+def RTZ(+ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +p: String, +B: List<&2, U32>) -> Type:
   Sigma<&1, &1, Nat, Cn =>
-  Sigma<&1, &1, {Tar.mt_world(Tar.m_steps(Cn, XF23.ZLOOK0(Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v, p, Tar.OqM{}, M.Ps{C, [M.FdNone{}]}, [], [], 1, RL62.TR3(C), [], [], B))) == M.fs_apply(Tar.run_list(B, True{}), C) : Fs.World}, _ =>
+  Sigma<&1, &1, {Tar.mt_world(Tar.m_steps(Cn, XF23.ZLOOK0(Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v, p, Tar.OqM{}, M.Ps{C, [M.FdNone{}]}, [], [], 1, RL62.TR3(C), [], [], B))) == M.fs_apply(CE2.rdall(ms), C) : Fs.World}, _ =>
   {Tar.mt_stop(Tar.m_steps(Cn, XF23.ZLOOK0(Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v, p, Tar.OqM{}, M.Ps{C, [M.FdNone{}]}, [], [], 1, RL62.TR3(C), [], [], B))) == True{} : Bool}>>
 
 def XRFZ() -> Type:
   @+w: Fs.World -> @+roots: List<&2, String> -> @+level: U32 -> @+threads: U32 -> @+f: String -> @+v: Bool -> @+ok: {Wo.rt_ok(w, roots) == True{} : Bool} -> @+sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool} -> @+fo: {Wo.arch_ok(w, roots, f) == True{} : Bool} -> @+hd0: {String.eq(f, "-") == False{} : Bool} ->
   @+alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool} ->
-  @+P: List<&2, U32> -> @+iF: Nat -> @fx: XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, f, iF, Tar.run_create(w, roots, True{}, level, threads)) ->
-  @q: XG3.GQ<True{}, Tar.run_create(w, roots, True{}, level, threads), P, XF23.ZQ0(Tar.run_create(w, roots, True{}, level, threads)), U64.zero(), 0n> ->
-  RTZ(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), v, Wo.typed(f), Tar.run_create(w, roots, True{}, level, threads))
+  @+ms: List<&2, CE1.Mm> -> RL64.CENF(w, roots, ms, 1024n,
+    @+gzv: GS.Gzip<Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n)> ->
+    @+T2: U64.U64 -> @+hT2: {Nat.is_lt(Pk.lenn(Tar.run_create(w, roots, True{}, level, threads)), 1n+U64.to_nat(T2)) == True{} : Bool} ->
+    @+hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool} ->
+    @+iF: Nat -> @fx: XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, f, iF, Tar.run_create(w, roots, True{}, level, threads)) ->
+    @q: XG3.GQ<True{}, Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n), XF23.ZQ0(Tar.run_create(w, roots, True{}, level, threads)), U64.zero(), 0n> ->
+    RTZ(ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), v, Wo.typed(f), Tar.run_create(w, roots, True{}, level, threads)))
 
 # Small facts
 # -----------
@@ -390,42 +396,45 @@ def PFC(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +B: List<&
 # PXF, gzip: tar c -z's output
 # ----------------------------
 
-def EXFZ.r(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +f: String, +v: Bool,
+def EXFZ.r(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +f: String, +v: Bool, +ms: List<&2, CE1.Mm>,
     +mm: Fs.Meta, +ks: List<&2, Fs.Kid>, +hc: {M.nget(Fs.nodes(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), Fs.cwd(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots))) == Fs.NDir{mm, ks} : Fs.Node},
     +hp: {String.eq(Wo.typed(f), "-") == False{} : Bool},
     +e2: {Tar.m_steps(2n, Tar.m_turn(Tar.x_start(True{}, Tar.xs_new(U32.is_eq(Fs.euid(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), 0)), v, Wo.typed(f)), Tar.Mw{Tar.OqM{}, M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, [], [], 1, RL62.TR3(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), [], []})) == XF23.ZLOOK0(Tar.xs_new(U32.is_eq(Fs.euid(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), 0)), v, Wo.typed(f), Tar.OqM{}, M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, [], [], 1, RL62.TR3(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), [], [], Tar.run_create(w, roots, True{}, level, threads)) : Tar.Mt},
-    r: RTZ(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), v, Wo.typed(f), Tar.run_create(w, roots, True{}, level, threads)))
-    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in([]), S0F(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), True{}, v, Wo.typed(f)))) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
+    r: RTZ(ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), v, Wo.typed(f), Tar.run_create(w, roots, True{}, level, threads)))
+    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in([]), S0F(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), True{}, v, Wo.typed(f)))) == M.fs_apply(CE2.rdall(ms), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
   match r:
     case (+Cn, r1):
       match r1:
         case (+ew, +est):
-          EXTF.k(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), True{}, v, Wo.typed(f), M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), XF23.ZLOOK0(Tar.xs_new(U32.is_eq(Fs.euid(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), 0)), v, Wo.typed(f), Tar.OqM{}, M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, [], [], 1, RL62.TR3(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), [], [], Tar.run_create(w, roots, True{}, level, threads)),
+          EXTF.k(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), True{}, v, Wo.typed(f), M.fs_apply(CE2.rdall(ms), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), XF23.ZLOOK0(Tar.xs_new(U32.is_eq(Fs.euid(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), 0)), v, Wo.typed(f), Tar.OqM{}, M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, [], [], 1, RL62.TR3(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), [], [], Tar.run_create(w, roots, True{}, level, threads)),
             STF(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), True{}, v, Wo.typed(f), mm, ks, hc, hp), e2, Cn, ew, est)
 
-def EXFZ.s(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +f: String, +v: Bool, +P: List<&2, U32>, +iF: Nat,
+def EXFZ.s(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +f: String, +v: Bool, +ms: List<&2, CE1.Mm>, +iF: Nat,
     +mm: Fs.Meta, +ks: List<&2, Fs.Kid>, +hc: {M.nget(Fs.nodes(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), Fs.cwd(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots))) == Fs.NDir{mm, ks} : Fs.Node},
     +hp: {String.eq(Wo.typed(f), "-") == False{} : Bool},
     st: Sigma<&1, &1, {Tar.m_steps(2n, Tar.m_turn(Tar.x_start(True{}, Tar.xs_new(U32.is_eq(Fs.euid(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), 0)), v, Wo.typed(f)), Tar.Mw{Tar.OqM{}, M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, [], [], 1, RL62.TR3(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), [], []})) == XF23.ZLOOK0(Tar.xs_new(U32.is_eq(Fs.euid(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), 0)), v, Wo.typed(f), Tar.OqM{}, M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, [], [], 1, RL62.TR3(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), [], [], Tar.run_create(w, roots, True{}, level, threads)) : Tar.Mt}, e =>
-      XG3.GQ<True{}, Tar.run_create(w, roots, True{}, level, threads), P, XF23.ZQ0(Tar.run_create(w, roots, True{}, level, threads)), U64.zero(), 0n>>,
-    run: @q: XG3.GQ<True{}, Tar.run_create(w, roots, True{}, level, threads), P, XF23.ZQ0(Tar.run_create(w, roots, True{}, level, threads)), U64.zero(), 0n> -> RTZ(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), v, Wo.typed(f), Tar.run_create(w, roots, True{}, level, threads)))
-    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in([]), S0F(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), True{}, v, Wo.typed(f)))) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
+      XG3.GQ<True{}, Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n), XF23.ZQ0(Tar.run_create(w, roots, True{}, level, threads)), U64.zero(), 0n>>,
+    run: @q: XG3.GQ<True{}, Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n), XF23.ZQ0(Tar.run_create(w, roots, True{}, level, threads)), U64.zero(), 0n> -> RTZ(ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), v, Wo.typed(f), Tar.run_create(w, roots, True{}, level, threads)))
+    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in([]), S0F(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), True{}, v, Wo.typed(f)))) == M.fs_apply(CE2.rdall(ms), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
   match st:
     case (+e2, q):
-      EXFZ.r(w, roots, level, threads, f, v, mm, ks, hc, hp, e2, run(q))
+      EXFZ.r(w, roots, level, threads, f, v, ms, mm, ks, hc, hp, e2, run(q))
 
 
 def EXFZ.m(+B: List<&2, U32>, +mg: Bool) -> {Bool.or(True{}, mg) == True{} : Bool}:
   {==}
 
+def EXFZ.z() -> {1024n == Nat.add(U32.to_nat(1024), 0n) : Nat}:
+  {==}
+
 def EXFZ.b(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +f: String, +v: Bool,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
     +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
-    +alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool}, +hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool}, +P: List<&2, U32>,
-    +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(P), 1n+U64.to_nat(T)) == True{} : Bool},
-    +T2: U64.U64, +hT2: {Nat.is_lt(Pk.lenn(Tar.run_create(w, roots, True{}, level, threads)), 1n+U64.to_nat(T2)) == True{} : Bool}, gzv: GS.Gzip<Tar.run_create(w, roots, True{}, level, threads), P>, +iF: Nat,
+    +alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool}, +hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool}, +ms: List<&2, CE1.Mm>, +hok: {CE21.msok(ms) == True{} : Bool}, +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>},
+    +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(T)) == True{} : Bool},
+    +T2: U64.U64, +hT2: {Nat.is_lt(Pk.lenn(Tar.run_create(w, roots, True{}, level, threads)), 1n+U64.to_nat(T2)) == True{} : Bool}, +gzv: GS.Gzip<Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n)>, +iF: Nat,
     p2: Sigma<&1, &1, XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, f, iF, Tar.run_create(w, roots, True{}, level, threads)), _ => XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, f, iF, Tar.run_create(w, roots, True{}, level, threads))>, d: Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, Fs.Kid>, ks => {M.nget(Fs.nodes(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), Fs.cwd(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots))) == Fs.NDir{m, ks} : Fs.Node}>>, hs: Sigma<&1, &1, Bool, mg => Sigma<&1, &1, {Gz.is_gzip(Arr.AR.toArr(XF5.t1(Tar.run_create(w, roots, True{}, level, threads), U32.to_nat(U64.clamp(Tar.fsize(Tar.run_create(w, roots, True{}, level, threads)), Tar.wcap()))))) == (Arr.AR.toArr(XF5.t1(Tar.run_create(w, roots, True{}, level, threads), U32.to_nat(U64.clamp(Tar.fsize(Tar.run_create(w, roots, True{}, level, threads)), Tar.wcap())))), mg) : Array<U32> & Bool}, _ => {Bool.and(Bool.not(L2.mgz(Tar.run_create(w, roots, True{}, level, threads))), mg) == False{} : Bool}>>, xr: XRFZ())
-    -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
+    -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)) == M.fs_apply(CE2.rdall(ms), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
   match p2:
     case (fxa, fxb):
       match d:
@@ -436,13 +445,13 @@ def EXFZ.b(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +
                 case (+mg, h1):
                   match h1:
                     case (+hm, +k):
-                      Equal.trans(Fs.World, Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)), Tar.mt_world(Tar.m_run(Tar.xdepth_in([]), S0F(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), True{}, v, Wo.typed(f)))), M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)),
+                      Equal.trans(Fs.World, Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)), Tar.mt_world(Tar.m_run(Tar.xdepth_in([]), S0F(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), True{}, v, Wo.typed(f)))), M.fs_apply(CE2.rdall(ms), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)),
                         CXF(True{}, v, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), f),
-                        EXFZ.s(w, roots, level, threads, f, v, P, iF, mm, ks, hc, HPF(w, roots, f, fo, hd0),
+                        EXFZ.s(w, roots, level, threads, f, v, ms, iF, mm, ks, hc, HPF(w, roots, f, fo, hd0),
                           XF23.XSTART_Z(True{}, mg, Tar.xs_new(U32.is_eq(Fs.euid(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), 0)), v, Wo.typed(f), Tar.OqM{}, M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, [], [], 1, RL62.TR3(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), [], [],
                             Tar.run_create(w, roots, True{}, level, threads), iF, HCU(w, roots, f, fo, hd0), FXU(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, f, Hs.utf8(Wo.typed(f)), HUF(w, roots, f, fo), iF, Tar.run_create(w, roots, True{}, level, threads), fxa),
-                            hm, EXFZ.m(Tar.run_create(w, roots, True{}, level, threads), mg), P, gzv, ES(Tar.run_create(w, roots, True{}, level, threads), HLB(Tar.run_create(w, roots, True{}, level, threads), T2, hT2)), HLB(P, T, hT)),
-                          q => xr(w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, P, iF, fxb, q)))
+                            hm, EXFZ.m(Tar.run_create(w, roots, True{}, level, threads), mg), CE2.plain(ms, 1024n), gzv, ES(Tar.run_create(w, roots, True{}, level, threads), HLB(Tar.run_create(w, roots, True{}, level, threads), T2, hT2)), HLB(CE2.plain(ms, 1024n), T, hT)),
+                          q => xr(w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, ms, hok, er, T, hT, 0n, EXFZ.z(), gzv, T2, hT2, hdk, iF, fxb, q)))
 
 # CL27.PXF
 # --------
@@ -450,24 +459,30 @@ def EXFZ.b(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +
 def EXFZ.a(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +f: String, +v: Bool,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
     +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
-    +alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool}, +hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool}, +P: List<&2, U32>,
-    +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(P), 1n+U64.to_nat(T)) == True{} : Bool},
-    +T2: U64.U64, +hT2: {Nat.is_lt(Pk.lenn(Tar.run_create(w, roots, True{}, level, threads)), 1n+U64.to_nat(T2)) == True{} : Bool}, gzv: GS.Gzip<Tar.run_create(w, roots, True{}, level, threads), P>,
+    +alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool}, +hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool}, +ms: List<&2, CE1.Mm>, +hok: {CE21.msok(ms) == True{} : Bool}, +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>},
+    +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(T)) == True{} : Bool},
+    +T2: U64.U64, +hT2: {Nat.is_lt(Pk.lenn(Tar.run_create(w, roots, True{}, level, threads)), 1n+U64.to_nat(T2)) == True{} : Bool}, +gzv: GS.Gzip<Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n)>,
     s0: Sigma<&1, &1, Nat, iF => XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, f, iF, Tar.run_create(w, roots, True{}, level, threads))>, d: Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, Fs.Kid>, ks => {M.nget(Fs.nodes(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), Fs.cwd(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots))) == Fs.NDir{m, ks} : Fs.Node}>>, hs: Sigma<&1, &1, Bool, mg => Sigma<&1, &1, {Gz.is_gzip(Arr.AR.toArr(XF5.t1(Tar.run_create(w, roots, True{}, level, threads), U32.to_nat(U64.clamp(Tar.fsize(Tar.run_create(w, roots, True{}, level, threads)), Tar.wcap()))))) == (Arr.AR.toArr(XF5.t1(Tar.run_create(w, roots, True{}, level, threads), U32.to_nat(U64.clamp(Tar.fsize(Tar.run_create(w, roots, True{}, level, threads)), Tar.wcap())))), mg) : Array<U32> & Bool}, _ => {Bool.and(Bool.not(L2.mgz(Tar.run_create(w, roots, True{}, level, threads))), mg) == False{} : Bool}>>, xr: XRFZ())
-    -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
+    -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)) == M.fs_apply(CE2.rdall(ms), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
   match s0:
     case (+iF, fx):
-      EXFZ.b(w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, hdk, P, T, hT, T2, hT2, gzv, iF, FX2(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, f, iF, Tar.run_create(w, roots, True{}, level, threads), fx), d, hs, xr)
+      EXFZ.b(w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, hdk, ms, hok, er, T, hT, T2, hT2, gzv, iF, FX2(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, f, iF, Tar.run_create(w, roots, True{}, level, threads), fx), d, hs, xr)
+
+def EXFZ.g(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +f: String, +v: Bool, +ms: List<&2, CE1.Mm>,
+    +el: {Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}) == CE2.rdall(ms) : List<&2, Fs.Xe>}, +x: {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)) == M.fs_apply(CE2.rdall(ms), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World})
+    -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
+  %Equal.sym(List<&2, Fs.Xe>, Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), CE2.rdall(ms), el) : {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)) == M.fs_apply(_, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}
+  x
 
 def EXFZ.c(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +f: String, +v: Bool,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
     +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
-    +alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool}, +hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool}, c: CE24.CEZ(w, roots, Tar.run_create(w, roots, True{}, level, threads)), fx0: FX0T(), hmw: HMWT(), xr: XRFZ())
+    +alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool}, +hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool}, c: CE24.CEZ(w, roots, Tar.run_create(w, roots, True{}, level, threads)), lgz: CE24.LGZ(), fx0: FX0T(), hmw: HMWT(), xr: XRFZ())
     -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
   match c:
     case (+ms, c1):
       match c1:
-        case (gzv, c2):
+        case (+gzv, c2):
           match c2:
             case (+er, c3):
               match c3:
@@ -478,16 +493,19 @@ def EXFZ.c(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +
                         case (+hT, c6):
                           match c6:
                             case (+T2, +hT2):
-                              EXFZ.a(w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, hdk, CE2.plain(ms, 1024n), T, hT, T2, hT2, gzv,
-                                fx0(w, roots, f, Tar.run_create(w, roots, True{}, level, threads), ok, fo, hd0, hdk), DCL(w, roots, f, Tar.run_create(w, roots, True{}, level, threads), ok, fo, hd0, hdk), hmw(Tar.run_create(w, roots, True{}, level, threads)), xr)
+                              EXFZ.g(w, roots, level, threads, f, v, ms, lgz(ms, Tar.run_create(w, roots, True{}, level, threads), gzv, hok, T, hT, T2, hT2),
+                                EXFZ.a(w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, hdk, ms, hok, er, T, hT, T2, hT2, gzv,
+                                  fx0(w, roots, f, Tar.run_create(w, roots, True{}, level, threads), ok, fo, hd0, hdk), DCL(w, roots, f, Tar.run_create(w, roots, True{}, level, threads), ok, fo, hd0, hdk), hmw(Tar.run_create(w, roots, True{}, level, threads)), xr))
 
 def EXFZ(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +f: String, +v: Bool,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
     +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
-    +alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool}, +hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool}, cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xr: XRFZ())
+    +alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool}, +hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool}, cgz: CE24.CGZ(), lgz: CE24.LGZ(), fx0: FX0T(), hmw: HMWT(), xr: XRFZ())
     -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [], Wo.x_args(True{}, v, f)) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)) : Fs.World}:
-  EXFZ.c(w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, hdk, cgz(w, roots, level, threads, ok, alive, CL27.SML(w, roots, sm)), fx0, hmw, xr)
+  EXFZ.c(w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, hdk, cgz(w, roots, level, threads, ok, alive, CL27.SML(w, roots, sm)), lgz, fx0, hmw, xr)
 
+# the goal at run_list(B, True) from the one at rdall(ms) (LS_GZ)
+# CENF's z = 1024 + e at e = 0
 def DOK(+B: List<&2, U32>, +B2: List<&2, U32>, +e: {B == B2 : List<&2, U32>}, +h: {M.data_ok(B) == True{} : Bool}) -> {M.data_ok(B2) == True{} : Bool}:
   %e : {M.data_ok(_) == True{} : Bool}
   h
@@ -496,29 +514,29 @@ def DOK(+B: List<&2, U32>, +B2: List<&2, U32>, +e: {B == B2 : List<&2, U32>}, +h
 def PXF.lg(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +v: Bool, +f: String,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool}, +gz: Bool,
-    +al: {Tar.create_died(w, roots, gz, level, threads) == False{} : Bool}, +hdk: {M.data_ok(Tar.run_create(w, roots, gz, level, threads)) == True{} : Bool}, xbf: RL64.XBF(w, roots), pls: CL27.PLS(), cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xp: XRFP(), xz: XRFZ())
+    +al: {Tar.create_died(w, roots, gz, level, threads) == False{} : Bool}, +hdk: {M.data_ok(Tar.run_create(w, roots, gz, level, threads)) == True{} : Bool}, xbf: RL64.XBF(w, roots), pls: CL27.PLS(), cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xp: XRFP(), xz: XRFZ(), lgz: CE24.LGZ())
     -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, gz, level, threads)), roots), [], Wo.x_args(gz, v, f)) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, gz, level, threads)), roots)) : Fs.World}:
   match gz:
     case False{}:
       PFC(w, roots, f, v, Tar.run_create(w, roots, False{}, level, threads), ok, sm, fo, hd0, hdk,
         CE23.CE_PLAIN(w, roots, level, threads, ok, al, CL27.SML(w, roots, sm)), xbf, pls, fx0, hmw, xp)
     case True{}:
-      EXFZ(w, roots, level, threads, f, v, ok, sm, fo, hd0, al, hdk, cgz, fx0, hmw, xz)
+      EXFZ(w, roots, level, threads, f, v, ok, sm, fo, hd0, al, hdk, cgz, lgz, fx0, hmw, xz)
 
 def PXF.l(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +v: Bool, +f: String,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool}, +gz: Bool, +B: List<&2, U32>,
     +eB: {B == Tar.run_create(w, roots, gz, level, threads) : List<&2, U32>}, +al: {Tar.create_died(w, roots, gz, level, threads) == False{} : Bool},
-    +hdk: {M.data_ok(B) == True{} : Bool}, xbf: RL64.XBF(w, roots), pls: CL27.PLS(), cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xp: XRFP(), xz: XRFZ())
+    +hdk: {M.data_ok(B) == True{} : Bool}, xbf: RL64.XBF(w, roots), pls: CL27.PLS(), cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xp: XRFP(), xz: XRFZ(), lgz: CE24.LGZ())
     -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), [], Wo.x_args(gz, v, f)) == M.fs_apply(Tar.run_list(B, gz), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)) : Fs.World}:
   %Equal.sym(List<&2, U32>, B, Tar.run_create(w, roots, gz, level, threads), eB) : {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), _), roots), [], Wo.x_args(gz, v, f)) == M.fs_apply(Tar.run_list(_, gz), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), _), roots)) : Fs.World}
-  PXF.lg(w, roots, level, threads, v, f, ok, fo, hd0, sm, gz, al, DOK(B, Tar.run_create(w, roots, gz, level, threads), eB, hdk), xbf, pls, cgz, fx0, hmw, xp, xz)
+  PXF.lg(w, roots, level, threads, v, f, ok, fo, hd0, sm, gz, al, DOK(B, Tar.run_create(w, roots, gz, level, threads), eB, hdk), xbf, pls, cgz, fx0, hmw, xp, xz, lgz)
 
 # any CEN stream, plain
 def PXF.r(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +v: Bool, +f: String,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool}, +gz: Bool, +B: List<&2, U32>, +eg: {gz == False{} : Bool}, cen: CE18.CEN(w, roots, B),
-    +hdk: {M.data_ok(B) == True{} : Bool}, xbf: RL64.XBF(w, roots), pls: CL27.PLS(), cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xp: XRFP(), xz: XRFZ())
+    +hdk: {M.data_ok(B) == True{} : Bool}, xbf: RL64.XBF(w, roots), pls: CL27.PLS(), cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xp: XRFP(), xz: XRFZ(), lgz: CE24.LGZ())
     -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), [], Wo.x_args(gz, v, f)) == M.fs_apply(Tar.run_list(B, gz), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)) : Fs.World}:
   %Equal.sym(Bool, gz, False{}, eg) : {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), [], Wo.x_args(_, v, f)) == M.fs_apply(Tar.run_list(B, _), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)) : Fs.World}
   PFC(w, roots, f, v, B, ok, sm, fo, hd0, hdk, cen, xbf, pls, fx0, hmw, xp)
@@ -526,18 +544,18 @@ def PXF.r(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +v
 def PXF.k(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +v: Bool, +f: String,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool}, +gz: Bool, +B: List<&2, U32>, xb: CL27.XB(w, roots, gz, level, threads, B),
-    +hdk: {M.data_ok(B) == True{} : Bool}, xbf: RL64.XBF(w, roots), pls: CL27.PLS(), cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xp: XRFP(), xz: XRFZ())
+    +hdk: {M.data_ok(B) == True{} : Bool}, xbf: RL64.XBF(w, roots), pls: CL27.PLS(), cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xp: XRFP(), xz: XRFZ(), lgz: CE24.LGZ())
     -> {Tar.cli_extract(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), [], Wo.x_args(gz, v, f)) == M.fs_apply(Tar.run_list(B, gz), Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)) : Fs.World}:
   match xb:
     case Inl{p}:
       match p:
         case (+eB, +al):
-          PXF.l(w, roots, level, threads, v, f, ok, fo, hd0, sm, gz, B, eB, al, hdk, xbf, pls, cgz, fx0, hmw, xp, xz)
+          PXF.l(w, roots, level, threads, v, f, ok, fo, hd0, sm, gz, B, eB, al, hdk, xbf, pls, cgz, fx0, hmw, xp, xz, lgz)
     case Inr{q}:
       match q:
         case (+eg, cen):
-          PXF.r(w, roots, level, threads, v, f, ok, fo, hd0, sm, gz, B, eg, cen, hdk, xbf, pls, cgz, fx0, hmw, xp, xz)
+          PXF.r(w, roots, level, threads, v, f, ok, fo, hd0, sm, gz, B, eg, cen, hdk, xbf, pls, cgz, fx0, hmw, xp, xz, lgz)
 
-def PXF_MK(xbf: RL65.XBV(), pls: CL27.PLS(), cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xp: XRFP(), xz: XRFZ()) -> CL27.PXF():
+def PXF_MK(xbf: RL65.XBV(), pls: CL27.PLS(), cgz: CE24.CGZ(), fx0: FX0T(), hmw: HMWT(), xp: XRFP(), xz: XRFZ(), lgz: CE24.LGZ()) -> CL27.PXF():
   w => roots => gz => level => threads => v => f => B => ok => fo => hd0 => sm => xb => hdk =>
-    PXF.k(w, roots, level, threads, v, f, ok, fo, hd0, sm, gz, B, xb, hdk, xbf(w, roots), pls, cgz, fx0, hmw, xp, xz)
+    PXF.k(w, roots, level, threads, v, f, ok, fo, hd0, sm, gz, B, xb, hdk, xbf(w, roots), pls, cgz, fx0, hmw, xp, xz, lgz)

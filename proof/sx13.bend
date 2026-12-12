@@ -13,7 +13,11 @@ import ../fsm.bend as M
 import ../fst.bend as T
 import ../core.bend as Tar
 import ../hdr.bend as Hd
+import ./fsm1.bend as F1
+import ./fst6.bend as X6
+import ./sx2.bend as X
 import ./sx7.bend as S7
+import ./sx8.bend as S8
 import ./sx11.bend as X11
 import ./sx12.bend as X12
 import ../../bend2-libs/proof-kit/array.bend as Arr
@@ -233,4 +237,254 @@ def TG(-g0: Tar.Go, +xr: T.Xr, c: X11.GQ(g0, xr), mw: Tar.Mw, +w0: Fs.World, +ho
         case (e, h):
           %Equal.sym(Tar.Go, g0, g, e) : MP(w0, Tar.m_turn(_, mw))
           TURN(g, xr, h, mw, w0, ho, ht, hm)
+
+# The end: the replay's log is inside
+# ----------------------------------
+
+def JAI(+stk: List<&2, Tar.Pd>, xr: T.Xr, h: X11.J(stk, xr)) -> X11.ai(xr):
+  match xr:
+    case T.Xr{+ps, +gs, +ms}:
+      match h:
+        case (+a, b):
+          F1.andl(T.all_inside(ms), T.gw(S8.sg(stk), ps), a)
+
+def JBAI(-b: Bool, +stk: List<&2, Tar.Pd>, +xr: T.Xr, h: X11.JB(b, stk, xr)) -> X11.ai(xr):
+  match h:
+    case (e, j):
+      JAI(stk, xr, j)
+
+def JO0AI(b: Bool, +n: String, +fd: U32, +stk: List<&2, Tar.Pd>, +xr: T.Xr, h: X11.jo0(b, n, fd, stk, xr)) -> X11.ai(xr):
+  match b:
+    case True{}:
+      JAI(Tar.Pd{n, fd} <> stk, xr, h)
+    case False{}:
+      JAI(stk, xr, h)
+
+def JOAI(v: Tar.Av, +n: String, +stk: List<&2, Tar.Pd>, +xr: T.Xr, h: X11.jo(v, n, stk, xr)) -> X11.ai(xr):
+  match v:
+    case Tar.VKv{+k, +fd}:
+      JO0AI(U32.is_eq(k, 0), n, fd, stk, xr, h)
+    case Tar.VNum{e}:
+      JAI(stk, xr, h)
+    case Tar.VWho{u}:
+      JAI(stk, xr, h)
+    case Tar.VWr{e}:
+      JAI(stk, xr, h)
+    case Tar.VNo{}:
+      JAI(stk, xr, h)
+
+def TXAI(xo: Tar.Xo, +mc: Tar.Mc, v: Tar.Av, +stk: List<&2, Tar.Pd>, +xr: T.Xr, h: X11.tx(xo, mc, v, stk, xr)) -> X11.ai(xr):
+  match xo:
+    case Tar.XoSay{}:
+      JAI(stk, xr, h)
+    case Tar.XoClose{}:
+      JAI(stk, xr, h)
+    case Tar.XoOpenP{again}:
+      JOAI(v, Tar.mc_head(mc), stk, xr, h)
+    case Tar.XoMkdirP{}:
+      JAI(stk, xr, h)
+    case Tar.XoFinal{}:
+      match h:
+        case (e, j):
+          JAI(stk, xr, j)
+    case Tar.XoUnlink{rmdir}:
+      JAI(stk, xr, h)
+    case Tar.XoMeta{}:
+      JAI(stk, xr, h)
+    case Tar.XoErr{line}:
+      JAI(stk, xr, h)
+    case Tar.XoSkip{}:
+      JAI(stk, xr, h)
+    case Tar.XoLinkT{todo, tfds, tlast}:
+      match h:
+        case (e, j):
+          JAI(stk, xr, j)
+    case Tar.XoLink{tfds}:
+      match h:
+        case (e, j):
+          JAI(stk, xr, j)
+    case Tar.XoTClose{tfds, ok, err}:
+      match h:
+        case (e, j):
+          JAI(stk, xr, j)
+    case Tar.XoUid{}:
+      JAI(stk, xr, h)
+    case Tar.XoGid{}:
+      JAI(stk, xr, h)
+    case Tar.XoDirSt{made}:
+      JAI(stk, xr, h)
+    case Tar.XoDir2{}:
+      match h:
+        case (e, j):
+          JAI(stk, xr, j)
+    case Tar.XoFinSt{}:
+      JAI(stk, xr, h)
+
+def FINS(st: Tar.St, v: Tar.Av, +xr: T.Xr, h: X11.nxg(xr, st, v)) -> X11.ai(xr):
+  match st:
+    case Tar.SArgs{}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SEnv{}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SThreads{names, gz, verbose, out, level}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SMan{name, rest, acc, cfg}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SManSay{rest, acc, cfg}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SCreated{members, cfg}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SHead{members, cfg}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SFillW{fuel, more, src, cap, pos, dict, crc, total, cfg}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SPlainW{src, done, cfg}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SParts{parts, k, cfg}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SXIn{gz, +extract, verbose}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(extract), xr, j)
+    case Tar.SWalk{fuel, a, off, size, n, extract, verbose}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SXSay{fuel, a, name, off, size, n, extract, verbose}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SXPut{fuel, off, size, n, extract, verbose}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SLSize{path}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SLFirst{path, n, got}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SLNext{o, off, path, n}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SLHdr{o, off, path, n, got}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SXSize{gz, +extract, verbose, path}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(extract), xr, j)
+    case Tar.SXFirst{gz, +extract, verbose, path, size, k}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(extract), xr, j)
+    case Tar.SOIn{st, src, f, o}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SLv{pre, t, post, k}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SOArr{w, src, f, o, +extract, verbose}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(extract), xr, j)
+    case Tar.SXa{mc, xo, x, a, off, size, n, v}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SXEnt{r, a, off, size, n, v}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SXEntW{r, k}:
+      match h:
+        case (a, f):
+          a
+    case Tar.SX{+mc, xo, +x, k}:
+      match h:
+        case (e, t):
+          TXAI(xo, mc, v, Tar.xs_stk(x), xr, t)
+    case Tar.SXMeta{fd, w, a, src, f, o, +x, v}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(x), xr, j)
+    case Tar.SXClose{w, a, src, f, o, +x, v}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(x), xr, j)
+    case Tar.SXStop{+x, line, f, o}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(x), xr, j)
+    case Tar.SXChk{gz, v, file}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SXChk2{gz, v, file}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SXWho{gz, v, file}:
+      h
+    case Tar.SOIn2{w, base, keep, want, path, f, o, +extract, verbose}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(extract), xr, j)
+    case Tar.SOFeed{w, s, start, k, path, f, o, +extract, verbose}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(extract), xr, j)
+    case Tar.SOFeedIn{w, s, off, start, k, path, f, o, +extract, verbose}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(extract), xr, j)
+    case Tar.SOYield{w, s, path, f, o, +extract, verbose}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(extract), xr, j)
+    case Tar.SOWin{w, a, src, o, +extract, verbose}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(extract), xr, j)
+    case Tar.SORd{w, q, path, o, +extract, verbose}:
+      match h:
+        case (e, j):
+          JAI(Tar.xs_stk(extract), xr, j)
+    case Tar.SCrOut{rs, cfg}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SCrId{rs, cfg}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SCrHead{sc, bx}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SScan{k, sc, fuel, ob, bx}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SCRead{fuel, more, src, cap, pos, n, path, sc, bx}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SCRd{fuel, more, src, a, cap, pos, sc, bx}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SCPlain{src, done, sc, bx}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SCParts{parts, k, sc, bx}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SCTrail{bx}:
+      Empty.absurd(X11.ai(xr), h)
+    case Tar.SEnd{}:
+      h
+    case Tar.SDie{}:
+      h
+
+def XMS(x: T.Xr) -> {X6.xms(x) == T.xr_ms(x) : List<&2, Fs.Mut>}:
+  match x:
+    case T.Xr{ps, gs, ms}:
+      {==}
+
+# a fine run's replayed log is inside
+def FIN(+w0: Fs.World, t: Tar.Mt, h: X12.ui(w0, t)) -> {T.all_inside(T.xr_ms(T.xrun(Tar.mt_tr(t), w0))) == True{} : Bool}:
+  match t:
+    case Tar.Mt{st, r}:
+      match r:
+        case Tar.Mr{a, mw, s}:
+          match mw:
+            case Tar.Mw{os, ps, inp, out, th, +tr, ms, log}:
+              match h:
+                case (ho, q):
+                  match q:
+                    case (hm, hn):
+                      %XMS(T.xrun(tr, w0)) : {T.all_inside(_) == True{} : Bool}
+                      FINS(st, X.view(a), T.xrun(tr, w0), hn)
+
+def FINB(+w0: Fs.World, -t: Tar.Mt, c: MP(w0, t)) -> {T.all_inside(T.xr_ms(T.xrun(Tar.mt_tr(t), w0))) == True{} : Bool}:
+  match c:
+    case (y, q):
+      match q:
+        case (e, hy):
+          %Equal.sym(Tar.Mt, t, y, e) : {T.all_inside(T.xr_ms(T.xrun(Tar.mt_tr(_), w0))) == True{} : Bool}
+          FIN(w0, y, hy)
+
+# the start: x_trace_w's QWho, answered by the model from w (mode A, no
+# change yet)
+def START(+bytes: List<&2, U32>, +gz: Bool, +w: Fs.World)
+    -> MP(w, Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1))):
+  TG(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, T.Xr{M.Ps{w, []}, [], []}, (Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, ({==}, (Unit{}, +v => u => {==}))),
+    Tar.mw_new(Tar.OqM{}, w, bytes, 1), w, {==}, {==}, (True{}, {==}))
 

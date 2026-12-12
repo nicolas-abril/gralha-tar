@@ -326,7 +326,7 @@ def fxw(r: Tar.Fx, k: Tar.Cx, +xr: T.Xr) -> Type:
 def sa(st: Tar.St, v: Tar.Av, +xr: T.Xr) -> Type:
   match st:
     case Tar.SXEntW{r, k}:
-      fxw(r, k, xr)
+      Sigma<&1, &1, ai(xr), _ => fxw(r, k, xr)>
     case s:
       sb(s, v, xr)
 

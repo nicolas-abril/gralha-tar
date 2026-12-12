@@ -18,6 +18,8 @@ def ctors(tname):
     return out
 
 RQ = ctors('Req')
+ST = ctors('St')
+XO = ctors('Xo')
 FS = {}
 i = lines.index('def fs_rq(q: Req) -> Fq:')
 for j in range(i + 1, len(lines)):
@@ -65,7 +67,11 @@ import ../fsm.bend as M
 import ../fst.bend as T
 import ../core.bend as Tar
 import ../hdr.bend as Hd
+import ./fsm1.bend as F1
+import ./fst6.bend as X6
+import ./sx2.bend as X
 import ./sx7.bend as S7
+import ./sx8.bend as S8
 import ./sx11.bend as X11
 import ./sx12.bend as X12
 import ../../bend2-libs/proof-kit/array.bend as Arr
@@ -178,4 +184,117 @@ def TG(-g0: Tar.Go, +xr: T.Xr, c: X11.GQ(g0, xr), mw: Tar.Mw, +w0: Fs.World, +ho
           %%Equal.sym(Tar.Go, g0, g, e) : MP(w0, Tar.m_turn(_, mw))
           TURN(g, xr, h, mw, w0, ho, ht, hm)
 ''' % (A2, ARGS))
+
+# FIN: every state's invariant has the replay's log inside
+o.append('''# The end: the replay's log is inside
+# ----------------------------------
+
+def JAI(+stk: List<&2, Tar.Pd>, xr: T.Xr, h: X11.J(stk, xr)) -> X11.ai(xr):
+  match xr:
+    case T.Xr{+ps, +gs, +ms}:
+      match h:
+        case (+a, b):
+          F1.andl(T.all_inside(ms), T.gw(S8.sg(stk), ps), a)
+
+def JBAI(-b: Bool, +stk: List<&2, Tar.Pd>, +xr: T.Xr, h: X11.JB(b, stk, xr)) -> X11.ai(xr):
+  match h:
+    case (e, j):
+      JAI(stk, xr, j)
+
+def JO0AI(b: Bool, +n: String, +fd: U32, +stk: List<&2, Tar.Pd>, +xr: T.Xr, h: X11.jo0(b, n, fd, stk, xr)) -> X11.ai(xr):
+  match b:
+    case True{}:
+      JAI(Tar.Pd{n, fd} <> stk, xr, h)
+    case False{}:
+      JAI(stk, xr, h)
+
+def JOAI(v: Tar.Av, +n: String, +stk: List<&2, Tar.Pd>, +xr: T.Xr, h: X11.jo(v, n, stk, xr)) -> X11.ai(xr):
+  match v:
+    case Tar.VKv{+k, +fd}:
+      JO0AI(U32.is_eq(k, 0), n, fd, stk, xr, h)
+    case Tar.VNum{e}:
+      JAI(stk, xr, h)
+    case Tar.VWho{u}:
+      JAI(stk, xr, h)
+    case Tar.VWr{e}:
+      JAI(stk, xr, h)
+    case Tar.VNo{}:
+      JAI(stk, xr, h)
+''')
+JB = {'XoFinal', 'XoDir2', 'XoLinkT', 'XoLink', 'XoTClose'}
+o.append('def TXAI(xo: Tar.Xo, +mc: Tar.Mc, v: Tar.Av, +stk: List<&2, Tar.Pd>, +xr: T.Xr, h: X11.tx(xo, mc, v, stk, xr)) -> X11.ai(xr):')
+o.append('  match xo:')
+for c, fs in XO:
+    o.append('    case %s:' % pat(c, fs))
+    if c == 'XoOpenP':
+        o.append('      JOAI(v, Tar.mc_head(mc), stk, xr, h)')
+    elif c in JB:
+        o.append('      match h:')
+        o.append('        case (e, j):')
+        o.append('          JAI(stk, xr, j)')
+    else:
+        o.append('      JAI(stk, xr, h)')
+o.append('')
+RD = {'SOArr', 'SOIn2', 'SOFeed', 'SOFeedIn', 'SOYield', 'SOWin', 'SORd', 'SXClose', 'SXStop', 'SXIn', 'SXSize', 'SXFirst', 'SXMeta'}
+o.append('def FINS(st: Tar.St, v: Tar.Av, +xr: T.Xr, h: X11.nxg(xr, st, v)) -> X11.ai(xr):')
+o.append('  match st:')
+for c, fs in ST:
+    if c == 'SX':
+        o.append('    case Tar.SX{+mc, xo, +x, k}:')
+        o.append('      match h:')
+        o.append('        case (e, t):')
+        o.append('          TXAI(xo, mc, v, Tar.xs_stk(x), xr, t)')
+    elif c in RD:
+        xn = 'x' if 'x' in fs else 'extract'
+        o.append('    case %s:' % pat(c, fs, plus={xn}))
+        o.append('      match h:')
+        o.append('        case (e, j):')
+        o.append('          JAI(Tar.xs_stk(%s), xr, j)' % xn)
+    elif c in ('SXWho', 'SEnd', 'SDie'):
+        o.append('    case %s:' % pat(c, fs))
+        o.append('      h')
+    elif c == 'SXEntW':
+        o.append('    case %s:' % pat(c, fs))
+        o.append('      match h:')
+        o.append('        case (a, f):')
+        o.append('          a')
+    else:
+        o.append('    case %s:' % pat(c, fs))
+        o.append('      Empty.absurd(X11.ai(xr), h)')
+o.append('''
+def XMS(x: T.Xr) -> {X6.xms(x) == T.xr_ms(x) : List<&2, Fs.Mut>}:
+  match x:
+    case T.Xr{ps, gs, ms}:
+      {==}
+
+# a fine run's replayed log is inside
+def FIN(+w0: Fs.World, t: Tar.Mt, h: X12.ui(w0, t)) -> {T.all_inside(T.xr_ms(T.xrun(Tar.mt_tr(t), w0))) == True{} : Bool}:
+  match t:
+    case Tar.Mt{st, r}:
+      match r:
+        case Tar.Mr{a, mw, s}:
+          match mw:
+            case Tar.Mw{os, ps, inp, out, th, +tr, ms, log}:
+              match h:
+                case (ho, q):
+                  match q:
+                    case (hm, hn):
+                      %XMS(T.xrun(tr, w0)) : {T.all_inside(_) == True{} : Bool}
+                      FINS(st, X.view(a), T.xrun(tr, w0), hn)
+
+def FINB(+w0: Fs.World, -t: Tar.Mt, c: MP(w0, t)) -> {T.all_inside(T.xr_ms(T.xrun(Tar.mt_tr(t), w0))) == True{} : Bool}:
+  match c:
+    case (y, q):
+      match q:
+        case (e, hy):
+          %Equal.sym(Tar.Mt, t, y, e) : {T.all_inside(T.xr_ms(T.xrun(Tar.mt_tr(_), w0))) == True{} : Bool}
+          FIN(w0, y, hy)
+
+# the start: x_trace_w's QWho, answered by the model from w (mode A, no
+# change yet)
+def START(+bytes: List<&2, U32>, +gz: Bool, +w: Fs.World)
+    -> MP(w, Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1))):
+  TG(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, T.Xr{M.Ps{w, []}, [], []}, (Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, ({==}, (Unit{}, +v => u => {==}))),
+    Tar.mw_new(Tar.OqM{}, w, bytes, 1), w, {==}, {==}, (True{}, {==}))
+''')
 print('\n'.join(o))

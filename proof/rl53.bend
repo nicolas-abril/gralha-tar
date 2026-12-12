@@ -10,7 +10,8 @@
 #         Mw's ps, trace, mutations and log). look(q, inp, out, th) is the
 #         Mt at WHead{t} under OqM, the standard input.
 #   INV(q, inp, S, X): rl48 SJ for the stream left S, t < 512 + n (HEAD's
-#         ht), 4 | t, rl4 RX(x, ps, X) (x and the world match the model
+#         ht), 4 | t, na: the input ended or the window is full (n ==
+#         wcap; bridge-pax's BAD case needs it), rl4 RX(x, ps, X) (x and the world match the model
 #         state X), and xq(x): extraction on, no global records.
 #   MS(m, t, z, c): from any look with INV for plain(m <> t, z) at X and
 #         lw > c, C steps to a look with INV for plain(t, z) at
@@ -58,8 +59,9 @@ def INV(q: Lx, +inp: List<&2, U32>, +S: List<&2, U32>, +X: M.Xs) -> Type:
       Sigma<&1, &1, RL48.SJ(T, t, n, base, eof, inp, S), j =>
       Sigma<&1, &1, {Nat.is_lt(U32.to_nat(t), 512n+U32.to_nat(n)) == True{} : Bool}, ht =>
       Sigma<&1, &1, Sigma<&1, &1, Nat, qt => {U32.to_nat(t) == RL41.dd(qt) : Nat}>, hq =>
+      Sigma<&1, &1, {Bool.or(eof, U32.is_eq(n, Tar.wcap())) == True{} : Bool}, na =>
       Sigma<&1, &1, RL4.RX(x, ps, X), rx =>
-      {xq(x) == True{} : Bool}>>>>
+      {xq(x) == True{} : Bool}>>>>>
 
 # the world tar x leaves: fs_apply's, from X on over the entries
 def xw(+es: List<&2, Fs.Xe>, +X: M.Xs) -> Fs.World:

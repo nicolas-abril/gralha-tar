@@ -29,8 +29,12 @@ import ../../bend2-libs/ustar/ustar.bend as Ustar
 # The model's answer
 # ------------------
 
+# MaBad: a request whose answer in a real run is not the model's alone
+# (it reads or changes the input, output, threads or log, or stops the
+# run): the driver stops there (rl28's view answers it as the run does)
 type Ma is Type:
   Ma{a: Tar.Ans, ps: M.Ps}
+  MaBad{q: Tar.Req, ps: M.Ps}
 
 def ma_man(mn: Ft.Man, +r: Ft.Rq) -> Ma:
   match mn:
@@ -58,6 +62,31 @@ def ma_wr(mn: Ft.Man, a: Array<U32>) -> Ma:
     case Ft.Man{+ps2, +fa}:
       Ma{Tar.AWr{a, Tar.rs_err(Ft.a_rs(fa))}, ps2}
 
+# the other requests the fs layer sends: their answers read the model's
+# state only (as m_other's); any other request: MaBad
+def ma_no(q: Tar.Req, +ps: M.Ps) -> Ma:
+  match q:
+    case Tar.QSay{+line}:
+      ma_mr(Tar.m_other(Tar.QSay{line}, Tar.OqM{}, ps, [], [], 0, [], [], []))
+    case Tar.QPrint{+line}:
+      ma_mr(Tar.m_other(Tar.QPrint{line}, Tar.OqM{}, ps, [], [], 0, [], [], []))
+    case Tar.QStatAt{+d, +name, +follow}:
+      ma_mr(Tar.m_other(Tar.QStatAt{d, name, follow}, Tar.OqM{}, ps, [], [], 0, [], [], []))
+    case Tar.QReadDir{+fd}:
+      ma_mr(Tar.m_other(Tar.QReadDir{fd}, Tar.OqM{}, ps, [], [], 0, [], [], []))
+    case Tar.QReadLinkAt{+d, +name}:
+      ma_mr(Tar.m_other(Tar.QReadLinkAt{d, name}, Tar.OqM{}, ps, [], [], 0, [], [], []))
+    case Tar.QUserName{+id}:
+      ma_mr(Tar.m_other(Tar.QUserName{id}, Tar.OqM{}, ps, [], [], 0, [], [], []))
+    case Tar.QGroupName{+id}:
+      ma_mr(Tar.m_other(Tar.QGroupName{id}, Tar.OqM{}, ps, [], [], 0, [], [], []))
+    case Tar.QErrText{+err}:
+      ma_mr(Tar.m_other(Tar.QErrText{err}, Tar.OqM{}, ps, [], [], 0, [], [], []))
+    case Tar.QLTime{+t}:
+      ma_mr(Tar.m_other(Tar.QLTime{t}, Tar.OqM{}, ps, [], [], 0, [], [], []))
+    case q2:
+      MaBad{q2, ps}
+
 def ma_of(f: Tar.Fq, +ps: M.Ps) -> Ma:
   match f:
     case Tar.FqRq{+r}:
@@ -65,7 +94,7 @@ def ma_of(f: Tar.Fq, +ps: M.Ps) -> Ma:
     case Tar.FqWrite{+r, a}:
       ma_wr(Ft.mans(ps, r), a)
     case Tar.FqNo{q}:
-      ma_mr(Tar.m_other(q, Tar.OqM{}, ps, [], [], 0, [], [], []))
+      ma_no(q, ps)
 
 # The driver
 # ----------

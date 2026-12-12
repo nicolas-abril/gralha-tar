@@ -245,7 +245,7 @@ P_(f"""def DIRC({PRM.replace("eof: Bool", "+eof: Bool")},
     +hp: {{Arr.AR.perf(18n, T) == True{{}} : Bool}}, +hJ: {{List.drop(&2, U32, {L}, {tn}) == S : List<&2, U32>}},
     +hN: {{Nat.is_lt({nn}, 1n+U32.to_nat(Tar.wcap())) == True{{}} : Bool}}, +hB: {{Nat.is_lt(Nat.add(U64.to_nat(base), {nn}), 1n+List.length(&2, U32, inp)) == True{{}} : Bool}},
     +qb: Nat, +eqb: {{U64.to_nat(base) == RL41.dd(qb) : Nat}}, he: RL45.eofok(eof, {BIN}), rd: RL48.RDYH(eof, t, n),
-    {FACTS}, +hf: {{Nat.is_lt({nn}, Nat.add({tn}, {LSB})) == False{{}} : Bool}}) -> {RES}:
+    {FACTS}, +hf: {{Nat.is_lt({nn}, Nat.add({tn}, {LSB})) == False{{}} : Bool}}, +na: {{Bool.or(eof, U32.is_eq(n, Tar.wcap())) == True{{}} : Bool}}) -> {RES}:
   +hfH = Equal.trans(Bool, Nat.is_lt({nn}, Nat.add({tn}, {hln})), Nat.is_lt({nn}, Nat.add({tn}, {LSB})), False{{}}, Equal.cong(Nat, Bool, z => Nat.is_lt({nn}, Nat.add({tn}, z)), {hln}, {LSB}, Equal.sym(Nat, {LSB}, {hln}, {hK})), hf)
   +h5 = RL49.HL5(h, N, eN, ok)
   +hd = RL49.HREAD(T, t, n, {BIN}, S, Q, hJ, h, hS, hf, hN, q, eq, N, eN, ok)
@@ -288,7 +288,7 @@ P_(f"""def DIRC({PRM.replace("eof: Bool", "+eof: Bool")},
   +HN = BM3.HLn(U32.is_eq(CH, 0), CH)
   +eh = Equal.trans(Nat, {hln}, HN, RL41.dd(Pk.q4(HN)), BM3.HL.h(h, N, eN, ok), Equal.sym(Nat, RL41.dd(Pk.q4(HN)), HN, BM3.HL4(U32.is_eq(CH, 0), CH)))
   +eqo = Equal.trans(Nat, U32.to_nat({OFF}), Nat.add({tn}, Nat.sub({hln}, 512n)), RL41.dd(Nat.add(q, Nat.sub(Pk.q4(HN), 128n))), OFFN(t, n, {HL}, hfH, hN, h5), QOFF({tn}, {hln}, q, eq, Pk.q4(HN), eh))
-  RL51.MKHX(f, o, T, t, n, base, eof, ip, x, v, os, ps, inp, out, th, tr, ms, log, h, Q, 1n, 0n, f, o, T, n, base, eof, {OFF}, t, [], eM, RL45.MKWJ(T, {OFF5}, n, base, eof, inp, Q, hp, hJW, htn, hN, hB, he), ho, qb, eqb, Nat.add(q, Nat.sub(Pk.q4(HN), 128n)), eqo, Nt.lt.self(RL29.lw(f, o)))
+  RL51.MKHX(f, o, T, t, n, base, eof, ip, x, v, os, ps, inp, out, th, tr, ms, log, h, Q, 1n, 0n, f, o, T, n, base, eof, {OFF}, t, [], eM, RL45.MKWJ(T, {OFF5}, n, base, eof, inp, Q, hp, hJW, htn, hN, hB, he), ho, na, qb, eqb, Nat.add(q, Nat.sub(Pk.q4(HN), 128n)), eqo, Nt.lt.self(RL29.lw(f, o)))
 
 """)
 
@@ -300,13 +300,13 @@ def DIRT({PRM.replace("eof: Bool, ", "")},
     {FACTS}) -> {RES.replace("eof, ip", "True{}, ip")}:
   +hK = RL49.POSK({LSB}, Equal.trans(Bool, Nat.is_lt({LSB}, 512n), Nat.is_lt({hln}, 512n), False{{}}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, 512n), {LSB}, {hln}, {hK}), RL49.HL5(h, N, eN, ok)))
   +hf = RL49.FIT_EOF(T, t, n, {BIN}, S, {SB}, Q, hJ, he, hS, hK)
-  DIRC(f, o, T, t, n, base, True{{}}, ip, x, v, os, ps, inp, out, th, tr, ms, log, S, Q, hp, hJ, hN, hB, qb, eqb, he, rd, {FARG}, hf)
+  DIRC(f, o, T, t, n, base, True{{}}, ip, x, v, os, ps, inp, out, th, tr, ms, log, S, Q, hp, hJ, hN, hB, qb, eqb, he, rd, {FARG}, hf, {{==}})
 
 """)
 
 P_(f"""# DIRECT: the ready look (rl48 SJ, RDYH; the head held whole, rl49 FITQ) is XQE at once
 def DIRECT({PRM}, j: RL48.SJ(T, t, n, base, eof, inp, S), rd: RL48.RDYH(eof, t, n),
-    {FACTS}, fq: RL49.FITQ(eof, t, n, {LSB})) -> {RES}:
+    {FACTS}, fq: RL49.FITQ(eof, t, n, {LSB}), +na: {{Bool.or(eof, U32.is_eq(n, Tar.wcap())) == True{{}} : Bool}}) -> {RES}:
   match eof:
     case True{{}}:
       match j:
@@ -335,6 +335,6 @@ def DIRECT({PRM}, j: RL48.SJ(T, t, n, base, eof, inp, S), rd: RL48.RDYH(eof, t, 
                         case (hq, he):
                           match hq:
                             case (+qb, +eqb):
-                              DIRC(f, o, T, t, n, base, False{{}}, ip, x, v, os, ps, inp, out, th, tr, ms, log, S, Q, hp, hJ, hN, hB, qb, eqb, he, rd, {FARG}, fq)
+                              DIRC(f, o, T, t, n, base, False{{}}, ip, x, v, os, ps, inp, out, th, tr, ms, log, S, Q, hp, hJ, hN, hB, qb, eqb, he, rd, {FARG}, fq, na)
 """)
 print("".join(out), end="")

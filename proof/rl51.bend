@@ -86,19 +86,21 @@ def HX(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eo
   Sigma<&1, &1, {Tar.m_steps(C, Tar.m_turn(Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})) == Tar.m_turn(XQE(h, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, ip}, f2, o2, x, v, off, n2, g, kv), Tar.Mw{os, ps, inp, out, th, tr, ms, log}) : Tar.Mt}, e =>
   Sigma<&1, &1, RL45.WJ(T2, (off + 512 : U32), n2, base2, eof2, inp, Q), w =>
   Sigma<&1, &1, {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool}, ho =>
+  Sigma<&1, &1, {Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{} : Bool}, na2 =>
   Sigma<&1, &1, Sigma<&1, &1, Nat, q => {U64.to_nat(base2) == RL41.dd(q) : Nat}>, hq =>
   Sigma<&1, &1, Sigma<&1, &1, Nat, qo => {U32.to_nat(off) == RL41.dd(qo) : Nat}>, hqo =>
-  {Nat.is_lt(RL29.lw(1n+f, o), 1n+Nat.add(c, RL29.lw(f2, o2))) == True{} : Bool}>>>>>>>>>>>>>>>
+  {Nat.is_lt(RL29.lw(1n+f, o), 1n+Nat.add(c, RL29.lw(f2, o2))) == True{} : Bool}>>>>>>>>>>>>>>>>
 
 def MKHX(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +h: Hd.Mh, +Q: List<&2, U32>, +c: Nat,
     +C: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT, +n2: U32, +base2: U64.U64, +eof2: Bool, +off: U32, +g: U32, +kv: List<&2, Tar.Kv>,
     +e: {Tar.m_steps(C, Tar.m_turn(Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})) == Tar.m_turn(XQE(h, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, ip}, f2, o2, x, v, off, n2, g, kv), Tar.Mw{os, ps, inp, out, th, tr, ms, log}) : Tar.Mt},
     w: RL45.WJ(T2, (off + 512 : U32), n2, base2, eof2, inp, Q),
     +ho: {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool},
+    +na2: {Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{} : Bool},
     +q: Nat, +eq: {U64.to_nat(base2) == RL41.dd(q) : Nat}, +qo: Nat, +eqo: {U32.to_nat(off) == RL41.dd(qo) : Nat},
     +hc: {Nat.is_lt(RL29.lw(1n+f, o), 1n+Nat.add(c, RL29.lw(f2, o2))) == True{} : Bool})
     -> HX(f, o, T, t, n, base, eof, ip, x, v, os, ps, inp, out, th, tr, ms, log, h, Q, c):
-  (C, (f2, (o2, (T2, (n2, (base2, (eof2, (off, (g, (kv, (e, (w, (ho, ((q, eq), ((qo, eqo), hc)))))))))))))))
+  (C, (f2, (o2, (T2, (n2, (base2, (eof2, (off, (g, (kv, (e, (w, (ho, (na2, ((q, eq), ((qo, eqo), hc))))))))))))))))
 
 def ADDLE(+c: Nat, +c2: Nat, +L: Nat, +hc: {Nat.is_lt(c, 1n+c2) == True{} : Bool}) -> {Nat.is_lt(Nat.add(c, L), 1n+Nat.add(c2, L)) == True{} : Bool}:
   Nt.add.le.l(c, c2, L, hc)
@@ -132,14 +134,16 @@ def HXW(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
                                               match r11:
                                                 case (w, r12):
                                                   match r12:
-                                                    case (+ho, r13):
-                                                      match r13:
-                                                        case (hq, r14):
-                                                          match hq:
-                                                            case (+q, +eq):
-                                                              match r14:
-                                                                case (hqo, +hl):
-                                                                  match hqo:
-                                                                    case (+qo, +eqo):
-                                                                      +hl2 = Nt.le.lt(RL29.lw(1n+f, o), Nat.add(c, RL29.lw(f2, o2)), 1n+Nat.add(c2, RL29.lw(f2, o2)), hl, ADDLE(c, c2, RL29.lw(f2, o2), hc))
-                                                                      MKHX(f, o, T, t, n, base, eof, ip, x, v, os, ps, inp, out, th, tr, ms, log, h, Q, c2, C, f2, o2, T2, n2, base2, eof2, off, g, kv, e, w, ho, q, eq, qo, eqo, hl2)
+                                                    case (+ho, r12b):
+                                                      match r12b:
+                                                        case (+na2, r13):
+                                                          match r13:
+                                                            case (hq, r14):
+                                                              match hq:
+                                                                case (+q, +eq):
+                                                                  match r14:
+                                                                    case (hqo, +hl):
+                                                                      match hqo:
+                                                                        case (+qo, +eqo):
+                                                                          +hl2 = Nt.le.lt(RL29.lw(1n+f, o), Nat.add(c, RL29.lw(f2, o2)), 1n+Nat.add(c2, RL29.lw(f2, o2)), hl, ADDLE(c, c2, RL29.lw(f2, o2), hc))
+                                                                          MKHX(f, o, T, t, n, base, eof, ip, x, v, os, ps, inp, out, th, tr, ms, log, h, Q, c2, C, f2, o2, T2, n2, base2, eof2, off, g, kv, e, w, ho, na2, q, eq, qo, eqo, hl2)

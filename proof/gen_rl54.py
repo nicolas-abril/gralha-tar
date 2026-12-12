@@ -90,14 +90,14 @@ o.append('''
 # -----------------------
 ''')
 # HDR4
-hxn = ['+C4', '+f5', '+o5', '+T5', '+n5', '+base5', '+eof5', '+off', '+g', '+kv', '+e4', 'w', '+ho', 'hq', 'hqo', '+hc']
+hxn = ['+C4', '+f5', '+o5', '+T5', '+n5', '+base5', '+eof5', '+off', '+g', '+kv', '+e4', 'w', '+ho', '+na5', 'hq', 'hqo', '+hc']
 o.append(f'def HDR4({P0}, {P1}, {P2}, {P3},\n    r: RL51.HX(f3, o3, T2, t2, n2, base2, eof2, {SI}, x, False{{}}, Tar.OqM{{}}, ps, inp, out, th, tr, ms, log, h, Q, 1n+pc))\n    -> {HLT}:')
 ls, ind = unpack('r', hxn, 2)
 o += ls
 I = ' ' * ind
 comp = f'RL36.COMP4(c1, C2, c3, C4, {L0}, {L1}, {L2}, {L3}, {XT}, RL36.MS4(c1, C2, c3, C4, {L0}), e1, e2, e3, e4)'
 cost = f'COST({lw("f","o")}, {lw("f1","o1")}, {lw("f2","o1")}, {lw("1n+f3","o3")}, pc, {lw("f5","o5")}, d1, Nt.add.le.l(f1, f2, U64.to_nat(o1), d2), d3, hc)'
-o.append(I + f'(Nat.add(c1, Nat.add(C2, Nat.add(c3, C4))), (f5, (o5, (T5, (n5, (base5, (eof5, (off, (g, (kv, ({comp}, (w, (ho, (hq, (hqo, {cost})))))))))))))))')
+o.append(I + f'(Nat.add(c1, Nat.add(C2, Nat.add(c3, C4))), (f5, (o5, (T5, (n5, (base5, (eof5, (off, (g, (kv, ({comp}, (w, (ho, (na5, (hq, (hqo, {cost}))))))))))))))))')
 o.append('')
 # HDR3
 o.append(f'def HDR3({P0}, {PF}, {P1}, {P2},\n    j2: RL48.SJ(T2, t2, n2, base2, eof2, inp, {SHQ}), r2: RL48.RDYH(eof2, t2, n2), +qt2: Nat, +eq2: {{U32.to_nat(t2) == RL41.dd(qt2) : Nat}},\n    +na2: {{Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{{}} : Bool}}, +h2: {{Nat.is_lt(1n+pc, {lw("f2","o1")}) == True{{}} : Bool}},\n    r3: {RDYQ("f2", "o1", "T2", "t2", "n2", "base2", "eof2")})\n    -> {HLT}:')

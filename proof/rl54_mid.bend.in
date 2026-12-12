@@ -23,9 +23,10 @@ def HL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eo
   Sigma<&1, &1, {Tar.m_steps(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}}, x, False{}), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log})) == Tar.m_turn(RL51.XQE(h, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}) : Tar.Mt}, e =>
   Sigma<&1, &1, RL45.WJ(T2, (off + 512 : U32), n2, base2, eof2, inp, Q), w =>
   Sigma<&1, &1, {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool}, ho =>
+  Sigma<&1, &1, {Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{} : Bool}, na2 =>
   Sigma<&1, &1, Sigma<&1, &1, Nat, q => {U64.to_nat(base2) == RL41.dd(q) : Nat}>, hq =>
   Sigma<&1, &1, Sigma<&1, &1, Nat, qo => {U32.to_nat(off) == RL41.dd(qo) : Nat}>, hqo =>
-  {Nat.is_lt(RL29.lw(f, o), 1n+Nat.add(c, RL29.lw(f2, o2))) == True{} : Bool}>>>>>>>>>>>>>>>
+  {Nat.is_lt(RL29.lw(f, o), 1n+Nat.add(c, RL29.lw(f2, o2))) == True{} : Bool}>>>>>>>>>>>>>>>>
 
 # c + R < L <= c + L2 gives R < L2 (rl53 SND)
 def SND(+c: Nat, +R: Nat, +L: Nat, +L2: Nat, +h: {Nat.is_lt(Nat.add(c, R), L) == True{} : Bool}, +d: {Nat.is_lt(L, 1n+Nat.add(c, L2)) == True{} : Bool}) -> {Nat.is_lt(R, L2) == True{} : Bool}:
@@ -54,7 +55,7 @@ def SPLF(b: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U
         sp(f, o, T, t, n, base, x, ps, tr, ms, log, j, rd, q, eq, na, hb, hon, hg, hf))
     case False{}:
       RL51.HXW(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, h, Q, 1n, 1n+pc, {==},
-        RL52.DIRECT(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, BL.app(BL.str_bytes(Hd.head(h)), Q), Q, j, rd, h, {==}, q, eq, N, eN, ok, mok, hm, hl, kb, hon, hg, U, eU, hb))
+        RL52.DIRECT(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, BL.app(BL.str_bytes(Hd.head(h)), Q), Q, j, rd, h, {==}, q, eq, N, eN, ok, mok, hm, hl, kb, hon, hg, U, eU, hb, na))
 
 def SPL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof: Bool, +x: Tar.Xs, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +h: Hd.Mh, +Q: List<&2, U32>, +pc: Nat,
     j: RL48.SJ(T, t, n, base, eof, inp, BL.app(BL.str_bytes(Hd.head(h)), Q)), r: RL48.RDYH(eof, t, n),
@@ -67,7 +68,7 @@ def SPL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eo
   match eof:
     case True{}:
       RL51.HXW(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, h, Q, 1n, 1n+pc, {==},
-        RL52.DIRECT(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, BL.app(BL.str_bytes(Hd.head(h)), Q), Q, j, r, h, {==}, q, eq, N, eN, ok, mok, hm, hl, kb, hon, hg, U, eU, Unit{}))
+        RL52.DIRECT(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, BL.app(BL.str_bytes(Hd.head(h)), Q), Q, j, r, h, {==}, q, eq, N, eN, ok, mok, hm, hl, kb, hon, hg, U, eU, Unit{}, {==}))
     case False{}:
       SPLF(Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h))))), f, o, T, t, n, base, x, ps, inp, out, th, tr, ms, log, h, Q, pc, {==},
         j, r, q, eq, na, hon, hg, N, eN, ok, mok, hm, hl, kb, U, eU, sp, hf)

@@ -168,15 +168,24 @@ def em_ok(+pm: Tar.Pm, x: Fs.Xe, +w: Fs.World) -> Type:
 # a member waiting for its owner's names: the model's walk already past
 # its entry x (and its frame, a directory's: on top of mfs, the machine's
 # pushed), the machine's table already the one after it (hl), the bound
-# and the entries not yet (xs); its descriptor as OP
-def EM(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +pm: Tar.Pm) -> Type:
-  Sigma<&1, &1, List<&2, C4.Mf>, mfs => Sigma<&1, &1, List<&2, Fs.Xe>, xs => Sigma<&1, &1, List<&2, M.Hl>, hl => Sigma<&1, &1, Nat, B => Sigma<&1, &1, Fs.Xe, x =>
-  Sigma<&1, &1, C7.CW(w, roots0, B40, Tar.sc_roots_of(sc), mfs, M.Va{x <> xs, hl}), _ =>
-  Sigma<&1, &1, C7.CM(w, U, B64, sc, fds, mfs, xs, hl, B), _ =>
-  Sigma<&1, &1, C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, Tar.sc_roots_of(sc))), _ =>
-  Sigma<&1, &1, bok(Tar.bx_cfg(bx)), _ =>
-  Sigma<&1, &1, em_ok(pm, x, w), _ =>
-  C7.OP(pm_fd(pm), B, fds, U)>>>>>>>>>>
+# and the entries not yet (xs); its descriptor as OP. The machine's part
+# is CM's without sc.open (replaced at the emission by the member's): the
+# frames at fds, the rest at fds1, the descriptors before the member's own
+# open (one at most: flen fds <= 1 + flen fds1), so CMT's count holds once
+# x is added.
+def EM(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +pm: Tar.Pm) -> Type:
+  match sc:
+    case Tar.Sc{+roots, frames, open, links, users, groups, warned, odev, oino, +tot}:
+      Sigma<&1, &1, List<&2, C4.Mf>, mfs => Sigma<&1, &1, List<&2, Fs.Xe>, xs => Sigma<&1, &1, List<&2, M.Hl>, hl => Sigma<&1, &1, Nat, B => Sigma<&1, &1, Fs.Xe, x => Sigma<&1, &1, List<&2, M.Fd>, fds1 =>
+      Sigma<&1, &1, C7.CW(w, roots0, B40, roots, mfs, M.Va{x <> xs, hl}), _ =>
+      Sigma<&1, &1, {Nat.is_lt(B, 1n+M.flen(fds)) == True{} : Bool}, _ =>
+      Sigma<&1, &1, C7.FR(frames, mfs, w, fds, B, U), _ =>
+      Sigma<&1, &1, C7.CMT(w, U, B64, links, users, groups, tot, odev, xs, hl, fds1), _ =>
+      Sigma<&1, &1, {Nat.is_lt(M.flen(fds), 2n+M.flen(fds1)) == True{} : Bool}, _ =>
+      Sigma<&1, &1, C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, roots)), _ =>
+      Sigma<&1, &1, bok(Tar.bx_cfg(bx)), _ =>
+      Sigma<&1, &1, em_ok(pm, x, w), _ =>
+      C7.OP(pm_fd(pm), B, fds, U)>>>>>>>>>>>>>>
 
 # a gzip batch's continuation: the trailer only once the scan is done
 def kz(k: Tar.Ka, +d: Bool) -> Bool:

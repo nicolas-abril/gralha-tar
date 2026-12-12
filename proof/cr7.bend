@@ -14,7 +14,7 @@
 #       B <= flen fds; the same prefix; names == knames of the kids left,
 #       each found by name in the directory; its kids well formed); the
 #       member's descriptor (OP: none, or at or above B); the hard-link
-#       table is rl2's hmap of the model's (in bounds); the name caches hold
+#       table is rl2's hmap of the model's (in bounds; hnl: only inodes of 2+ names); the name caches hold
 #       the world's names (nmok); sc.tot is ents_fit's bound after va's
 #       entries (rtot) and all passed (rfit); the output's device is 0.
 #   BH: with no error reported, every root taken was found.
@@ -276,13 +276,22 @@ def CW(+w: Fs.World, +roots0: List<&2, String>, +B40: Nat, +roots: List<&2, Stri
   Sigma<&1, &1, {M.vroots(roots, True{}, w, C4.vks(mfs, w, va)) == M.vroots(roots0, True{}, w, M.Va{[], []}) : M.Va}, _ =>
   {Bool.and(C4.mfull(mfs, Fs.nodes(w)), Bool.and(kbs(mfs, Fs.nodes(w), B40), Sm.kb_roots(roots, w, B40))) == True{} : Bool}>
 
+# every inode in the model's hard-link table has two names or more (only
+# those are recorded): a node of one name is never found there
+def hnl(hl: List<&2, M.Hl>, +ns: List<&2, Fs.Node>) -> Bool:
+  match hl:
+    case Nil{}:
+      True{}
+    case Con{M.Hl{+j, p, l}, t}:
+      Bool.and(Nat.is_lt(1n, M.nlink(ns, j)), hnl(t, ns))
+
 # the machine's part past the frames and the member's descriptor: the
 # hard-link table, the name caches, the bound so far, the output's device,
 # and no more descriptors made than entries (tar c opens one per entry at
 # most: a regular file's, a directory's)
 def CMT(+w: Fs.World, +U: Nat, +B64: Nat, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +tot: U64.U64, +odev: U64.U64, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +fds: List<&2, M.Fd>) -> Type:
   Sigma<&1, &1, {links == R2.hmap(hl) : List<&2, Tar.Hl>}, _ =>
-  Sigma<&1, &1, {R2.hl_ok(hl, B64, U) == True{} : Bool}, _ =>
+  Sigma<&1, &1, {Bool.and(R2.hl_ok(hl, B64, U), hnl(hl, Fs.nodes(w))) == True{} : Bool}, _ =>
   Sigma<&1, &1, nmok(users, Fs.users(w)), _ =>
   Sigma<&1, &1, nmok(groups, Fs.groups(w)), _ =>
   Sigma<&1, &1, {tot == rtot(xs) : U64.U64}, _ =>

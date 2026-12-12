@@ -12,7 +12,7 @@
 # The emission (pm_emit): a die, or tot' = tot + mcost exactly (room: the
 # U64 sum does not wrap, shown with closed facts on U64 words only), and
 # rem(head) <= mcost (cr26 HMAXS), so 3 (C - tot') + [fd open] + 2 rem + 10
-# < 3 (C - tot) + [open]: the pending head (verbose) or cr31's FILL (its
+# < 3 (C - tot) + [open]: the pending head (verbose) or cr36's FILL (its
 # bound is the pending head's phi) lands below the previous stage.
 import Base
 import ../core.bend as Tar
@@ -35,6 +35,8 @@ import ./cr28.bend as C28
 import ./cr29.bend as C29
 import ./cr30.bend as C30
 import ./cr31.bend as C31
+import ./cr35.bend as C35
+import ./cr36.bend as C36
 import ./crf.bend as CRF
 
 # Bool and Nat facts
@@ -203,7 +205,7 @@ def IBC(+bx: Tar.Bx, +h: {C30.ibx(bx) == True{} : Bool}) -> {Tar.cfg_chk(Tar.bx_
     case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
       match cfg:
         case Tar.Cfg{+gz, +verbose, +out, +level, +depth, +cap, +payload, +chk}:
-          ANDL(chk, Bool.and(Nat.is_lt(U32.to_nat(dict), 32769n), Bool.and(Nat.is_lt(1015807n, U32.to_nat(payload)), Nat.is_lt(U32.to_nat(payload), 15237121n))), h)
+          ANDL(chk, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, payload), U32.is_le(payload, 15237120))), h)
 
 # a scan point's im with its request's own fact s
 def IMK(+fuel: Nat, +pos: U32, +bx: Tar.Bx, -s: Bool, +hb: {C30.ibx(bx) == True{} : Bool}, +hf: {Nat.is_lt(1n, fuel) == True{} : Bool}, +hp: {C30.ipl(bx, U32.to_nat(pos)) == True{} : Bool}, +hs: {s == True{} : Bool})
@@ -240,7 +242,7 @@ def SLH(+path: String, +kind: U32, +mode: U32, +uid: U32, +gid: U32, +size: U64.
 # The emission
 # ------------
 
-# the head said (verbose), or put in the batch: cr31 FILL, whose bound is
+# the head said (verbose), or put in the batch: cr36 FILL, whose bound is
 # the pending head's potential
 def K_OUT(v: Bool, +h: String, +fd: U32, +size: U64.U64, +path: String, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +fuel: Nat, arr: Array<U32>, +cap: U32, +pos: U32, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
     +hb: {C30.ibx(bx) == True{} : Bool}, +hf: {Nat.is_lt(1n, fuel) == True{} : Bool}, +hp: {C30.ipl(bx, U32.to_nat(pos)) == True{} : Bool}, +P: Nat,
@@ -255,7 +257,7 @@ def K_OUT(v: Bool, +h: String, +fd: U32, +size: U64.U64, +path: String, +roots: 
       +hlt = ANDR(Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+U32.to_nat(pos)), Nat.is_lt(U32.to_nat(pos), U32.to_nat(Tar.bx_limit(bx))), hp)
       +hBF = Nt.le.rw(Nat.add(C30.wsc(C, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}), Nat.add(C28.fq(Tar.CsHead{h, Hd.slen(h), fd, size, path}, pos), Nat.add(10n, Nat.add(C30.KB(), C31.zr(C29.zdd(Tar.CsHead{h, Hd.slen(h), fd, size, path})))))), Nat.add(C30.wsc(C, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}), Nat.add(U32.to_nat(pos), Nat.add(Nat.add(10n, Nat.double(C27.rem(Tar.CsHead{h, Hd.slen(h), fd, size, path}))), Nat.add(C30.KB(), C30.ZB())))), P, EQF(C30.wsc(C, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}), U32.to_nat(pos), Nat.double(C27.rem(Tar.CsHead{h, Hd.slen(h), fd, size, path})), Nat.add(C30.KB(), C30.ZB())), Nt.lt.le1(Nat.add(C30.wsc(C, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}), Nat.add(U32.to_nat(pos), Nat.add(Nat.add(10n, Nat.double(C27.rem(Tar.CsHead{h, Hd.slen(h), fd, size, path}))), Nat.add(C30.KB(), C30.ZB())))), P, hK))
       C31.TMW(C, Nat.add(C30.wsc(C, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}), Nat.add(C28.fq(Tar.CsHead{h, Hd.slen(h), fd, size, path}, pos), Nat.add(10n, Nat.add(C30.KB(), C31.zr(C29.zdd(Tar.CsHead{h, Hd.slen(h), fd, size, path})))))), P, Tar.m_turn(Tar.cr_emit(h, fd, size, path, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, Words.Sink{arr, cap, pos}, bx), mw), hBF,
-        C31.FILL(16384n, True{}, Tar.CsHead{h, Hd.slen(h), fd, size, path}, Words.Sink{arr, cap, pos}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, mw, C, U, eU, C28.fq(Tar.CsHead{h, Hd.slen(h), fd, size, path}, pos), Nt.le.refl(C28.fq(Tar.CsHead{h, Hd.slen(h), fd, size, path}, pos)),
+        C36.FILL(16384n, True{}, Tar.CsHead{h, Hd.slen(h), fd, size, path}, Words.Sink{arr, cap, pos}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, mw, C, U, eU, C28.fq(Tar.CsHead{h, Hd.slen(h), fd, size, path}, pos), C29.zdd(Tar.CsHead{h, Hd.slen(h), fd, size, path}), {==}, C29.cnt(Tar.CsHead{h, Hd.slen(h), fd, size, path}), {==}, Nt.le.refl(C28.fq(Tar.CsHead{h, Hd.slen(h), fd, size, path}, pos)),
           Nt.lt.le1(U32.to_nat(pos), U32.to_nat(Tar.bx_limit(bx)), hlt), Equal.sym(Bool, Nat.is_lt(U32.to_nat(pos), U32.to_nat(Tar.bx_limit(bx))), True{}, hlt), hs, hb, {==}, hlo))
 
 # the checks passed: the head is good (sinv), the new total is exact, and
@@ -781,7 +783,7 @@ def TDK2(k: Tar.Sk, a: Tar.Ans, +roots: List<&2, String>, +frames: List<&2, Tar.
     -> C31.TM(C, C30.phi(C, Tar.SScan{k, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, Words.Sink{arr, cap, pos}, bx}), Tar.m_turn(Tar.sk_step(k, a, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, Words.Sink{arr, cap, pos}, bx), mw)):
   match k:
     case Tar.KGo{}:
-      C31.CSCAN(fuel, Words.Sink{arr, cap, pos}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, mw, C, U, eU, hf, hp, hb)
+      C35.CSCAN(fuel, Words.Sink{arr, cap, pos}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, mw, C, U, eU, hf, hp, hb)
     case Tar.KStat{+d, +name, +path}:
       K_STAT(d, name, path, a, roots, frames, open, links, users, groups, warned, odev, oino, tot, fuel, arr, cap, pos, bx, mw, C, eC, U, eU, hb, hf, hp, hi, hj)
     case Tar.KOpenF{+path}:

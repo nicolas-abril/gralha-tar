@@ -7,7 +7,7 @@
 # proofs (law, sf, xb/gb*, dd, clil/bs*, px*, gx*, ...: over the old List<Wf>
 # world and the old runners Wt/Xt) are kept in proof/ for reuse but no longer
 # check; the laws they proved are still to be proved here: tar_real,
-# tar_entries, tar_dies, tar_check, tar_dead_prefix,
+# tar_entries, tar_dies, tar_dead_prefix,
 # tar_gz_bad, tar_cli.
 import Base
 import ./LAWS.bend as Laws
@@ -17,6 +17,7 @@ import ./proof/su5.bend as Su
 import ./proof/sx7.bend as Sa
 import ./proof/sx23.bend as Sf
 import ./proof/cr3.bend as Cr
+import ./proof/cr20.bend as Cr20
 import ./proof/tm3.bend as Tm
 
 # A header whose checksum fails stops the walk there: proof/bh.bend. The
@@ -65,6 +66,16 @@ def Laws.tar_safe(bytes, gz, w):
 # (OUTG, MONO). The prefix holds for every run (RUN, FIN); dead is not used.
 def Laws.tar_dead_prefix(w, roots, gz, level, threads, dead):
   Cr.DEADP(w, roots, gz, level, threads, dead)
+
+# tar c dies when the check fails: proof/cr4-cr20.bend. Every create state
+# of the checked run carries the scan's invariant (cr7's CW/CM over the
+# model's walk, cr8's J; cr9-cr18: one lemma per scan move, the member's
+# emission and pm_check against Wo.create_ok's per-entry checks), each step
+# keeps it (cr19's STEP) and the run at any depth does (cr20's RUN); a
+# stopped state only ended if create_ok held (cr8's GR), so with create_ok
+# False the run did not end: it died (CK, TAR_CHECK).
+def Laws.tar_check(w, roots, gz, level, threads, ok, we, sm, bad):
+  Cr20.TAR_CHECK(w, roots, gz, level, threads, ok, we, sm, bad)
 
 # tar x stops within its 2^112 steps: proof/tm1-tm3.bend. A potential per
 # state of tar x (tm2's sp: four times the walk's fuel f + 2^21 o, plus a

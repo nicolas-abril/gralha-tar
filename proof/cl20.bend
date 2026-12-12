@@ -3,8 +3,8 @@
 # answer and stop flag, the file run's Mw is MWF and the stdout run's MWS at
 # the same new output, descriptors, trace, mutations and log. ANSW: the file
 # run's request q vs its stdout image qs q (cl17), given TQ(qs q) at the
-# stdout run's world (cl19: bridge-clitgt's targets) and AQ(q, Fu) (a
-# batch goes to the archive file Fu). Lookups by cl16 (STAT, FSTAT, RLINK,
+# stdout run's world (cl19: bridge-clitgt's targets) and cl19 AQF(q, Fo) (a
+# batch goes to Fo, whose bytes hu0 are the archive file Fu). Lookups by cl16 (STAT, FSTAT, RLINK,
 # READDIR, PREAD, OPEN); a read-only open keeps the world (cl5t OPEN) and
 # logs no mutation (OMO); close, names, messages and the end compute;
 # QAppend by cl18 QA.
@@ -128,7 +128,7 @@ def STA(isf: Bool, +d: U32, +name: String, +fo: U32, +Fu: String, +m0: Fs.Meta, 
 
 def ANSW(q: Tar.Req, +Fu: String, +m0: Fs.Meta, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool},
     +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool},
-    hq: C19.TQ(C17.qs(q), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu), ha: AQ(q, Fu))
+    hq: C19.TQ(C17.qs(q), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, Fu), +Fo: String, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, ha: C19.AQF(q, Fo))
     -> AR2(Tar.m_answer(q, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(C17.qs(q), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, inp, th):
   match q:
     case Tar.QSay{z0}:
@@ -184,14 +184,13 @@ def ANSW(q: Tar.Req, +Fu: String, +m0: Fs.Meta, +ns: List<&2, Fs.Node>, +wr: Nat
                       OMO(M.openat(M.Ps{Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds}, Tar.m_dir(z0), z1, Tar.m_fl(z2), z3), Tar.m_dir(z0), z1, z2, z3, Fu, m0, ns, wr, wc, us, gs, eu, eg, um, nw, fds, inp, out, th, tr, ms, log,
                         C5T.OPEN(M.Ps{Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds}, Tar.m_dir(z0), z1, Tar.m_bit(z2, 1), Tar.m_bit(z2, 2), Tar.m_bit(z2, 4), Tar.m_bit(z2, 8), Tar.m_bit(z2, 16), Tar.m_bit(z2, 32), z3, hb4), hb4)
     case Tar.QAppend{+z0, z1, +z2, +z3}:
-      match ha:
-        case (hs, +hu):
-          +hc2 = Equal.trans(Bool, M.cname_ok(Hs.utf8(z0)), M.cname_ok(Fu), True{}, Equal.cong(String, Bool, x => M.cname_ok(x), Hs.utf8(z0), Fu, hu), hcF)
-          +hf2 = Equal.trans(Bool, Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Hs.utf8(z0))), Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)), True{},
-            Equal.cong(String, Bool, x => Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), x)), Hs.utf8(z0), Fu, hu), hfF)
-          %hu : AR2(Tar.m_answer(Tar.QAppend{z0, z1, z2, z3}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, _, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(Tar.QAppend{"/dev/stdout", z1, z2, z3}, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, _, m0, inp, th)
-          ARC(Tar.m_answer(Tar.QAppend{z0, z1, z2, z3}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Hs.utf8(z0), m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(Tar.QAppend{"/dev/stdout", z1, z2, z3}, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Hs.utf8(z0), m0, fds, inp, th, tr, ms, log,
-            C18.QA(z0, z1, z2, z3, ns, wr, wc, us, gs, eu, eg, um, nw, m0, fds, inp, out, th, tr, ms, log, hs, hc2, hf2, hd))
+      %Equal.sym(String, z0, Fo, ha) : AR2(Tar.m_answer(Tar.QAppend{_, z1, z2, z3}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(Tar.QAppend{"/dev/stdout", z1, z2, z3}, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, inp, th)
+      +hc2 = Equal.trans(Bool, M.cname_ok(Hs.utf8(Fo)), M.cname_ok(Fu), True{}, Equal.cong(String, Bool, x => M.cname_ok(x), Hs.utf8(Fo), Fu, hu0), hcF)
+      +hf2 = Equal.trans(Bool, Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Hs.utf8(Fo))), Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)), True{},
+        Equal.cong(String, Bool, x => Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), x)), Hs.utf8(Fo), Fu, hu0), hfF)
+      %hu0 : AR2(Tar.m_answer(Tar.QAppend{Fo, z1, z2, z3}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, _, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(Tar.QAppend{"/dev/stdout", z1, z2, z3}, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, _, m0, inp, th)
+      ARC(Tar.m_answer(Tar.QAppend{Fo, z1, z2, z3}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Hs.utf8(Fo), m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(Tar.QAppend{"/dev/stdout", z1, z2, z3}, C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Hs.utf8(Fo), m0, fds, inp, th, tr, ms, log,
+        C18.QA(Fo, z1, z2, z3, ns, wr, wc, us, gs, eu, eg, um, nw, m0, fds, inp, out, th, tr, ms, log, hne, hc2, hf2, hd))
     case Tar.QArgs{}:
       Empty.absurd(AR2(Tar.m_answer(Tar.QArgs{}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(C17.qs(Tar.QArgs{}), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, inp, th), hq)
     case Tar.QEnv{z0}:

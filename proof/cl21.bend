@@ -12,6 +12,7 @@
 import Base
 import ../core.bend as Tar
 import ./cl17.bend as C17
+import ./cl19.bend as C19
 import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../hdr.bend as Hs
 import ../../bend2-libs/byte-words/words.bend as Words
@@ -133,22 +134,23 @@ def VS(-st: Tar.St, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
 def TG(fuel: Nat, +t: Arr.D.BT, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> Tar.Go:
   Tar.cf_end(Tar.cf_zero(fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, bx), sc, bx)
 
-def TL(g: Tar.Go, gn: Tar.Go) -> Type:
+def TL(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
   Sigma<&1, &1, Nat, fuel => Sigma<&1, &1, Arr.D.BT, t => Sigma<&1, &1, U32, cap => Sigma<&1, &1, U32, pos => Sigma<&1, &1, Tar.Sc, sc => Sigma<&1, &1, Tar.Bx, bx =>
-    Sigma<&1, &1, {g == TG(fuel, t, cap, pos, sc, bx) : Tar.Go}, _ => {gn == TG(fuel, t, cap, pos, ps(sc), pb(bx)) : Tar.Go}>>>>>>>
+    Sigma<&1, &1, {g == TG(fuel, t, cap, pos, sc, bx) : Tar.Go}, _ => Sigma<&1, &1, {gn == TG(fuel, t, cap, pos, ps(sc), pb(bx)) : Tar.Go}, _ =>
+      Sigma<&1, &1, {sc == po(sc, D, X) : Tar.Sc}, _ => {bx == pbo(bx, Fo) : Tar.Bx}>>>>>>>>>
 
 # the relation on moves
 def RN(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
   match g:
     case Tar.Go{q, st}:
-      Sigma<&1, &1, {gn == Tar.Go{qs(q), cs(st)} : Tar.Go}, _ => VS(st, D, X, Fo)>
+      Sigma<&1, &1, {gn == Tar.Go{C17.qs(q), cs(st)} : Tar.Go}, _ => Sigma<&1, &1, VS(st, D, X, Fo), _ => C19.AQF(q, Fo)>>
 
 def RS(s: Bool, g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
   match s:
     case False{}:
       RN(g, gn, D, X, Fo)
     case True{}:
-      TL(g, gn)
+      TL(g, gn, D, X, Fo)
 
 def R(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
   Sigma<&1, &1, Bool, s => RS(s, g, gn, D, X, Fo)>
@@ -176,12 +178,12 @@ def SELFS(st: Tar.St, a: Tar.Ans) -> Type:
       {True{} == True{} : Bool}
 
 # the tail leaf: the scan done at a scan point
-def TLK(+D: U64.U64, +X: U64.U64, +Fo: String, +fuel: Nat, -a: Array<U32>, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx, p: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == a : Array<U32>}>)
+def TLK(+D: U64.U64, +X: U64.U64, +Fo: String, +fuel: Nat, -a: Array<U32>, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx, p: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == a : Array<U32>}>, +hsc: {sc == po(sc, D, X) : Tar.Sc}, +hbx: {bx == pbo(bx, Fo) : Tar.Bx})
     -> RG(Tar.cf_next(Tar.CfScan{fuel, Words.Sink{a, cap, pos}}, sc, bx, True{}), Tar.cf_next(Tar.CfScan{fuel, Words.Sink{a, cap, pos}}, ps(sc), pb(bx), True{}), D, X, Fo):
   match p:
     case (+t, +e):
       %e : RG(Tar.cf_next(Tar.CfScan{fuel, Words.Sink{_, cap, pos}}, sc, bx, True{}), Tar.cf_next(Tar.CfScan{fuel, Words.Sink{_, cap, pos}}, ps(sc), pb(bx), True{}), D, X, Fo)
-      (TG(fuel, t, cap, pos, sc, bx), ({==}, (True{}, (fuel, (t, (cap, (pos, (sc, (bx, ({==}, {==}))))))))))
+      (TG(fuel, t, cap, pos, sc, bx), ({==}, (True{}, (fuel, (t, (cap, (pos, (sc, (bx, ({==}, ({==}, (hsc, hbx))))))))))))
 
 # Per create def
 # --------------
@@ -195,7 +197,7 @@ def L.sc_root(+D: U64.U64, +X: U64.U64, +Fo: String, warn: Bool, +b: String, rt:
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.sc_root(True{}, b, rt, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.sc_root(True{}, b, rt, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case False{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -203,7 +205,7 @@ def L.sc_root(+D: U64.U64, +X: U64.U64, +Fo: String, warn: Bool, +b: String, rt:
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.sc_root(False{}, b, rt, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.sc_root(False{}, b, rt, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.sc_roots(+D: U64.U64, +X: U64.U64, +Fo: String, rs: List<&2, String>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_roots(rs, po(sc, D, X), fuel, ob, pbo(bx, Fo)), Tar.sc_roots(rs, ps(sc), fuel, ob, pb(bx)), D, X, Fo):
   match rs:
@@ -214,7 +216,7 @@ def L.sc_roots(+D: U64.U64, +X: U64.U64, +Fo: String, rs: List<&2, String>, +sc:
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.die("tar: internal: the scan is done"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: the scan is done"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Con{+r, rt}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -233,7 +235,7 @@ def L.sc_names(+D: U64.U64, +X: U64.U64, +Fo: String, ns: List<&2, String>, +fd:
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.sc_names(Nil{}, fd, pre, rest, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.sc_names(Nil{}, fd, pre, rest, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Con{n, nt}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -241,7 +243,7 @@ def L.sc_names(+D: U64.U64, +X: U64.U64, +Fo: String, ns: List<&2, String>, +fd:
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.sc_names(Con{n, nt}, fd, pre, rest, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.sc_names(Con{n, nt}, fd, pre, rest, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.sc_frames(+D: U64.U64, +X: U64.U64, +Fo: String, frames: List<&2, Tar.Fr>, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_frames(frames, po(sc, D, X), fuel, ob, pbo(bx, Fo)), Tar.sc_frames(frames, ps(sc), fuel, ob, pb(bx)), D, X, Fo):
   match frames:
@@ -271,7 +273,7 @@ def L.sc_next_go(+D: U64.U64, +X: U64.U64, +Fo: String, closed: Bool, +sc: Tar.S
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.sc_next_go(False{}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.sc_next_go(False{}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case True{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -299,7 +301,7 @@ def L.cb_first(+D: U64.U64, +X: U64.U64, +Fo: String, parts: List<&1, Words.Sink
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.cb_first(Nil{}, k, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.cb_first(Nil{}, k, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Con{Words.Sink{a, cap, pos}, t}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -307,7 +309,7 @@ def L.cb_first(+D: U64.U64, +X: U64.U64, +Fo: String, parts: List<&1, Words.Sink
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.cb_first(Con{Words.Sink{a, cap, pos}, t}, k, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.cb_first(Con{Words.Sink{a, cap, pos}, t}, k, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.cb_carry(+D: U64.U64, +X: U64.U64, +Fo: String, gc: Tar.Gc, src: Tar.Cs, +dd0: U32, +nn: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cb_carry(gc, src, dd0, nn, po(sc, D, X), pbo(bx, Fo)), Tar.cb_carry(gc, src, dd0, nn, ps(sc), pb(bx)), D, X, Fo):
   match gc:
@@ -359,7 +361,7 @@ def L.cb_mode(+D: U64.U64, +X: U64.U64, +Fo: String, gz: Bool, src: Tar.Cs, ob: 
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.cb_mode(False{}, src, Words.Sink{a, cap, pos}, done, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.cb_mode(False{}, src, Words.Sink{a, cap, pos}, done, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case True{}, Words.Sink{a, cap, +pos}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -386,7 +388,7 @@ def L.cf_end(+D: U64.U64, +X: U64.U64, +Fo: String, cf: Tar.Cf, +sc: Tar.Sc, +bx
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.die("tar: internal: the end's zero blocks"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: the end's zero blocks"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.CfScan{fuel, ob}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -394,7 +396,7 @@ def L.cf_end(+D: U64.U64, +X: U64.U64, +Fo: String, cf: Tar.Cf, +sc: Tar.Sc, +bx
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.die("tar: internal: the end's zero blocks"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: the end's zero blocks"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.cf_next(+D: U64.U64, +X: U64.U64, +Fo: String, cf: Tar.Cf, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cf_next(cf, po(sc, D, X), pbo(bx, Fo), done), Tar.cf_next(cf, ps(sc), pb(bx), done), D, X, Fo):
   match cf, done:
@@ -405,7 +407,7 @@ def L.cf_next(+D: U64.U64, +X: U64.U64, +Fo: String, cf: Tar.Cf, done: Bool, +sc
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.cf_next(Tar.CfNeed{fuel, more, src, fd, at, a, start, n, cap, pos, path}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}, d), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.cf_next(Tar.CfNeed{fuel, more, src, fd, at, a, start, n, cap, pos, path}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}, d), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.CfScan{fuel, ob}, False{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -421,7 +423,7 @@ def L.cf_next(+D: U64.U64, +X: U64.U64, +Fo: String, cf: Tar.Cf, done: Bool, +sc
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  TLK(D, X, Fo, fuel, a, cap, pos, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}, GG.TOFS(a))
+                  TLK(D, X, Fo, fuel, a, cap, pos, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}, GG.TOFS(a), {==}, {==})
     case Tar.CfFull{src, ob, fin}, d:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -447,11 +449,11 @@ def L.cr_finish(+D: U64.U64, +X: U64.U64, +Fo: String, +bx: Tar.Bx) -> RG(Tar.cr
             case True{}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.cr_finish(Tar.Bx{dd, cc, tt, bb, True{}, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.cr_finish(Tar.Bx{dd, cc, tt, bb, True{}, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
             case False{}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.cr_finish(Tar.Bx{dd, cc, tt, bb, False{}, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.cr_finish(Tar.Bx{dd, cc, tt, bb, False{}, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.cr_plain_next(+D: U64.U64, +X: U64.U64, +Fo: String, done: Bool, src: Tar.Cs, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_plain_next(done, src, po(sc, D, X), pbo(bx, Fo)), Tar.cr_plain_next(done, src, ps(sc), pb(bx)), D, X, Fo):
   match done:
@@ -490,7 +492,7 @@ def L.cr_trailer(+D: U64.U64, +X: U64.U64, +Fo: String, ob: Words.Sink, +bx: Tar
         case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
           match cfg:
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-              (Tar.cr_trailer(Words.Sink{a, cap, pos}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+              (Tar.cr_trailer(Words.Sink{a, cap, pos}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.cr_parts_next(+D: U64.U64, +X: U64.U64, +Fo: String, parts: List<&1, Words.Sink>, k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_parts_next(parts, k, po(sc, D, X), pbo(bx, Fo)), Tar.cr_parts_next(parts, k, ps(sc), pb(bx)), D, X, Fo):
   match parts, k:
@@ -501,7 +503,7 @@ def L.cr_parts_next(+D: U64.U64, +X: U64.U64, +Fo: String, parts: List<&1, Words
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.cr_parts_next(Con{Words.Sink{a, cap, pos}, t}, kk, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.cr_parts_next(Con{Words.Sink{a, cap, pos}, t}, kk, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Nil{}, Tar.KaTrailer{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -536,7 +538,7 @@ def L.cr_read(+D: U64.U64, +X: U64.U64, +Fo: String, ok: Bool, fuel: Nat, more: 
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.cr_read(False{}, fuel, more, src, a, cap, pos, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.cr_read(False{}, fuel, more, src, a, cap, pos, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.sc_cont(+D: U64.U64, +X: U64.U64, +Fo: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.sc_cont(po(sc, D, X), fuel, ob, pbo(bx, Fo)), Tar.sc_cont(ps(sc), fuel, ob, pb(bx)), D, X, Fo):
   match sc:
@@ -554,7 +556,7 @@ def L.sc_err(+D: U64.U64, +X: U64.U64, +Fo: String, +path: String, +what: String
         case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
           match cfg:
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-              (Tar.sc_err(path, what, err, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+              (Tar.sc_err(path, what, err, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.cr_emit(+D: U64.U64, +X: U64.U64, +Fo: String, +h: String, +fd: U32, +size: U64.U64, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.cr_emit(h, fd, size, path, po(sc, D, X), fuel, ob, pbo(bx, Fo)), Tar.cr_emit(h, fd, size, path, ps(sc), fuel, ob, pb(bx)), D, X, Fo):
   match sc:
@@ -574,7 +576,7 @@ def L.pm_out(+D: U64.U64, +X: U64.U64, +Fo: String, vb: Bool, +h: String, +fd: U
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.pm_out(True{}, h, fd, size, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.pm_out(True{}, h, fd, size, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case False{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -601,7 +603,7 @@ def L.pm_check(+D: U64.U64, +X: U64.U64, +Fo: String, chk: Bool, ok: Bool, rm: B
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.die("tar: the archive would be larger than 2^62 bytes"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: the archive would be larger than 2^62 bytes"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case True{}, False{}, True{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -609,7 +611,7 @@ def L.pm_check(+D: U64.U64, +X: U64.U64, +Fo: String, chk: Bool, ok: Bool, rm: B
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.die("tar: " ++ ph ++ ": a name, link or owner name longer than 65536 bytes"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: " ++ ph ++ ": a name, link or owner name longer than 65536 bytes"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case True{}, False{}, False{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -617,7 +619,7 @@ def L.pm_check(+D: U64.U64, +X: U64.U64, +Fo: String, chk: Bool, ok: Bool, rm: B
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.die("tar: " ++ ph ++ ": a name, link or owner name longer than 65536 bytes"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: " ++ ph ++ ": a name, link or owner name longer than 65536 bytes"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case False{}, True{}, True{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -683,7 +685,7 @@ def L.pm_ids(+D: U64.U64, +X: U64.U64, +Fo: String, fu: Tar.Fnd, fg: Tar.Fnd, +p
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.pm_ids(Tar.Fnd{True{}, a}, Tar.Fnd{False{}, b}, pm, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.pm_ids(Tar.Fnd{True{}, a}, Tar.Fnd{False{}, b}, pm, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.Fnd{False{}, a}, Tar.Fnd{True{}, b}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -691,7 +693,7 @@ def L.pm_ids(+D: U64.U64, +X: U64.U64, +Fo: String, fu: Tar.Fnd, fg: Tar.Fnd, +p
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.pm_ids(Tar.Fnd{False{}, a}, Tar.Fnd{True{}, b}, pm, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.pm_ids(Tar.Fnd{False{}, a}, Tar.Fnd{True{}, b}, pm, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.Fnd{False{}, a}, Tar.Fnd{False{}, b}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -699,7 +701,7 @@ def L.pm_ids(+D: U64.U64, +X: U64.U64, +Fo: String, fu: Tar.Fnd, fg: Tar.Fnd, +p
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.pm_ids(Tar.Fnd{False{}, a}, Tar.Fnd{False{}, b}, pm, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.pm_ids(Tar.Fnd{False{}, a}, Tar.Fnd{False{}, b}, pm, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.pm_go(+D: U64.U64, +X: U64.U64, +Fo: String, +pm: Tar.Pm, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx) -> RG(Tar.pm_go(pm, po(sc, D, X), fuel, ob, pbo(bx, Fo)), Tar.pm_go(pm, ps(sc), fuel, ob, pb(bx)), D, X, Fo):
   match sc:
@@ -772,7 +774,7 @@ def L.sk_type_go(+D: U64.U64, +X: U64.U64, +Fo: String, r: Bool, dr: Bool, sy: B
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.sk_type_go(True{}, dr, sy, so, t, st, d, name, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.sk_type_go(True{}, dr, sy, so, t, st, d, name, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case False{}:
       match dr:
         case True{}:
@@ -782,7 +784,7 @@ def L.sk_type_go(+D: U64.U64, +X: U64.U64, +Fo: String, r: Bool, dr: Bool, sy: B
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.sk_type_go(False{}, True{}, sy, so, t, st, d, name, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.sk_type_go(False{}, True{}, sy, so, t, st, d, name, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case False{}:
           match sy:
             case True{}:
@@ -792,7 +794,7 @@ def L.sk_type_go(+D: U64.U64, +X: U64.U64, +Fo: String, r: Bool, dr: Bool, sy: B
                     case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                       match cfg:
                         case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                          (Tar.sk_type_go(False{}, False{}, True{}, so, t, st, d, name, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                          (Tar.sk_type_go(False{}, False{}, True{}, so, t, st, d, name, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
             case False{}:
               match so:
                 case True{}:
@@ -802,7 +804,7 @@ def L.sk_type_go(+D: U64.U64, +X: U64.U64, +Fo: String, r: Bool, dr: Bool, sy: B
                         case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                           match cfg:
                             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                              (Tar.sk_type_go(False{}, False{}, False{}, True{}, t, st, d, name, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                              (Tar.sk_type_go(False{}, False{}, False{}, True{}, t, st, d, name, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case False{}:
                   match sc:
                     case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -866,7 +868,7 @@ def L.sk_fstat(+D: U64.U64, +X: U64.U64, +Fo: String, ok: Bool, self: Bool, +fd:
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.sk_fstat(True{}, True{}, fd, path, vv, st, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.sk_fstat(True{}, True{}, fd, path, vv, st, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case True{}, False{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -885,7 +887,7 @@ def L.sk_openf(+D: U64.U64, +X: U64.U64, +Fo: String, ok: Bool, +vv: U32, +path:
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.sk_openf(True{}, vv, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.sk_openf(True{}, vv, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case False{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -904,7 +906,7 @@ def L.sk_opend(+D: U64.U64, +X: U64.U64, +Fo: String, ok: Bool, st: Tar.Stt, +vv
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.sk_opend(True{}, st, vv, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.sk_opend(True{}, st, vv, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case False{}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -934,7 +936,7 @@ def L.sk_link(+D: U64.U64, +X: U64.U64, +Fo: String, ok: Bool, +st: Tar.Stt, +pa
                   L.sc_err(D, X, Fo, path, "Cannot readlink", e, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}})
 
 # the self-archive check failed on both sides
-def KFS(+D: U64.U64, +X: U64.U64, +Fo: String, k2: U32, +vv: U32, +st: Tar.Stt, +fd: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, h: Sigma<&1, &1, {Tar.sc_self(po(sc, D, X), st) == False{} : Bool}, _ => {Tar.sc_self(ps(sc), st) == False{} : Bool}>)
+def KFS2(+D: U64.U64, +X: U64.U64, +Fo: String, k2: U32, +vv: U32, +st: Tar.Stt, +fd: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, h: Sigma<&1, &1, {Tar.sc_self(po(sc, D, X), st) == False{} : Bool}, _ => {Tar.sc_self(ps(sc), st) == False{} : Bool}>)
     -> RG(Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(po(sc, D, X), st), fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo)), Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx)), D, X, Fo):
   match h:
     case (h1, h2):
@@ -942,7 +944,43 @@ def KFS(+D: U64.U64, +X: U64.U64, +Fo: String, k2: U32, +vv: U32, +st: Tar.Stt, 
       %Equal.sym(Bool, Tar.sc_self(ps(sc), st), False{}, h2) : RG(Tar.sk_fstat(U32.is_eq(k2, 0), False{}, fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo)), Tar.sk_fstat(U32.is_eq(k2, 0), _, fd, path, vv, st, ps(sc), fuel, ob, pb(bx)), D, X, Fo)
       L.sk_fstat(D, X, Fo, U32.is_eq(k2, 0), False{}, fd, path, vv, st, sc, fuel, ob, bx)
 
-def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, hk: SELF(k, ans, po(sc, D, X))) -> RG(Tar.sk_step(k, ans, po(sc, D, X), fuel, ob, pbo(bx, Fo)), Tar.sk_step(k, ans, ps(sc), fuel, ob, pb(bx)), D, X, Fo):
+# Bool.and(b, False) is False
+def ANDF(b: Bool) -> {Bool.and(b, False{}) == False{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# the file side: the member's ino is not X = from_nat(Ln) (the archive's)
+def SLF1(+dev: U64.U64, +ino: U64.U64, +D: U64.U64, +X: U64.U64, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, hi: {U64.eq(ino, U64.from_nat(Ln)) == False{} : Bool})
+    -> {Bool.and(U64.eq(dev, D), U64.eq(ino, X)) == False{} : Bool}:
+  %Equal.sym(U64.U64, X, U64.from_nat(Ln), hX) : {Bool.and(U64.eq(dev, D), U64.eq(ino, _)) == False{} : Bool}
+  %Equal.sym(Bool, U64.eq(ino, U64.from_nat(Ln)), False{}, hi) : {Bool.and(U64.eq(dev, D), _) == False{} : Bool}
+  ANDF(U64.eq(dev, D))
+
+# the stdout side: the member's dev is not 0
+def SLF0(+dev: U64.U64, +ino: U64.U64, hd: {U64.eq(dev, U64.zero()) == False{} : Bool})
+    -> {Bool.and(U64.eq(dev, U64.zero()), U64.eq(ino, U64.zero())) == False{} : Bool}:
+  %Equal.sym(Bool, U64.eq(dev, U64.zero()), False{}, hd) : {Bool.and(_, U64.eq(ino, U64.zero())) == False{} : Bool}
+  {==}
+
+# the stdout run's fstat facts (C19.slf) give the self flags on both sides
+def SLF2(+sc: Tar.Sc, +st: Tar.Stt, +D: U64.U64, +X: U64.U64, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, h: C19.slf(st, Ln))
+    -> Sigma<&1, &1, {Tar.sc_self(po(sc, D, X), st) == False{} : Bool}, _ => {Tar.sc_self(ps(sc), st) == False{} : Bool}>:
+  match sc:
+    case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
+      match st:
+        case Tar.Stt{+t, +mode, +uid, +gid, +size, +mtime, +ns, +dev, +ino, +nlink, +maj, +min}:
+          match h:
+            case (hd, hi):
+              (SLF1(dev, ino, D, X, Ln, hX, hi), SLF0(dev, ino, hd))
+
+def KFS(+D: U64.U64, +X: U64.U64, +Fo: String, k2: U32, +vv: U32, +st: Tar.Stt, +fd: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, h: C19.slf(st, Ln))
+    -> RG(Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(po(sc, D, X), st), fd, path, vv, st, po(sc, D, X), fuel, ob, pbo(bx, Fo)), Tar.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(ps(sc), st), fd, path, vv, st, ps(sc), fuel, ob, pb(bx)), D, X, Fo):
+  KFS2(D, X, Fo, k2, vv, st, fd, path, sc, fuel, ob, bx, SLF2(sc, st, D, X, Ln, hX, h))
+
+def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, hk: C19.SLK(k, ans, Ln)) -> RG(Tar.sk_step(k, ans, po(sc, D, X), fuel, ob, pbo(bx, Fo)), Tar.sk_step(k, ans, ps(sc), fuel, ob, pb(bx)), D, X, Fo):
   match k:
     case Tar.KGo{}:
       match sc:
@@ -961,7 +999,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -969,7 +1007,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -977,7 +1015,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -985,7 +1023,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -993,7 +1031,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1001,7 +1039,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1009,7 +1047,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1017,7 +1055,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{k2, +vv, ws}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1033,7 +1071,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1041,7 +1079,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1049,7 +1087,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1057,7 +1095,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1065,7 +1103,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1073,7 +1111,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.KOpenF{+path}:
       match ans:
         case Tar.AGo{}:
@@ -1083,7 +1121,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1091,7 +1129,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1099,7 +1137,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1107,7 +1145,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1115,7 +1153,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1123,7 +1161,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1131,7 +1169,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{k2, +vv}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1147,7 +1185,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1155,7 +1193,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1163,7 +1201,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1171,7 +1209,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1179,7 +1217,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1187,7 +1225,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1195,7 +1233,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.KFstat{+fd, +path}:
       match ans:
         case Tar.AGo{}:
@@ -1205,7 +1243,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1213,7 +1251,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1221,7 +1259,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1229,7 +1267,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1237,7 +1275,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1245,7 +1283,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1253,7 +1291,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1261,7 +1299,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{k2, +vv, ws}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1269,7 +1307,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      KFS(D, X, Fo, k2, vv, Tar.stt_of(ws), fd, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}, hk)
+                      KFS(D, X, Fo, k2, vv, Tar.stt_of(ws), fd, path, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}, Ln, hX, hk)
         case Tar.ANames{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1277,7 +1315,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1285,7 +1323,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1293,7 +1331,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1301,7 +1339,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1309,7 +1347,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1317,7 +1355,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.KOpenD{st, +path}:
       match ans:
         case Tar.AGo{}:
@@ -1327,7 +1365,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1335,7 +1373,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1343,7 +1381,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1351,7 +1389,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1359,7 +1397,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1367,7 +1405,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1375,7 +1413,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{k2, +vv}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1391,7 +1429,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1399,7 +1437,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1407,7 +1445,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1415,7 +1453,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1423,7 +1461,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1431,7 +1469,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1439,7 +1477,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.KReadD{+st, +fd, +path}:
       match ans:
         case Tar.AGo{}:
@@ -1449,7 +1487,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1457,7 +1495,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1465,7 +1503,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1473,7 +1511,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1481,7 +1519,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1489,7 +1527,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1497,7 +1535,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1505,7 +1543,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1513,7 +1551,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{err, names}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1530,7 +1568,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1538,7 +1576,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1546,7 +1584,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1554,7 +1592,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1562,7 +1600,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.KLink{+st, +path}:
       match ans:
         case Tar.AGo{}:
@@ -1572,7 +1610,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1580,7 +1618,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1588,7 +1626,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1596,7 +1634,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1604,7 +1642,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1612,7 +1650,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1620,7 +1658,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1628,7 +1666,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1636,7 +1674,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1644,7 +1682,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{+err, +s}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1660,7 +1698,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1668,7 +1706,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1676,7 +1714,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1684,7 +1722,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.KErr{+line}:
       match ans:
         case Tar.AGo{}:
@@ -1694,7 +1732,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1702,7 +1740,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1710,7 +1748,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1718,7 +1756,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1726,7 +1764,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1734,7 +1772,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1742,7 +1780,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1750,7 +1788,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1758,7 +1796,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1766,7 +1804,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{+err, +s}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1774,7 +1812,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.sk_step(Tar.KErr{line}, Tar.AStr{err, s}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.sk_step(Tar.KErr{line}, Tar.AStr{err, s}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, fuel, ob, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1782,7 +1820,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1790,7 +1828,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1798,7 +1836,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1806,7 +1844,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.KUser{+pm}:
       match ans:
         case Tar.AGo{}:
@@ -1816,7 +1854,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1824,7 +1862,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1832,7 +1870,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1840,7 +1878,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1848,7 +1886,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1856,7 +1894,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1864,7 +1902,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1872,7 +1910,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1880,7 +1918,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1888,7 +1926,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{+err, +s}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1904,7 +1942,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1912,7 +1950,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1920,7 +1958,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1928,7 +1966,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.KGroup{+pm, +un}:
       match ans:
         case Tar.AGo{}:
@@ -1938,7 +1976,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1946,7 +1984,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1954,7 +1992,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1962,7 +2000,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1970,7 +2008,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1978,7 +2016,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1986,7 +2024,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -1994,7 +2032,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2002,7 +2040,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2010,7 +2048,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{+err, +s}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2026,7 +2064,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2034,7 +2072,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2042,7 +2080,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2050,7 +2088,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.KEmit{+h, +fd, +size, +path}:
       match ans:
         case Tar.AGo{}:
@@ -2068,7 +2106,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2076,7 +2114,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2084,7 +2122,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2092,7 +2130,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2100,7 +2138,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2108,7 +2146,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2116,7 +2154,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2124,7 +2162,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2132,7 +2170,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2140,7 +2178,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2148,7 +2186,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2156,7 +2194,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2164,7 +2202,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
           match sc:
             case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2172,7 +2210,7 @@ def L.sk_step(+D: U64.U64, +X: U64.U64, +Fo: String, k: Tar.Sk, ans: Tar.Ans, +s
                 case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: a scan answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.cr_gzhead(+D: U64.U64, +X: U64.U64, +Fo: String, ob: Words.Sink, +sc: Tar.Sc, +bx: Tar.Bx) -> RG(Tar.cr_gzhead(ob, po(sc, D, X), pbo(bx, Fo)), Tar.cr_gzhead(ob, ps(sc), pb(bx)), D, X, Fo):
   match ob:
@@ -2183,7 +2221,7 @@ def L.cr_gzhead(+D: U64.U64, +X: U64.U64, +Fo: String, ob: Words.Sink, +sc: Tar.
             case Tar.Bx{+dd, +cc, +tt, +bb, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  (Tar.cr_gzhead(Words.Sink{a, cap, pos}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.cr_gzhead(Words.Sink{a, cap, pos}, Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}}), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 def L.cr_body(+D: U64.U64, +X: U64.U64, +Fo: String, gz: Bool, +sc: Tar.Sc, +cfg: Tar.Cfg) -> RG(Tar.cr_body(gz, po(sc, D, X), pco(cfg, Fo)), Tar.cr_body(gz, ps(sc), pc(cfg)), D, X, Fo):
   match gz:
@@ -2197,7 +2235,7 @@ def L.cr_body(+D: U64.U64, +X: U64.U64, +Fo: String, gz: Bool, +sc: Tar.Sc, +cfg
           L.cr_resume(D, X, Fo, Tar.CsNext{}, Tar.batch_new(dp, cp), sc, Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}})
 
 # a create state steps (any answer) to a related move
-def STEPC(+D: U64.U64, +X: U64.U64, +Fo: String, st: Tar.St, ans: Tar.Ans, hs: VS0(st), hk: SELFS(co(st, D, X, Fo), ans)) -> RG(Tar.step(co(st, D, X, Fo), ans), Tar.step(cs(st), ans), D, X, Fo):
+def STEPC(+D: U64.U64, +X: U64.U64, +Fo: String, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, hs: VS0(st), hk: C19.SLS(cs(st), ans, Ln)) -> RG(Tar.step(co(st, D, X, Fo), ans), Tar.step(cs(st), ans), D, X, Fo):
   match st:
     case Tar.SArgs{}:
       Empty.absurd(RG(Tar.step(co(Tar.SArgs{}, D, X, Fo), ans), Tar.step(cs(Tar.SArgs{}), ans), D, X, Fo), hs)
@@ -2288,69 +2326,69 @@ def STEPC(+D: U64.U64, +X: U64.U64, +Fo: String, st: Tar.St, ans: Tar.Ans, hs: V
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
               match ans:
                 case Tar.AGo{}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.AArgs{z0}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.AEnv{z0}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.ANum{z0}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.ASize{z0}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.AData{z0}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.AArr{a}:
                   L.cr_resume(D, X, Fo, Tar.CsNext{}, Tar.batch_new(dp, cp), sc, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}})
                 case Tar.AKv{z0, z1}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.AStat{z0, z1, z2}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.ANames{z0, z1}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.AStr{z0, z1}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.ARead{z0, z1, z2}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.AWr{z0, z1}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.AWho{z0, z1, z2}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                 case Tar.AWords{z0}:
-                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                  (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.SScan{k, sc, fuel, ob, bx}:
-      L.sk_step(D, X, Fo, k, ans, sc, fuel, ob, bx, hk)
+      L.sk_step(D, X, Fo, k, ans, sc, fuel, ob, bx, Ln, hX, hk)
     case Tar.SCRead{fuel, more, src, cap, pos, +n, path, sc, bx}:
       match ans:
         case Tar.AGo{}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AKv{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{a, err, got}:
           L.cr_read(D, X, Fo, U32.is_eq(err, 0) && U32.is_eq(got, n), fuel, more, src, a, cap, pos, path, sc, bx)
         case Tar.AWr{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.SCRd{fuel, more, src, a, cap, pos, +sc, +bx}:
       match sc:
         case Tar.Sc{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}:
@@ -2362,141 +2400,142 @@ def STEPC(+D: U64.U64, +X: U64.U64, +Fo: String, st: Tar.St, ans: Tar.Ans, hs: V
                     case Tar.AGo{}:
                       L.cf_next(D, X, Fo, Tar.cf_go(fuel, more, src, Words.Sink{a, cap, pos}, Tar.bx_limit(Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}})), Tar.sc_done(Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}), Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}, Tar.Bx{dd, cc, tt, bb, bad, Tar.Cfg{g, v, Fo, l, dp, cp, pl, ch}})
                     case Tar.AArgs{z0}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.AEnv{z0}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.ANum{z0}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.ASize{z0}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.AData{z0}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.AArr{z0}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.AKv{z0, z1}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.AStat{z0, z1, z2}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.ANames{z0, z1}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.AStr{z0, z1}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.ARead{z0, z1, z2}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.AWr{z0, z1}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.AWho{z0, z1, z2}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
                     case Tar.AWords{z0}:
-                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+                      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.SCPlain{src, done, sc, bx}:
       match ans:
         case Tar.AGo{}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{a}:
           L.cr_plain_next(D, X, Fo, done, src, sc, bx)
         case Tar.AKv{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.SCParts{parts, k, sc, bx}:
       match ans:
         case Tar.AGo{}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{a}:
           L.cr_parts_next(D, X, Fo, parts, k, sc, bx)
         case Tar.AKv{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.SCTrail{bx}:
       match ans:
         case Tar.AGo{}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArgs{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AEnv{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANum{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ASize{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AData{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AArr{a}:
           L.cr_finish(D, X, Fo, bx)
         case Tar.AKv{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStat{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ANames{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AStr{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.ARead{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWr{z0, z1}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWho{z0, z1, z2}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
         case Tar.AWords{z0}:
-          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+          (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.SEnd{}:
-      (Tar.finish(), ({==}, (False{}, ({==}, ({==}, {==})))))
+      (Tar.finish(), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
     case Tar.SDie{}:
-      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, ({==}, {==})))))
+      (Tar.die("tar: internal: an answer the machine did not ask for"), ({==}, (False{}, ({==}, (({==}, {==}), {==})))))
 
 # the file run's state is its co image (VS): STEP from STEPC by rewriting the file side
-def STEPF(+D: U64.U64, +X: U64.U64, +Fo: String, st: Tar.St, ans: Tar.Ans, h0: VS0(st), he: {st == co(st, D, X, Fo) : Tar.St})
-    -> (@h: SELFS(st, ans) -> RG(Tar.step(st, ans), Tar.step(cs(st), ans), D, X, Fo)):
-  %Equal.sym(Tar.St, st, co(st, D, X, Fo), he) : (@h: SELFS(_, ans) -> RG(Tar.step(_, ans), Tar.step(cs(st), ans), D, X, Fo))
-  h => STEPC(D, X, Fo, st, ans, h0, h)
+def STEPF(+D: U64.U64, +X: U64.U64, +Fo: String, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, h0: VS0(st), he: {st == co(st, D, X, Fo) : Tar.St})
+    -> (@h: C19.SLS(cs(st), ans, Ln) -> RG(Tar.step(st, ans), Tar.step(cs(st), ans), D, X, Fo)):
+  %Equal.sym(Tar.St, st, co(st, D, X, Fo), he) : (@h: C19.SLS(cs(st), ans, Ln) -> RG(Tar.step(_, ans), Tar.step(cs(st), ans), D, X, Fo))
+  h => STEPC(D, X, Fo, Ln, hX, st, ans, h0, h)
 
-def STEP(+D: U64.U64, +X: U64.U64, +Fo: String, st: Tar.St, ans: Tar.Ans, hs: VS(st, D, X, Fo), hk: SELFS(st, ans)) -> RG(Tar.step(st, ans), Tar.step(cs(st), ans), D, X, Fo):
+# hk: the stdout run's fstat facts (bridge-clitgt's C19.SLS), X = from_nat(Ln) the archive file's ino
+def STEP(+D: U64.U64, +X: U64.U64, +Fo: String, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, hs: VS(st, D, X, Fo), hk: C19.SLS(cs(st), ans, Ln)) -> RG(Tar.step(st, ans), Tar.step(cs(st), ans), D, X, Fo):
   match hs:
     case (h0, he):
-      STEPF(D, X, Fo, st, ans, h0, he)(hk)
+      STEPF(D, X, Fo, Ln, hX, st, ans, h0, he)(hk)

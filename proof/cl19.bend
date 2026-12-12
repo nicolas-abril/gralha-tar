@@ -115,3 +115,11 @@ def T0(+gz: Bool, +w: Fs.World, roots: List<&2, String>, +level: U32, +threads: 
 #   CT.TQN(+n: Nat, +gz, +w, +roots, +level, +threads, +F, <Data hyps>) : TQM(Tar.m_steps(n, T0(gz, w, roots, level, threads)), F)
 def TQN_T(+n: Nat, +gz: Bool, +w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +F: String) -> Type:
   TQM(Tar.m_steps(n, T0(gz, w, roots, level, threads)), F)
+
+# the file run's batch goes to its settings' out Fo (cl21's moves carry it)
+def AQF(q: Tar.Req, +Fo: String) -> Type:
+  match q:
+    case Tar.QAppend{+n, a, s, k}:
+      {n == Fo : String}
+    case _:
+      {True{} == True{} : Bool}

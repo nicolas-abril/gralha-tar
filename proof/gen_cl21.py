@@ -29,6 +29,7 @@ HEAD = '''# bridge-cli L8 (c), part 1: tar c to a file and tar c to the standard
 import Base
 import ../core.bend as Tar
 import ./cl17.bend as C17
+import ./cl19.bend as C19
 import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../hdr.bend as Hs
 import ../../bend2-libs/byte-words/words.bend as Words
@@ -150,22 +151,23 @@ def VS(-st: Tar.St, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
 def TG(fuel: Nat, +t: Arr.D.BT, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx) -> Tar.Go:
   Tar.cf_end(Tar.cf_zero(fuel, Words.Sink{Arr.AR.toArr(t), cap, pos}, bx), sc, bx)
 
-def TL(g: Tar.Go, gn: Tar.Go) -> Type:
+def TL(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
   Sigma<&1, &1, Nat, fuel => Sigma<&1, &1, Arr.D.BT, t => Sigma<&1, &1, U32, cap => Sigma<&1, &1, U32, pos => Sigma<&1, &1, Tar.Sc, sc => Sigma<&1, &1, Tar.Bx, bx =>
-    Sigma<&1, &1, {g == TG(fuel, t, cap, pos, sc, bx) : Tar.Go}, _ => {gn == TG(fuel, t, cap, pos, ps(sc), pb(bx)) : Tar.Go}>>>>>>>
+    Sigma<&1, &1, {g == TG(fuel, t, cap, pos, sc, bx) : Tar.Go}, _ => Sigma<&1, &1, {gn == TG(fuel, t, cap, pos, ps(sc), pb(bx)) : Tar.Go}, _ =>
+      Sigma<&1, &1, {sc == po(sc, D, X) : Tar.Sc}, _ => {bx == pbo(bx, Fo) : Tar.Bx}>>>>>>>>>
 
 # the relation on moves
 def RN(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
   match g:
     case Tar.Go{q, st}:
-      Sigma<&1, &1, {gn == Tar.Go{qs(q), cs(st)} : Tar.Go}, _ => VS(st, D, X, Fo)>
+      Sigma<&1, &1, {gn == Tar.Go{C17.qs(q), cs(st)} : Tar.Go}, _ => Sigma<&1, &1, VS(st, D, X, Fo), _ => C19.AQF(q, Fo)>>
 
 def RS(s: Bool, g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
   match s:
     case False{}:
       RN(g, gn, D, X, Fo)
     case True{}:
-      TL(g, gn)
+      TL(g, gn, D, X, Fo)
 
 def R(g: Tar.Go, gn: Tar.Go, +D: U64.U64, +X: U64.U64, +Fo: String) -> Type:
   Sigma<&1, &1, Bool, s => RS(s, g, gn, D, X, Fo)>
@@ -193,18 +195,18 @@ def SELFS(st: Tar.St, a: Tar.Ans) -> Type:
       {True{} == True{} : Bool}
 
 # the tail leaf: the scan done at a scan point
-def TLK(+D: U64.U64, +X: U64.U64, +Fo: String, +fuel: Nat, -a: Array<U32>, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx, p: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == a : Array<U32>}>)
+def TLK(+D: U64.U64, +X: U64.U64, +Fo: String, +fuel: Nat, -a: Array<U32>, +cap: U32, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx, p: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == a : Array<U32>}>, +hsc: {sc == po(sc, D, X) : Tar.Sc}, +hbx: {bx == pbo(bx, Fo) : Tar.Bx})
     -> RG(Tar.cf_next(Tar.CfScan{fuel, Words.Sink{a, cap, pos}}, sc, bx, True{}), Tar.cf_next(Tar.CfScan{fuel, Words.Sink{a, cap, pos}}, ps(sc), pb(bx), True{}), D, X, Fo):
   match p:
     case (+t, +e):
       %e : RG(Tar.cf_next(Tar.CfScan{fuel, Words.Sink{_, cap, pos}}, sc, bx, True{}), Tar.cf_next(Tar.CfScan{fuel, Words.Sink{_, cap, pos}}, ps(sc), pb(bx), True{}), D, X, Fo)
-      (TG(fuel, t, cap, pos, sc, bx), ({==}, (True{}, (fuel, (t, (cap, (pos, (sc, (bx, ({==}, {==}))))))))))
+      (TG(fuel, t, cap, pos, sc, bx), ({==}, (True{}, (fuel, (t, (cap, (pos, (sc, (bx, ({==}, ({==}, (hsc, hbx))))))))))))
 
 # Per create def
 # --------------
 '''
 
-LEAF = "({{==}}, (False{{}}, ({{==}}, ({{==}}, {{==}}))))"
+LEAF = "({{==}}, (False{{}}, ({{==}}, (({{==}}, {{==}}), {{==}}))))"
 SCV = "Tar.Sc{s0, s1, s2, s3, s4, s5, s6, D, X, s9}"
 SCD = ["match SCMATCH:", "  case Tar.Sc{{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}}:"]
 BXD = ["match {bx}:", "  case Tar.Bx{{+dd, +cc, +tt, +bb, +bad, +cfg}}:", "    match cfg:", "      case Tar.Cfg{{+g, +v, +o, +l, +dp, +cp, +pl, +ch}}:"]
@@ -246,11 +248,11 @@ def side_n(call):
 for a, b in [
     ('''f"Tar.pm_check(False{{}}, ok, rm, {PMA}, nb(bx))"''', '''f"Tar.pm_check(chk, ok, rm, {PMA}, nb(bx))"'''),
     ('''lf("+st = Tar.stt_of(ws)\\nL.sk_fstat(U32.is_eq(k2, 0), Tar.sc_self(sc, st), fd, path, vv, st, sc, fuel, ob, @B)")''',
-     '''lf("KFS(k2, vv, Tar.stt_of(ws), fd, path, sc, fuel, ob, @B, hk)")'''),
+     '''lf("KFS(k2, vv, Tar.stt_of(ws), fd, path, sc, fuel, ob, @B, Ln, hX, hk)")'''),
     ('''  case Tar.CfScan{{fuel, Words.Sink{{a, cap, pos}}}}, True{{}}:
     L.cf_end(Tar.cf_zero(fuel, Words.Sink{{a, cap, pos}}, @B), sc, @B)''',
      '''  case Tar.CfScan{{+fuel, Words.Sink{{a, +cap, +pos}}}}, True{{}}:
-    TLK(fuel, a, cap, pos, sc, @B, GG.TOFS(a))'''),
+    TLK(fuel, a, cap, pos, sc, @B, GG.TOFS(a), {{==}}, {{==}})'''),
 ]:
     assert a in part2, a
     part2 = part2.replace(a, b)
@@ -293,7 +295,7 @@ def lemma(name, params, call_c, call_n, body, bx=True, bxname="bx", top=False):
         params = "cf: Tar.Cf, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx"  # sc taken apart after the cf/done match
     params = re.sub(r"(^|[ ,(])sc: Tar\.Sc", r"\1+sc: Tar.Sc", params)
     if name == "sk_step":
-        params += ", hk: SELF(k, ans, po(sc, D, X))"
+        params += ", +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, hk: C19.SLK(k, ans, Ln)"
     params = "+D: U64.U64, +X: U64.U64, +Fo: String, " + params
     out = [f"def L.{name}({params}) -> RG({side_f(call_c)}, {side_n(call_n)}, D, X, Fo):"]
     lines = body.strip("\n").split("\n")
@@ -329,13 +331,49 @@ k = [i for i, l in enumerate(lemmas) if l.startswith("def L.sk_step(")][0]
 STW = "st"
 FS = lambda self, sc, bx: f"Tar.sk_fstat(U32.is_eq(k2, 0), {self}, fd, path, vv, {STW}, {sc}, fuel, ob, {bx})"
 lemmas.insert(k, f"""# the self-archive check failed on both sides
-def KFS(+D: U64.U64, +X: U64.U64, +Fo: String, k2: U32, +vv: U32, +st: Tar.Stt, +fd: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, h: Sigma<&1, &1, {{Tar.sc_self(po(sc, D, X), st) == False{{}} : Bool}}, _ => {{Tar.sc_self(ps(sc), st) == False{{}} : Bool}}>)
+def KFS2(+D: U64.U64, +X: U64.U64, +Fo: String, k2: U32, +vv: U32, +st: Tar.Stt, +fd: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, h: Sigma<&1, &1, {{Tar.sc_self(po(sc, D, X), st) == False{{}} : Bool}}, _ => {{Tar.sc_self(ps(sc), st) == False{{}} : Bool}}>)
     -> RG({FS(f"Tar.sc_self(po(sc, D, X), {STW})", "po(sc, D, X)", "pbo(bx, Fo)")}, {FS(f"Tar.sc_self(ps(sc), {STW})", "ps(sc)", "pb(bx)")}, D, X, Fo):
   match h:
     case (h1, h2):
       %Equal.sym(Bool, Tar.sc_self(po(sc, D, X), {STW}), False{{}}, h1) : RG({FS("_", "po(sc, D, X)", "pbo(bx, Fo)")}, {FS(f"Tar.sc_self(ps(sc), {STW})", "ps(sc)", "pb(bx)")}, D, X, Fo)
       %Equal.sym(Bool, Tar.sc_self(ps(sc), {STW}), False{{}}, h2) : RG({FS("False{}", "po(sc, D, X)", "pbo(bx, Fo)")}, {FS("_", "ps(sc)", "pb(bx)")}, D, X, Fo)
-      L.sk_fstat(U32.is_eq(k2, 0), False{{}}, fd, path, vv, {STW}, sc, fuel, ob, bx)""")
+      L.sk_fstat(U32.is_eq(k2, 0), False{{}}, fd, path, vv, {STW}, sc, fuel, ob, bx)
+
+# Bool.and(b, False) is False
+def ANDF(b: Bool) -> {{Bool.and(b, False{{}}) == False{{}} : Bool}}:
+  match b:
+    case True{{}}:
+      {{==}}
+    case False{{}}:
+      {{==}}
+
+# the file side: the member's ino is not X = from_nat(Ln) (the archive's)
+def SLF1(+dev: U64.U64, +ino: U64.U64, +D: U64.U64, +X: U64.U64, +Ln: Nat, +hX: {{X == U64.from_nat(Ln) : U64.U64}}, hi: {{U64.eq(ino, U64.from_nat(Ln)) == False{{}} : Bool}})
+    -> {{Bool.and(U64.eq(dev, D), U64.eq(ino, X)) == False{{}} : Bool}}:
+  %Equal.sym(U64.U64, X, U64.from_nat(Ln), hX) : {{Bool.and(U64.eq(dev, D), U64.eq(ino, _)) == False{{}} : Bool}}
+  %Equal.sym(Bool, U64.eq(ino, U64.from_nat(Ln)), False{{}}, hi) : {{Bool.and(U64.eq(dev, D), _) == False{{}} : Bool}}
+  ANDF(U64.eq(dev, D))
+
+# the stdout side: the member's dev is not 0
+def SLF0(+dev: U64.U64, +ino: U64.U64, hd: {{U64.eq(dev, U64.zero()) == False{{}} : Bool}})
+    -> {{Bool.and(U64.eq(dev, U64.zero()), U64.eq(ino, U64.zero())) == False{{}} : Bool}}:
+  %Equal.sym(Bool, U64.eq(dev, U64.zero()), False{{}}, hd) : {{Bool.and(_, U64.eq(ino, U64.zero())) == False{{}} : Bool}}
+  {{==}}
+
+# the stdout run's fstat facts (C19.slf) give the self flags on both sides
+def SLF2(+sc: Tar.Sc, +st: Tar.Stt, +D: U64.U64, +X: U64.U64, +Ln: Nat, +hX: {{X == U64.from_nat(Ln) : U64.U64}}, h: C19.slf(st, Ln))
+    -> Sigma<&1, &1, {{Tar.sc_self(po(sc, D, X), st) == False{{}} : Bool}}, _ => {{Tar.sc_self(ps(sc), st) == False{{}} : Bool}}>:
+  match sc:
+    case Tar.Sc{{+s0, +s1, +s2, +s3, +s4, +s5, +s6, +s7, +s8, +s9}}:
+      match st:
+        case Tar.Stt{{+t, +mode, +uid, +gid, +size, +mtime, +ns, +dev, +ino, +nlink, +maj, +min}}:
+          match h:
+            case (hd, hi):
+              (SLF1(dev, ino, D, X, Ln, hX, hi), SLF0(dev, ino, hd))
+
+def KFS(+D: U64.U64, +X: U64.U64, +Fo: String, k2: U32, +vv: U32, +st: Tar.Stt, +fd: U32, +path: String, +sc: Tar.Sc, fuel: Nat, ob: Words.Sink, +bx: Tar.Bx, +Ln: Nat, +hX: {{X == U64.from_nat(Ln) : U64.U64}}, h: C19.slf(st, Ln))
+    -> RG({FS(f"Tar.sc_self(po(sc, D, X), {STW})", "po(sc, D, X)", "pbo(bx, Fo)")}, {FS(f"Tar.sc_self(ps(sc), {STW})", "ps(sc)", "pb(bx)")}, D, X, Fo):
+  KFS2(D, X, Fo, k2, vv, st, fd, path, sc, fuel, ob, bx, SLF2(sc, st, D, X, Ln, hX, h))""")
 
 # STEP: a create state steps (any answer) to a related move
 src2 = open(os.path.join(HERE, "gen_cr2.py")).read()
@@ -357,7 +395,7 @@ def ans_only(want, names, leaf, ind):
 
 CRS = {
   "SCrHead": ("Tar.SCrHead{sc, +bx}", lambda i: destr("bx", i) + ans_only("AArr", ["a"], lambda j: f"{j}L.cr_resume(Tar.CsNext{{}}, Tar.batch_new(dp, cp), sc, {B})\n", i + "        ")),
-  "SScan": ("Tar.SScan{k, sc, fuel, ob, bx}", lambda i: f"{i}L.sk_step(k, ans, sc, fuel, ob, bx, hk)\n"),
+  "SScan": ("Tar.SScan{k, sc, fuel, ob, bx}", lambda i: f"{i}L.sk_step(k, ans, sc, fuel, ob, bx, Ln, hX, hk)\n"),
   "SCRead": ("Tar.SCRead{fuel, more, src, cap, pos, +n, path, sc, bx}", lambda i: ans_only("ARead", ["a", "err", "got"], lambda j: f"{j}L.cr_read(U32.is_eq(err, 0) && U32.is_eq(got, n), fuel, more, src, a, cap, pos, path, sc, bx)\n", i)),
   "SCRd": ("Tar.SCRd{fuel, more, src, a, cap, pos, +sc, +bx}", lambda i: SCM(i) + destr("bx", i + "    ") + ans_only("AGo", [], lambda j: f"{j}L.cf_next(Tar.cf_go(fuel, more, src, Words.Sink{{a, cap, pos}}, Tar.bx_limit({B})), {SCV}, Tar.sc_done({SCV}), {B})\n", i + "            ")),
   "SCPlain": ("Tar.SCPlain{src, done, sc, bx}", lambda i: ans_only("AArr", ["a"], lambda j: f"{j}L.cr_plain_next(done, src, sc, bx)\n", i)),
@@ -365,7 +403,7 @@ CRS = {
   "SCTrail": ("Tar.SCTrail{bx}", lambda i: ans_only("AArr", ["a"], lambda j: f"{j}L.cr_finish(bx)\n", i)),
 }
 st = "# a create state steps (any answer) to a related move\n"
-st += "def STEPC(+D: U64.U64, +X: U64.U64, +Fo: String, st: Tar.St, ans: Tar.Ans, hs: VS0(st), hk: SELFS(co(st, D, X, Fo), ans)) -> RG(Tar.step(co(st, D, X, Fo), ans), Tar.step(cs(st), ans), D, X, Fo):\n  match st:\n"
+st += "def STEPC(+D: U64.U64, +X: U64.U64, +Fo: String, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, hs: VS0(st), hk: C19.SLS(cs(st), ans, Ln)) -> RG(Tar.step(co(st, D, X, Fo), ans), Tar.step(cs(st), ans), D, X, Fo):\n  match st:\n"
 for c, n in ST:
     if c in CRS:
         p, bd = CRS[c]
@@ -407,15 +445,16 @@ def addargs(t):
 
 TAIL = """
 # the file run's state is its co image (VS): STEP from STEPC by rewriting the file side
-def STEPF(+D: U64.U64, +X: U64.U64, +Fo: String, st: Tar.St, ans: Tar.Ans, h0: VS0(st), he: {st == co(st, D, X, Fo) : Tar.St})
-    -> (@h: SELFS(st, ans) -> RG(Tar.step(st, ans), Tar.step(cs(st), ans), D, X, Fo)):
-  %Equal.sym(Tar.St, st, co(st, D, X, Fo), he) : (@h: SELFS(_, ans) -> RG(Tar.step(_, ans), Tar.step(cs(st), ans), D, X, Fo))
-  h => STEPC(D, X, Fo, st, ans, h0, h)
+def STEPF(+D: U64.U64, +X: U64.U64, +Fo: String, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, h0: VS0(st), he: {st == co(st, D, X, Fo) : Tar.St})
+    -> (@h: C19.SLS(cs(st), ans, Ln) -> RG(Tar.step(st, ans), Tar.step(cs(st), ans), D, X, Fo)):
+  %Equal.sym(Tar.St, st, co(st, D, X, Fo), he) : (@h: C19.SLS(cs(st), ans, Ln) -> RG(Tar.step(_, ans), Tar.step(cs(st), ans), D, X, Fo))
+  h => STEPC(D, X, Fo, Ln, hX, st, ans, h0, h)
 
-def STEP(+D: U64.U64, +X: U64.U64, +Fo: String, st: Tar.St, ans: Tar.Ans, hs: VS(st, D, X, Fo), hk: SELFS(st, ans)) -> RG(Tar.step(st, ans), Tar.step(cs(st), ans), D, X, Fo):
+# hk: the stdout run's fstat facts (bridge-clitgt's C19.SLS), X = from_nat(Ln) the archive file's ino
+def STEP(+D: U64.U64, +X: U64.U64, +Fo: String, +Ln: Nat, +hX: {X == U64.from_nat(Ln) : U64.U64}, st: Tar.St, ans: Tar.Ans, hs: VS(st, D, X, Fo), hk: C19.SLS(cs(st), ans, Ln)) -> RG(Tar.step(st, ans), Tar.step(cs(st), ans), D, X, Fo):
   match hs:
     case (h0, he):
-      STEPF(D, X, Fo, st, ans, h0, he)(hk)
+      STEPF(D, X, Fo, Ln, hX, st, ans, h0, he)(hk)
 """
 
 import sys

@@ -166,7 +166,7 @@ def LGO.s(+c: String, +t: List<&2, String>, +tfds: List<&2, U32>, +p: Nat, +tlas
   +hD1 = Equal.trans(M.Dr, M.dres(M.Ps{w, fds1}, Tar.m_dir(U32.from_nat(n))), M.dres(M.Ps{w, fds1}, M.DFd{n}), M.DOk{i},
     Equal.cong(M.Dir, M.Dr, z => M.dres(M.Ps{w, fds1}, z), Tar.m_dir(U32.from_nat(n)), M.DFd{n}, C5.MDIR(n, U, eU, hF)),
     F2.DFD(w, fds1, n, i, False{}, 0n, hf, hi))
-  +e1 = RL13.S_OPD((1n + RL13.pf(t, p) : Nat), Tar.tfd_top(tfds), c, Tar.XoLinkT{t, tfds, tlast}, mc, x, w, fds, d, i, mm, ks, hc, hD, hk, hnd)
+  +e1 = RL13.S_OPD((1n + RL13.pf(t, p) : Nat), Tar.tfd_top(tfds), c, Tar.XoLinkT{t, tfds, tlast}, mc, x, w, fds, d, i, mm, ks, hc, hD, hk, hnd, RL13.FITN(fds, n, U, eU, hn, hF))
   +e2 = Equal.cong(Nat, RL7.Fz, z => RL7.fxr((1n + RL13.pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(z)}, M.Ps{w, fds1}}, Tar.XoLinkT{t, tfds, tlast}, mc, x}), M.flen(fds), n, hn)
   -L0 = RL7.fxr(RL13.pf(Con{c, t}, p), RL7.FzX{Tar.x_link_go(Con{c, t}, tfds, tlast, mc, x), M.Ps{w, fds}})
   -B1 = RL7.fxr((1n + RL13.pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(M.flen(fds))}, M.Ps{w, fds1}}, Tar.XoLinkT{t, tfds, tlast}, mc, x})

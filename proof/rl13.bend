@@ -18,6 +18,7 @@ import ../fsm.bend as M
 import ../fst.bend as Ft
 import ./fsm2.bend as F2
 import ./fsm3.bend as F3
+import ./fsm11.bend as F11
 import ./cr5.bend as C5
 import ./rl4.bend as RL4
 import ./rl7.bend as RL7
@@ -25,13 +26,32 @@ import ./rl18.bend as RL18
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
-# a directory kid opened (flags 49) through descriptor word T
+# the adapter lets a descriptor below 2^32 - 1 through (cr12 FITS)
+def FITS(+n: Nat, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +h: {Nat.is_lt(1n+n, U) == True{} : Bool}) -> {Tar.fd_fits(n) == True{} : Bool}:
+  %Equal.sym(Bool, U32.is_eq(U32.from_nat(n), 4294967295), False{}, C5.NE_CWD(n, U, eU, h)) : {Bool.and(Bool.not(_), Nat.is_eq(U32.to_nat(U32.from_nat(n)), n)) == True{} : Bool}
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, C5.TN(n, U, eU, h)) : {Bool.and(Bool.not(False{}), Nat.is_eq(_, n)) == True{} : Bool}
+  F11.NEQ_R(n)
+
+# the same for the next descriptor flen(fds) = n
+def FITN(+fds: List<&2, M.Fd>, +n: Nat, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +hn: {M.flen(fds) == n : Nat}, +h: {Nat.is_lt(1n+n, U) == True{} : Bool}) -> {Tar.fd_fits(M.flen(fds)) == True{} : Bool}:
+  Equal.trans(Bool, Tar.fd_fits(M.flen(fds)), Tar.fd_fits(n), True{}, Equal.cong(Nat, Bool, z => Tar.fd_fits(z), M.flen(fds), n, hn), FITS(n, U, eU, h))
+
+# a directory kid opened (flags 49) through descriptor word T (its
+# descriptor fits the machine's word: rl7's adapter)
 def S_OPD(+p: Nat, +T: U32, +c: String, -xo: Tar.Xo, +mc: Tar.Mc, +x: Tar.Xs, +w: Fs.World, +fds: List<&2, M.Fd>, +d: Nat, +i: Nat, +mm: Fs.Meta, +ks: List<&2, Fs.Kid>,
     +hc: {M.cname_ok(c) == True{} : Bool}, +hD: {M.dres(M.Ps{w, fds}, Tar.m_dir(T)) == M.DOk{d} : M.Dr},
-    +hk: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), d)), c) == Some{i} : Maybe<&2, Nat>}, +hn: {M.nget(Fs.nodes(w), i) == Fs.NDir{mm, ks} : Fs.Node})
+    +hk: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), d)), c) == Some{i} : Maybe<&2, Nat>}, +hn: {M.nget(Fs.nodes(w), i) == Fs.NDir{mm, ks} : Fs.Node},
+    +hft: {Tar.fd_fits(M.flen(fds)) == True{} : Bool})
     -> {RL7.fxr(1n+p, RL7.FzX{Tar.FxQ{Tar.QOpenAt{T, c, 49, 0}, xo, mc, x}, M.Ps{w, fds}}) == RL7.fxr(p, RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(M.flen(fds))}, M.Ps{w, M.fadd(fds, M.FdOpen{i, False{}, 0n})}}, xo, mc, x}) : RL7.Fz}:
   +PS = {M.Ps{w, fds} : M.Ps}
-  Equal.cong(M.Pr, RL7.Fz, z => RL7.fxr(p, RL7.FzA{RL7.ma_man(Ft.ma_pr(z), Ft.QOpen{Tar.m_dir(T), c, Tar.m_fl(49), 0}), xo, mc, x}), M.openat(PS, Tar.m_dir(T), c, Tar.m_fl(49), 0), M.fd_new(PS, i, False{}), F2.OPEN_DIR(PS, Tar.m_dir(T), d, c, i, mm, ks, hc, hD, hk, hn))
+  +r = {Ft.QOpen{Tar.m_dir(T), c, Tar.m_fl(49), 0} : Ft.Rq}
+  -A = {RL7.Ma{Tar.AKv{0, U32.from_nat(M.flen(fds))}, M.Ps{w, M.fadd(fds, M.FdOpen{i, False{}, 0n})}} : RL7.Ma}
+  -L = RL7.fxr(p, RL7.FzA{RL7.ma_fit(Ft.ma_pr(M.openat(PS, Tar.m_dir(T), c, Tar.m_fl(49), 0)), r, PS), xo, mc, x})
+  -B = RL7.fxr(p, RL7.FzA{Bool.pick(RL7.Ma, Tar.fd_fits(M.flen(fds)), A, RL7.Ma{Tar.AKv{6, 24}, PS}), xo, mc, x})
+  -C = RL7.fxr(p, RL7.FzA{A, xo, mc, x})
+  Equal.trans(RL7.Fz, L, B, C,
+    Equal.cong(M.Pr, RL7.Fz, z => RL7.fxr(p, RL7.FzA{RL7.ma_fit(Ft.ma_pr(z), r, PS), xo, mc, x}), M.openat(PS, Tar.m_dir(T), c, Tar.m_fl(49), 0), M.fd_new(PS, i, False{}), F2.OPEN_DIR(PS, Tar.m_dir(T), d, c, i, mm, ks, hc, hD, hk, hn)),
+    Equal.cong(Bool, RL7.Fz, b => RL7.fxr(p, RL7.FzA{Bool.pick(RL7.Ma, b, A, RL7.Ma{Tar.AKv{6, 24}, PS}), xo, mc, x}), Tar.fd_fits(M.flen(fds)), True{}, hft))
 
 # the stack after pushing todo's names with descriptors n, n+1, ..
 def spush(todo: List<&2, String>, +stk: List<&2, Tar.Pd>, +n: Nat) -> List<&2, Tar.Pd>:
@@ -111,7 +131,7 @@ def PAR.s(+c: String, +t: List<&2, String>, +p: Nat, +m: Hd.Mh, +last: String, +
   +MC = mct(m, Con{c, t}, last, cs, off, fin, raw, dev, ino)
   +X0 = RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)
   +top = Tar.xs_top(X0)
-  +e1 = S_OPD((1n + pf(t, p) : Nat), top, c, Tar.XoOpenP{False{}}, MC, X0, w, fds, d, i, mm, ks, hc, hD, hk, hnd)
+  +e1 = S_OPD((1n + pf(t, p) : Nat), top, c, Tar.XoOpenP{False{}}, MC, X0, w, fds, d, i, mm, ks, hc, hD, hk, hnd, FITN(fds, n, U, eU, hn, hF))
   +e2 = Equal.cong(Nat, RL7.Fz, z => RL7.fxr((1n + pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(z)}, M.Ps{w, fds1}}, Tar.XoOpenP{False{}}, MC, X0}), M.flen(fds), n, hn)
   -L0 = RL7.fxr(pf(Con{c, t}, p), RL7.FzX{Tar.x_go(MC, X0), M.Ps{w, fds}})
   -B1 = RL7.fxr((1n + pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(M.flen(fds))}, M.Ps{w, fds1}}, Tar.XoOpenP{False{}}, MC, X0})

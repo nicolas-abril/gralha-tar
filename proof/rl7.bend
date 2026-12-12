@@ -42,12 +42,28 @@ def ma_mr(r: Tar.Mr) -> Ma:
     case Tar.Mr{a, Tar.Mw{os, ps2, inp, out, th, tr, ms, log}, stop}:
       Ma{a, ps2}
 
+# as core's adapter (m_om): an open whose descriptor the machine's word
+# cannot hold (not fd_fits) fails with AKv{6, 24}, the model's open not
+# applied; any other request is the model's (no look at its answer)
+def ma_fit(+mn: Ft.Man, r: Ft.Rq, +ps: M.Ps) -> Ma:
+  match r:
+    case Ft.QOpen{+d, +n, +fl, +md}:
+      Bool.pick(Ma, Tar.rs_fits(Ft.a_rs(Ft.ma_a(mn))), ma_man(mn, Ft.QOpen{d, n, fl, md}), Ma{Tar.AKv{6, 24}, ps})
+    case r2:
+      ma_man(mn, r2)
+
+# a data write: the model's state and core's AWr answer (m_omw)
+def ma_wr(mn: Ft.Man, a: Array<U32>) -> Ma:
+  match mn:
+    case Ft.Man{+ps2, +fa}:
+      Ma{Tar.AWr{a, Tar.rs_err(Ft.a_rs(fa))}, ps2}
+
 def ma_of(f: Tar.Fq, +ps: M.Ps) -> Ma:
   match f:
     case Tar.FqRq{+r}:
-      ma_man(Ft.mans(ps, r), r)
-    case Tar.FqWrite{r, a}:
-      Ma{Tar.AArr{a}, ps}
+      ma_fit(Ft.mans(ps, r), r, ps)
+    case Tar.FqWrite{+r, a}:
+      ma_wr(Ft.mans(ps, r), a)
     case Tar.FqNo{q}:
       ma_mr(Tar.m_other(q, Tar.OqM{}, ps, [], [], 0, [], [], []))
 

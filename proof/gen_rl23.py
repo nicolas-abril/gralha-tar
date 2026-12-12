@@ -590,7 +590,7 @@ def RR(+F: Nat, -z0: RL7.Fz, +p: Nat, +S: List<&2, Tar.Pd>, @XFU@, +R: Bool, +h:
     T["N2"] = "RL13.npl(@TODO@, M.flen(fds))"
     T["RRT"] = "RR(@F0@, @Z0@, p, @S3@, defer, @XFr1@, @RF@, @M1@, w, td, Tar.lst(cs), @N2@)"
     a("""
-def MEM_@NAME@.c(+p: Nat, @HDRP@, @COMMON@,
+def MEM_@NAME@.c(+p: Nat, @HDRP@, @COMMON@, +hbr: {Nat.is_lt(1n+RL13.npl(@TODO@, M.flen(fds)), U) == True{} : Bool},
     r: RL20.XP(@P@, (4n + p : Nat), @M1@, Tar.lst(cs), cs, off, False{}, name, @Z@, @Z@, True{}, stk, defer, @RF@, @XFr1@, w, fds, td))
     -> @RRT@:
   match r:
@@ -608,14 +608,14 @@ def MEM_@NAME@.c(+p: Nat, @HDRP@, @COMMON@,
                       -D = """ + go("(4n + p : Nat)", mcm("@KL@", "@UID@", "@GID@", "[]", "0n"), "@X3@", "fds2") + """
                       -G = RL7.fxr(p, RL7.FzX{Tar.FxData{@X3@, U32.from_nat(M.flen(fds2)), @M1@}, RL10.reg_ps(w, fds2, td, Tar.lst(cs))})
                       +e0 = @PRE@
-                      +e2 = RL10.FX_REG(p, """ + hdr("", "@UID@", "@GID@").replace("path, , ", "path, ") + """, Tar.lst(cs), cs, off, name, @Z@, @Z@, @X3@, w, fds2, td, dm, dks, h2, hdn, RL23.LST_K(cs, dks, hk), RL23.LST_C(cs, hcn))
+                      +e2 = RL10.FX_REG(p, """ + hdr("", "@UID@", "@GID@").replace("path, , ", "path, ") + """, Tar.lst(cs), cs, off, name, @Z@, @Z@, @X3@, w, fds2, td, dm, dks, h2, hdn, RL23.LST_K(cs, dks, hk), RL23.LST_C(cs, hcn), RL13.FITN(fds2, @N2@, U, eU, h5, hbr))
                       +hs = Equal.trans(Maybe<&2, Nat>, RL4.stk_d(@S3@, M.fadd(fds2, M.FdOpen{M.nlen(@NS@), True{}, 0n}), @NS@, @CW@), RL4.stk_d(@S3@, fds2, @NS@, @CW@), Some{td},
                         RL18.STK_FR_ADD(@S3@, fds2, M.FdOpen{M.nlen(@NS@), True{}, 0n}, @NS@, @CW@, M.flen(fds2), h4, F3.NLT_REFL(M.flen(fds2))), h3)
                       (fds2, (Equal.trans(RL7.Fz, A, C, G, e0, Equal.trans(RL7.Fz, C, D, G, e1, e2)), (hs, (h4, h5))))
 
-def MEM_@NAME@(+p: Nat, @HDRP@, @COMMON@)
+def MEM_@NAME@(+p: Nat, @HDRP@, @COMMON@, +hbr: {Nat.is_lt(1n+RL13.npl(@TODO@, M.flen(fds)), U) == True{} : Bool})
     -> @RRT@:
-  MEM_@NAME@.c(p, @HDRa@, @COMMONa@,
+  MEM_@NAME@.c(p, @HDRa@, @COMMONa@, hbr,
     RL20.XGO_PAR(@P@, td, d0, (4n + p : Nat), @M1@, Tar.lst(cs), cs, off, False{}, name, @Z@, @Z@, True{}, stk, defer, @RF@, @XFr1@, w, fds, U, eU, hS, hQ, RL23.INI_P(cs, @NS@, @CW@, td, htd), hb))
 """)
 

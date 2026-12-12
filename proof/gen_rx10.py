@@ -41,6 +41,7 @@ import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/ustar/proof/tar1.bend as T1
 import ./rx8.bend as R8
+import ./rx9.bend as R9
 """)
 def rlist(tail="R8.RNil{}"):
     s = tail
@@ -93,3 +94,42 @@ for c, k, v, kind, j, X in R:
     T1_ = T.replace("(c,", "(True{},")
     P(f"      %Equal.sym(Bool, String.eq(V, \"\"), False{{}}, hne) : {{Tar.px_set_if(_, \"{k}\", V, {MA}) == {T1_} : Hd.Mh}}\n      {body}\n")
 print("")
+# RAPPf: rapp over the records, given each value record's value is not empty
+# when present, and ns < 10^9
+FP = ", ".join(f"+{f}: {t}" for f, t in zip(F, FT))
+hyps = []
+for c, k, v, kind, j, X in R:
+    if kind != "nop":
+        hyps.append((k, f"+hne_{k.replace('.', '_')}: {{Bool.and({c}, String.eq({v}, \"\")) == False{{}} : Bool}}"))
+HP = ", ".join(h for _, h in hyps)
+def lst(i):
+    s = "R8.RNil{}"
+    for c, k, v, *_ in reversed(R[i:]):
+        s = f'R8.RCon{{{c}, "{k}", {v}, {s}}}'
+    return s
+M = [list(A)]
+steps = []
+for i, (c, k, v, kind, j, X) in enumerate(R):
+    cur = M[-1]; nxt = list(cur); nm = k.replace(".", "_")
+    if kind == "nop":
+        pf = f"NOP_{nm}({c}, {v}, {', '.join(cur)}, String.eq({v}, \"\"), {{==}})"
+    elif kind == "str":
+        nxt[j-1] = f"Ustar.pick_s({c}, {v}, {cur[j-1]})"
+        pf = f"RPX_{nm}({c}, {v}, {', '.join(cur)}, hne_{nm})"
+    elif kind == "u32":
+        nxt[j-1] = f"Tar.pick({c}, {X}, {cur[j-1]})"
+        pf = f"RPX_{nm}({c}, {v}, {', '.join(cur)}, {X}, R9.PDEC({X}), hne_{nm})"
+    else:
+        nxt[6] = f"Bool.pick(U64.U64, {c}, mtime, {cur[6]})"; nxt[7] = f"Tar.pick({c}, ns, {cur[7]})"
+        pf = f"RPX_{nm}({c}, {v}, {', '.join(cur)}, mtime, ns, R9.PSECS(mtime, Hd.frac(ns), R9.FRB(U32.is_eq(ns, 0), Hd.frac_go(9n, ns, True{{}}, \"\"))), R9.PNS(mtime, ns, hns), hne_{nm})"
+    M.append(nxt)
+    steps.append(f"Equal.cong(Hd.Mh, Hd.Mh, z => R8.rapp({lst(i+1)}, z), R8.rpx({c}, \"{k}\", {v}, {MH(cur)}), {MH(nxt)}, {pf})")
+FIN = MH(M[-1])
+P(f"# rapp over the records: each present value record's field is its value")
+P(f"def RAPPf({FP}, {AP}, {HP}, +hns: {{U32.is_lt(ns, 1000000000) == True{{}} : Bool}}) -> {{R8.rapp({lst(0)}, {MA}) == {FIN} : Hd.Mh}}:")
+for i, s in enumerate(steps):
+    P(f"  +e{i} = {s}")
+expr = "e10"
+for i in range(9, -1, -1):
+    expr = f"Equal.trans(Hd.Mh, R8.rapp({lst(i)}, {MH(M[i])}), R8.rapp({lst(i+1)}, {MH(M[i+1])}), {FIN}, e{i}, {expr})"
+P(f"  {expr}\n")

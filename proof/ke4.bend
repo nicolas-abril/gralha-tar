@@ -3,10 +3,12 @@
 # writes, Pm{Stt{t, md, u, g, size, tm, x, dev, ino, nlink, maj, min}, path, link, kind, fd} with
 # the kind's path ('/' after a directory's), link (a symlink's target, a hard link's first path),
 # type byte, device numbers, is ce1's wm(p, k, m, un, gn, maj, min); its entry is ce1's mx(p, k, un,
-# gn) (= M.xe(w, p, k, m) once un/gn are the account names). Hypotheses left per member: hm (12
-# mode bits; not for symlinks/links), hp (p does not end in '/'), hok (libs h_okn of the header),
-# hHB (the limit plus the head's length below Bd(Dd)), and for a regular file hdl (|d| is the
-# size), hbd (bytes), dds (size 0 or fd reads d). KREG KDIR KSYM KFIFO KCHR KBLK KLNK.
+# gn) (= M.xe(w, p, k, m) once un/gn are the account names). Hypotheses left per member (base
+# facts): hm/hx (meta_ok: 12 mode bits, ns < 10^9), hp (p does not end in '/'), hne (p non-empty;
+# not for a directory), str_ok of p, un, gn and of a symlink's target / a hard link's first path,
+# N/eN (N = 1 + Bd(14)), and for a regular file hdl (|d| is the size), hbd (bytes), dds (size 0 or
+# fd reads d). hok and srcok are built (HBCX/HSX: ke5 HOK, HSRC2) once pm_check's str4_ok passed.
+# KREG KDIR KSYM KFIFO KCHR KBLK KLNK.
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -26,6 +28,31 @@ import ./ce5.bend as CE5
 import ./ce9.bend as CE9
 import ./ke2.bend as KE2
 import ./ke3.bend as KE3
+import ./ke5.bend as KE5
+import ../../bend2-libs/proof-kit/nat.bend as Nt
+
+# ke3's HBC and ke5's HSRC2 once pm_check's str4_ok passed (h4), from the
+# member's base facts (ke5 HOK)
+def HBCX(+path: String, +kind: U32, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +fd: U32, +d: List<&2, U32>, +hdl: {Pk.lenn(d) == U64.to_nat(size) : Nat}, +hbd: {BL.bytes_ok(d) == True{} : Bool},
+    +hk1: {U32.is_le(48, kind) == True{} : Bool}, +hk2: {U32.is_le(kind, 54) == True{} : Bool},
+    +hne: {Bool.not(List.is_empty(&2, U32, BL.str_bytes(path))) == True{} : Bool},
+    +hsp: {M.str_ok(path) == True{} : Bool}, +hsl: {M.str_ok(link) == True{} : Bool}, +hsu: {M.str_ok(uname) == True{} : Bool}, +hsg: {M.str_ok(gname) == True{} : Bool},
+    +hm: {U32.is_eq(U32.and(mode, 4095), mode) == True{} : Bool}, +hx: {U32.is_lt(ns, 1000000000) == True{} : Bool},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat},
+    +h4: {Tar.str4_ok(path, link, uname, gname) == True{} : Bool})
+    -> {BL.bytes_ok(CE4.cb(Tar.CsHead{Hd.head(Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), Hd.slen(Hd.head(Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min})), fd, size, path}, d)) == True{} : Bool}:
+  KE3.HBC(path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, fd, d, hdl, hbd, N, eN, KE5.HOK(path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, hk1, hk2, hne, hsp, hsl, hsu, hsg, h4, hm, hx, N, eN))
+
+def HSX(+path: String, +kind: U32, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +fd: U32, +d: List<&2, U32>, +L: U32, +hdl: {Pk.lenn(d) == U64.to_nat(size) : Nat},
+    +hk1: {U32.is_le(48, kind) == True{} : Bool}, +hk2: {U32.is_le(kind, 54) == True{} : Bool},
+    +hne: {Bool.not(List.is_empty(&2, U32, BL.str_bytes(path))) == True{} : Bool},
+    +hsp: {M.str_ok(path) == True{} : Bool}, +hsl: {M.str_ok(link) == True{} : Bool}, +hsu: {M.str_ok(uname) == True{} : Bool}, +hsg: {M.str_ok(gname) == True{} : Bool},
+    +hm: {U32.is_eq(U32.and(mode, 4095), mode) == True{} : Bool}, +hx: {U32.is_lt(ns, 1000000000) == True{} : Bool},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat},
+    +D: Nat, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool},
+    +h4: {Tar.str4_ok(path, link, uname, gname) == True{} : Bool})
+    -> CE4.srcok(Tar.CsHead{Hd.head(Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), Hd.slen(Hd.head(Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min})), fd, size, path}, d, L):
+  KE5.HSRC2(path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, fd, d, L, hdl, N, eN, KE5.HOK(path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, hk1, hk2, hne, hsp, hsl, hsu, hsg, h4, hm, hx, N, eN), h4, D, h2, hBL)
 
 def KREG(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool},
@@ -37,10 +64,11 @@ def KREG(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     +p: String, +fd: U32, +un: String, +gn: String, fuel: Nat,
     +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32, 
     +d: List<&2, U32>,
-    +hm: {U32.and(md, 4095) == md : U32},
+    +hm: {U32.is_eq(U32.and(md, 4095), md) == True{} : Bool}, +hx: {U32.is_lt(x, 1000000000) == True{} : Bool},
     +hp: {M.drop_sl(Ustar.srev(p, "")) == Ustar.srev(p, "") : String},
-    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hok: {T.h_okn(N, Hd.Mh{p, 48, md, u, g, Bool.pick(U64.U64, U32.is_eq(48, 48), U64.from_nat(List.length(&2, U32, d)), U64.zero()), tm, x, un, gn, "", 0, 0}) == True{} : Bool},
-    +Dd: Nat, +h2d: {Nat.is_lt(2n+Dd, 32n) == True{} : Bool}, +hHB: {Nat.is_lt(Nat.add(U32.to_nat(L), String.length(Hd.head(Hd.Mh{p, 48, md, u, g, Bool.pick(U64.U64, U32.is_eq(48, 48), U64.from_nat(List.length(&2, U32, d)), U64.zero()), tm, x, un, gn, "", 0, 0}))), Lk.Bd(Dd)) == True{} : Bool},
+    +hne: {String.is_empty(p) == False{} : Bool},
+    +hsp: {M.str_ok(p) == True{} : Bool}, +hsu: {M.str_ok(un) == True{} : Bool}, +hsg: {M.str_ok(gn) == True{} : Bool},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat},
     +hdl: {Pk.lenn(d) == U64.to_nat(U64.from_nat(List.length(&2, U32, d))) : Nat}, +hbd: {BL.bytes_ok(d) == True{} : Bool},
     dds: Either<&1, &1, {U64.is_zero(Bool.pick(U64.U64, U32.is_eq(48, 48), U64.from_nat(List.length(&2, U32, d)), U64.zero())) == True{} : Bool}, CE9.pd(w, fds, fd, d)>,
     tie: CE9.TIE(w, roots0, ms, xs, tot),
@@ -52,10 +80,10 @@ def KREG(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_emit(Tar.Pm{Tar.Stt{t, md, u, g, U64.from_nat(List.length(&2, U32, d)), tm, x, dev, ino, nlink, 0, 0}, p, "", 48, fd}, un, gn, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, CE4.snk(D, acc, pp), bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
   KE2.KEMIT(w, roots0, C, D, L, hd, h2, hBL, hg, hout, hchk, hverb, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, mu, log,
     t, md, u, g, U64.from_nat(List.length(&2, U32, d)), tm, x, dev, ino, nlink, 0, 0, p, "", 48, fd, un, gn, fuel,
-    ms, CE1.wm(p, Fs.EReg{Fs.Meta{md, tm, x, u, g}, d}, Fs.Meta{md, tm, x, u, g}, un, gn, 0, 0), xs, acc, pp, d, p, M.kx(Fs.EReg{Fs.Meta{md, tm, x, u, g}, d}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MREG(p, md, tm, x, u, g, d, un, gn, 0, 0, hm, hp), ec, eL, hP, hl, hba, hoa,
-    KE3.HBC(p, 48, md, u, g, Bool.pick(U64.U64, U32.is_eq(48, 48), U64.from_nat(List.length(&2, U32, d)), U64.zero()), tm, x, un, gn, "", 0, 0, fd, d, hdl, hbd, N, eN, hok),
+    ms, CE1.wm(p, Fs.EReg{Fs.Meta{md, tm, x, u, g}, d}, Fs.Meta{md, tm, x, u, g}, un, gn, 0, 0), xs, acc, pp, d, p, M.kx(Fs.EReg{Fs.Meta{md, tm, x, u, g}, d}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MREG(p, md, tm, x, u, g, d, un, gn, 0, 0, Nt.ueq(U32.and(md, 4095), md, hm), hp), ec, eL, hP, hl, hba, hoa,
+    h4 => HBCX(p, 48, md, u, g, Bool.pick(U64.U64, U32.is_eq(48, 48), U64.from_nat(List.length(&2, U32, d)), U64.zero()), tm, x, un, gn, "", 0, 0, fd, d, hdl, hbd, {==}, {==}, KE5.NE(p, hne), hsp, {==}, hsu, hsg, hm, hx, N, eN, h4),
     KE3.HCB(p, 48, md, u, g, Bool.pick(U64.U64, U32.is_eq(48, 48), U64.from_nat(List.length(&2, U32, d)), U64.zero()), tm, x, un, gn, "", 0, 0, fd, d, hdl),
-    KE3.HSRC(p, 48, md, u, g, Bool.pick(U64.U64, U32.is_eq(48, 48), U64.from_nat(List.length(&2, U32, d)), U64.zero()), tm, x, un, gn, "", 0, 0, fd, d, L, hdl, N, eN, hok, Dd, h2d, hHB),
+    h4 => HSX(p, 48, md, u, g, Bool.pick(U64.U64, U32.is_eq(48, 48), U64.from_nat(List.length(&2, U32, d)), U64.zero()), tm, x, un, gn, "", 0, 0, fd, d, L, hdl, {==}, {==}, KE5.NE(p, hne), hsp, {==}, hsu, hsg, hm, hx, N, eN, D, h2, hBL, h4),
     dds, ksc)
 
 def KDIR(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
@@ -67,10 +95,10 @@ def KDIR(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     +t: U32, +md: U32, +u: U32, +g: U32, +size: U64.U64, +tm: U64.U64, +x: U32, +dev: U64.U64, +ino: U64.U64, +nlink: U32,
     +p: String, +fd: U32, +un: String, +gn: String, fuel: Nat,
     +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32, 
-    +hm: {U32.and(md, 4095) == md : U32},
+    +hm: {U32.is_eq(U32.and(md, 4095), md) == True{} : Bool}, +hx: {U32.is_lt(x, 1000000000) == True{} : Bool},
     +hp: {M.drop_sl(Ustar.srev(p, "")) == Ustar.srev(p, "") : String},
-    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hok: {T.h_okn(N, Hd.Mh{String.append(p, "/"), 53, md, u, g, Bool.pick(U64.U64, U32.is_eq(53, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0}) == True{} : Bool},
-    +Dd: Nat, +h2d: {Nat.is_lt(2n+Dd, 32n) == True{} : Bool}, +hHB: {Nat.is_lt(Nat.add(U32.to_nat(L), String.length(Hd.head(Hd.Mh{String.append(p, "/"), 53, md, u, g, Bool.pick(U64.U64, U32.is_eq(53, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0}))), Lk.Bd(Dd)) == True{} : Bool},
+    +hsp: {M.str_ok(p) == True{} : Bool}, +hsu: {M.str_ok(un) == True{} : Bool}, +hsg: {M.str_ok(gn) == True{} : Bool},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat},
     tie: CE9.TIE(w, roots0, ms, xs, tot),
     hxF: Sigma<&1, &1, List<&2, Fs.Xe>, pre => {CE9.F(w, roots0) == List.append(&2, Fs.Xe, pre, Con{CE1.mx(p, Fs.EDir{Fs.Meta{md, tm, x, u, g}}, un, gn), xs}) : List<&2, Fs.Xe>}>,
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
@@ -80,10 +108,10 @@ def KDIR(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_emit(Tar.Pm{Tar.Stt{t, md, u, g, size, tm, x, dev, ino, nlink, 0, 0}, String.append(p, "/"), "", 53, fd}, un, gn, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, CE4.snk(D, acc, pp), bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
   KE2.KEMIT(w, roots0, C, D, L, hd, h2, hBL, hg, hout, hchk, hverb, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, mu, log,
     t, md, u, g, size, tm, x, dev, ino, nlink, 0, 0, String.append(p, "/"), "", 53, fd, un, gn, fuel,
-    ms, CE1.wm(p, Fs.EDir{Fs.Meta{md, tm, x, u, g}}, Fs.Meta{md, tm, x, u, g}, un, gn, 0, 0), xs, acc, pp, [], p, M.kx(Fs.EDir{Fs.Meta{md, tm, x, u, g}}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MDIR(p, md, tm, x, u, g, un, gn, 0, 0, hm, hp), ec, eL, hP, hl, hba, hoa,
-    KE3.HBC(String.append(p, "/"), 53, md, u, g, Bool.pick(U64.U64, U32.is_eq(53, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, N, eN, hok),
+    ms, CE1.wm(p, Fs.EDir{Fs.Meta{md, tm, x, u, g}}, Fs.Meta{md, tm, x, u, g}, un, gn, 0, 0), xs, acc, pp, [], p, M.kx(Fs.EDir{Fs.Meta{md, tm, x, u, g}}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MDIR(p, md, tm, x, u, g, un, gn, 0, 0, Nt.ueq(U32.and(md, 4095), md, hm), hp), ec, eL, hP, hl, hba, hoa,
+    h4 => HBCX(String.append(p, "/"), 53, md, u, g, Bool.pick(U64.U64, U32.is_eq(53, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, {==}, KE5.NED(p), KE5.STRA(p, "/", hsp, {==}), {==}, hsu, hsg, hm, hx, N, eN, h4),
     KE3.HCB(String.append(p, "/"), 53, md, u, g, Bool.pick(U64.U64, U32.is_eq(53, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64())),
-    KE3.HSRC(String.append(p, "/"), 53, md, u, g, Bool.pick(U64.U64, U32.is_eq(53, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), N, eN, hok, Dd, h2d, hHB),
+    h4 => HSX(String.append(p, "/"), 53, md, u, g, Bool.pick(U64.U64, U32.is_eq(53, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, KE5.NED(p), KE5.STRA(p, "/", hsp, {==}), {==}, hsu, hsg, hm, hx, N, eN, D, h2, hBL, h4),
     Inl{{==}}, ksc)
 
 def KSYM(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
@@ -95,9 +123,12 @@ def KSYM(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     +t: U32, +md: U32, +u: U32, +g: U32, +size: U64.U64, +tm: U64.U64, +x: U32, +dev: U64.U64, +ino: U64.U64, +nlink: U32,
     +p: String, +fd: U32, +un: String, +gn: String, fuel: Nat,
     +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32, +tg: String, 
+    +hm: {U32.is_eq(U32.and(md, 4095), md) == True{} : Bool}, +hx: {U32.is_lt(x, 1000000000) == True{} : Bool},
     +hp: {M.drop_sl(Ustar.srev(p, "")) == Ustar.srev(p, "") : String},
-    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hok: {T.h_okn(N, Hd.Mh{p, 50, md, u, g, Bool.pick(U64.U64, U32.is_eq(50, 48), size, U64.zero()), tm, x, un, gn, tg, 0, 0}) == True{} : Bool},
-    +Dd: Nat, +h2d: {Nat.is_lt(2n+Dd, 32n) == True{} : Bool}, +hHB: {Nat.is_lt(Nat.add(U32.to_nat(L), String.length(Hd.head(Hd.Mh{p, 50, md, u, g, Bool.pick(U64.U64, U32.is_eq(50, 48), size, U64.zero()), tm, x, un, gn, tg, 0, 0}))), Lk.Bd(Dd)) == True{} : Bool},
+    +hne: {String.is_empty(p) == False{} : Bool},
+    +hsp: {M.str_ok(p) == True{} : Bool}, +hsu: {M.str_ok(un) == True{} : Bool}, +hsg: {M.str_ok(gn) == True{} : Bool},
+    +hst: {M.str_ok(tg) == True{} : Bool},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat},
     tie: CE9.TIE(w, roots0, ms, xs, tot),
     hxF: Sigma<&1, &1, List<&2, Fs.Xe>, pre => {CE9.F(w, roots0) == List.append(&2, Fs.Xe, pre, Con{CE1.mx(p, Fs.ESym{M.m_sym(Fs.Meta{md, tm, x, u, g}), tg}, un, gn), xs}) : List<&2, Fs.Xe>}>,
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
@@ -108,9 +139,9 @@ def KSYM(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
   KE2.KEMIT(w, roots0, C, D, L, hd, h2, hBL, hg, hout, hchk, hverb, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, mu, log,
     t, md, u, g, size, tm, x, dev, ino, nlink, 0, 0, p, tg, 50, fd, un, gn, fuel,
     ms, CE1.wm(p, Fs.ESym{M.m_sym(Fs.Meta{md, tm, x, u, g}), tg}, Fs.Meta{md, tm, x, u, g}, un, gn, 0, 0), xs, acc, pp, [], p, M.kx(Fs.ESym{M.m_sym(Fs.Meta{md, tm, x, u, g}), tg}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MSYM(p, md, tm, x, u, g, tg, un, gn, 0, 0, hp), ec, eL, hP, hl, hba, hoa,
-    KE3.HBC(p, 50, md, u, g, Bool.pick(U64.U64, U32.is_eq(50, 48), size, U64.zero()), tm, x, un, gn, tg, 0, 0, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, N, eN, hok),
+    h4 => HBCX(p, 50, md, u, g, Bool.pick(U64.U64, U32.is_eq(50, 48), size, U64.zero()), tm, x, un, gn, tg, 0, 0, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, {==}, KE5.NE(p, hne), hsp, hst, hsu, hsg, hm, hx, N, eN, h4),
     KE3.HCB(p, 50, md, u, g, Bool.pick(U64.U64, U32.is_eq(50, 48), size, U64.zero()), tm, x, un, gn, tg, 0, 0, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64())),
-    KE3.HSRC(p, 50, md, u, g, Bool.pick(U64.U64, U32.is_eq(50, 48), size, U64.zero()), tm, x, un, gn, tg, 0, 0, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), N, eN, hok, Dd, h2d, hHB),
+    h4 => HSX(p, 50, md, u, g, Bool.pick(U64.U64, U32.is_eq(50, 48), size, U64.zero()), tm, x, un, gn, tg, 0, 0, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, KE5.NE(p, hne), hsp, hst, hsu, hsg, hm, hx, N, eN, D, h2, hBL, h4),
     Inl{{==}}, ksc)
 
 def KFIFO(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
@@ -122,10 +153,11 @@ def KFIFO(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32
     +t: U32, +md: U32, +u: U32, +g: U32, +size: U64.U64, +tm: U64.U64, +x: U32, +dev: U64.U64, +ino: U64.U64, +nlink: U32,
     +p: String, +fd: U32, +un: String, +gn: String, fuel: Nat,
     +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32, 
-    +hm: {U32.and(md, 4095) == md : U32},
+    +hm: {U32.is_eq(U32.and(md, 4095), md) == True{} : Bool}, +hx: {U32.is_lt(x, 1000000000) == True{} : Bool},
     +hp: {M.drop_sl(Ustar.srev(p, "")) == Ustar.srev(p, "") : String},
-    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hok: {T.h_okn(N, Hd.Mh{p, 54, md, u, g, Bool.pick(U64.U64, U32.is_eq(54, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0}) == True{} : Bool},
-    +Dd: Nat, +h2d: {Nat.is_lt(2n+Dd, 32n) == True{} : Bool}, +hHB: {Nat.is_lt(Nat.add(U32.to_nat(L), String.length(Hd.head(Hd.Mh{p, 54, md, u, g, Bool.pick(U64.U64, U32.is_eq(54, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0}))), Lk.Bd(Dd)) == True{} : Bool},
+    +hne: {String.is_empty(p) == False{} : Bool},
+    +hsp: {M.str_ok(p) == True{} : Bool}, +hsu: {M.str_ok(un) == True{} : Bool}, +hsg: {M.str_ok(gn) == True{} : Bool},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat},
     tie: CE9.TIE(w, roots0, ms, xs, tot),
     hxF: Sigma<&1, &1, List<&2, Fs.Xe>, pre => {CE9.F(w, roots0) == List.append(&2, Fs.Xe, pre, Con{CE1.mx(p, Fs.EFifo{Fs.Meta{md, tm, x, u, g}}, un, gn), xs}) : List<&2, Fs.Xe>}>,
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
@@ -135,10 +167,10 @@ def KFIFO(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_emit(Tar.Pm{Tar.Stt{t, md, u, g, size, tm, x, dev, ino, nlink, 0, 0}, p, "", 54, fd}, un, gn, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, CE4.snk(D, acc, pp), bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
   KE2.KEMIT(w, roots0, C, D, L, hd, h2, hBL, hg, hout, hchk, hverb, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, mu, log,
     t, md, u, g, size, tm, x, dev, ino, nlink, 0, 0, p, "", 54, fd, un, gn, fuel,
-    ms, CE1.wm(p, Fs.EFifo{Fs.Meta{md, tm, x, u, g}}, Fs.Meta{md, tm, x, u, g}, un, gn, 0, 0), xs, acc, pp, [], p, M.kx(Fs.EFifo{Fs.Meta{md, tm, x, u, g}}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MFIFO(p, md, tm, x, u, g, un, gn, 0, 0, hm, hp), ec, eL, hP, hl, hba, hoa,
-    KE3.HBC(p, 54, md, u, g, Bool.pick(U64.U64, U32.is_eq(54, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, N, eN, hok),
+    ms, CE1.wm(p, Fs.EFifo{Fs.Meta{md, tm, x, u, g}}, Fs.Meta{md, tm, x, u, g}, un, gn, 0, 0), xs, acc, pp, [], p, M.kx(Fs.EFifo{Fs.Meta{md, tm, x, u, g}}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MFIFO(p, md, tm, x, u, g, un, gn, 0, 0, Nt.ueq(U32.and(md, 4095), md, hm), hp), ec, eL, hP, hl, hba, hoa,
+    h4 => HBCX(p, 54, md, u, g, Bool.pick(U64.U64, U32.is_eq(54, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, {==}, KE5.NE(p, hne), hsp, {==}, hsu, hsg, hm, hx, N, eN, h4),
     KE3.HCB(p, 54, md, u, g, Bool.pick(U64.U64, U32.is_eq(54, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64())),
-    KE3.HSRC(p, 54, md, u, g, Bool.pick(U64.U64, U32.is_eq(54, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), N, eN, hok, Dd, h2d, hHB),
+    h4 => HSX(p, 54, md, u, g, Bool.pick(U64.U64, U32.is_eq(54, 48), size, U64.zero()), tm, x, un, gn, "", 0, 0, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, KE5.NE(p, hne), hsp, {==}, hsu, hsg, hm, hx, N, eN, D, h2, hBL, h4),
     Inl{{==}}, ksc)
 
 def KCHR(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
@@ -150,10 +182,11 @@ def KCHR(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     +t: U32, +md: U32, +u: U32, +g: U32, +size: U64.U64, +tm: U64.U64, +x: U32, +dev: U64.U64, +ino: U64.U64, +nlink: U32,
     +p: String, +fd: U32, +un: String, +gn: String, fuel: Nat,
     +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32, +xx: U32, +yy: U32, 
-    +hm: {U32.and(md, 4095) == md : U32},
+    +hm: {U32.is_eq(U32.and(md, 4095), md) == True{} : Bool}, +hx: {U32.is_lt(x, 1000000000) == True{} : Bool},
     +hp: {M.drop_sl(Ustar.srev(p, "")) == Ustar.srev(p, "") : String},
-    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hok: {T.h_okn(N, Hd.Mh{p, 51, md, u, g, Bool.pick(U64.U64, U32.is_eq(51, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy}) == True{} : Bool},
-    +Dd: Nat, +h2d: {Nat.is_lt(2n+Dd, 32n) == True{} : Bool}, +hHB: {Nat.is_lt(Nat.add(U32.to_nat(L), String.length(Hd.head(Hd.Mh{p, 51, md, u, g, Bool.pick(U64.U64, U32.is_eq(51, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy}))), Lk.Bd(Dd)) == True{} : Bool},
+    +hne: {String.is_empty(p) == False{} : Bool},
+    +hsp: {M.str_ok(p) == True{} : Bool}, +hsu: {M.str_ok(un) == True{} : Bool}, +hsg: {M.str_ok(gn) == True{} : Bool},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat},
     tie: CE9.TIE(w, roots0, ms, xs, tot),
     hxF: Sigma<&1, &1, List<&2, Fs.Xe>, pre => {CE9.F(w, roots0) == List.append(&2, Fs.Xe, pre, Con{CE1.mx(p, Fs.EDev{Fs.Meta{md, tm, x, u, g}, False{}, xx, yy}, un, gn), xs}) : List<&2, Fs.Xe>}>,
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
@@ -163,10 +196,10 @@ def KCHR(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_emit(Tar.Pm{Tar.Stt{t, md, u, g, size, tm, x, dev, ino, nlink, xx, yy}, p, "", 51, fd}, un, gn, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, CE4.snk(D, acc, pp), bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
   KE2.KEMIT(w, roots0, C, D, L, hd, h2, hBL, hg, hout, hchk, hverb, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, mu, log,
     t, md, u, g, size, tm, x, dev, ino, nlink, xx, yy, p, "", 51, fd, un, gn, fuel,
-    ms, CE1.wm(p, Fs.EDev{Fs.Meta{md, tm, x, u, g}, False{}, xx, yy}, Fs.Meta{md, tm, x, u, g}, un, gn, xx, yy), xs, acc, pp, [], p, M.kx(Fs.EDev{Fs.Meta{md, tm, x, u, g}, False{}, xx, yy}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MDEV(p, md, tm, x, u, g, False{}, xx, yy, un, gn, xx, yy, hm, hp), ec, eL, hP, hl, hba, hoa,
-    KE3.HBC(p, 51, md, u, g, Bool.pick(U64.U64, U32.is_eq(51, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, N, eN, hok),
+    ms, CE1.wm(p, Fs.EDev{Fs.Meta{md, tm, x, u, g}, False{}, xx, yy}, Fs.Meta{md, tm, x, u, g}, un, gn, xx, yy), xs, acc, pp, [], p, M.kx(Fs.EDev{Fs.Meta{md, tm, x, u, g}, False{}, xx, yy}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MDEV(p, md, tm, x, u, g, False{}, xx, yy, un, gn, xx, yy, Nt.ueq(U32.and(md, 4095), md, hm), hp), ec, eL, hP, hl, hba, hoa,
+    h4 => HBCX(p, 51, md, u, g, Bool.pick(U64.U64, U32.is_eq(51, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, {==}, KE5.NE(p, hne), hsp, {==}, hsu, hsg, hm, hx, N, eN, h4),
     KE3.HCB(p, 51, md, u, g, Bool.pick(U64.U64, U32.is_eq(51, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64())),
-    KE3.HSRC(p, 51, md, u, g, Bool.pick(U64.U64, U32.is_eq(51, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), N, eN, hok, Dd, h2d, hHB),
+    h4 => HSX(p, 51, md, u, g, Bool.pick(U64.U64, U32.is_eq(51, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, KE5.NE(p, hne), hsp, {==}, hsu, hsg, hm, hx, N, eN, D, h2, hBL, h4),
     Inl{{==}}, ksc)
 
 def KBLK(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
@@ -178,10 +211,11 @@ def KBLK(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     +t: U32, +md: U32, +u: U32, +g: U32, +size: U64.U64, +tm: U64.U64, +x: U32, +dev: U64.U64, +ino: U64.U64, +nlink: U32,
     +p: String, +fd: U32, +un: String, +gn: String, fuel: Nat,
     +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32, +xx: U32, +yy: U32, 
-    +hm: {U32.and(md, 4095) == md : U32},
+    +hm: {U32.is_eq(U32.and(md, 4095), md) == True{} : Bool}, +hx: {U32.is_lt(x, 1000000000) == True{} : Bool},
     +hp: {M.drop_sl(Ustar.srev(p, "")) == Ustar.srev(p, "") : String},
-    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hok: {T.h_okn(N, Hd.Mh{p, 52, md, u, g, Bool.pick(U64.U64, U32.is_eq(52, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy}) == True{} : Bool},
-    +Dd: Nat, +h2d: {Nat.is_lt(2n+Dd, 32n) == True{} : Bool}, +hHB: {Nat.is_lt(Nat.add(U32.to_nat(L), String.length(Hd.head(Hd.Mh{p, 52, md, u, g, Bool.pick(U64.U64, U32.is_eq(52, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy}))), Lk.Bd(Dd)) == True{} : Bool},
+    +hne: {String.is_empty(p) == False{} : Bool},
+    +hsp: {M.str_ok(p) == True{} : Bool}, +hsu: {M.str_ok(un) == True{} : Bool}, +hsg: {M.str_ok(gn) == True{} : Bool},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat},
     tie: CE9.TIE(w, roots0, ms, xs, tot),
     hxF: Sigma<&1, &1, List<&2, Fs.Xe>, pre => {CE9.F(w, roots0) == List.append(&2, Fs.Xe, pre, Con{CE1.mx(p, Fs.EDev{Fs.Meta{md, tm, x, u, g}, True{}, xx, yy}, un, gn), xs}) : List<&2, Fs.Xe>}>,
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
@@ -191,10 +225,10 @@ def KBLK(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_emit(Tar.Pm{Tar.Stt{t, md, u, g, size, tm, x, dev, ino, nlink, xx, yy}, p, "", 52, fd}, un, gn, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, CE4.snk(D, acc, pp), bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
   KE2.KEMIT(w, roots0, C, D, L, hd, h2, hBL, hg, hout, hchk, hverb, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, mu, log,
     t, md, u, g, size, tm, x, dev, ino, nlink, xx, yy, p, "", 52, fd, un, gn, fuel,
-    ms, CE1.wm(p, Fs.EDev{Fs.Meta{md, tm, x, u, g}, True{}, xx, yy}, Fs.Meta{md, tm, x, u, g}, un, gn, xx, yy), xs, acc, pp, [], p, M.kx(Fs.EDev{Fs.Meta{md, tm, x, u, g}, True{}, xx, yy}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MDEV(p, md, tm, x, u, g, True{}, xx, yy, un, gn, xx, yy, hm, hp), ec, eL, hP, hl, hba, hoa,
-    KE3.HBC(p, 52, md, u, g, Bool.pick(U64.U64, U32.is_eq(52, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, N, eN, hok),
+    ms, CE1.wm(p, Fs.EDev{Fs.Meta{md, tm, x, u, g}, True{}, xx, yy}, Fs.Meta{md, tm, x, u, g}, un, gn, xx, yy), xs, acc, pp, [], p, M.kx(Fs.EDev{Fs.Meta{md, tm, x, u, g}, True{}, xx, yy}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MDEV(p, md, tm, x, u, g, True{}, xx, yy, un, gn, xx, yy, Nt.ueq(U32.and(md, 4095), md, hm), hp), ec, eL, hP, hl, hba, hoa,
+    h4 => HBCX(p, 52, md, u, g, Bool.pick(U64.U64, U32.is_eq(52, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, {==}, KE5.NE(p, hne), hsp, {==}, hsu, hsg, hm, hx, N, eN, h4),
     KE3.HCB(p, 52, md, u, g, Bool.pick(U64.U64, U32.is_eq(52, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64())),
-    KE3.HSRC(p, 52, md, u, g, Bool.pick(U64.U64, U32.is_eq(52, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), N, eN, hok, Dd, h2d, hHB),
+    h4 => HSX(p, 52, md, u, g, Bool.pick(U64.U64, U32.is_eq(52, 48), size, U64.zero()), tm, x, un, gn, "", xx, yy, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, KE5.NE(p, hne), hsp, {==}, hsu, hsg, hm, hx, N, eN, D, h2, hBL, h4),
     Inl{{==}}, ksc)
 
 def KLNK(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
@@ -206,9 +240,12 @@ def KLNK(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
     +t: U32, +md: U32, +u: U32, +g: U32, +size: U64.U64, +tm: U64.U64, +x: U32, +dev: U64.U64, +ino: U64.U64, +nlink: U32,
     +p: String, +fd: U32, +un: String, +gn: String, fuel: Nat,
     +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +acc: List<&2, U32>, +pp: U32, +q: String, +a: U32, +b: U32, 
+    +hm: {U32.is_eq(U32.and(md, 4095), md) == True{} : Bool}, +hx: {U32.is_lt(x, 1000000000) == True{} : Bool},
     +hp: {M.drop_sl(Ustar.srev(p, "")) == Ustar.srev(p, "") : String},
-    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +hok: {T.h_okn(N, Hd.Mh{p, 49, md, u, g, Bool.pick(U64.U64, U32.is_eq(49, 48), size, U64.zero()), tm, x, un, gn, q, a, b}) == True{} : Bool},
-    +Dd: Nat, +h2d: {Nat.is_lt(2n+Dd, 32n) == True{} : Bool}, +hHB: {Nat.is_lt(Nat.add(U32.to_nat(L), String.length(Hd.head(Hd.Mh{p, 49, md, u, g, Bool.pick(U64.U64, U32.is_eq(49, 48), size, U64.zero()), tm, x, un, gn, q, a, b}))), Lk.Bd(Dd)) == True{} : Bool},
+    +hne: {String.is_empty(p) == False{} : Bool},
+    +hsp: {M.str_ok(p) == True{} : Bool}, +hsu: {M.str_ok(un) == True{} : Bool}, +hsg: {M.str_ok(gn) == True{} : Bool},
+    +hsq: {M.str_ok(q) == True{} : Bool},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat},
     tie: CE9.TIE(w, roots0, ms, xs, tot),
     hxF: Sigma<&1, &1, List<&2, Fs.Xe>, pre => {CE9.F(w, roots0) == List.append(&2, Fs.Xe, pre, Con{CE1.mx(p, Fs.ELink{q}, un, gn), xs}) : List<&2, Fs.Xe>}>,
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
@@ -219,8 +256,8 @@ def KLNK(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
   KE2.KEMIT(w, roots0, C, D, L, hd, h2, hBL, hg, hout, hchk, hverb, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, mu, log,
     t, md, u, g, size, tm, x, dev, ino, nlink, a, b, p, q, 49, fd, un, gn, fuel,
     ms, CE1.wm(p, Fs.ELink{q}, Fs.Meta{md, tm, x, u, g}, un, gn, a, b), xs, acc, pp, [], p, M.kx(Fs.ELink{q}, p, un, gn), un, gn, tie, hxF, {==}, {==}, {==}, {==}, {==}, CE1.MLINK(p, md, tm, x, u, g, q, un, gn, a, b, hp), ec, eL, hP, hl, hba, hoa,
-    KE3.HBC(p, 49, md, u, g, Bool.pick(U64.U64, U32.is_eq(49, 48), size, U64.zero()), tm, x, un, gn, q, a, b, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, N, eN, hok),
+    h4 => HBCX(p, 49, md, u, g, Bool.pick(U64.U64, U32.is_eq(49, 48), size, U64.zero()), tm, x, un, gn, q, a, b, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, {==}, KE5.NE(p, hne), hsp, hsq, hsu, hsg, hm, hx, N, eN, h4),
     KE3.HCB(p, 49, md, u, g, Bool.pick(U64.U64, U32.is_eq(49, 48), size, U64.zero()), tm, x, un, gn, q, a, b, fd, [], Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64())),
-    KE3.HSRC(p, 49, md, u, g, Bool.pick(U64.U64, U32.is_eq(49, 48), size, U64.zero()), tm, x, un, gn, q, a, b, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), N, eN, hok, Dd, h2d, hHB),
+    h4 => HSX(p, 49, md, u, g, Bool.pick(U64.U64, U32.is_eq(49, 48), size, U64.zero()), tm, x, un, gn, q, a, b, fd, [], L, Equal.sym(Nat, U64.to_nat(U64.zero()), 0n, CE5.Z64()), {==}, {==}, KE5.NE(p, hne), hsp, hsq, hsu, hsg, hm, hx, N, eN, D, h2, hBL, h4),
     Inl{{==}}, ksc)
 

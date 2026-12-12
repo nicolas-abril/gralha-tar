@@ -10,7 +10,8 @@
 # bound T2 == rtot(x <> xs), rfit(x <> xs) from the checks.
 # The member's own facts (hcb: cb(CsHead{head h, ..}, d) == mmb mm, hrdm:
 # rd mm == x, hbc, srcok, the data's Either) are hypotheses here: the
-# header lemmas and the extractor give them per kind.
+# header lemmas and the extractor give them per kind; hbc and srcok only
+# once pm_check's str4_ok passed (ke5: the head's length bound needs it).
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -91,9 +92,9 @@ def KCK(ok: Bool, rm: Bool, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
     +hP: {U32.to_nat(pp) == Pk.lenn(acc) : Nat}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
     +hba: {BL.bytes_ok(acc) == True{} : Bool}, +hoa: {Lk.rev_onto(out, Lk.rev_onto(acc, [])) == CE2.plain(ms, 0n) : List<&2, U32>},
-    +hbc: {BL.bytes_ok(CE4.cb(Tar.CsHead{H, Hd.slen(H), fd, sz, ph}, d)) == True{} : Bool},
+    hbc: @hk: {ok == True{} : Bool} -> {BL.bytes_ok(CE4.cb(Tar.CsHead{H, Hd.slen(H), fd, sz, ph}, d)) == True{} : Bool},
     +hcb: {CE4.cb(Tar.CsHead{H, Hd.slen(H), fd, sz, ph}, d) == CE2.mmb(mm) : List<&2, U32>},
-    hs: CE4.srcok(Tar.CsHead{H, Hd.slen(H), fd, sz, ph}, d, L),
+    hs: @hk: {ok == True{} : Bool} -> CE4.srcok(Tar.CsHead{H, Hd.slen(H), fd, sz, ph}, d, L),
     dds: Either<&1, &1, {U64.is_zero(sz) == True{} : Bool}, CE9.pd(w, fds, fd, d)>,
     ksc: CE9.SCK(w, roots0, C, D, L, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, bx, fds, inp, out, th, tr, mu, log))
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_check(Tar.cfg_chk(Tar.bx_cfg(bx)), ok, rm, H, fd, sz, ph, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, fuel, CE4.snk(D, acc, pp), bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
@@ -119,7 +120,7 @@ def KCK(ok: Bool, rm: Bool, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg
       %Equal.sym(Bool, Tar.cfg_verbose(C), False{}, hverb) : CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_out(_, H, fd, sz, ph, SC, fuel, CE4.snk(D, acc, pp), bx), MW))
       KE1.KFILL(w, roots0, C, D, L, hd, h2, hBL, hg, hout, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, bx, fds, inp, out, th, tr, mu, log,
         ms, mm, Con{x, xs}, acc, pp, H, fd, sz, ph, d, fuel,
-        (pre, (hF, (hrd, (htot, AND_TT(C7.rfit(xs), C7.xok(x, C7.rtot(xs)), erf, hxk))))), ec, eL, hP, hl, hba, hoa, hbc, hcb, hs, dds, ksc)
+        (pre, (hF, (hrd, (htot, AND_TT(C7.rfit(xs), C7.xok(x, C7.rtot(xs)), erf, hxk))))), ec, eL, hP, hl, hba, hoa, hbc({==}), hcb, hs({==}), dds, ksc)
 
 # pm_emit of a member at a scan point (O's SScan facts with ob = snk(D,
 # acc, pp)): the model's entry x = Xe{Ent{p, k}, u, g} of the member is
@@ -145,9 +146,9 @@ def KEMIT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32
     +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32},
     +hP: {U32.to_nat(pp) == Pk.lenn(acc) : Nat}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
     +hba: {BL.bytes_ok(acc) == True{} : Bool}, +hoa: {Lk.rev_onto(out, Lk.rev_onto(acc, [])) == CE2.plain(ms, 0n) : List<&2, U32>},
-    +hbc: {BL.bytes_ok(CE4.cb(Tar.CsHead{Hd.head(Hd.Mh{path, kind, mode, uid, gid, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), mtime, ns, un, gn, link, maj, min}), Hd.slen(Hd.head(Hd.Mh{path, kind, mode, uid, gid, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), mtime, ns, un, gn, link, maj, min})), fd, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), path}, d)) == True{} : Bool},
+    hbc: @h4: {Tar.str4_ok(path, link, un, gn) == True{} : Bool} -> {BL.bytes_ok(CE4.cb(Tar.CsHead{Hd.head(Hd.Mh{path, kind, mode, uid, gid, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), mtime, ns, un, gn, link, maj, min}), Hd.slen(Hd.head(Hd.Mh{path, kind, mode, uid, gid, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), mtime, ns, un, gn, link, maj, min})), fd, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), path}, d)) == True{} : Bool},
     +hcb: {CE4.cb(Tar.CsHead{Hd.head(Hd.Mh{path, kind, mode, uid, gid, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), mtime, ns, un, gn, link, maj, min}), Hd.slen(Hd.head(Hd.Mh{path, kind, mode, uid, gid, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), mtime, ns, un, gn, link, maj, min})), fd, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), path}, d) == CE2.mmb(mm) : List<&2, U32>},
-    hs: CE4.srcok(Tar.CsHead{Hd.head(Hd.Mh{path, kind, mode, uid, gid, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), mtime, ns, un, gn, link, maj, min}), Hd.slen(Hd.head(Hd.Mh{path, kind, mode, uid, gid, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), mtime, ns, un, gn, link, maj, min})), fd, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), path}, d, L),
+    hs: @h4: {Tar.str4_ok(path, link, un, gn) == True{} : Bool} -> CE4.srcok(Tar.CsHead{Hd.head(Hd.Mh{path, kind, mode, uid, gid, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), mtime, ns, un, gn, link, maj, min}), Hd.slen(Hd.head(Hd.Mh{path, kind, mode, uid, gid, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), mtime, ns, un, gn, link, maj, min})), fd, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), path}, d, L),
     dds: Either<&1, &1, {U64.is_zero(Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero())) == True{} : Bool}, CE9.pd(w, fds, fd, d)>,
     ksc: CE9.SCK(w, roots0, C, D, L, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, Tar.tot_next(tot, Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero()), Tar.mcost(Hd.slen(path), Hd.slen(link), Hd.slen(un), Hd.slen(gn), Bool.pick(U64.U64, U32.is_eq(kind, 48), size, U64.zero())))}, bx, fds, inp, out, th, tr, mu, log))
     -> CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.pm_emit(Tar.Pm{Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}, path, link, kind, fd}, un, gn, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, CE4.snk(D, acc, pp), bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):

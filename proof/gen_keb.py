@@ -20,7 +20,7 @@ def twin(t, names, mod_old, mod_new):
     t = re.sub(r"([}\)]), bx, fds, inp, out, th, tr, mu, log\)", r"\1, CG3.nb(bx), fds, inp, out, th, tr, mu, log)", t)
     t = OMR.sub(po, t)
     for n in names:
-        t = t.replace(f"def {n}(", f"def {n}P(").replace(f"{mod_old}.{n}(", f"{mod_new}.{n}P(")
+        t = re.sub(r"(?<![.\w])" + n + r"\(", n + "P(", t)
     return t
 def imports(t, extra):
     i = t.index("\nimport Base\n") + len("\nimport Base\n")

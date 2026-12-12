@@ -4,18 +4,19 @@
 #   -> at the ready look either the direct read (rl52 DIRECT: the window
 #   holds the head whole, rl49 FITQ) or the streamed pax read (PXH, a named
 #   hypothesis for bridge-pax's exit lemma: rl51 HX at the same look when
-#   the head is NOT held whole, at cost 1 + |head|).
+#   the head is NOT held whole, at cost 3 + RP7.pc(h), bridge-pax's
+#   RP13.PXH_FINAL; the direct read costs 1 and is weakened to it).
 #   PXH(h, c): bridge-pax's streamed read as a type (ready look, eof
 #     False, n < t + |head h|) -> rl51 HX(.., h, Q, c).
-#   RH: the ready look -> HX(.., 1 + |head h|) (DIRECT weakened by HXW,
+#   RH: the ready look -> HX(.., 3 + RP7.pc(h)) (DIRECT weakened by HXW,
 #     or PXH).
 #   MHT(.., h, Q, c): from ls13's look, C steps to XQE's turn, the window
 #     from off + 512 holding Q (rl45 WJ), off + 512 no wrap, base and off
 #     multiples of 4, na2 = or(eof2, n2 == wcap) (rl51 HX's), lw down by at most c.
 #   FH*: the fuel chain (a = lw at the look, b, b2, d = lw at the ready
 #     look's f4): 5 + L < a gives the KZFs and HX's fuel, and a < 5 + c_h + e.
-#   HDM(.., j, ht, qt, h, hS, header facts, px, hf: 4 + (1 + L) < lw) :
-#     MHT(.., h, Q, 4 + (1 + L)),  L = |str_bytes(head h)|.
+#   HDM(.., j, ht, qt, h, hS, header facts, px, hf: 4 + (3 + P) < lw) :
+#     MHT(.., h, Q, 4 + (3 + P)),  P = RP7.pc(h) (the FH* lemmas at L = 2 + P).
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -38,6 +39,7 @@ import ./ls12.bend as L12
 import ./ls13.bend as L13
 import ./ls14.bend as L14
 import ./rl54.bend as RL54
+import ./rp7.bend as RP7
 import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -79,16 +81,16 @@ def RHF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +x
     +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hp: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool},
     +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>},
     +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
-    px: PXH(h, 1n+hl(h)), +hf: {Nat.is_lt(1n+hl(h), RL29.lw(1n+f, o)) == True{} : Bool})
-    -> RL51.HX(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, h, Q, 1n+hl(h)):
+    px: PXH(h, 3n+RP7.pc(h)), +hf: {Nat.is_lt(3n+RP7.pc(h), RL29.lw(1n+f, o)) == True{} : Bool})
+    -> RL51.HX(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, h, Q, 3n+RP7.pc(h)):
   match b:
     case True{}:
       px(f, o, T, t, n, base, x, k, inp, out, th, tr, mss, log, hI, h8, S, Q, j, rd, hS, q, eq, na, hb, hon, hg, hf)
     case False{}:
-      RL51.HXW(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, h, Q, 1n, 1n+hl(h), {==},
+      RL51.HXW(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, h, Q, 1n, 3n+RP7.pc(h), {==},
         RL52.DIRECT(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, S, Q, j, rd, h, hS, q, eq, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, hb, na))
 
-# the ready look -> HX at cost 1 + |head|
+# the ready look -> HX at cost 3 + RP7.pc(h)
 def RH(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof: Bool, +x: Tar.Xs, +k: U32,
     +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +S: List<&2, U32>, +Q: List<&2, U32>, +h: Hd.Mh,
@@ -99,11 +101,11 @@ def RH(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof
     +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hp: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool},
     +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>},
     +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
-    px: PXH(h, 1n+hl(h)), +hf: {Nat.is_lt(1n+hl(h), RL29.lw(1n+f, o)) == True{} : Bool})
-    -> RL51.HX(f, o, T, t, n, base, eof, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, h, Q, 1n+hl(h)):
+    px: PXH(h, 3n+RP7.pc(h)), +hf: {Nat.is_lt(3n+RP7.pc(h), RL29.lw(1n+f, o)) == True{} : Bool})
+    -> RL51.HX(f, o, T, t, n, base, eof, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, h, Q, 3n+RP7.pc(h)):
   match eof:
     case True{}:
-      RL51.HXW(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, h, Q, 1n, 1n+hl(h), {==},
+      RL51.HXW(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, h, Q, 1n, 3n+RP7.pc(h), {==},
         RL52.DIRECT(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, S, Q, j, rd, h, hS, q, eq, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, Unit{}, na))
     case False{}:
       RHF(f, o, T, t, n, base, x, k, inp, out, th, tr, mss, log, S, Q, h, hI, h8, Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), hl(h))), {==},
@@ -232,9 +234,9 @@ def MH4(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
     +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hp: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool},
     +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>},
     +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
-    px: PXH(h, 1n+hl(h)), +hf: {Nat.is_lt(Nat.add(4n, 1n+hl(h)), RL29.lw(f, o)) == True{} : Bool},
+    px: PXH(h, 3n+RP7.pc(h)), +hf: {Nat.is_lt(Nat.add(4n, 3n+RP7.pc(h)), RL29.lw(f, o)) == True{} : Bool},
     r3: L6.RDY_Y(f3, o2, Tar.WHead{t2}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, x, False{}, k, L12.ps0(), inp, out, th, tr, mss, log))
-    -> MHT(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, h, Q, Nat.add(4n, 1n+hl(h))):
+    -> MHT(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, h, Q, Nat.add(4n, 3n+RP7.pc(h))):
   match r3:
     case (+c3, r31):
       match r31:
@@ -244,9 +246,9 @@ def MH4(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
               match r33:
                 case (+e3, +d3):
                   +h4 = FHA(RL29.lw(f, o), RL29.lw(f2, o2), RL29.lw(f3, o2), RL29.lw(f4, o4), d1, d2, d3)
-                  MH5(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, h, Q, 1n+hl(h), c1, f2, o2, C2, f3, T2, t2, n2, base2, eof2, c3, f4, o4, e1, e2, e3, h4,
+                  MH5(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, h, Q, 3n+RP7.pc(h), c1, f2, o2, C2, f3, T2, t2, n2, base2, eof2, c3, f4, o4, e1, e2, e3, h4,
                     RH(f4, o4, T2, t2, n2, base2, eof2, x, k, inp, out, th, tr, mss, log, S, Q, h, hI, h8, j2, r2, hS, qt2, eq2, na2, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, px,
-                      FHC(RL29.lw(f, o), RL29.lw(f4, o4), hl(h), h4, hf)))
+                      FHC(RL29.lw(f, o), RL29.lw(f4, o4), 2n+RP7.pc(h), h4, hf)))
 
 # after the first READY_Y: HEADA
 def MH3(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +k: U32,
@@ -261,9 +263,9 @@ def MH3(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
     +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hp: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool},
     +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>},
     +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
-    px: PXH(h, 1n+hl(h)), +hf: {Nat.is_lt(Nat.add(4n, 1n+hl(h)), RL29.lw(f, o)) == True{} : Bool},
+    px: PXH(h, 3n+RP7.pc(h)), +hf: {Nat.is_lt(Nat.add(4n, 3n+RP7.pc(h)), RL29.lw(f, o)) == True{} : Bool},
     hd: RL54.HDTN(f2, o2, T, t, n, base, eof, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, S))
-    -> MHT(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, h, Q, Nat.add(4n, 1n+hl(h))):
+    -> MHT(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, h, Q, Nat.add(4n, 3n+RP7.pc(h))):
   match hd:
     case (+C2, y1):
       match y1:
@@ -291,7 +293,7 @@ def MH3(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
                                                 match y11:
                                                  case (+na2, +dd2):
                                                   +d2 = Nt.add.le.l(f2, f3, U64.to_nat(o2), dd2)
-                                                  +hb2 = FHB(RL29.lw(f, o), RL29.lw(f2, o2), RL29.lw(f3, o2), hl(h), d1, d2, hf)
+                                                  +hb2 = FHB(RL29.lw(f, o), RL29.lw(f2, o2), RL29.lw(f3, o2), 2n+RP7.pc(h), d1, d2, hf)
                                                   MH4(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, S, Q, h, hI, h8, c1, f2, o2, C2, f3, T2, t2, n2, base2, eof2, e1, e2, j2, r2, qt2, eq2, na2, d1, d2,
                                                     hS, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, px, hf,
                                                     L6.READY_Y(f3, o2, Tar.WHead{t2}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, x, False{}, k, L12.ps0(), inp, out, th, tr, mss, log,
@@ -308,9 +310,9 @@ def MH2(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
     +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hp: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool},
     +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>},
     +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
-    px: PXH(h, 1n+hl(h)), +hf: {Nat.is_lt(Nat.add(4n, 1n+hl(h)), RL29.lw(f, o)) == True{} : Bool},
+    px: PXH(h, 3n+RP7.pc(h)), +hf: {Nat.is_lt(Nat.add(4n, 3n+RP7.pc(h)), RL29.lw(f, o)) == True{} : Bool},
     r: L6.RDY_Y(f, o, Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}, x, False{}, k, L12.ps0(), inp, out, th, tr, mss, log))
-    -> MHT(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, h, Q, Nat.add(4n, 1n+hl(h))):
+    -> MHT(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, h, Q, Nat.add(4n, 3n+RP7.pc(h))):
   match r:
     case (+c1, r1):
       match r1:
@@ -334,8 +336,8 @@ def HDM(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
     +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hp: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool},
     +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>},
     +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
-    px: PXH(h, 1n+hl(h)), +hf: {Nat.is_lt(Nat.add(4n, 1n+hl(h)), RL29.lw(f, o)) == True{} : Bool})
-    -> MHT(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, h, Q, Nat.add(4n, 1n+hl(h))):
+    px: PXH(h, 3n+RP7.pc(h)), +hf: {Nat.is_lt(Nat.add(4n, 3n+RP7.pc(h)), RL29.lw(f, o)) == True{} : Bool})
+    -> MHT(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, h, Q, Nat.add(4n, 3n+RP7.pc(h))):
   MH2(f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, S, Q, h, hI, h8, j, ht, qt, eqt, na, hS, N, eN, ok, mok, hm, hp, kb, hon, hg, U, eU, px, hf,
     L6.READY_Y(f, o, Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}, x, False{}, k, L12.ps0(), inp, out, th, tr, mss, log,
-      RL29.KZF(f, o, 0n, FH0(RL29.lw(f, o), hl(h), hf))))
+      RL29.KZF(f, o, 0n, FH0(RL29.lw(f, o), 2n+RP7.pc(h), hf))))

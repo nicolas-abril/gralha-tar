@@ -20,6 +20,7 @@ import ./cgh.bend as CGH
 import ./ls13.bend as L13
 import ./ls15.bend as L15
 import ./ls19.bend as L19
+import ./rp7.bend as RP7
 import ../fsm.bend as M
 import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/proof-kit/array.bend as Arr
@@ -83,8 +84,8 @@ def HPM(+path: String, +k: U32, +mode: U32, +uid: U32, +gid: U32, +sz: U64.U64, 
 def MS48C(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +d: List<&2, U32>, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
     +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}) == True{} : Bool},
     +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>},
-    px: L15.PXH(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, 1n+L15.hl(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min})))
-    -> L13.MS(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}, t, z, L19.c48(L15.hl(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), B, size), B, inp, out, th, tr, mss):
+    px: L15.PXH(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, 3n+RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min})))
+    -> L13.MS(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}, t, z, L19.c48(RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), B, size), B, inp, out, th, tr, mss):
   L19.MS48(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, t, z, B, inp, out, th, tr, mss, hmk,
     1n+Lk.Bd(14n), {==}, CGH.HOKM(1n+Lk.Bd(14n), {==}, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d, hmk),
     HPM(path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hmk),

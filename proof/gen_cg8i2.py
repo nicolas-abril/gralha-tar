@@ -309,7 +309,7 @@ def CSC(c: Bool, {CTXP}, +sc: Tar.Sc, +bx: Tar.Bx, +fuel: Nat, ob: Words.Sink, {
 def CFLX(cf: Tar.Cf, {CTXP}, +sc: Tar.Sc, +bx: Tar.Bx, +hgz: {{Tar.cfg_gz(Tar.bx_cfg(bx)) == True{{}} : Bool}}, {FILLP},
     r: CE5.R(cf, {D}, d, V, L), f: CE9.rf(cf, w, fds, d, z), +hk: {{CG3T.cfk(cf, L) == True{{}} : Bool}},
     om: {OMT('Tar.cf_next(cf, sc, CG3.nb(bx), Tar.sc_done(sc))')}, fg: {FGT('Tar.cf_next(cf, sc, CG3.nb(bx), Tar.sc_done(sc))')},
-    {EJP}, wq: WQ(cf, {D}, T0, w0, L))
+    {EJP}, wq: CG3G2.CR(cf, {D}, T0, w0, L))
     -> {LXFP(f'Tar.m_turn(Tar.cf_next(cf, sc, bx, Tar.sc_done(sc)), {MWo})')}:
   match cf:
     case Tar.CfNeed{{+fuel, +more, s, +fd, +at, a, +start, +n, +cap, +pos, +path}}:

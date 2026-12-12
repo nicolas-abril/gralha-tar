@@ -69,12 +69,12 @@ def IA.c(m: Maybe<&2, Nat>, +cs: List<&2, String>, +ns: List<&2, Fs.Node>, +ns2:
       Equal.trans(Bool, RL4.ino_at(F16.tres(cs, ns2, cwd), ino), RL4.ino_at(Some{i}, ino), True{},
         Equal.cong(Maybe<&2, Nat>, Bool, z => RL4.ino_at(z, ino), F16.tres(cs, ns2, cwd), Some{i}, F16.TRES_GROW(cs, ns, ns2, cwd, i, hg, em)), h)
 
-def DM_GROW(d: Tar.Dm, f: M.Df, +ns: List<&2, Fs.Node>, +ns2: List<&2, Fs.Node>, +cwd: Nat,
-    +hg: {F11.grows(ns, ns2) == True{} : Bool}, +h: {RL4.dm_df(d, f, ns, cwd) == True{} : Bool})
-    -> {RL4.dm_df(d, f, ns2, cwd) == True{} : Bool}:
+def DM_GROW(d: Tar.Dm, f: M.Df, +ns: List<&2, Fs.Node>, +ns2: List<&2, Fs.Node>, +cwd: Nat, +r: Bool, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>,
+    +hg: {F11.grows(ns, ns2) == True{} : Bool}, +h: {RL4.dm_df(d, f, ns, cwd, r, us, gs) == True{} : Bool})
+    -> {RL4.dm_df(d, f, ns2, cwd, r, us, gs) == True{} : Bool}:
   match d, f:
     case Tar.Dm{+comps, +hh, +dev, +ino}, M.Df{+cs, +m, +un, +gn}:
-      +A = Bool.and(M.seq(comps, cs), RL4.dm_meta(hh, m, un, gn))
+      +A = Bool.and(M.seq(comps, cs), RL4.dm_meta(hh, m, un, gn, r, us, gs))
       +B = U64.eq(dev, U64.U64{0, 1})
       +I1 = RL4.ino_at(F16.tres(cs, ns, cwd), ino)
       +I2 = RL4.ino_at(F16.tres(cs, ns2, cwd), ino)
@@ -84,9 +84,9 @@ def DM_GROW(d: Tar.Dm, f: M.Df, +ns: List<&2, Fs.Node>, +ns2: List<&2, Fs.Node>,
       +hI = RL17.AND_R(B, I1, hBI)
       F11.ANDT(A, Bool.and(B, I2), hA, F11.ANDT(B, I2, hB, IA.c(F16.tres(cs, ns, cwd), cs, ns, ns2, cwd, ino, hg, {==}, hI)))
 
-def DFR_GROW(ds: List<&2, Tar.Dm>, fs: List<&2, M.Df>, +ns: List<&2, Fs.Node>, +ns2: List<&2, Fs.Node>, +cwd: Nat,
-    +hg: {F11.grows(ns, ns2) == True{} : Bool}, +h: {RL4.dfr(ds, fs, ns, cwd) == True{} : Bool})
-    -> {RL4.dfr(ds, fs, ns2, cwd) == True{} : Bool}:
+def DFR_GROW(ds: List<&2, Tar.Dm>, fs: List<&2, M.Df>, +ns: List<&2, Fs.Node>, +ns2: List<&2, Fs.Node>, +cwd: Nat, +r: Bool, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>,
+    +hg: {F11.grows(ns, ns2) == True{} : Bool}, +h: {RL4.dfr(ds, fs, ns, cwd, r, us, gs) == True{} : Bool})
+    -> {RL4.dfr(ds, fs, ns2, cwd, r, us, gs) == True{} : Bool}:
   match ds, fs:
     case Nil{}, Nil{}:
       {==}
@@ -95,9 +95,9 @@ def DFR_GROW(ds: List<&2, Tar.Dm>, fs: List<&2, M.Df>, +ns: List<&2, Fs.Node>, +
     case Con{+d, +s}, Nil{}:
       Arr.C1.Bool.clash.ft({False{} == True{} : Bool}, h)
     case Con{+d, +s}, Con{+f, +t}:
-      +h1 = RL17.AND_L(RL4.dm_df(d, f, ns, cwd), RL4.dfr(s, t, ns, cwd), h)
-      +h2 = RL17.AND_R(RL4.dm_df(d, f, ns, cwd), RL4.dfr(s, t, ns, cwd), h)
-      F11.ANDT(RL4.dm_df(d, f, ns2, cwd), RL4.dfr(s, t, ns2, cwd), DM_GROW(d, f, ns, ns2, cwd, hg, h1), DFR_GROW(s, t, ns, ns2, cwd, hg, h2))
+      +h1 = RL17.AND_L(RL4.dm_df(d, f, ns, cwd, r, us, gs), RL4.dfr(s, t, ns, cwd, r, us, gs), h)
+      +h2 = RL17.AND_R(RL4.dm_df(d, f, ns, cwd, r, us, gs), RL4.dfr(s, t, ns, cwd, r, us, gs), h)
+      F11.ANDT(RL4.dm_df(d, f, ns2, cwd, r, us, gs), RL4.dfr(s, t, ns2, cwd, r, us, gs), DM_GROW(d, f, ns, ns2, cwd, r, us, gs, hg, h1), DFR_GROW(s, t, ns, ns2, cwd, r, us, gs, hg, h2))
 
 # The new directory resolves
 # --------------------------

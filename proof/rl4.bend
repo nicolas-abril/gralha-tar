@@ -13,9 +13,10 @@
 #                      strictly decrease down the stack, the top one below
 #                      flen(fds) (distinct, all below the next descriptor)
 #                    - dfr: the deferred directories match fs_apply's, in
-#                      order: same components, metadata and owner names as
-#                      read back (dm_meta), and the device word {0, 1} and
-#                      inode word of the directory the components lead to
+#                      order: same components, mode and times as read back,
+#                      as root the owner ids fs_apply's x_uid / x_gid
+#                      (dm_meta), and the device word {0, 1} and inode
+#                      word of the directory the components lead to
 #                    - ic_ok: the user/group name caches agree with the
 #                      world's accounts
 #
@@ -87,13 +88,22 @@ def stk_ok(+x: Tar.Xs, +ps: M.Ps) -> Bool:
 # The deferred directories
 # ------------------------
 
-# the header tar x read back for a directory and fs_apply's deferred
-# metadata and owner names agree
-def dm_meta(h: Hd.Mh, +m: Fs.Meta, +un: String, +gn: String) -> Bool:
+# the header tar x read back for a directory (its owner ids as looked up
+# for the member) and fs_apply's deferred metadata and owner names agree:
+# mode and times equal, and as root (r) the ids are fs_apply's x_uid /
+# x_gid over the accounts us / gs (as non-root the ids are not set)
+def own_ok(r: Bool, +uid: U32, +gid: U32, +U: U32, +G: U32) -> Bool:
+  match r:
+    case True{}:
+      Bool.and(U32.is_eq(uid, U), U32.is_eq(gid, G))
+    case False{}:
+      True{}
+
+def dm_meta(h: Hd.Mh, +m: Fs.Meta, +un: String, +gn: String, +r: Bool, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>) -> Bool:
   match h, m:
-    case Hd.Mh{path, k, +mode, +uid, +gid, sz, +mtime, +ns, +uname, +gname, link, maj, min}, Fs.Meta{+md, +t, +x, +u, +g}:
-      +a = Bool.and(Bool.and(U32.is_eq(mode, md), U64.eq(mtime, t)), Bool.and(U32.is_eq(ns, x), Bool.and(U32.is_eq(uid, u), U32.is_eq(gid, g))))
-      Bool.and(a, Bool.and(String.eq(uname, un), String.eq(gname, gn)))
+    case Hd.Mh{path, k, +mode, +uid, +gid, sz, +mtime, +ns, uname, gname, link, maj, min}, Fs.Meta{+md, +t, +x, +u, +g}:
+      +a = Bool.and(Bool.and(U32.is_eq(mode, md), U64.eq(mtime, t)), U32.is_eq(ns, x))
+      Bool.and(a, own_ok(r, uid, gid, M.own_id(M.acct_id(us, un), u), M.own_id(M.acct_id(gs, gn), g)))
 
 def ino_at(m: Maybe<&2, Nat>, +ino: U64.U64) -> Bool:
   match m:
@@ -102,18 +112,18 @@ def ino_at(m: Maybe<&2, Nat>, +ino: U64.U64) -> Bool:
     case Some{+i}:
       U64.eq(ino, U64.from_nat(i))
 
-def dm_df(d: Tar.Dm, f: M.Df, +ns: List<&2, Fs.Node>, +cwd: Nat) -> Bool:
+def dm_df(d: Tar.Dm, f: M.Df, +ns: List<&2, Fs.Node>, +cwd: Nat, +r: Bool, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>) -> Bool:
   match d, f:
     case Tar.Dm{+comps, +h, +dev, +ino}, M.Df{+cs, +m, +un, +gn}:
-      +a = Bool.and(M.seq(comps, cs), dm_meta(h, m, un, gn))
+      +a = Bool.and(M.seq(comps, cs), dm_meta(h, m, un, gn, r, us, gs))
       Bool.and(a, Bool.and(U64.eq(dev, U64.U64{0, 1}), ino_at(F16.tres(cs, ns, cwd), ino)))
 
-def dfr(ds: List<&2, Tar.Dm>, fs: List<&2, M.Df>, +ns: List<&2, Fs.Node>, +cwd: Nat) -> Bool:
+def dfr(ds: List<&2, Tar.Dm>, fs: List<&2, M.Df>, +ns: List<&2, Fs.Node>, +cwd: Nat, +r: Bool, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>) -> Bool:
   match ds, fs:
     case Nil{}, Nil{}:
       True{}
     case Con{d, s}, Con{f, t}:
-      Bool.and(dm_df(d, f, ns, cwd), dfr(s, t, ns, cwd))
+      Bool.and(dm_df(d, f, ns, cwd, r, us, gs), dfr(s, t, ns, cwd, r, us, gs))
     case _, _:
       False{}
 
@@ -146,7 +156,7 @@ def rx_b(+x: Tar.Xs, +ps: M.Ps, +X: M.Xs) -> Bool:
   +w = M.ps_w(ps)
   +ns = Fs.nodes(w)
   +a = Bool.and(Tar.xs_on(x), b_eq(Tar.xs_root(x), M.is_root(w)))
-  +b = Bool.and(Bool.and(stk_ok(x, ps), sdec(Tar.xs_stk(x), M.flen(M.ps_fds(ps)))), dfr(Tar.xs_take_defer(x), F6.xdf(X), ns, Fs.cwd(w)))
+  +b = Bool.and(Bool.and(stk_ok(x, ps), sdec(Tar.xs_stk(x), M.flen(M.ps_fds(ps)))), dfr(Tar.xs_take_defer(x), F6.xdf(X), ns, Fs.cwd(w), M.is_root(w), Fs.users(w), Fs.groups(w)))
   +c = Bool.and(ic_ok(Tar.xs_cu(x), Fs.users(w)), ic_ok(Tar.xs_cg(x), Fs.groups(w)))
   Bool.and(Bool.and(a, b), c)
 

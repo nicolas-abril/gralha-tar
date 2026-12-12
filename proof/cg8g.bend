@@ -113,8 +113,8 @@ def BXF(+D: Nat, +T0: Arr.D.BT, +w0: Nat, +L: U32, +B: Tar.Bx, +U: Nat, -src: Ta
 
 def GB0(+level: U32, +threads: U32, +out: List<&2, U32>, +hS: {Lk.rev_onto(out, []) == CG1.hdb(level) : List<&2, U32>})
     -> G0.GB(level, threads, [], [], out, [], CE19.L0(level, threads), Pk.Zt(G0.DD(level, threads)), 0n, CG3F.K(CG3.nb(Tar.Bx{0, 0, 0, U64.zero(), False{}, CG5C.Cz(level, threads)}))):
-  ({==}, (Equal.trans(List<&2, U32>, Lk.rev_onto(out, []), CG1.hdb(level), Lk.lapp(CG1.hdb(level), []), hS, Equal.sym(List<&2, U32>, Lk.lapp(CG1.hdb(level), []), CG1.hdb(level), Lk.lapp.nil(CG1.hdb(level)))),
-   ({==}, (CG7.RC([]), ({==}, (U64.zero(), (False{}, ({==}, ({==}, ({==}, ({==}, {==})))))))))))
+  ({==}, ({==}, (Equal.trans(List<&2, U32>, Lk.rev_onto(out, []), CG1.hdb(level), Lk.lapp(CG1.hdb(level), []), hS, Equal.sym(List<&2, U32>, Lk.lapp(CG1.hdb(level), []), CG1.hdb(level), Lk.lapp.nil(CG1.hdb(level)))),
+   ({==}, (CG7.RC([]), ({==}, (U64.zero(), (False{}, ({==}, ({==}, ({==}, ({==}, {==}))))))))))))
 
 def GB0_MK() -> G0.GB0T():
   level => threads => out => hS => GB0(level, threads, out, hS)

@@ -66,10 +66,11 @@ def GZST() -> Type:
   {G0.gzt(Tar.m_run(0n, T)) == True{} : Bool}
 
 # one run step's copies: cg8g's three lemmas, the gz flag's, and the scan /
-# start steps with the end's facts (cg8i0, bridge-gzo 21)
+# start steps with the end's facts (cg8i0, bridge-gzo 21), and the scan's
+# end facts at the run's states (EJZT, PNLT's hej; bridge-gzo 25)
 def Z8() -> Type:
   Sigma<&1, &1, G0.TBET(), _ => Sigma<&1, &1, G0.TLET(), _ => Sigma<&1, &1, G0.PNLT(), _ => Sigma<&1, &1, GZST(), _ =>
-  Sigma<&1, &1, G0I.ZSTPT(), _ => G0I.STARTPT()>>>>>
+  Sigma<&1, &1, G0I.ZSTPT(), _ => Sigma<&1, &1, G0I.STARTPT(), _ => G0I.EJZT()>>>>>>
 
 # The invariant
 # -------------

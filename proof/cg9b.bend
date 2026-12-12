@@ -4,8 +4,8 @@
 # hist(B, []) reversed), so they are the plain archive P; the trailer's
 # CRC / ISIZE are P's (CRB, TOB); the run's stream is gzip-frame's member
 # (CG1.GZF) and a gzip of P (CG1.GZE). The stream's U64 size bound (CEZ's
-# last field) is NOT derivable from ENDF (see "## bridge-gzo 23"): ECP
-# takes it as the premise T2 / hT2.
+# last field) is not in ENDF's text: ECP takes it as the premise T2 / hT2,
+# and cg9b1 derives it (bridge-gzo 25: GF's bmf and GK True's pinned T).
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -241,10 +241,10 @@ def ECK(+level: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +w: Fs.Wo
       Sigma<&1, &1, {Lk.rev_onto(List.append(&2, U32, acc0, vo0), []) == CE2.plain(ms, 1024n) : List<&2, U32>}, _ =>
       Sigma<&1, &1, {CE2.rdall(ms) == M.entries(w, roots0) : List<&2, Fs.Xe>}, _ =>
       Sigma<&1, &1, {CE21.msok(ms) == True{} : Bool}, _ =>
-      Sigma<&1, &1, U64.U64, T => {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(T)) == True{} : Bool}>>>>>,
+      Sigma<&1, &1, U64.U64, T => Sigma<&1, &1, {T == U64.add(Tar.arch_cap(), U64.U64{1, 0}) : U64.U64}, _ => {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(T)) == True{} : Bool}>>>>>>,
     +T2: U64.U64, +hT2: {Nat.is_lt(Pk.lenn(SEB(level, bs, xs)), 1n+U64.to_nat(T2)) == True{} : Bool}) -> CE24.CEZ(w, roots0, SEB(level, bs, xs)):
   match gk:
-    case (+ms, (+hP, (+hrd, (+hok, (+T, +hT))))):
+    case (+ms, (+hP, (+hrd, (+hok, (+T, (+eT, +hT)))))):
       -L = List<&2, U32>
       +B = CG1.snoc(bs, xs)
       +P = CE2.plain(ms, 1024n)
@@ -260,5 +260,5 @@ def ECP(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, 
   match endf:
     case (+sc, (+bx, (+ps, (+inp, (+th, (+tr, (+ms, (+log, gf)))))))):
       match gf:
-        case (+hcfg, (+hcrc, (+htot, (+fit, (+acc0, (+vo0, (+hH, (+bxi, (+fds, (+hps, gk)))))))))):
+        case (+hcfg, (+hcrc, (+htot, (+fit, (+hbm, (+acc0, (+vo0, (+hH, (+bxi, (+fds, (+hps, gk))))))))))):
           ECK(level, bs, xs, w, roots0, acc0, vo0, fit, hH, gk, T2, hT2)

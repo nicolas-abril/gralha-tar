@@ -151,3 +151,80 @@ def NZ(x: Nat, +h: {Nat.is_lt(x, 32768n) == False{} : Bool}) -> {Nat.is_lt(0n, x
       Arr.C1.Bool.clash.tf({Nat.is_lt(0n, 0n) == True{} : Bool}, h)
     case 1n+p:
       {==}
+
+# Batch sizes (bridge-gzo 25)
+# ---------------------------
+
+# one more batch of at least 183 bytes keeps bmin (TBE / TLE at fin False:
+# GF's bmf False from GB's bmin)
+def BMS(bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, +h: {G0.bmin(bs) == True{} : Bool}, +hx: {Nat.is_lt(182n, Pk.lenn(xs)) == True{} : Bool})
+    -> {G0.bmin(CG1.snoc(bs, xs)) == True{} : Bool}:
+  match bs:
+    case Nil{}:
+      Arr.BP.and.mk(Nat.is_lt(182n, Pk.lenn(xs)), True{}, hx, {==})
+    case Con{+b, +t}:
+      Arr.BP.and.mk(Nat.is_lt(182n, Pk.lenn(b)), G0.bmin(CG1.snoc(t, xs)), Arr.BP.and.l(Nat.is_lt(182n, Pk.lenn(b)), G0.bmin(t), h),
+        BMS(t, xs, Arr.BP.and.r(Nat.is_lt(182n, Pk.lenn(b)), G0.bmin(t), h), hx))
+
+# the seeded batch's limit L1 is past 299191: a non-final seeded batch
+# (past L1 - 266241, after its 32768-byte dictionary) holds at least 183
+# new bytes (G0.bmin, bridge-gzo 25)
+def ckn1(+level: U32, +th: U32) -> Bool:
+  Bool.not(U32.is_lt(Tar.bx_limit(Tar.Bx{32768, 0, 0, U64.zero(), False{}, CE19.C0(level, th)}), 299192))
+
+def TKN1(+level: U32, +th: U32, +k: U32, +e: {U32.to_nat(th) == U32.to_nat(k) : Nat}, +hk: {ckn1(level, k) == True{} : Bool}) -> {ckn1(level, th) == True{} : Bool}:
+  Equal.trans(Bool, ckn1(level, th), ckn1(level, k), True{}, Equal.cong(U32, Bool, t => ckn1(level, t), th, k, Nt.uinj(th, k, e)), hk)
+
+def LON1(n: Nat, +level: U32, +th: U32, +e: {U32.to_nat(th) == n : Nat}, +h: {Nat.is_lt(n, 16n) == True{} : Bool}) -> {ckn1(level, th) == True{} : Bool}:
+  match n:
+    case 0n:
+      TKN1(level, th, 0, e, {==})
+    case 1n:
+      TKN1(level, th, 1, e, {==})
+    case 2n:
+      TKN1(level, th, 2, e, {==})
+    case 3n:
+      TKN1(level, th, 3, e, {==})
+    case 4n:
+      TKN1(level, th, 4, e, {==})
+    case 5n:
+      TKN1(level, th, 5, e, {==})
+    case 6n:
+      TKN1(level, th, 6, e, {==})
+    case 7n:
+      TKN1(level, th, 7, e, {==})
+    case 8n:
+      TKN1(level, th, 8, e, {==})
+    case 9n:
+      TKN1(level, th, 9, e, {==})
+    case 10n:
+      TKN1(level, th, 10, e, {==})
+    case 11n:
+      TKN1(level, th, 11, e, {==})
+    case 12n:
+      TKN1(level, th, 12, e, {==})
+    case 13n:
+      TKN1(level, th, 13, e, {==})
+    case 14n:
+      TKN1(level, th, 14, e, {==})
+    case 15n:
+      TKN1(level, th, 15, e, {==})
+    case 16n+x:
+      Arr.C1.Bool.clash.ft({ckn1(level, th) == True{} : Bool}, Equal.trans(Bool, False{}, Nat.is_lt(x, 0n), True{}, Equal.sym(Bool, Nat.is_lt(x, 0n), False{}, Arr.V.Lt.no0(x)), h))
+
+def ckc1(+c: U32) -> Bool:
+  Bool.not(U32.is_lt((32768 + (c * 253952 : U32) : U32), 299192))
+
+def HIN1(+level: U32, +th: U32, +hb: {Nat.is_lt(U32.to_nat(th), 16n) == False{} : Bool}) -> {ckn1(level, th) == True{} : Bool}:
+  +e = Equal.cong(U32, Bool, c => ckc1(c), Tar.batch_chunk_budget(th), 60, CE19.B60(th, hb))
+  Equal.trans(Bool, ckn1(level, th), ckc1(60), True{}, e, {==})
+
+def SPN1(b: Bool, +level: U32, +th: U32, +hb: {Nat.is_lt(U32.to_nat(th), 16n) == b : Bool}) -> {ckn1(level, th) == True{} : Bool}:
+  match b:
+    case True{}:
+      LON1(U32.to_nat(th), level, th, {==}, hb)
+    case False{}:
+      HIN1(level, th, hb)
+
+def CKN1(+level: U32, +th: U32) -> {ckn1(level, th) == True{} : Bool}:
+  SPN1(Nat.is_lt(U32.to_nat(th), 16n), level, th, {==})

@@ -130,6 +130,37 @@ def tots.go(bs: List<&2, List<&2, U32>>, +t: U32) -> U32:
 def tots(+t: U32, +bs: List<&2, List<&2, U32>>) -> U32:
   tots.go(bs, t)
 
+# every batch holds at least 183 bytes (so 183 per batch in gzip-frame's
+# size_any is at most the bytes: a U64 bound on the stream, bridge-gzo 25);
+# bmf: the batches out once the batch xs is (all but the last, xs, at fin)
+def bmin(bs: List<&2, List<&2, U32>>) -> Bool:
+  match bs:
+    case Nil{}:
+      True{}
+    case Con{+b, t}:
+      Bool.and(Nat.is_lt(182n, Pk.lenn(b)), bmin(t))
+
+def bmf(+bs: List<&2, List<&2, U32>>, +xs: List<&2, U32>, fin: Bool) -> Bool:
+  match fin:
+    case True{}:
+      bmin(bs)
+    case False{}:
+      bmin(CG1.snoc(bs, xs))
+
+# the scan's end facts (ce14 EJ at F) once the scan is done; EJT: at a parts
+# state's Sc (PNLT's premise; the run's J gives it, bridge-gzo 25)
+def EJS(+sc: Tar.Sc, +w: Fs.World, +roots0: List<&2, String>) -> Type:
+  @hc: {Tar.sc_done(sc) == True{} : Bool} -> Sigma<&1, &1, {Tar.sc_tot(sc) == C7.rtot(CE9.F(w, roots0)) : U64.U64}, _ => {C7.rfit(CE9.F(w, roots0)) == True{} : Bool}>
+
+def EJT(T: Tar.Mt, +w: Fs.World, +roots0: List<&2, String>) -> Type:
+  match T:
+    case Tar.Mt{st, r}:
+      match st:
+        case Tar.SCParts{parts, k, sc, +bx}:
+          EJS(sc, w, roots0)
+        case _:
+          Unit
+
 def DD(+level: U32, +threads: U32) -> Nat:
   U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))
 
@@ -153,13 +184,14 @@ def GSD(sd: Bool, +level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +rc:
 def GB(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +rc: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>,
     +L: U32, +T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx) -> Type:
   Sigma<&1, &1, {Bt.batches_fit(Lk.up(bs)) == True{} : Bool}, _ =>
+  Sigma<&1, &1, {bmin(bs) == True{} : Bool}, _ =>
   Sigma<&1, &1, {Lk.rev_onto(out, []) == Lk.lapp(CG1.hdb(level), CG1.npl(level, bs, [])) : List<&2, U32>}, _ =>
   Sigma<&1, &1, {CG1.hist(bs, []) == Lk.lapp(rc, vo) : List<&2, U32>}, _ =>
   Sigma<&1, &1, {Lk.rev_onto(R.carry(CG1.hist(bs, [])), []) == rc : List<&2, U32>}, _ =>
   Sigma<&1, &1, {BL.bytes_ok(rc) == True{} : Bool}, _ =>
   Sigma<&1, &1, U64.U64, base =>
   Sigma<&1, &1, Bool, sd =>
-  GSD(sd, level, threads, bs, rc, L, T0, w0, B, base)>>>>>>>
+  GSD(sd, level, threads, bs, rc, L, T0, w0, B, base)>>>>>>>>
 
 # The parts phase
 # ---------------
@@ -207,7 +239,7 @@ def GK(fin: Bool, k: Tar.Ka, +sc: Tar.Sc, +bxi: Tar.Bx, +acc0: List<&2, U32>, +v
           Sigma<&1, &1, {Lk.rev_onto(List.append(&2, U32, acc0, vo0), []) == CE2.plain(ms, 1024n) : List<&2, U32>}, _ =>
           Sigma<&1, &1, {CE2.rdall(ms) == M.entries(w, roots0) : List<&2, Fs.Xe>}, _ =>
           Sigma<&1, &1, {CE21.msok(ms) == True{} : Bool}, _ =>
-          Sigma<&1, &1, U64.U64, T => {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(T)) == True{} : Bool}>>>>>
+          Sigma<&1, &1, U64.U64, T => Sigma<&1, &1, {T == U64.add(Tar.arch_cap(), U64.U64{1, 0}) : U64.U64}, _ => {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(T)) == True{} : Bool}>>>>>>
         case Tar.KaNext{src, dw}:
           Empty
     case False{}:
@@ -228,11 +260,12 @@ def GF(+level: U32, +threads: U32, +bs: List<&2, List<&2, U32>>, +xs: List<&2, U
   Sigma<&1, &1, {Tar.bx_crc(bx) == crcs(0, CG1.snoc(bs, xs)) : U32}, _ =>
   Sigma<&1, &1, {Tar.bx_total(bx) == tots(0, CG1.snoc(bs, xs)) : U32}, _ =>
   Sigma<&1, &1, {Bt.batches_fit(Lk.up(CG1.snoc(bs, xs))) == True{} : Bool}, _ =>
+  Sigma<&1, &1, {bmf(bs, xs, fin) == True{} : Bool}, _ =>
   Sigma<&1, &1, List<&2, U32>, acc0 => Sigma<&1, &1, List<&2, U32>, vo0 =>
   Sigma<&1, &1, {CG1.hist(CG1.snoc(bs, xs), []) == List.append(&2, U32, acc0, vo0) : List<&2, U32>}, _ =>
   Sigma<&1, &1, Tar.Bx, bxi => Sigma<&1, &1, List<&2, M.Fd>, fds =>
   Sigma<&1, &1, {ps == M.Ps{w, fds} : M.Ps}, _ =>
-  GK(fin, k, sc, bxi, acc0, vo0, fds, w, roots0, level, threads, L)>>>>>>>>>>
+  GK(fin, k, sc, bxi, acc0, vo0, fds, w, roots0, level, threads, L)>>>>>>>>>>>
 
 # The run's step outcome with the end's facts (bridge-gzo 21)
 # ---------------------------------------------------------
@@ -352,6 +385,7 @@ def PNLT() -> Type:
   @level: U32 -> @threads: U32 -> @bs: List<&2, List<&2, U32>> -> @xs: List<&2, U32> -> @fin: Bool ->
   @w: Fs.World -> @roots0: List<&2, String> -> @L: U32 -> @U: Nat -> @eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat} -> @T: Tar.Mt ->
   @hi: {C30.im(C31.mst(T)) == True{} : Bool} ->
+  @hej: EJT(T, w, roots0) ->
   @x: CG8F.PNL(T, SB(level, bs, xs, fin), GF(level, threads, bs, xs, fin, w, roots0, L)) ->
   PNO(fin, T, level, threads, bs, xs, w, roots0, L, U)
 

@@ -58,7 +58,9 @@ print(f"""# tar_entries, create half, gzip (bridge-gzo 21), step 8i0: the run's 
 #   STARTPT  the first batch's start (cg8d GSTARTF's outcome given);
 #   SEEDPT   a batch seeded from its dictionary (cg8d PSEEDF), the source
 #            not a zero source.
-# cg8h's Z8 takes ZSTPT / STARTPT (one copy per step); PNL_MK takes SEEDPT.
+#   EJZT     the scan's end facts at every run state (PNLT's premise hej).
+# cg8h's Z8 takes ZSTPT / STARTPT / EJZT (one copy per step); PNL_MK takes
+# SEEDPT. (bridge-gzo 25: SEEDPT's hej, EJZT.)
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -105,5 +107,13 @@ def STARTPT() -> Type:
 def SEEDPT() -> Type:
 {block(seed_ps)}
   @hnz: {{G0.zcs(src) == False{{}} : Bool}} ->
+  @hej: (@hc: {{Tar.sc_done(sc) == True{{}} : Bool}} -> Sigma<&1, &1, {{Tar.sc_tot(sc) == C7.rtot(CE9.F(w, roots0)) : U64.U64}}, _ => {{C7.rfit(CE9.F(w, roots0)) == True{{}} : Bool}}>) ->
   {seed_res}
+
+# the scan's end facts at every run state (PNLT's hej; from the run's J,
+# CG6.QPZ: at a parts state with the scan done, ce14 EJ at F)
+def EJZT() -> Type:
+  @ds: List<&2, Nat> ->
+{block(WP + HP)}
+  G0.EJT({T}, w, roots0)
 """)

@@ -8,7 +8,9 @@
 #   STARTPT  the first batch's start (cg8d GSTARTF's outcome given);
 #   SEEDPT   a batch seeded from its dictionary (cg8d PSEEDF), the source
 #            not a zero source.
-# cg8h's Z8 takes ZSTPT / STARTPT (one copy per step); PNL_MK takes SEEDPT.
+#   EJZT     the scan's end facts at every run state (PNLT's premise hej).
+# cg8h's Z8 takes ZSTPT / STARTPT / EJZT (one copy per step); PNL_MK takes
+# SEEDPT. (bridge-gzo 25: SEEDPT's hej, EJZT.)
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -161,5 +163,44 @@ def SEEDPT() -> Type:
   @U: Nat ->
   @eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat} ->
   @hnz: {G0.zcs(src) == False{} : Bool} ->
+  @hej: (@hc: {Tar.sc_done(sc) == True{} : Bool} -> Sigma<&1, &1, {Tar.sc_tot(sc) == C7.rtot(CE9.F(w, roots0)) : U64.U64}, _ => {C7.rfit(CE9.F(w, roots0)) == True{} : Bool}>) ->
   G0.LXFP(Tar.m_turn(Tar.step(Tar.SCParts{[], Tar.KaNext{src, Arr.AR.toArr(Pk.packr(13n, rc))}, sc, Tar.Bx{dict, crc, total, base, bad, CG5C.Cz(level, threads)}}, Tar.AArr{a}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), M.Ps{w, fds}, inp, out, vo, th, tr, mu, log, w, roots0, CE19.C0(level, threads), CG5C.L1(level, threads), Pk.packr(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), rc), N, CG3F.K(CG3.nb(Tar.Bx{32768, crc, total, base, bad, CG5C.Cz(level, threads)})), U)
+
+# the scan's end facts at every run state (PNLT's hej; from the run's J,
+# CG6.QPZ: at a parts state with the scan done, ce14 EJ at F)
+def EJZT() -> Type:
+  @ds: List<&2, Nat> ->
+  @w: Fs.World ->
+  @roots0: List<&2, String> ->
+  @level: U32 ->
+  @threads: U32 ->
+  @U: Nat ->
+  @B40: Nat ->
+  @B64: Nat ->
+  @eU: {U64.up(32n, 1n) == U : Nat} ->
+  @eB: {U64.up(64n, 1n) == B64 : Nat} ->
+  @e40: {U64.up(40n, 1n) == B40 : Nat} ->
+  @hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool} ->
+  @hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool} ->
+  @hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool} ->
+  @hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool} ->
+  @hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool} ->
+  @hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool} ->
+  @hkb: {C7.kbr(roots0, w, B40) == True{} : Bool} ->
+  @Cn: Nat ->
+  @eCn: {U64.to_nat(Tar.arch_cap()) == Cn : Nat} ->
+  @hok: {Wo.create_ok(w, roots0) == True{} : Bool} ->
+  @N: Nat ->
+  @eN: {1n+Lk.Bd(14n) == N : Nat} ->
+  @hr: {M.roots_ok(roots0, M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w)))) == True{} : Bool} ->
+  @hids: {M.ids_ok(w) == True{} : Bool} ->
+  @hd: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool} ->
+  @h2: {Nat.is_lt(2n+U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 32n) == True{} : Bool} ->
+  @hcap: {Tar.cfg_cap(CE19.C0(level, threads)) == U32.shln(1, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) : U32} ->
+  @hBL0: {Nat.is_lt(Nat.add(16n, U32.to_nat(CE19.L0(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool} ->
+  @hBL1: {Nat.is_lt(Nat.add(16n, U32.to_nat(CG5C.L1(level, threads))), Lk.Bd(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))))) == True{} : Bool} ->
+  @hl: {Nat.is_lt(U32.to_nat(32768), 1n+U32.to_nat(CG5C.L1(level, threads))) == True{} : Bool} ->
+  @hD: {Nat.is_lt(12n, U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads)))) == True{} : Bool} ->
+  @h30: {Nat.is_lt(U32.to_nat(Tar.cfg_depth(CE19.C0(level, threads))), 30n) == True{} : Bool} ->
+  G0.EJT(CG6.SDZ(ds, w, roots0, level, threads), w, roots0)
 

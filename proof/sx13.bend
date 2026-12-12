@@ -19,6 +19,7 @@ import ./sx2.bend as X
 import ./sx7.bend as S7
 import ./sx8.bend as S8
 import ./sx11.bend as X11
+import ./sx18.bend as B
 import ./sx12.bend as X12
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
@@ -343,9 +344,7 @@ def FINS(st: Tar.St, v: Tar.Av, +xr: T.Xr, h: X11.nxg(xr, st, v)) -> X11.ai(xr):
     case Tar.SParts{parts, k, cfg}:
       Empty.absurd(X11.ai(xr), h)
     case Tar.SXIn{gz, +extract, verbose}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(extract), xr, j)
+      B.RDB_AI(Tar.WEnd{}, extract, xr, h)
     case Tar.SWalk{fuel, a, off, size, n, extract, verbose}:
       Empty.absurd(X11.ai(xr), h)
     case Tar.SXSay{fuel, a, name, off, size, n, extract, verbose}:
@@ -361,21 +360,15 @@ def FINS(st: Tar.St, v: Tar.Av, +xr: T.Xr, h: X11.nxg(xr, st, v)) -> X11.ai(xr):
     case Tar.SLHdr{o, off, path, n, got}:
       Empty.absurd(X11.ai(xr), h)
     case Tar.SXSize{gz, +extract, verbose, path}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(extract), xr, j)
+      B.RDB_AI(Tar.WEnd{}, extract, xr, h)
     case Tar.SXFirst{gz, +extract, verbose, path, size, k}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(extract), xr, j)
+      B.RDB_AI(Tar.WEnd{}, extract, xr, h)
     case Tar.SOIn{st, src, f, o}:
       Empty.absurd(X11.ai(xr), h)
     case Tar.SLv{pre, t, post, k}:
       Empty.absurd(X11.ai(xr), h)
     case Tar.SOArr{w, src, f, o, +extract, verbose}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(extract), xr, j)
+      B.RDB_AI(w, extract, xr, h)
     case Tar.SXa{mc, xo, x, a, off, size, n, v}:
       Empty.absurd(X11.ai(xr), h)
     case Tar.SXEnt{r, a, off, size, n, v}:
@@ -388,18 +381,12 @@ def FINS(st: Tar.St, v: Tar.Av, +xr: T.Xr, h: X11.nxg(xr, st, v)) -> X11.ai(xr):
       match h:
         case (e, t):
           TXAI(xo, mc, v, Tar.xs_stk(x), xr, t)
-    case Tar.SXMeta{fd, w, a, src, f, o, +x, v}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(x), xr, j)
+    case Tar.SXMeta{+fd, w, a, src, f, o, +x, v}:
+      B.RDMB_AI(fd, w, x, xr, h)
     case Tar.SXClose{w, a, src, f, o, +x, v}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(x), xr, j)
+      B.RDB_AI(w, x, xr, h)
     case Tar.SXStop{+x, line, f, o}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(x), xr, j)
+      B.RDB_AI(Tar.WEnd{}, x, xr, h)
     case Tar.SXChk{gz, v, file}:
       Empty.absurd(X11.ai(xr), h)
     case Tar.SXChk2{gz, v, file}:
@@ -407,29 +394,17 @@ def FINS(st: Tar.St, v: Tar.Av, +xr: T.Xr, h: X11.nxg(xr, st, v)) -> X11.ai(xr):
     case Tar.SXWho{gz, v, file}:
       h
     case Tar.SOIn2{w, base, keep, want, path, f, o, +extract, verbose}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(extract), xr, j)
+      B.RDB_AI(w, extract, xr, h)
     case Tar.SOFeed{w, s, start, k, path, f, o, +extract, verbose}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(extract), xr, j)
+      B.RDB_AI(w, extract, xr, h)
     case Tar.SOFeedIn{w, s, off, start, k, path, f, o, +extract, verbose}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(extract), xr, j)
+      B.RDB_AI(w, extract, xr, h)
     case Tar.SOYield{w, s, path, f, o, +extract, verbose}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(extract), xr, j)
+      B.RDB_AI(w, extract, xr, h)
     case Tar.SOWin{w, a, src, o, +extract, verbose}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(extract), xr, j)
+      B.RDB_AI(w, extract, xr, h)
     case Tar.SORd{w, q, path, o, +extract, verbose}:
-      match h:
-        case (e, j):
-          JAI(Tar.xs_stk(extract), xr, j)
+      B.RDB_AI(w, extract, xr, h)
     case Tar.SCrOut{rs, cfg}:
       Empty.absurd(X11.ai(xr), h)
     case Tar.SCrId{rs, cfg}:

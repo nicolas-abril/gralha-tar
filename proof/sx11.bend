@@ -29,6 +29,9 @@ import ./fst6.bend as X6
 import ./sx2.bend as X
 import ./sx8.bend as S8
 import ./sx9.bend as S9
+import ./sx18.bend as B
+import ./fsm1.bend as F1
+import ./fst4.bend as G
 import ../../bend2-libs/u64/u64.bend as U64
 
 # The stack
@@ -40,6 +43,17 @@ def J(+stk: List<&2, Tar.Pd>, +xr: T.Xr) -> Type:
 # a fact b, and the stack fine
 def JB(b: Bool, +stk: List<&2, Tar.Pd>, +xr: T.Xr) -> Type:
   Sigma<&1, &1, {b == True{} : Bool}, _ => J(stk, xr)>
+
+# J as sx18's Bool and back
+def JB2J(+stk: List<&2, Tar.Pd>, +xr: T.Xr, +h: {B.jb(stk, xr) == True{} : Bool}) -> J(stk, xr):
+  +a = S9.xs_ok(stk, xr)
+  +b = Bool.and(S9.swa(stk), B.ginb(stk, X6.xgs(xr)))
+  (F1.andl(a, b, h), (F1.andl(S9.swa(stk), B.ginb(stk, X6.xgs(xr)), F1.andr(a, b, h)), B.GINB_S(stk, X6.xgs(xr), F1.andr(S9.swa(stk), B.ginb(stk, X6.xgs(xr)), F1.andr(a, b, h)))))
+
+def J2JB(+stk: List<&2, Tar.Pd>, +xr: T.Xr, h: J(stk, xr)) -> {B.jb(stk, xr) == True{} : Bool}:
+  match h:
+    case (+a, (+b, c)):
+      G.AND(S9.xs_ok(stk, xr), Bool.and(S9.swa(stk), B.ginb(stk, X6.xgs(xr))), a, G.AND(S9.swa(stk), B.ginb(stk, X6.xgs(xr)), b, B.GINB_C(stk, X6.xgs(xr), c)))
 
 # no tfd is a stack word
 def ntf(+stk: List<&2, Tar.Pd>, fs: List<&2, U32>) -> Bool:
@@ -185,26 +199,14 @@ def nxs(+xr: T.Xr, +mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, +c: Bool, v: Tar.Av) -> 
 # The state invariant
 # -------------------
 
-# a reading state's Want: its data descriptor is no stack word
-def wd(w: Tar.Want, +stk: List<&2, Tar.Pd>) -> Bool:
-  match w:
-    case Tar.WHead{t}:
-      True{}
-    case Tar.WData{fd, m, left, t, pad}:
-      T.gnot(S8.sg(stk), U32.to_nat(fd))
-    case Tar.WSkip{left, t, pad}:
-      True{}
-    case Tar.WEnd{}:
-      True{}
-    case Tar.WMeta{m, t}:
-      True{}
-
+# a reading state (sx18's Bool: its Want's data descriptor is no stack
+# word, its Xs is tar x's, its stack fine)
 def rd(w: Tar.Want, +x: Tar.Xs, +xr: T.Xr) -> Type:
-  Sigma<&1, &1, {Bool.and(wd(w, Tar.xs_stk(x)), X.xok(x)) == True{} : Bool}, _ => J(Tar.xs_stk(x), xr)>
+  {B.rdb(w, x, xr) == True{} : Bool}
 
 # SXMeta: the data descriptor whose metadata is set too
 def rdm(+fd: U32, w: Tar.Want, +x: Tar.Xs, +xr: T.Xr) -> Type:
-  Sigma<&1, &1, {Bool.and(T.gnot(S8.sg(Tar.xs_stk(x)), U32.to_nat(fd)), Bool.and(wd(w, Tar.xs_stk(x)), X.xok(x))) == True{} : Bool}, _ => J(Tar.xs_stk(x), xr)>
+  {B.rdmb(fd, w, x, xr) == True{} : Bool}
 
 def ai(+xr: T.Xr) -> Type:
   {T.all_inside(X6.xms(xr)) == True{} : Bool}

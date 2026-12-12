@@ -73,6 +73,7 @@ import ./sx2.bend as X
 import ./sx7.bend as S7
 import ./sx8.bend as S8
 import ./sx11.bend as X11
+import ./sx18.bend as B
 import ./sx12.bend as X12
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
@@ -246,10 +247,15 @@ for c, fs in ST:
         o.append('          TXAI(xo, mc, v, Tar.xs_stk(x), xr, t)')
     elif c in RD:
         xn = 'x' if 'x' in fs else 'extract'
-        o.append('    case %s:' % pat(c, fs, plus={xn}))
-        o.append('      match h:')
-        o.append('        case (e, j):')
-        o.append('          JAI(Tar.xs_stk(%s), xr, j)' % xn)
+        if c == 'SXMeta':
+            o.append('    case %s:' % pat(c, fs, plus={xn, 'fd'}))
+            o.append('      B.RDMB_AI(fd, w, %s, xr, h)' % xn)
+        elif 'w' in fs:
+            o.append('    case %s:' % pat(c, fs, plus={xn}))
+            o.append('      B.RDB_AI(w, %s, xr, h)' % xn)
+        else:
+            o.append('    case %s:' % pat(c, fs, plus={xn}))
+            o.append('      B.RDB_AI(Tar.WEnd{}, %s, xr, h)' % xn)
     elif c in ('SXWho', 'SEnd', 'SDie'):
         o.append('    case %s:' % pat(c, fs))
         o.append('      h')

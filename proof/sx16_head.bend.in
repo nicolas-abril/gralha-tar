@@ -19,6 +19,7 @@ import ./sx4.bend as XM
 import ./sx5.bend as X5
 import ./sx8.bend as S8
 import ./sx11.bend as X11
+import ./sx18.bend as B
 import ./sx14.bend as JJ
 import ./sx15.bend as F
 import ../../bend2-libs/u64/u64.bend as U64
@@ -68,7 +69,7 @@ def REG(+v: U32, +m: Hd.Mh, +x: Tar.Xs, k: Tar.Cx, +xr: T.Xr, +ho: {X.xok(x) == 
     +hf: {T.gnot(S8.sg(Tar.xs_stk(x)), U32.to_nat(v)) == True{} : Bool}, h: X11.J(Tar.xs_stk(x), xr)) -> X11.fxd(x, v, m, k, xr):
   match k:
     case Tar.CxWalk{y, src, f, o, vb, off, size, n}:
-      (G.AND(T.gnot(S8.sg(Tar.xs_stk(x)), U32.to_nat(v)), X.xok(x), hf, ho), h)
+      G.AND(T.gnot(S8.sg(Tar.xs_stk(x)), U32.to_nat(v)), B.xrb(x, xr), hf, G.AND(X.xok(x), B.jb(Tar.xs_stk(x), xr), ho, X11.J2JB(Tar.xs_stk(x), xr, h)))
     case Tar.CxFin{rest, code, line, f, o}:
       Unit{}
 

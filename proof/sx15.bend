@@ -19,6 +19,7 @@ import ./sx4.bend as XM
 import ./sx8.bend as S8
 import ./sx9.bend as S9
 import ./sx11.bend as X11
+import ./sx18.bend as B
 import ./sx14.bend as JJ
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/proof-kit/array.bend as Arr
@@ -114,9 +115,9 @@ def XFAIL(+mc: Tar.Mc, +x: Tar.Xs, +what: String, +e: U32, k: Tar.Cx, +xr: T.Xr,
 def FXSKIP(+x: Tar.Xs, k: Tar.Cx, +xr: T.Xr, +ho: {X.xok(x) == True{} : Bool}, +hk: {X.cxok(k) == True{} : Bool}, h: X11.J(Tar.xs_stk(x), xr)) -> X11.fxs(x, k, xr):
   match k:
     case Tar.CxWalk{y, src, f, o, vb, off, size, n}:
-      (ho, h)
+      G.AND(X.xok(x), B.jb(Tar.xs_stk(x), xr), ho, X11.J2JB(Tar.xs_stk(x), xr, h))
     case Tar.CxFin{+rest, code, line, f, o}:
-      (hk, (ho, h))
+      (hk, G.AND(X.xok(x), B.jb(Tar.xs_stk(x), xr), ho, X11.J2JB(Tar.xs_stk(x), xr, h)))
 
 # A member's moves
 # ----------------

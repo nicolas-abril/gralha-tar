@@ -19,6 +19,7 @@ import ./sx3.bend as N
 import ./sx6.bend as Q6
 import ./sx8.bend as S8
 import ./sx11.bend as X11
+import ./sx18.bend as B
 import ./sx13.bend as X13
 import ./sx14.bend as JJ
 import ./sx15.bend as F
@@ -171,6 +172,11 @@ def XFIN_NEXTQ(rest: List<&2, Tar.Dm>, +x: Tar.Xs, +line: String, +f: Nat, +o: U
     h: X11.J(Tar.xs_stk(x), xr)) -> X11.GQ(Tar.x_fin_next(rest, x, line, f, o), xr):
   XFIN_NEXTQ.go(rest, x, line, f, o, xr, ho, hd, JAI2(Tar.xs_stk(x), xr, h))
 
+# the same from sx18's Bool
+def XFIN_NEXTB(rest: List<&2, Tar.Dm>, +x: Tar.Xs, +line: String, +f: Nat, +o: U64.U64, +xr: T.Xr, +hd: {X.dms_ok(rest) == True{} : Bool},
+    +h: {B.xrb(x, xr) == True{} : Bool}) -> X11.GQ(Tar.x_fin_next(rest, x, line, f, o), xr):
+  XFIN_NEXTQ(rest, x, line, f, o, xr, F1.andl(X.xok(x), B.jb(Tar.xs_stk(x), xr), h), hd, X11.JB2J(Tar.xs_stk(x), xr, F1.andr(X.xok(x), B.jb(Tar.xs_stk(x), xr), h)))
+
 # tar x stopped (or at the archive's end): the deferred directories
 def XFINQ(+x: Tar.Xs, +line: String, +f: Nat, +o: U64.U64, +xr: T.Xr, +ho: {X.xok(x) == True{} : Bool}, h: X11.J(Tar.xs_stk(x), xr)) -> X11.GQ(Tar.x_fin(x, line, f, o), xr):
   match x:
@@ -179,30 +185,24 @@ def XFINQ(+x: Tar.Xs, +line: String, +f: Nat, +o: U64.U64, +xr: T.Xr, +ho: {X.xo
         G.AND(on, True{}, F1.andl(on, X.dms_ok(defer), ho), {==}), F1.andr(on, X.dms_ok(defer), ho), h)
 
 # a stop: a member's data descriptor (no stack word) closed first
-def XSTOPQ(w: Tar.Want, +x: Tar.Xs, +line: String, +f: Nat, +o: U64.U64, +xr: T.Xr, h: X11.rd(w, x, xr)) -> X11.GQ(Tar.x_stop(w, x, line, f, o), xr):
+def XSTOPQ(w: Tar.Want, +x: Tar.Xs, +line: String, +f: Nat, +o: U64.U64, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool}) -> X11.GQ(Tar.x_stop(w, x, line, f, o), xr):
   match w:
     case Tar.WData{+fd, m, left, t, pad}:
-      match h:
-        case (+hb, j):
-          +stk = Tar.xs_stk(x)
-          +g = T.gnot(S8.sg(stk), U32.to_nat(fd))
-          (Tar.Go{Tar.QClose{fd}, Tar.SXStop{x, line, f, o}}, ({==}, (Unit{}, +v => a => (F1.andr(g, X.xok(x), hb), JJ.JCLOSEN(stk, xr, U32.to_nat(fd), F1.andl(g, X.xok(x), hb), j)))))
+      +stk = Tar.xs_stk(x)
+      +g = T.gnot(S8.sg(stk), U32.to_nat(fd))
+      +hx = F1.andr(g, B.xrb(x, xr), h)
+      +ho = F1.andl(X.xok(x), B.jb(stk, xr), hx)
+      +r = {T.QClose{U32.to_nat(fd)} : T.Rq}
+      (Tar.Go{Tar.QClose{fd}, Tar.SXStop{x, line, f, o}}, ({==}, (Unit{}, +v => a => G.AND(X.xok(x), B.jb(stk, T.xstep(xr, r)), ho,
+        X11.J2JB(stk, T.xstep(xr, r), JJ.JCLOSEN(stk, xr, U32.to_nat(fd), F1.andl(g, B.xrb(x, xr), h), X11.JB2J(stk, xr, F1.andr(X.xok(x), B.jb(stk, xr), hx))))))))
     case Tar.WHead{t}:
-      match h:
-        case (+ho, j):
-          XFINQ(x, line, f, o, xr, ho, j)
+      XFINQ(x, line, f, o, xr, F1.andl(X.xok(x), B.jb(Tar.xs_stk(x), xr), h), X11.JB2J(Tar.xs_stk(x), xr, F1.andr(X.xok(x), B.jb(Tar.xs_stk(x), xr), h)))
     case Tar.WSkip{left, t, pad}:
-      match h:
-        case (+ho, j):
-          XFINQ(x, line, f, o, xr, ho, j)
+      XFINQ(x, line, f, o, xr, F1.andl(X.xok(x), B.jb(Tar.xs_stk(x), xr), h), X11.JB2J(Tar.xs_stk(x), xr, F1.andr(X.xok(x), B.jb(Tar.xs_stk(x), xr), h)))
     case Tar.WEnd{}:
-      match h:
-        case (+ho, j):
-          XFINQ(x, line, f, o, xr, ho, j)
+      XFINQ(x, line, f, o, xr, F1.andl(X.xok(x), B.jb(Tar.xs_stk(x), xr), h), X11.JB2J(Tar.xs_stk(x), xr, F1.andr(X.xok(x), B.jb(Tar.xs_stk(x), xr), h)))
     case Tar.WMeta{m, t}:
-      match h:
-        case (+ho, j):
-          XFINQ(x, line, f, o, xr, ho, j)
+      XFINQ(x, line, f, o, xr, F1.andl(X.xok(x), B.jb(Tar.xs_stk(x), xr), h), X11.JB2J(Tar.xs_stk(x), xr, F1.andr(X.xok(x), B.jb(Tar.xs_stk(x), xr), h)))
 
 # A member's start
 # ----------------
@@ -245,9 +245,7 @@ def XOUTFQ(r: Tar.Fx, +rest: List<&2, Tar.Dm>, +code: U32, +line: String, +f: Na
     case Tar.FxSkip{+x}:
       match h:
         case (+hd, p):
-          match p:
-            case (+ho, j):
-              XFIN_NEXTQ(rest, x, line, f, o, xr, ho, hd, j)
+          XFIN_NEXTB(rest, x, line, f, o, xr, hd, p)
     case Tar.FxData{x, fd, m}:
       (Tar.x_out(Tar.FxData{x, fd, m}, Tar.CxFin{rest, code, line, f, o}), ({==}, (Unit{}, +v => a => hai)))
 
@@ -284,66 +282,36 @@ def STEP_SXFQ(+mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, +rest: List<&2, Tar.Dm>, +cod
   XSPENDFPQ(Tar.x_ans(mc, xo, x, ans), rest, code, line, f, o, xr, hai, A.XANSP(mc, xo, x, ans, Tar.CxFin{rest, code, line, f, o}, xr, hn, ho, hk, t))
 
 # the stop's close answered: the deferred pass (any other answer: death)
-def STEP_STOPQ(+x: Tar.Xs, +line: String, +f: Nat, +o: U64.U64, ans: Tar.Ans, +xr: T.Xr, h: X11.rd(Tar.WEnd{}, x, xr))
+def STEP_STOPQ(+x: Tar.Xs, +line: String, +f: Nat, +o: U64.U64, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(Tar.WEnd{}, x, xr) == True{} : Bool})
     -> X11.GQ(Tar.step(Tar.SXStop{x, line, f, o}, ans), xr):
   match ans:
     case Tar.AGo{}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AGo{}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AGo{}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.AArgs{a1}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AArgs{a1}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AArgs{a1}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.AEnv{a1}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AEnv{a1}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AEnv{a1}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.ANum{a1}:
-      match h:
-        case (+ho, j):
-          XFINQ(x, line, f, o, xr, ho, j)
+      XFINQ(x, line, f, o, xr, F1.andl(X.xok(x), B.jb(Tar.xs_stk(x), xr), h), X11.JB2J(Tar.xs_stk(x), xr, F1.andr(X.xok(x), B.jb(Tar.xs_stk(x), xr), h)))
     case Tar.ASize{a1}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.ASize{a1}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.ASize{a1}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.AData{a1}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AData{a1}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AData{a1}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.AArr{a1}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AArr{a1}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AArr{a1}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.AKv{a1, a2}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AKv{a1, a2}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AKv{a1, a2}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.AStat{a1, a2, a3}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AStat{a1, a2, a3}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AStat{a1, a2, a3}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.ANames{a1, a2}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.ANames{a1, a2}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.ANames{a1, a2}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.AStr{a1, a2}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AStr{a1, a2}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AStr{a1, a2}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.ARead{a1, a2, a3}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.ARead{a1, a2, a3}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.ARead{a1, a2, a3}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.AWr{a1, a2}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AWr{a1, a2}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AWr{a1, a2}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.AWho{a1, a2, a3}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AWho{a1, a2, a3}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AWho{a1, a2, a3}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))
     case Tar.AWords{a1}:
-      match h:
-        case (+ho, j):
-          (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AWords{a1}), ({==}, (Unit{}, +v => a => X13.JAI(Tar.xs_stk(x), xr, j))))
+      (Tar.step(Tar.SXStop{x, line, f, o}, Tar.AWords{a1}), ({==}, (Unit{}, +v => a => B.XRB_AI(x, xr, h))))

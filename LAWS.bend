@@ -40,7 +40,7 @@ law tar_real:
   for threads: U32
   for ok: {Wo.rt_ok(w, roots) == True{} : Bool}
   for alive: {Tar.create_died(w, roots, gz, level, threads) == False{} : Bool}
-  for sm: {M.xsmall(w, roots) == True{} : Bool}
+  for sm: {M.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool}
   {Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}
 
 # ... tar t lists the entries tar c saw, with owner names ...
@@ -52,7 +52,7 @@ law tar_entries:
   for threads: U32
   for ok: {Wo.rt_ok(w, roots) == True{} : Bool}
   for alive: {Tar.create_died(w, roots, gz, level, threads) == False{} : Bool}
-  for sm: {M.small(w, roots) == True{} : Bool}
+  for sm: {M.small_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool}
   {Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz) == Wo.entries(w, roots) : List<&2, Fs.Xe>}
 
 # ... tar c dies exactly when the check fails ...
@@ -64,7 +64,7 @@ law tar_dies:
   for threads: U32
   for ok: {Wo.fs_ok(w) == True{} : Bool}
   for we: {M.walks_end(w) == True{} : Bool}
-  for sm: {M.small(w, roots) == True{} : Bool}
+  for sm: {M.small_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool}
   {Tar.create_died(w, roots, gz, level, threads) == Bool.not(Wo.create_ok(w, roots)) : Bool}
 
 # ... and when it fails (an fs_ok world whose every walk ends, within
@@ -77,7 +77,7 @@ law tar_check:
   for threads: U32
   for ok: {Wo.fs_ok(w) == True{} : Bool}
   for we: {M.walks_end(w) == True{} : Bool}
-  for sm: {M.small(w, roots) == True{} : Bool}
+  for sm: {M.small_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool}
   for bad: {Wo.create_ok(w, roots) == False{} : Bool}
   {Tar.create_died(w, roots, gz, level, threads) == True{} : Bool}
 
@@ -174,6 +174,6 @@ law tar_cli:
   for f: String
   for ok: {Wo.rt_ok(w, roots) == True{} : Bool}
   for fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}
-  for sm: {M.xsmall(w, roots) == True{} : Bool}
+  for sm: {M.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool}
   for alive: {Tar.cli_create_died(w, Wo.c_args(z, cv, k, f, roots), threads) == False{} : Bool}
   {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}

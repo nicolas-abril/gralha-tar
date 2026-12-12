@@ -230,6 +230,64 @@ for nm, new, fn in [("KH_FIFO", "OKH_FIFO", own_plain), ("KH_CHR", "OKH_CHR", ow
                     ("KLINK3", "OKLINK3", own_sym), ("KFSTAT3", "OKFSTAT3", own_reg)]:
     P("\n" + site(nm, new, fn))
 
+# the directory: pm_link of kind 53 is pm_go of the model's EDir entry (PLD)
+STD = f"Tar.Stt{{2, mode, uid, gid, U64.from_nat(0n), mt, ns, U64.U64{{0, 1}}, U64.from_nat(i), U32.from_nat(M.nlink(Fs.nodes(w), i)), 0, 0}}"
+PMD = f"Tar.Pm{{{STD}, String.append(path, \"/\"), \"\", 53, Tar.no_fd()}}"
+SC2 = "Tar.Sc{roots, Tar.Fr{fd, String.append(path, \"/\"), names} <> frames, open, links, users, groups, warned, odev, oino, tot}"
+MWD = "Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}"
+HYD = HY.replace("+hr:", "+hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, +hr:")
+P(f"""
+# a directory's member: pm_go of its Pm at the pushed frame keeps O (the
+# model's EDir entry next: KXPB with k0 = EDir{{M}}; nu/ng/et/erf from CMT)
+def PLD(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B64: Nat, +eU: {{U64.up(32n, 1n) == U : Nat}}, +eB: {{U64.up(64n, 1n) == B64 : Nat}}, {HYD},
+    +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64,
+    +bx: Tar.Bx, fuel: Nat, ob: Words.Sink, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +mode: U32, +mt: U64.U64, +ns: U32, +uid: U32, +gid: U32, +i: Nat, +ks: List<&2, Fs.Kid>, +path: String, +fd: U32, +names: List<&2, String>,
+    +B40: Nat, +mfs2: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +fds1: List<&2, M.Fd>,
+    ct: C7.CMT(w, U, B64, links, users, groups, tot, odev, xs, hl, fds1),
+    cw: C7.CW(w, roots0, B40, roots, mfs2, M.Va{{M.xe(w, path, Fs.EDir{{{MT}}}, {MT}) <> xs, hl}}),
+    +hn: {{M.nget(Fs.nodes(w), i) == Fs.NDir{{{MT}, ks}} : Fs.Node}}, {OSCN})
+    -> CE9.OM(w, roots0, C, {D0}, L, Tar.m_turn(Tar.pm_go({PMD}, {SC2}, fuel, ob, bx), {MWD})):
+  match ct:
+    case (+c1, ct_0):
+      match ct_0:
+        case (+c2, ct_1):
+          match ct_1:
+            case (nu, ct_2):
+              match ct_2:
+                case (ng, ct_3):
+                  match ct_3:
+                    case (+et, ct_4):
+                      match ct_4:
+                        case (+erf, ct_5):
+                          match ct_5:
+                            case (+eod, +ecn):
+                              ext = KE9.SUFC(w, roots0, B40, roots, mfs2, M.xe(w, path, Fs.EDir{{{MT}}}, {MT}) <> xs, hl, cw)
+                              +hmo = F1.andl(M.meta_ok({MT}), M.kids_ok(ks, Fs.nodes(w)), {nodeok(f"Fs.NDir{{{MT}, ks}}")})
+                              kx = KE9.KXPB(w, roots0, hno, hr, fds, tot, xs, path, Fs.EDir{{{MT}}}, Fs.EDir{{{MT}}}, {MT}, 2, U64.from_nat(0n), U64.U64{{0, 1}}, U64.from_nat(i), U32.from_nat(M.nlink(Fs.nodes(w), i)), 0, 0, Tar.no_fd(), {PMD}, {{==}}, Unit{{}}, Unit{{}}, hmo, {IDS[0]}, {IDS[1]}, {{==}}, et, erf, ext)
+                              CE15.PGOK({PMD}, {SC2}, fuel, ob, bx, w, roots0, C, {D0}, L, hd0, h2, hBL, hg, hout, fds, inp, out, th, tr, ms, log, o, kx, nu, ng,
+                                e => KE7.KEM(w, roots0, C, L, {HYA}, Tar.pm_go({PMD}, {SC2}, fuel, ob, bx), fuel, ob, fds, inp, out, th, tr, ms, log, e))
+""")
+
+
+def site_dir():
+    t = get_def("KREADD3")
+    t = t.replace("def KREADD3(", "def OKREADD3(", 1)
+    t = lin_to_plus(t)
+    j = t.index("\n    -> C8.G(")
+    assert "+hno:" in t[:j]
+    t = t[:j - 1] + ", " + HY + ", " + OSCN + t[j - 1:]
+    t = to_om(t)
+    j = t.rindex("C15.PGO(")
+    e = balanced(t, j + 7)
+    call = ("PLD(w, roots0, U, B64, eU, eB, C, L, " + HYA + ", hno, hr, hids, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fuel, ob, "
+            "M.fadd(fds1, M.FdOpen{i, False{}, 0n}), inp, out, th, tr, ms, log, mode, mt, ns, uid, gid, i, ks, path, fd, Hs.sort(Tar.strs(M.knames(ks))), B40, "
+            "C4.Mf{String.append(path, \"/\"), M.subkids(M.nget(Fs.nodes(w), i)), g} <> mfs, xs, hl, fds1, ct, cw2, hn, o)")
+    return t[:j] + call + t[e:]
+
+
+P("\n" + site_dir())
+
 # cr17's local helpers referenced unqualified
 txt = "".join(out)
 for h in ["HNF", "HIB", "NL_AT0", "HC0", "HCA", "HBA", "LTF", "NOK"]:

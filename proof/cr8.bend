@@ -3,9 +3,10 @@
 #
 # R = m_answer(q, mw), the model's answer to a move's request. G(g, mw):
 # the move Go{q, st} either runs on (mr_stop R False, and J holds of st
-# with R's answer and world), or stops, and then (Stop) it did not end
-# well (SEnd) unless create_ok holds: a death (QDie / QExit, state SDie)
-# needs nothing. J(st, a, mw): the model answers (OqM) on Ps{w, fds}, and
+# with R's answer and world), or stops, and then (Stop) it ended well
+# (SEnd) exactly when create_ok holds: a death (QDie / QExit, state SDie)
+# owes create_ok False (DIE), the end (FIN) create_ok True; a death the
+# invariant rules out is DIEF. J(st, a, mw): the model answers (OqM) on Ps{w, fds}, and
 # JS per state: a scan point (SPT: cr7's CI with the batch's error flag,
 # chk on), the batch states with the scan done whenever their stream is in
 # its zero blocks (zd), and per scan request (JK) the member pending.
@@ -173,13 +174,14 @@ def SPT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, 
   bok(Tar.bx_cfg(bx))>>>>
 
 # a scan point with no claim on the error flag (a root just missed: the
-# error is reported next)
+# error is reported next; roots_hit of roots0 is False)
 def SPN(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>) -> Type:
   Sigma<&1, &1, List<&2, C4.Mf>, mfs => Sigma<&1, &1, List<&2, Fs.Xe>, xs => Sigma<&1, &1, List<&2, M.Hl>, hl =>
   Sigma<&1, &1, C7.CW(w, roots0, B40, Tar.sc_roots_of(sc), mfs, M.Va{xs, hl}), _ =>
   Sigma<&1, &1, Nat, B =>
   Sigma<&1, &1, C7.CM(w, U, B64, sc, fds, mfs, xs, hl, B), _ =>
-  bok(Tar.bx_cfg(bx))>>>>>>
+  Sigma<&1, &1, {Wo.roots_hit(w, roots0) == False{} : Bool}, _ =>
+  bok(Tar.bx_cfg(bx))>>>>>>>
 
 # a stat answer that failed
 def astat_bad(a: Tar.Ans) -> Bool:
@@ -377,7 +379,7 @@ def JS(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, s
     case Tar.SCParts{parts, kk, +sc, bx}:
       Sigma<&1, &1, DIK(w, fds, kk), _ => Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => {kz(kk, Tar.sc_done(sc)) == True{} : Bool}>>
     case Tar.SCTrail{bx}:
-      {Bool.or(Tar.bx_is_bad(bx), Wo.create_ok(w, roots0)) == True{} : Bool}
+      {Bool.not(Tar.bx_is_bad(bx)) == Wo.create_ok(w, roots0) : Bool}
     case _:
       Empty
 
@@ -389,15 +391,15 @@ def J(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, st
       Sigma<&1, &1, {Bool.and(is_oqm(os), ak(st, a)) == True{} : Bool}, _ =>
       JS(w, roots0, U, B40, B64, st, a, fds)>>>
 
-# a state with the model's answer: stopped (then it did not end well
-# unless create_ok holds), or running with J. Q(Mt{st, r}) = GR(st, r) is
+# a state with the model's answer: stopped (then it ended well exactly
+# when create_ok holds), or running with J. Q(Mt{st, r}) = GR(st, r) is
 # the run's invariant; G(g, mw) = GR of the move answered.
 def GR(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, st: Tar.St, r: Tar.Mr) -> Type:
   match r:
     case Tar.Mr{a, mw, s}:
       match s:
         case True{}:
-          {imp(Tar.ended(True{}, st), Wo.create_ok(w, roots0)) == True{} : Bool}
+          {Tar.ended(True{}, st) == Wo.create_ok(w, roots0) : Bool}
         case False{}:
           J(w, roots0, U, B40, B64, st, a, mw)
 
@@ -417,22 +419,25 @@ def G(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, g:
 # Leaves
 # ------
 
-# a death (QDie, SDie) stops, not ended: nothing owed
-def DIE(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +line: String, mw: Tar.Mw) -> G(w, roots0, U, B40, B64, Tar.die(line), mw):
+# a death (QDie, SDie) stops, not ended: create_ok is False
+def DIE(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +line: String, mw: Tar.Mw, +hd: {Wo.create_ok(w, roots0) == False{} : Bool}) -> G(w, roots0, U, B40, B64, Tar.die(line), mw):
   match mw:
     case Tar.Mw{os, ps, inp, out, th, tr, ms, log}:
       match os:
         case Tar.OqM{}:
-          (Tar.m_turn(Tar.die(line), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ({==}, {==}))
+          (Tar.m_turn(Tar.die(line), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ({==}, Equal.sym(Bool, Wo.create_ok(w, roots0), False{}, hd)))
         case Tar.OqL{as}:
-          (Tar.m_turn(Tar.die(line), Tar.Mw{Tar.OqL{as}, ps, inp, out, th, tr, ms, log}), ({==}, {==}))
+          (Tar.m_turn(Tar.die(line), Tar.Mw{Tar.OqL{as}, ps, inp, out, th, tr, ms, log}), ({==}, Equal.sym(Bool, Wo.create_ok(w, roots0), False{}, hd)))
         case Tar.OqY{n}:
-          (Tar.m_turn(Tar.die(line), Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}), ({==}, {==}))
+          (Tar.m_turn(Tar.die(line), Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}), ({==}, Equal.sym(Bool, Wo.create_ok(w, roots0), False{}, hd)))
+
+# a death the invariant rules out (an answer of a kind not asked for)
+def DIEF(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +line: String, mw: Tar.Mw, +hf: {False{} == True{} : Bool}) -> G(w, roots0, U, B40, B64, Tar.die(line), mw):
+  Arr.C1.Bool.clash.ft(G(w, roots0, U, B40, B64, Tar.die(line), mw), hf)
 
 # the end (QDone, SEnd) stops and ended: create_ok owed
-def FINQ(+w: Fs.World, +roots0: List<&2, String>, +h: {Wo.create_ok(w, roots0) == True{} : Bool}) -> {imp(True{}, Wo.create_ok(w, roots0)) == True{} : Bool}:
-  %Equal.sym(Bool, Wo.create_ok(w, roots0), True{}, h) : {imp(True{}, _) == True{} : Bool}
-  {==}
+def FINQ(+w: Fs.World, +roots0: List<&2, String>, +h: {Wo.create_ok(w, roots0) == True{} : Bool}) -> {True{} == Wo.create_ok(w, roots0) : Bool}:
+  Equal.sym(Bool, Wo.create_ok(w, roots0), True{}, h)
 
 def FIN(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, mw: Tar.Mw, +h: {Wo.create_ok(w, roots0) == True{} : Bool}) -> G(w, roots0, U, B40, B64, Tar.finish(), mw):
   match mw:

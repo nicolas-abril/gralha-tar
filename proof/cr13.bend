@@ -174,40 +174,41 @@ def KGO(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, 
 
 # KErr: the error's text said, then KGo
 def KERR(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, +line: String, a: Tar.Ans,
-    h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.sk_step(Tar.KErr{line}, a, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
+    +hak: {C8.sk_ok(Tar.KErr{line}, a) == True{} : Bool}, h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.sk_step(Tar.KErr{line}, a, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match a:
     case Tar.AStr{err, s}:
       (Tar.m_turn(Tar.sk_step(Tar.KErr{line}, Tar.AStr{err, s}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), ({==}, (fds, ({==}, ({==}, h)))))
     case Tar.AGo{}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.AArgs{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.AEnv{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.ANum{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.ASize{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.AData{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.AArr{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.AKv{z0, z1}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.AStat{z0, z1, z2}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.ANames{z0, z1}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.ARead{z0, z1, z2}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.AWr{z0, z1}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.AWho{z0, z1, z2}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
     case Tar.AWords{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hak)
 
-# a scan point with no claim on the error flag, the flag set
+# a scan point with no claim on the error flag, the flag set (a root
+# was missed: BH's roots_hit False)
 def SPN_BAD(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, bx: Tar.Bx, +fds: List<&2, M.Fd>, h: C8.SPN(w, roots0, U, B40, B64, sc, bx, fds)) -> C8.SPT(w, roots0, U, B40, B64, sc, Tar.bx_bad(bx), fds):
   match bx:
     case Tar.Bx{dict, crc, total, base, bad, cfg}:
@@ -222,8 +223,10 @@ def SPN_BAD(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: N
                       match h4:
                         case (+B, h5):
                           match h5:
-                            case (cm, chk):
-                              (mfs, (xs, (hl, ((cw, (B, (cm, Unit{}))), chk))))
+                            case (cm, h6):
+                              match h6:
+                                case (+hr, chk):
+                                  (mfs, (xs, (hl, ((cw, (B, (cm, hr))), chk))))
 
 # a failed stat: the error reported (KErr), the flag set
 def KMISS2(c: Bool, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, +d: U32, +name: String, +path: String, +v: U32, ws: List<U32>,
@@ -240,30 +243,30 @@ def KMISS(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat
     case Tar.AStat{+k2, +v, ws}:
       KMISS2(U32.is_eq(k2, 0), w, roots0, U, B40, B64, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, d, name, path, v, ws, hb, h)
     case Tar.AGo{}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.AArgs{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.AEnv{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.ANum{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.ASize{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.AData{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.AArr{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.AKv{z0, z1}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.ANames{z0, z1}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.AStr{z0, z1}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.ARead{z0, z1, z2}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.AWr{z0, z1}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.AWho{z0, z1, z2}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)
     case Tar.AWords{z0}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      C8.DIEF(w, roots0, U, B40, B64, "tar: internal: a scan answer the machine did not ask for", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, hb)

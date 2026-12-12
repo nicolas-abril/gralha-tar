@@ -43,7 +43,7 @@ def others(skip, ind, body):
 
 out = []
 P = out.append
-DIEQ = "C8.DIE(" + G5 + ", \"tar: internal: a scan answer the machine did not ask for\", " + MW + ")"
+DIEQ = "C8.DIEF(" + G5 + ", \"tar: internal: a scan answer the machine did not ask for\", " + MW + ", hb)"
 MW1 = "Tar.Mw{Tar.OqM{}, M.Ps{w, M.fadd(fds1, M.FdOpen{i, False{}, 0n})}, " + MWA + "}"
 SCX = "Tar.sk_step(Tar.KStat{d, name, path}, a, " + SC + ", fuel, ob, bx)"
 PBT = "C8.PB(" + G5 + ", " + SC + ", bx, fds1, i, path)"

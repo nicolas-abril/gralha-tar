@@ -215,12 +215,13 @@ def KGO({W}, +we: {{Sm.walks_end(w) == True{{}} : Bool}}, {SCF}, +bx: Tar.Bx, +f
 
 # KErr: the error's text said, then KGo
 def KERR({G5P}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, {MWF}, +line: String, a: Tar.Ans,
-    h: C8.SPT({G5}, {SC}, bx, fds)) -> {G("Tar.sk_step(Tar.KErr{line}, a, " + SC + ", fuel, ob, bx)")}:
+    +hak: {{C8.sk_ok(Tar.KErr{{line}}, a) == True{{}} : Bool}}, h: C8.SPT({G5}, {SC}, bx, fds)) -> {G("Tar.sk_step(Tar.KErr{line}, a, " + SC + ", fuel, ob, bx)")}:
   match a:
     case Tar.AStr{{err, s}}:
       (fds, ({{==}}, ({{==}}, h)))
-{others("AStr", 4, "C8.DIE(" + G5 + ", \"tar: internal: a scan answer the machine did not ask for\", " + MW + ")")}
-# a scan point with no claim on the error flag, the flag set
+{others("AStr", 4, "C8.DIEF(" + G5 + ", \"tar: internal: a scan answer the machine did not ask for\", " + MW + ", hak)")}
+# a scan point with no claim on the error flag, the flag set (a root
+# was missed: BH's roots_hit False)
 def SPN_BAD({G5P}, +sc: Tar.Sc, bx: Tar.Bx, +fds: List<&2, M.Fd>, h: C8.SPN({G5}, sc, bx, fds)) -> C8.SPT({G5}, sc, Tar.bx_bad(bx), fds):
   match bx:
     case Tar.Bx{{dict, crc, total, base, bad, cfg}}:
@@ -235,8 +236,10 @@ def SPN_BAD({G5P}, +sc: Tar.Sc, bx: Tar.Bx, +fds: List<&2, M.Fd>, h: C8.SPN({G5}
                       match h4:
                         case (+B, h5):
                           match h5:
-                            case (cm, chk):
-                              (mfs, (xs, (hl, ((cw, (B, (cm, Unit{{}}))), chk))))
+                            case (cm, h6):
+                              match h6:
+                                case (+hr, chk):
+                                  (mfs, (xs, (hl, ((cw, (B, (cm, hr))), chk))))
 
 # a failed stat: the error reported (KErr), the flag set
 def KMISS2(c: Bool, {G5P}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, {MWF}, +d: U32, +name: String, +path: String, +v: U32, ws: List<U32>,
@@ -252,7 +255,7 @@ def KMISS({G5P}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words
   match a:
     case Tar.AStat{{+k2, +v, ws}}:
       KMISS2(U32.is_eq(k2, 0), {G5}, {SCA}, bx, fds, fuel, ob, {MWA}, d, name, path, v, ws, hb, h)
-{others("AStat", 4, "C8.DIE(" + G5 + ", \"tar: internal: a scan answer the machine did not ask for\", " + MW + ")")}""")
+{others("AStat", 4, "C8.DIEF(" + G5 + ", \"tar: internal: a scan answer the machine did not ask for\", " + MW + ", hb)")}""")
 
 import sys
 import os as _os

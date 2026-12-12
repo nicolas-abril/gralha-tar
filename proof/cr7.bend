@@ -17,7 +17,8 @@
 #       table is rl2's hmap of the model's (in bounds; hnl: only inodes of 2+ names); the name caches hold
 #       the world's names (nmok); sc.tot is ents_fit's bound after va's
 #       entries (rtot) and all passed (rfit); the output's device is 0.
-#   BH: with no error reported, every root taken was found.
+#   BH: with no error reported, every root taken was found; with one, a
+#       root was missed (roots_hit of roots0 is False).
 # CM takes B (the frames' bound) and va's parts (xs, hl) apart: while a
 # member is pending its emission, the table is already the one after it.
 # U = 2^32, B40, B64 stay parameters. EF turns Wo.ents_fit of the entries
@@ -157,11 +158,12 @@ def NMF(+xs: List<&2, Tar.Nm>, +id: U32, +ac: List<&2, Fs.Acct>, h: nmok(xs, ac)
 # The scan state
 # --------------
 
-# with no error reported (bad False): a == b
+# with no error reported (bad False): a == b; with one (bad True): a
+# root was missed, a is False
 def BH(bad: Bool, +a: Bool, +b: Bool) -> Type:
   match bad:
     case True{}:
-      Unit
+      {a == False{} : Bool}
     case False{}:
       {a == b : Bool}
 

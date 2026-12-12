@@ -15,6 +15,7 @@ import ./cr4.bend as C4
 import ./cr7.bend as C7
 import ./cr8.bend as C8
 import ./cr10.bend as C10
+import ./cr21.bend as C21
 import ./rl2.bend as R2
 import ../fst.bend as Ft
 import ../../bend2-libs/ustar/hdr.bend as Hd
@@ -50,17 +51,21 @@ def XOK(+p: String, +k: Fs.EKind, +u: String, +g: String, +R: U64.U64, +path: St
   {==}
 
 # pm_check with the member's checks ok, rm (xok of x): passed, a scan point
-# over x <> xs; failed, a death
+# over x <> xs; failed, a death with create_ok False (cr21 DEAD_X)
 def PCK(ok: Bool, rm: Bool, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, +h: String, +fd: U32, +sz: U64.U64, +path: String, +x: Fs.Xe, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, +fds1: List<&2, M.Fd>, +T2: U64.U64, cw: C7.CW(w, roots0, B40, roots, mfs, M.Va{x <> xs, hl}), +hB: {Nat.is_lt(B, 1n+M.flen(fds)) == True{} : Bool}, fr: C7.FR(frames, mfs, w, fds, B, U), +c1: {links == R2.hmap(hl) : List<&2, Tar.Hl>}, +c2: {Bool.and(R2.hl_ok(hl, B64, U), C7.hnl(hl, Fs.nodes(w))) == True{} : Bool}, nu: C7.nmok(users, Fs.users(w)), ng: C7.nmok(groups, Fs.groups(w)), +erf: {C7.rfit(xs) == True{} : Bool}, +eod: {odev == U64.zero() : U64.U64}, +ecn: {Nat.is_lt(M.flen(fds1), 1n+List.length(&2, Fs.Xe, xs)) == True{} : Bool}, +hc: {Nat.is_lt(M.flen(fds), 2n+M.flen(fds1)) == True{} : Bool}, bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, roots)), +hchk: {Tar.cfg_chk(Tar.bx_cfg(bx)) == True{} : Bool}, +hverb: {Tar.cfg_verbose(Tar.bx_cfg(bx)) == False{} : Bool}, +hout: {Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : String}, dz: C8.DRZ(w, fds, fd, sz), op: C7.OP(fd, B, fds, U), +hT: {T2 == C7.xtot(x, C7.rtot(xs)) : U64.U64},
     +hx: {C7.xok(x, C7.rtot(xs)) == Bool.and(ok, rm) : Bool})
     -> C8.G(w, roots0, U, B40, B64, Tar.pm_check(Tar.cfg_chk(Tar.bx_cfg(bx)), ok, rm, h, fd, sz, path, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match ok, rm:
     case False{}, r:
-      %Equal.sym(Bool, Tar.cfg_chk(Tar.bx_cfg(bx)), True{}, hchk) : C8.G(w, roots0, U, B40, B64, Tar.pm_check(_, False{}, r, h, fd, sz, path, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
-      C8.DIE(w, roots0, U, B40, B64, "tar: " ++ path ++ ": a name, link or owner name longer than 65536 bytes", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      match cw:
+        case (+ev, hm):
+          %Equal.sym(Bool, Tar.cfg_chk(Tar.bx_cfg(bx)), True{}, hchk) : C8.G(w, roots0, U, B40, B64, Tar.pm_check(_, False{}, r, h, fd, sz, path, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+          C8.DIE(w, roots0, U, B40, B64, "tar: " ++ path ++ ": a name, link or owner name longer than 65536 bytes", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, C21.DEAD_X(w, roots0, B40, roots, mfs, x, xs, hl, ev, hx))
     case True{}, False{}:
-      %Equal.sym(Bool, Tar.cfg_chk(Tar.bx_cfg(bx)), True{}, hchk) : C8.G(w, roots0, U, B40, B64, Tar.pm_check(_, True{}, False{}, h, fd, sz, path, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
-      C8.DIE(w, roots0, U, B40, B64, "tar: the archive would be larger than 2^62 bytes", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+      match cw:
+        case (+ev, hm):
+          %Equal.sym(Bool, Tar.cfg_chk(Tar.bx_cfg(bx)), True{}, hchk) : C8.G(w, roots0, U, B40, B64, Tar.pm_check(_, True{}, False{}, h, fd, sz, path, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+          C8.DIE(w, roots0, U, B40, B64, "tar: the archive would be larger than 2^62 bytes", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}, C21.DEAD_X(w, roots0, B40, roots, mfs, x, xs, hl, ev, hx))
     case True{}, True{}:
       %Equal.sym(Bool, Tar.cfg_chk(Tar.bx_cfg(bx)), True{}, hchk) : C8.G(w, roots0, U, B40, B64, Tar.pm_check(_, True{}, True{}, h, fd, sz, path, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
       %Equal.sym(Bool, Tar.cfg_verbose(Tar.bx_cfg(bx)), False{}, hverb) : C8.G(w, roots0, U, B40, B64, Tar.pm_out(_, h, fd, sz, path, Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})

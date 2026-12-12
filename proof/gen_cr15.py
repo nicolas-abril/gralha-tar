@@ -47,6 +47,7 @@ import ./cr4.bend as C4
 import ./cr7.bend as C7
 import ./cr8.bend as C8
 import ./cr10.bend as C10
+import ./cr21.bend as C21
 import ./rl2.bend as R2
 import ../fst.bend as Ft
 import ../../bend2-libs/ustar/hdr.bend as Hd
@@ -103,8 +104,8 @@ P(xt_body(lambda: OKX("path", "link", "sz", "un", "gn", "tot"), OKX))
 P("\n")
 
 # PCK: pm_check on the member's checks
-DIE1 = "C8.DIE(" + G5 + ", \"tar: \" ++ path ++ \": a name, link or owner name longer than 65536 bytes\", " + MW + ")"
-DIE2 = "C8.DIE(" + G5 + ", \"tar: the archive would be larger than 2^62 bytes\", " + MW + ")"
+DIE1 = "C8.DIE(" + G5 + ", \"tar: \" ++ path ++ \": a name, link or owner name longer than 65536 bytes\", " + MW + ", C21.DEAD_X(w, roots0, B40, roots, mfs, x, xs, hl, ev, hx))"
+DIE2 = "C8.DIE(" + G5 + ", \"tar: the archive would be larger than 2^62 bytes\", " + MW + ", C21.DEAD_X(w, roots0, B40, roots, mfs, x, xs, hl, ev, hx))"
 SC2 = "Tar.Sc{roots, frames, fd, links, users, groups, warned, odev, oino, T2}"
 CHK = "Tar.cfg_chk(Tar.bx_cfg(bx))"
 PCKG = lambda c, o, r: G("Tar.pm_check(" + c + ", " + o + ", " + r + ", h, fd, sz, path, " + SC2 + ", fuel, ob, bx)")
@@ -122,15 +123,15 @@ CPF = ("+x: Fs.Xe, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.
 CPA = "x, mfs, xs, hl, B, fds1, T2, cw, hB, fr, c1, c2, nu, ng, erf, eod, ecn, hc, bh, hchk, hverb, hout, dz, op, hT"
 BASEF = W + ", " + SCF.replace("+open: U32, ", "") + ", +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, " + MWF
 BASEA = WA + ", " + SCA.replace("open, ", "") + ", bx, fds, fuel, ob, " + MWA
-P("# pm_check with the member's checks ok, rm (xok of x): passed, a scan point\n# over x <> xs; failed, a death\n")
+P("# pm_check with the member's checks ok, rm (xok of x): passed, a scan point\n# over x <> xs; failed, a death with create_ok False (cr21 DEAD_X)\n")
 P("def PCK(ok: Bool, rm: Bool, " + BASEF + ", +h: String, +fd: U32, +sz: U64.U64, +path: String, " + CPF + ",\n    +hx: {C7.xok(x, C7.rtot(xs)) == Bool.and(ok, rm) : Bool})\n    -> " + PCKG(CHK, "ok", "rm") + ":\n")
 P("  match ok, rm:\n")
-P("    case False{}, r:\n")
-P("      %Equal.sym(Bool, " + CHK + ", True{}, hchk) : " + PCKG("_", "False{}", "r") + "\n")
-P("      " + DIE1 + "\n")
-P("    case True{}, False{}:\n")
-P("      %Equal.sym(Bool, " + CHK + ", True{}, hchk) : " + PCKG("_", "True{}", "False{}") + "\n")
-P("      " + DIE2 + "\n")
+P("    case False{}, r:\n      match cw:\n        case (+ev, hm):\n")
+P("          %Equal.sym(Bool, " + CHK + ", True{}, hchk) : " + PCKG("_", "False{}", "r") + "\n")
+P("          " + DIE1 + "\n")
+P("    case True{}, False{}:\n      match cw:\n        case (+ev, hm):\n")
+P("          %Equal.sym(Bool, " + CHK + ", True{}, hchk) : " + PCKG("_", "True{}", "False{}") + "\n")
+P("          " + DIE2 + "\n")
 P("    case True{}, True{}:\n")
 P("      %Equal.sym(Bool, " + CHK + ", True{}, hchk) : " + PCKG("_", "True{}", "True{}") + "\n")
 PO = lambda v: G("Tar.pm_out(" + v + ", h, fd, sz, path, " + SC2 + ", fuel, ob, bx)")

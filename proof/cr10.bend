@@ -14,6 +14,7 @@ import ./cr7.bend as C7
 import ./cr8.bend as C8
 import ./cr9.bend as C9
 import ./cr23.bend as C23
+import ./cr22.bend as C22
 import ./fsm1.bend as F1
 import ./fsm11.bend as F11
 import ../fst.bend as Ft
@@ -291,28 +292,42 @@ def CBM(gz: Bool, src: Tar.Cs, ob: Words.Sink, fin: Bool, +w: Fs.World, +roots0:
 # The fill's request
 # ------------------
 
-# the end's fill: the zero blocks' batch out (its fill can only end full)
-def CEND(cf: Tar.Cf, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, hz: cfz(cf, Tar.sc_done(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot})), hd: cfd(cf, w, fds), h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.cf_end(cf, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
-  match cf:
-    case Tar.CfFull{src, ob, fin}:
-      match hz:
-        case (+hz1, +hz2):
-          CBM(Tar.cfg_gz(Tar.bx_cfg(bx)), src, ob, fin, w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds, inp, out, th, tr, ms, log, hz1, hz2, hd, h)
-    case Tar.CfNeed{fuel, more, src, fd, at, a, start, n, cap, pos, path}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: the end's zero blocks", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
-    case Tar.CfScan{fuel, ob}:
-      C8.DIE(w, roots0, U, B40, B64, "tar: internal: the end's zero blocks", Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log})
+# imp(x, b) with b True
+def IMPB(x: Bool, +b: Bool, +hb: {b == True{} : Bool}) -> {C8.imp(x, b) == True{} : Bool}:
+  match x:
+    case True{}:
+      %Equal.sym(Bool, b, True{}, hb) : {C8.imp(True{}, _) == True{} : Bool}
+      {==}
+    case False{}:
+      {==}
+
+# the end's batch full (C22.CEZ): out through cb_mode
+def CEK(src: Tar.Cs, ob: Words.Sink, +fin: Bool, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
+    +hc: {Tar.sc_done(sc) == True{} : Bool}, +hzs: {C22.zsrc(src) == True{} : Bool}, h: C8.SPT(w, roots0, U, B40, B64, sc, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.cf_end(Tar.CfFull{src, ob, fin}, sc, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
+  match src:
+    case Tar.CsDone{}:
+      CBM(Tar.cfg_gz(Tar.bx_cfg(bx)), Tar.CsDone{}, ob, fin, w, roots0, U, B40, B64, sc, bx, fds, inp, out, th, tr, ms, log, IMPB(True{}, Tar.sc_done(sc), hc), IMPB(fin, Tar.sc_done(sc), hc), Unit{}, h)
+    case Tar.CsZero{+l}:
+      CBM(Tar.cfg_gz(Tar.bx_cfg(bx)), Tar.CsZero{l}, ob, fin, w, roots0, U, B40, B64, sc, bx, fds, inp, out, th, tr, ms, log, IMPB(True{}, Tar.sc_done(sc), hc), IMPB(fin, Tar.sc_done(sc), hc), Unit{}, h)
+    case Tar.CsNext{}:
+      Arr.C1.Bool.clash.ft(C8.G(w, roots0, U, B40, B64, Tar.cf_end(Tar.CfFull{Tar.CsNext{}, ob, fin}, sc, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), hzs)
+    case Tar.CsHead{x0, x1, x2, x3, x4}:
+      Arr.C1.Bool.clash.ft(C8.G(w, roots0, U, B40, B64, Tar.cf_end(Tar.CfFull{Tar.CsHead{x0, x1, x2, x3, x4}, ob, fin}, sc, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), hzs)
+    case Tar.CsData{x0, x1, x2, x3}:
+      Arr.C1.Bool.clash.ft(C8.G(w, roots0, U, B40, B64, Tar.cf_end(Tar.CfFull{Tar.CsData{x0, x1, x2, x3}, ob, fin}, sc, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), hzs)
+    case Tar.CsPad{x0}:
+      Arr.C1.Bool.clash.ft(C8.G(w, roots0, U, B40, B64, Tar.cf_end(Tar.CfFull{Tar.CsPad{x0}, ob, fin}, sc, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), hzs)
 
 # the scan's turn: the scan goes on, or (done) the zero blocks go in
 def CFS(c: Bool, fuel: Nat, ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, +hc: {Tar.sc_done(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}) == c : Bool}, h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.cf_next(Tar.CfScan{fuel, ob}, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, c), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match c:
     case False{}:
-      C9.SC_NEXT(w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, h)
+      C9.SC_NEXT(w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, fuel, ob, inp, out, th, tr, ms, log, hc, h)
     case True{}:
       match ob:
         case Words.Sink{a, cap, +pos}:
-          CFZK(fuel, True{}, Tar.CsZero{Tar.zeros(bx, pos)}, Words.Sink{a, cap, pos}, Tar.bx_limit(bx), Tar.sc_done(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}), w, fds, cf => C8.G(w, roots0, U, B40, B64, Tar.cf_end(cf, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}),
-            cf => hz => hd => CEND(cf, w, roots0, U, B40, B64, eU, we, roots, frames, open, links, users, groups, warned, odev, oino, tot, bx, fds, inp, out, th, tr, ms, log, hz, hd, h), hc, Unit{})
+          C22.CEZ(fuel, True{}, Tar.CsZero{Tar.zeros(bx, pos)}, Words.Sink{a, cap, pos}, Tar.bx_limit(bx), {==}, cf => C8.G(w, roots0, U, B40, B64, Tar.cf_end(cf, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}),
+            src => ob2 => fin => hzs => CEK(src, ob2, fin, w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds, inp, out, th, tr, ms, log, hc, hzs, h))
 
 # a fill's result handed on: a read (SCRead), the scan, or the batch out
 def CFN2(cf: Tar.Cf, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>, hz: cfz(cf, Tar.sc_done(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot})), hd: cfd(cf, w, fds), h: C8.SPT(w, roots0, U, B40, B64, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.cf_next(cf, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx, Tar.sc_done(Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot})), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):

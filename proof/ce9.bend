@@ -48,6 +48,7 @@ import ../hdr.bend as Hs
 import ../fst.bend as Ft
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
+import ./ke0.bend as KE0
 
 def imp(a: Bool, +b: Bool) -> Bool:
   Bool.or(Bool.not(a), b)
@@ -296,22 +297,6 @@ def TIE(+w: Fs.World, +roots0: List<&2, String>, +ms: List<&2, CE1.Mm>, +xs: Lis
 # The member at a name lookup (KX, for KUser{pm} / KGroup{pm, un})
 # ----------------------------------------------------------------
 
-# a model kind with its meta set to m (ELink has none)
-def kset(k: Fs.EKind, +m: Fs.Meta) -> Fs.EKind:
-  match k:
-    case Fs.EReg{m2, +d}:
-      Fs.EReg{m, d}
-    case Fs.EDir{m2}:
-      Fs.EDir{m}
-    case Fs.ESym{m2, +tg}:
-      Fs.ESym{m, tg}
-    case Fs.EFifo{m2}:
-      Fs.EFifo{m}
-    case Fs.EDev{m2, +bk, +xx, +yy}:
-      Fs.EDev{m, bk, xx, yy}
-    case Fs.ELink{+q}:
-      Fs.ELink{q}
-
 # the scan's Pm for an entry p of kind k, node meta m (ke4's shapes): the
 # stat's t, dev, ino, nlink any; size any but a regular file's (its data's
 # length); maj/min a device's, any for a hard link (a, b), else 0
@@ -338,15 +323,17 @@ def kdd(+w: Fs.World, +fds: List<&2, M.Fd>, k: Fs.EKind, +fd: U32) -> Type:
     case _:
       Unit
 
-# pm is the Pm of the model's next entry after xs (O's), xe(w, p, kset(k, m), m)
+# pm is the Pm of the model's next entry after xs (O's), xe(w, p, ksx(k, m), m)
+# (ke0's ksx: a symlink listed ESym{m_sym m, tg}), with ke0's base facts KB
 def KX(+w: Fs.World, +roots0: List<&2, String>, +fds: List<&2, M.Fd>, +xs: List<&2, Fs.Xe>, pm: Tar.Pm) -> Type:
   Sigma<&1, &1, String, p => Sigma<&1, &1, Fs.EKind, k => Sigma<&1, &1, Fs.Meta, m =>
   Sigma<&1, &1, U32, t => Sigma<&1, &1, U64.U64, size => Sigma<&1, &1, U64.U64, dev => Sigma<&1, &1, U64.U64, ino =>
   Sigma<&1, &1, U32, nlink => Sigma<&1, &1, U32, a => Sigma<&1, &1, U32, b => Sigma<&1, &1, U32, fd =>
   Sigma<&1, &1, {pm == kpm(p, k, m, t, size, dev, ino, nlink, a, b, fd) : Tar.Pm}, _ =>
   Sigma<&1, &1, kdd(w, fds, k, fd), _ =>
+  Sigma<&1, &1, KE0.KB(w, p, k, m), _ =>
   Sigma<&1, &1, List<&2, Fs.Xe>, pre =>
-  {F(w, roots0) == List.append(&2, Fs.Xe, pre, Con{M.xe(w, p, kset(k, m), m), xs}) : List<&2, Fs.Xe>}>>>>>>>>>>>>>>
+  {F(w, roots0) == List.append(&2, Fs.Xe, pre, Con{M.xe(w, p, KE0.ksx(k, m), m), xs}) : List<&2, Fs.Xe>}>>>>>>>>>>>>>>>
 
 # KX for some xs' with the scan's bound tot == rtot(xs'), rfit(xs') (by
 # ce13's XSEQ, xs' is O's own xs wherever O's TIE has the same tot)

@@ -203,3 +203,8 @@ def KEBX(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat,
   +hW = KE5.LH(U32.to_nat(L), 266241n, U32.to_nat(Tar.cfg_depth(C)), h2, hBL, {==})
   k => a => sc => fuel => ob => bx => fds => inp => out => th => tr => mu => log => gout => hak => j => jc => o => kx => hgz => fsi =>
     SPLB(w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, C, L, hd0, h2, hBL, hg, hout, hchk, hverb, N, eN, hr, hids, fds, inp, out, th, tr, mu, log, gout, T0, w0, Bz, k, a, sc, fuel, ob, bx, j, jc, o, kx, hgz, fsi, hW)
+
+# KEBX as a value of its closed type (for gzo 33)
+def KEBXV() -> G8K2.KEBXS():
+  w => roots0 => U => B40 => B64 => eU => eB => e40 => hsm => hnl => hnlen => hsz => hno => hcd => C => L => hd0 => h2 => hBL => hg => hout => hchk => hverb => N => eN => hr => hids => T0 => w0 => Bz =>
+    KEBX(w, roots0, U, B40, B64, eU, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, C, L, hd0, h2, hBL, hg, hout, hchk, hverb, N, eN, hr, hids, T0, w0, Bz)

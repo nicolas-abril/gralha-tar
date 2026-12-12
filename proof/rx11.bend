@@ -4,7 +4,7 @@
 # NNE); the mtime value starts with dec_s's sign or digits (DSNE).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/array.bend as Arr

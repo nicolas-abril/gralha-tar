@@ -17,7 +17,7 @@
 import Base
 import ./fs.bend as Fs
 import ../bend2-libs/u64/u64.bend as U64
-import ./hdr.bend as Hd
+import ../bend2-libs/ustar/hdr.bend as Hd
 
 # Lists and strings
 # -----------------

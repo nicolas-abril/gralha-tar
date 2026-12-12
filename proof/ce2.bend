@@ -7,7 +7,7 @@
 # RDALL_APP / RDREV: rdall over app and over reverse.go (the create scan
 # keeps its entries newest first, as M's Va does).
 import Base
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ./ce1.bend as C1
 import ../../bend2-libs/ustar/ustar.bend as Ustar

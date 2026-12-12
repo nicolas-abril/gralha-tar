@@ -53,7 +53,7 @@ def adapt(ls, tail):
 
 SRC = 'Tar.CGz{GM.up(d), n, eof, "in"}'
 A = 'Arr.AR.toArr(tr)'
-MEM = 'List<&1, T.Member>'
+MEM = 'List<&1, T.NMember>'
 WTUP = 'GWR(tr, d, n, eof, out, z, b, G, hu, hb0, hn0, hl, gn)'
 
 APD_TAIL = [
@@ -87,7 +87,7 @@ def goal_put(k):
 ZA = 'BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R))'
 HPT = '+hP: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool}, +hT: {U32.is_le(t, Rr.out_lim()) == True{} : Bool}'
 APD_F = ('+name: String, +left: U64.U64, +t: U32, +pad: U32, +k: U32,\n'
-         '    +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.Member>, +F0: List<&2, Tar.Wf>')
+         '    +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.NMember>, +F0: List<&2, Tar.Wf>')
 APD_H = ('+h0: {files == Con{Tar.Wf{name, Dp}, F0} : List<&2, Tar.Wf>},\n'
          '    +h1: {List.drop(&2, U32, ' + YN + ', U32.to_nat(t)) == BL.app(Dr, @Z) : List<&2, U32>},\n'
          '    ' + HPT + ', +h2: {Pk.lenn(Dr) == U64.to_nat(left) : Nat},\n'
@@ -95,7 +95,7 @@ APD_H = ('+h0: {files == Con{Tar.Wf{name, Dp}, F0} : List<&2, Tar.Wf>},\n'
          '    +H: Nat, +hH: {P1.mn(R) == H : Nat}, +q: Nat, +hq: {P1.q4(q) == Nat.add(Nat.add(U32.to_nat(t), Pk.lenn(Dr)), U32.to_nat(pad)) : Nat},\n'
          '    +hF: {Nat.is_lt(GX1.gph(G, H, 5n), 1n+P1.bud(p, o)) == True{} : Bool}')
 TKF = ('+ha: {Nat.is_lt(U64.to_nat(left), U32.to_nat(k)) == False{} : Bool}, +hb: {Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), U32.to_nat(k))) == False{} : Bool}, +hc: {Nat.is_lt(P1.dph(U64.sub_u32(left, k), (t + k : U32), n), 4n) == True{} : Bool}')
-CUT_F = ('+name: String, +size: U64.U64, +t: U32, +pad: U32, +k: U32, +D: List<&2, U32>, R: List<&1, T.Member>')
+CUT_F = ('+name: String, +size: U64.U64, +t: U32, +pad: U32, +k: U32, +D: List<&2, U32>, R: List<&1, T.NMember>')
 CUT_H = ('+h1: {List.drop(&2, U32, ' + YN + ', U32.to_nat(t)) == BL.app(D, @Z) : List<&2, U32>},\n'
          '    ' + HPT + ', +h2: {Pk.lenn(D) == U64.to_nat(size) : Nat},\n'
          '    +h3: {W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, D}, W1.wfs(R)}) == W : List<&2, Tar.Wf>}, +h4: {P1.mok(R) == True{} : Bool},\n'
@@ -229,7 +229,7 @@ K = f'U64.clamp(size, Tar.room_at({T5}, n))'
 CUTX_H = (CUT_H.replace(HPT + ', ', '').replace('@Z', ZA).replace('U32.to_nat(t)', f'U32.to_nat({T5})').replace('U32.to_nat(pad)', f'U32.to_nat({PS})'))
 emit('# Exported: core\'s cut of a member\'s put at off (its data from off + 512,')
 emit('# its head in the window: off + 512 <= n)')
-emit('def GCUT(' + WIN + ',\n    +name: String, +off: U32, +size: U64.U64, +D: List<&2, U32>, R: List<&1, T.Member>,\n    ' + CUTX_H + ',\n    +h6: {Nat.is_lt(U32.to_nat(n), U32.to_nat(' + T5 + ')) == False{} : Bool})')
+emit('def GCUT(' + WIN + ',\n    +name: String, +off: U32, +size: U64.U64, +D: List<&2, U32>, R: List<&1, T.NMember>,\n    ' + CUTX_H + ',\n    +h6: {Nat.is_lt(U32.to_nat(n), U32.to_nat(' + T5 + ')) == False{} : Bool})')
 emit(f'    -> GX1.ggi(Tar.cut(Tar.QPut{{name, {A}, {T5}, 0}}, off, size, n, {SRC}, p, o, True{{}}, v), files, out, z, W):')
 emit(f'''  GCUT.a({WA}, name, size, {T5}, {PS}, {K}, D, R, h1, Hd.PADL(size), GX3.ULE2({T5}, n, Rr.out_lim(), hl, h6), h2, h3, h4, H, hH, q, hq, hF,
     P11.TKQ(U32.is_lt({T5}, n), size, {T5}, n, {K}, {{==}}, {{==}}, h6))''')

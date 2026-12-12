@@ -10,7 +10,7 @@ import Base
 import ../fsm.bend as M
 import ../fst.bend as T
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ./fsm1.bend as F1
 import ./fst4.bend as G
 import ./sx2.bend as X

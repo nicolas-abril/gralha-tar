@@ -34,7 +34,8 @@ import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../world.bend as Wo
 import ../small.bend as Sm
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ./cr6.bend as C6
 import ./cr7.bend as C7
 import ./cr8.bend as C8
@@ -73,7 +74,7 @@ P("def GZH(ob: Words.Sink, " + W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +leve
   "    -> C8.G(" + G5 + ", Tar.cr_gzhead(ob, " + SC0 + ", " + BXF("Tar.m_cfg(True{}, level, threads, True{})") + "), " + MW0 + "):\n")
 BXT = BXF("Tar.m_cfg(True{}, level, threads, True{})")
 P("  match ob:\n    case Words.Sink{a, cap, +pos}:\n")
-P("      C10.WRS(String.eq(Tar.cr_out(" + BXT + "), \"/dev/stdout\"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hd.utf8(Tar.cr_out(" + BXT + ")), Tar.SCrHead{" + SC0 + ", " + BXT + "}, " + G5 + ", [], " + MW0A
+P("      C10.WRS(String.eq(Tar.cr_out(" + BXT + "), \"/dev/stdout\"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hs.utf8(Tar.cr_out(" + BXT + ")), Tar.SCrHead{" + SC0 + ", " + BXT + "}, " + G5 + ", [], " + MW0A
   + ", C10.OUT_T(" + BXT + ", {==}), a2 => " + SPT0 + ")\n\n")
 P("def START(" + W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +gz: Bool, +level: U32, +threads: U32, +hk: {Sm.kb_roots(roots0, w, B40) == True{} : Bool})\n"
   "    -> C8.MQ(" + G5 + ", " + T0 + "):\n")

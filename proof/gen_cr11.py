@@ -42,7 +42,8 @@ import ./cr7.bend as C7
 import ./cr8.bend as C8
 import ./cr10.bend as C10
 import ../fst.bend as Ft
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ../../bend2-libs/gzip-frame/gzip.bend as Gzip
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/byte-words/words.bend as Words
@@ -208,7 +209,7 @@ def TRAIL(ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40
     +eout: {{Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : String}}, +hok: {{Bool.or(Tar.bx_is_bad(bx), Wo.create_ok(w, roots0)) == True{{}} : Bool}}) -> {G("Tar.cr_trailer(ob, bx)")}:
   match ob:
     case Words.Sink{{a, cap, +pos}}:
-      C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{{a, []}}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCTrail{{bx}}, {G5}, fds, {MWA}, C10.OUT_T(bx, eout), a2 => hok)
+      C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{{a, []}}, 0), Hs.utf8(Tar.cr_out(bx)), Tar.SCTrail{{bx}}, {G5}, fds, {MWA}, C10.OUT_T(bx, eout), a2 => hok)
 
 # the next batch seeded with the carried dictionary
 def SEED(r: Array<U32> & Array<U32>, src: Tar.Cs, {W}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, {MWF},
@@ -224,7 +225,7 @@ def S_PARTS2(parts: List<&1, Words.Sink>, k: Tar.Ka, {W}, {SCF}, +bx: Tar.Bx, +f
     case Con{{sk, t}}:
       match sk:
         case Words.Sink{{a, cap, +pos}}:
-          C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{{a, []}}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCParts{{t, k, {SC}, bx}}, {G5}, fds, {MWA}, C10.OUT_T(bx, eout), a2 => (h, hk))
+          C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{{a, []}}, 0), Hs.utf8(Tar.cr_out(bx)), Tar.SCParts{{t, k, {SC}, bx}}, {G5}, fds, {MWA}, C10.OUT_T(bx, eout), a2 => (h, hk))
     case Nil{{}}:
       match k:
         case Tar.KaTrailer{{}}:

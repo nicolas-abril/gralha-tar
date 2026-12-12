@@ -12,7 +12,8 @@ import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as T
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ./fsm1.bend as F1
 import ./fst6.bend as X6
 import ./sx2.bend as X
@@ -143,7 +144,7 @@ def TQ(q: Tar.Req, st: Tar.St, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +
     case Tar.QThreads{}:
       X12.PACK(v => Unit, Tar.m_other(Tar.QThreads{}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
     case Tar.QSize{+name}:
-      X12.MSZ(Tar.wfile(M.ps_w(M.Ps{w, fds}), Hd.utf8(name)), os, w, fds, inp, out, th, tr, ms, log, st, w0, xr, ho, hm, ht, h)
+      X12.MSZ(Tar.wfile(M.ps_w(M.Ps{w, fds}), Hs.utf8(name)), os, w, fds, inp, out, th, tr, ms, log, st, w0, xr, ho, hm, ht, h)
     case Tar.QFill{name, off, a, start, n}:
       X12.PACK(v => Unit, Tar.m_other(Tar.QFill{name, off, a, start, n}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
     case Tar.QFillIn{name, off, a, start, n}:

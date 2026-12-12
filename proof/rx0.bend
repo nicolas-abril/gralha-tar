@@ -9,7 +9,7 @@
 # size and kind are the walk's (the libs' read_head reads them).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fsm.bend as M
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/u64/u64.bend as U64

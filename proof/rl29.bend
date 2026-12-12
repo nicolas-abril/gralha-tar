@@ -10,7 +10,7 @@
 #   first move is a request: a close, an open or the fstatat).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ./rl7.bend as RL7

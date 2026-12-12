@@ -80,10 +80,10 @@ def DN(xs: List<&2, U32>, +h: {Pk.lenn(xs) == 0n : Nat}) -> {xs == [] : List<&2,
       Arr.C1.Bool.clash.tf({Con{x, r} == [] : List<&2, U32>}, Equal.cong(Nat, Bool, z => Nat.is_lt(0n, z), 1n+Pk.lenn(r), 0n, h))
 
 # R twice (R is linear)
-def RDP(-R: List<&1, T.Member>) -> Type:
-  Sigma<&1, &1, List<&1, T.Member>, R2 => Sigma<&1, &1, List<&1, T.Member>, R3 => Sigma<&1, &1, List<&1, T.Member>, R4 => Sigma<&1, &1, {R2 == R : List<&1, T.Member>}, e2 => Sigma<&1, &1, {R3 == R : List<&1, T.Member>}, e3 => {R4 == R : List<&1, T.Member>}>>>>>
+def RDP(-R: List<&1, T.NMember>) -> Type:
+  Sigma<&1, &1, List<&1, T.NMember>, R2 => Sigma<&1, &1, List<&1, T.NMember>, R3 => Sigma<&1, &1, List<&1, T.NMember>, R4 => Sigma<&1, &1, {R2 == R : List<&1, T.NMember>}, e2 => Sigma<&1, &1, {R3 == R : List<&1, T.NMember>}, e3 => {R4 == R : List<&1, T.NMember>}>>>>>
 
-def RDC(+name: String, +data: List<&2, U32>, -t: List<&1, T.Member>, r: RDP(t)) -> RDP(Con{T.Member{name, data}, t}):
+def RDC(+name: String, +data: List<&2, U32>, -t: List<&1, T.NMember>, r: RDP(t)) -> RDP(Con{T.NMember{name, data}, t}):
   match r:
     case (R2, r1):
       match r1:
@@ -94,14 +94,14 @@ def RDC(+name: String, +data: List<&2, U32>, -t: List<&1, T.Member>, r: RDP(t)) 
                 case (+e2, r4):
                   match r4:
                     case (+e3, +e4):
-                      -M = List<&1, T.Member>
-                      (Con{T.Member{name, data}, R2}, (Con{T.Member{name, data}, R3}, (Con{T.Member{name, data}, R4}, (Equal.cong(M, M, z => Con{T.Member{name, data}, z}, R2, t, e2), (Equal.cong(M, M, z => Con{T.Member{name, data}, z}, R3, t, e3), Equal.cong(M, M, z => Con{T.Member{name, data}, z}, R4, t, e4))))))
+                      -M = List<&1, T.NMember>
+                      (Con{T.NMember{name, data}, R2}, (Con{T.NMember{name, data}, R3}, (Con{T.NMember{name, data}, R4}, (Equal.cong(M, M, z => Con{T.NMember{name, data}, z}, R2, t, e2), (Equal.cong(M, M, z => Con{T.NMember{name, data}, z}, R3, t, e3), Equal.cong(M, M, z => Con{T.NMember{name, data}, z}, R4, t, e4))))))
 
-def RDUP(R: List<&1, T.Member>) -> RDP(R):
+def RDUP(R: List<&1, T.NMember>) -> RDP(R):
   match R:
     case Nil{}:
       ([], ([], ([], ({==}, ({==}, {==})))))
-    case Con{T.Member{+name, +data}, t}:
+    case Con{T.NMember{+name, +data}, t}:
       RDC(name, data, t, RDUP(t))
 
 # Y from next: the archive of R
@@ -154,7 +154,7 @@ def DDF(+D: Nat, +H: Nat, +P: Nat, +left: U64.U64, +t: U32, +n: U32, +hl: {U64.i
 
 # data done: the next header, at t + pad, in the same window
 def DDN.k(-a: Array<U32>, +n: U32, +B: U64.U64, +S: U64.U64, +path: String, +X: List<&2, U32>, pw: P1.pwin(a, n, B, S, path, X), +files: List<&2, Tar.Wf>, +W: List<&2, Tar.Wf>, +P: Nat,
-    +name: String, +left: U64.U64, +t: U32, +pad: U32, +Dp: List<&2, U32>, +Dr: List<&2, U32>, -R: List<&1, T.Member>, +F0: List<&2, Tar.Wf>,
+    +name: String, +left: U64.U64, +t: U32, +pad: U32, +Dp: List<&2, U32>, +Dr: List<&2, U32>, -R: List<&1, T.NMember>, +F0: List<&2, Tar.Wf>,
     +h0: {files == Con{Tar.Wf{name, Dp}, F0} : List<&2, Tar.Wf>}, +h1: {List.drop(&2, U32, List.drop(&2, U32, X, U64.to_nat(B)), U32.to_nat(t)) == BL.app(Dr, BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R))) : List<&2, U32>},
     +h2: {Pk.lenn(Dr) == U64.to_nat(left) : Nat}, +h3: {W1.wcat(List.reverse(&2, Tar.Wf, F0), Con{Tar.Wf{name, BL.app(Dp, Dr)}, W1.wfs(R)}) == W : List<&2, Tar.Wf>}, +h4: {P1.mok(R) == True{} : Bool},
     +H: Nat, +hH: {P1.mn(R) == H : Nat}, +h5: {U32.to_nat((t + pad : U32)) == Nat.add(Nat.add(U32.to_nat(t), Pk.lenn(Dr)), U32.to_nat(pad)) : Nat}, +q: Nat, +hq: {P1.q4(q) == Nat.add(Nat.add(U32.to_nat(t), Pk.lenn(Dr)), U32.to_nat(pad)) : Nat},
@@ -170,7 +170,7 @@ def DDN.k(-a: Array<U32>, +n: U32, +B: U64.U64, +S: U64.U64, +path: String, +X: 
                 case (+e2, r4):
                   match r4:
                     case (+e3, +e4):
-                      -M = List<&1, T.Member>
+                      -M = List<&1, T.NMember>
                       -L = List<&2, U32>
                       -Fs = List<&2, Tar.Wf>
                       +Y = List.drop(&2, U32, X, U64.to_nat(B))
@@ -183,7 +183,7 @@ def DDN.k(-a: Array<U32>, +n: U32, +B: U64.U64, +S: U64.U64, +path: String, +X: 
                       (pw, P3.MKH((t + pad : U32), files, Y, n, P, W, R2, R, e2, hd, hw, h4, H, hH, q, hq2, DDF(Pk.lenn(Y), H, P, left, t, n, hl, hF)))
 
 def DDN(-a: Array<U32>, +n: U32, +B: U64.U64, +S: U64.U64, +path: String, +X: List<&2, U32>, pw: P1.pwin(a, n, B, S, path, X), +files: List<&2, Tar.Wf>, +W: List<&2, Tar.Wf>, +P: Nat,
-    +name: String, +left: U64.U64, +t: U32, +pad: U32, +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.Member>, +F0: List<&2, Tar.Wf>,
+    +name: String, +left: U64.U64, +t: U32, +pad: U32, +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.NMember>, +F0: List<&2, Tar.Wf>,
     +h0: {files == Con{Tar.Wf{name, Dp}, F0} : List<&2, Tar.Wf>}, +h1: {List.drop(&2, U32, List.drop(&2, U32, X, U64.to_nat(B)), U32.to_nat(t)) == BL.app(Dr, BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R))) : List<&2, U32>},
     +hP: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool}, +h2: {Pk.lenn(Dr) == U64.to_nat(left) : Nat}, +h2n: {Nat.is_lt(U32.to_nat(n), U32.to_nat(t)) == False{} : Bool}, +hn: {U32.is_le(n, Tar.wcap()) == True{} : Bool},
     +h3: {W1.wcat(List.reverse(&2, Tar.Wf, F0), Con{Tar.Wf{name, BL.app(Dp, Dr)}, W1.wfs(R)}) == W : List<&2, Tar.Wf>}, +h4: {P1.mok(R) == True{} : Bool},

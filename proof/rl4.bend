@@ -31,7 +31,7 @@
 # deferred list == M.x_fin), then RD_X and EXT. WRITE_CHUNKS is rl3.
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ./fsm6.bend as F6

@@ -18,7 +18,7 @@ import ./cr10.bend as C10
 import ./cr12.bend as C12
 import ./rl2.bend as R2
 import ../fst.bend as Ft
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/byte-words/words.bend as Words
 import ../../bend2-libs/proof-kit/array.bend as Arr

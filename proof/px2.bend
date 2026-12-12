@@ -45,34 +45,34 @@ def AP0(A: List<&2, U32>, -B: List<&2, U32>, +h: {Nat.is_lt(0n, Pk.lenn(B)) == T
       {==}
 
 # an archive is never empty
-def XAL(R: List<&1, T.Member>) -> {Nat.is_lt(0n, Pk.lenn(T.xarchive(R))) == True{} : Bool}:
+def XAL(R: List<&1, T.NMember>) -> {Nat.is_lt(0n, Pk.lenn(T.xarchive(R))) == True{} : Bool}:
   match R:
     case Nil{}:
       {==}
-    case Con{T.Member{name, data}, t}:
+    case Con{T.NMember{name, data}, t}:
       AP0(T.xmember_bytes(name, data), T.xarchive(t), XAL(t))
 
 # R handed back with its archive's length above 0 (R is linear: the value,
 # its equation and the fact as one package)
-def XR(-R: List<&1, T.Member>) -> Type:
-  Sigma<&1, &1, List<&1, T.Member>, R2 => Sigma<&1, &1, {R2 == R : List<&1, T.Member>}, e => {Nat.is_lt(0n, Pk.lenn(T.xarchive(R))) == True{} : Bool}>>
+def XR(-R: List<&1, T.NMember>) -> Type:
+  Sigma<&1, &1, List<&1, T.NMember>, R2 => Sigma<&1, &1, {R2 == R : List<&1, T.NMember>}, e => {Nat.is_lt(0n, Pk.lenn(T.xarchive(R))) == True{} : Bool}>>
 
-def XALC(+name: String, +data: List<&2, U32>, -t: List<&1, T.Member>, r: XR(t)) -> XR(Con{T.Member{name, data}, t}):
+def XALC(+name: String, +data: List<&2, U32>, -t: List<&1, T.NMember>, r: XR(t)) -> XR(Con{T.NMember{name, data}, t}):
   match r:
     case (t2, c):
       match c:
         case (e, h):
-          (Con{T.Member{name, data}, t2}, (Equal.cong(List<&1, T.Member>, List<&1, T.Member>, z => Con{T.Member{name, data}, z}, t2, t, e), AP0(T.xmember_bytes(name, data), T.xarchive(t), h)))
+          (Con{T.NMember{name, data}, t2}, (Equal.cong(List<&1, T.NMember>, List<&1, T.NMember>, z => Con{T.NMember{name, data}, z}, t2, t, e), AP0(T.xmember_bytes(name, data), T.xarchive(t), h)))
 
-def XALR(R: List<&1, T.Member>) -> XR(R):
+def XALR(R: List<&1, T.NMember>) -> XR(R):
   match R:
     case Nil{}:
       ([], ({==}, {==}))
-    case Con{T.Member{+name, +data}, t}:
+    case Con{T.NMember{+name, +data}, t}:
       XALC(name, data, t, XALR(t))
 
 # from T, the archive of R: T < |Y|
-def XLT(+Y: List<&2, U32>, +T: Nat, -R: List<&1, T.Member>, +h: {List.drop(&2, U32, Y, T) == T.xarchive(R) : List<&2, U32>}, +hx: {Nat.is_lt(0n, Pk.lenn(T.xarchive(R))) == True{} : Bool}) -> {Nat.is_lt(T, Pk.lenn(Y)) == True{} : Bool}:
+def XLT(+Y: List<&2, U32>, +T: Nat, -R: List<&1, T.NMember>, +h: {List.drop(&2, U32, Y, T) == T.xarchive(R) : List<&2, U32>}, +hx: {Nat.is_lt(0n, Pk.lenn(T.xarchive(R))) == True{} : Bool}) -> {Nat.is_lt(T, Pk.lenn(Y)) == True{} : Bool}:
   DNL(Y, T, Equal.trans(Bool, Nat.is_lt(0n, Pk.lenn(List.drop(&2, U32, Y, T))), Nat.is_lt(0n, Pk.lenn(T.xarchive(R))), True{}, Equal.cong(List<&2, U32>, Bool, l => Nat.is_lt(0n, Pk.lenn(l)), List.drop(&2, U32, Y, T), T.xarchive(R), h), hx))
 
 # Numbers

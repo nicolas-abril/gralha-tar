@@ -33,10 +33,10 @@ P("  match q:")
 for c, fs in REQ:
     if c == "QSize":
         P("    case Tar.QSize{+name}:")
-        P("      (Tar.m_other(Tar.QSize{name}, os, %s), ({==}, MSIZE(Tar.wfile(M.ps_w(ps), Hd.utf8(name)), os, %s, ht)))" % (W, W))
+        P("      (Tar.m_other(Tar.QSize{name}, os, %s), ({==}, MSIZE(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), os, %s, ht)))" % (W, W))
     elif c in ("QPut", "QAppend"):
         P("    case %s:" % pat(c, fs, ("name",)))
-        P("      MWR(String.eq(name, \"/dev/stdout\"), %s, Hd.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), os, %s, ht)" % ("True{}" if c == "QAppend" else "False{}", W))
+        P("      MWR(String.eq(name, \"/dev/stdout\"), %s, Hs.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), os, %s, ht)" % ("True{}" if c == "QAppend" else "False{}", W))
     else:
         P("    case %s:" % pat(c, fs))
         P("      (Tar.m_other(%s, os, %s), ({==}, ht))" % (pat(c, fs), W))

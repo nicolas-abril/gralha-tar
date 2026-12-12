@@ -18,7 +18,7 @@
 #        and @fdsM -> Sigma fds4, M.x_fin(dfs, Ps{w, fdsM}) == Ps{w2, fds4}.
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as Ft

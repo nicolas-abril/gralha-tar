@@ -7,7 +7,7 @@
 # split dropped: here any Xs will do).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fsm.bend as M
 
 # a request tar x makes that the model answers without ending the run

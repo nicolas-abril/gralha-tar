@@ -200,7 +200,7 @@ HEAD = '''# tar_unprivileged on the real machine, part 1: the fs layer (core.ben
 # FIFO's (x_nod_u) or not asked (x_nod_skip).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fsm.bend as M
 
 def oi(r: Bool, b: Bool) -> Bool:

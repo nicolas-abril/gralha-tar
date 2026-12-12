@@ -4,7 +4,7 @@
 # compares them with bsdtar's for the same entries.
 import Base
 import ../../bend2-libs/u64/u64.bend as U64
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 
 def b(xs: List<&2, U32>) -> String:
   match xs:

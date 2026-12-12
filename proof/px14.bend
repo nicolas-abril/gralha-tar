@@ -297,7 +297,7 @@ def PLX(+F: Nat, +o: U64.U64, -act0: Tar.Act, +files: List<&2, Tar.Wf>, +X: List
 
 # a member's put after its message (so_in's SXSay): cut to the window
 def CUTW(+n2: U32, +B: U64.U64, +S: U64.U64, +path: String, -a: Array<U32>, +name: String, +off: U32, +size: U64.U64, +n: U32, +f: Nat, +o: U64.U64, +v: Bool, +files: List<&2, Tar.Wf>, +X: List<&2, U32>, +W: List<&2, Tar.Wf>, pw: P1.pwin(a, n2, B, S, path, X), +he: {n2 == n : U32},
-    +D: List<&2, U32>, R: List<&1, T.Member>, +h1: {List.drop(&2, U32, List.drop(&2, U32, X, U64.to_nat(B)), U32.to_nat((off + 512 : U32))) == BL.app(D, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), T.xarchive(R))) : List<&2, U32>}, +h2: {Pk.lenn(D) == U64.to_nat(size) : Nat},
+    +D: List<&2, U32>, R: List<&1, T.NMember>, +h1: {List.drop(&2, U32, List.drop(&2, U32, X, U64.to_nat(B)), U32.to_nat((off + 512 : U32))) == BL.app(D, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), T.xarchive(R))) : List<&2, U32>}, +h2: {Pk.lenn(D) == U64.to_nat(size) : Nat},
     +h3: {W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, D}, W1.wfs(R)}) == W : List<&2, Tar.Wf>}, +h4: {P1.mok(R) == True{} : Bool}, +H: Nat, +hH: {P1.mn(R) == H : Nat},
     +q: Nat, +hq: {P1.q4(q) == Nat.add(Nat.add(U32.to_nat((off + 512 : U32)), Pk.lenn(D)), U32.to_nat(Ustar.padding(size))) : Nat},
     +h6: {Nat.is_lt(U32.to_nat(n), U32.to_nat((off + 512 : U32))) == False{} : Bool}, +h7: {Nat.is_lt(P1.ph(Pk.lenn(List.drop(&2, U32, X, U64.to_nat(B))), H, 4n), P1.bud(f, o)) == True{} : Bool})

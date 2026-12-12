@@ -9,7 +9,7 @@
 # b_eq(root, is_root w) and, as root, the ids x_uid / x_gid (rl8 MSET).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as Ft

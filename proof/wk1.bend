@@ -22,11 +22,11 @@ import ../../bend2-libs/ustar/PROOF.bend as UP
 # -----
 
 # the members as the files tar x writes
-def wfs(ms: List<&1, T.Member>) -> List<&2, Tar.Wf>:
+def wfs(ms: List<&1, T.NMember>) -> List<&2, Tar.Wf>:
   match ms:
     case Nil{}:
       []
-    case Con{T.Member{name, data}, t}:
+    case Con{T.NMember{name, data}, t}:
       Con{Tar.Wf{name, data}, wfs(t)}
 
 def wcat(xs: List<&2, Tar.Wf>, ys: List<&2, Tar.Wf>) -> List<&2, Tar.Wf>:
@@ -98,11 +98,11 @@ def RVD(+data: List<&2, U32>) -> {List.reverse(&2, U32, Lk.rev_onto(data, [])) =
 
 # every member's name is one tar x writes as it is (Tar.name_ok: relative,
 # not empty, no ".." component)
-def nm_ok(ms: List<&1, T.Member>) -> Bool:
+def nm_ok(ms: List<&1, T.NMember>) -> Bool:
   match ms:
     case Nil{}:
       True{}
-    case Con{T.Member{name, data}, t}:
+    case Con{T.NMember{name, data}, t}:
       Tar.name_ok(name) && nm_ok(t)
 
 def not.t(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:

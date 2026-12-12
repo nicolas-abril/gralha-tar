@@ -9,7 +9,7 @@
 # dig.bend (DSL, Ldec64).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fsm.bend as M
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/ustar/SPEC.bend as U

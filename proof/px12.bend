@@ -145,23 +145,23 @@ def AR(p: Bool, -q: Bool, +h: {Bool.and(p, q) == True{} : Bool}) -> {q == True{}
       Arr.C1.Bool.clash.ft({q == True{} : Bool}, h)
 
 # mok of a member then Rt: its facts
-def MOKc(+name: String, +data: List<&2, U32>, -Rt: List<&1, T.Member>, +hm: {Bool.and(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))))) == True{} : Bool}) -> {T.nchars_ok(name) == True{} : Bool}:
+def MOKc(+name: String, +data: List<&2, U32>, -Rt: List<&1, T.NMember>, +hm: {Bool.and(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))))) == True{} : Bool}) -> {T.nchars_ok(name) == True{} : Bool}:
   AL(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt)))), hm)
 
-def MOKn(+name: String, +data: List<&2, U32>, -Rt: List<&1, T.Member>, +hm: {Bool.and(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))))) == True{} : Bool}) -> {Tar.name_ok(name) == True{} : Bool}:
+def MOKn(+name: String, +data: List<&2, U32>, -Rt: List<&1, T.NMember>, +hm: {Bool.and(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))))) == True{} : Bool}) -> {Tar.name_ok(name) == True{} : Bool}:
   AL(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt)), AR(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))), AR(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt)))), hm)))
 
-def MOKb(+name: String, +data: List<&2, U32>, -Rt: List<&1, T.Member>, +hm: {Bool.and(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))))) == True{} : Bool}) -> {Nat.is_lt(String.length(name), 4097n) == True{} : Bool}:
+def MOKb(+name: String, +data: List<&2, U32>, -Rt: List<&1, T.NMember>, +hm: {Bool.and(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))))) == True{} : Bool}) -> {Nat.is_lt(String.length(name), 4097n) == True{} : Bool}:
   AL(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt), AR(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt)), AR(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))), AR(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt)))), hm))))
 
-def MOKm(+name: String, +data: List<&2, U32>, -Rt: List<&1, T.Member>, +hm: {Bool.and(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))))) == True{} : Bool}) -> {P1.mok(Rt) == True{} : Bool}:
+def MOKm(+name: String, +data: List<&2, U32>, -Rt: List<&1, T.NMember>, +hm: {Bool.and(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))))) == True{} : Bool}) -> {P1.mok(Rt) == True{} : Bool}:
   AR(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt), AR(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt)), AR(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt))), AR(T.nchars_ok(name), Bool.and(BL.bytes_ok(data), Bool.and(Tar.name_ok(name), Bool.and(Nat.is_lt(String.length(name), 4097n), P1.mok(Rt)))), hm))))
 
 def HMM.k(+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +B: U64.U64, +S: U64.U64, +p: Nat, +o: U64.U64, +tr: Arr.D.BT, pw: P1.pwin(Arr.AR.toArr(tr), n, B, S, "in", X),
     +hS: {U64.to_nat(S) == Pk.lenn(X) : Nat}, +hB: {Nat.is_lt(Pk.lenn(X), U64.to_nat(B)) == False{} : Bool},
     +hp: {Arr.AR.perf(18n, tr) == True{} : Bool}, +hu: {List.take(&2, U32, List.drop(&2, U32, X, U64.to_nat(B)), U32.to_nat(n)) == Lk.UL(18n, tr, U32.to_nat(n), []) : List<&2, U32>}, +hn: {U32.is_le(n, Tar.wcap()) == True{} : Bool},
     +hnb: {Nat.is_lt(U32.to_nat(n), Lk.Bd(18n)) == True{} : Bool}, e: Bool, +t: U32, wf: P10.wfit(e, n, t, List.drop(&2, U32, X, U64.to_nat(B))),
-    +name: String, +data: List<&2, U32>, Rt: List<&1, T.Member>, +xr: List<&2, U32>, +exr: {xr == T.xarchive(Rt) : List<&2, U32>},
+    +name: String, +data: List<&2, U32>, Rt: List<&1, T.NMember>, +xr: List<&2, U32>, +exr: {xr == T.xarchive(Rt) : List<&2, U32>},
     +hd: {List.drop(&2, U32, List.drop(&2, U32, X, U64.to_nat(B)), U32.to_nat(t)) == BL.app(T.xmember_bytes(name, data), xr) : List<&2, U32>},
     +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(Rt)}) == W : List<&2, Tar.Wf>},
     +hc: {T.nchars_ok(name) == True{} : Bool}, +hname: {Tar.name_ok(name) == True{} : Bool}, +hb: {Nat.is_lt(String.length(name), 4097n) == True{} : Bool}, +hmok: {P1.mok(Rt) == True{} : Bool},

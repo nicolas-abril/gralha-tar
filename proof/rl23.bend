@@ -15,7 +15,7 @@
 #     device {0, 1}, inode the new node (rl21 TRES_MK, IL).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ./fsm1.bend as F1

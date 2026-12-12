@@ -10,7 +10,7 @@
 #   XGO_PAR (descriptor words: npl(ptodo, flen fds) < 2^32, hb).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ./fsm3.bend as F3

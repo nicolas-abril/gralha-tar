@@ -37,7 +37,8 @@ import ../bend2-libs/gzip-frame/gzip.bend as Gzip
 import ../bend2-libs/gzip-frame/reader.bend as Rr
 import ../bend2-libs/ustar/ustar.bend as Ustar
 import ../bend2-libs/u64/u64.bend as U64
-import ./hdr.bend as Hd
+import ../bend2-libs/ustar/hdr.bend as Hd
+import ./hdr.bend as Hs
 import ./fs.bend as Fs
 import ./fsm.bend as M
 import ./fst.bend as Ft
@@ -1721,7 +1722,7 @@ def sk_step(k: Sk, ans: Ans, +sc: Sc, fuel: Nat, ob: Words.Sink, +bx: Bx) -> Go:
     case KReadD{st, fd, path}, ANames{err, names}:
       +ph = path
       +dp = ph ++ "/"
-      pm_link(st, dp, "", 53, no_fd(), sc_push(sc, Fr{fd, dp, Hd.sort(names)}), fuel, ob, bx)
+      pm_link(st, dp, "", 53, no_fd(), sc_push(sc, Fr{fd, dp, Hs.sort(names)}), fuel, ob, bx)
     case KLink{st, path}, AStr{err, s}:
       +e = err
       sk_link(U32.is_eq(e, 0), st, path, s, e, sc, fuel, ob, bx)
@@ -1761,7 +1762,7 @@ def roots_bytes(xs: List<&2, String>) -> List<&2, String>:
     case Nil{}:
       []
     case Con{h, t}:
-      Hd.utf8(h) <> roots_bytes(t)
+      Hs.utf8(h) <> roots_bytes(t)
 
 def cr_begin(stdout: Bool, rs: List<&2, String>, +cfg: Cfg) -> Go:
   match stdout:
@@ -4348,7 +4349,7 @@ def step(st: St, ans: Ans) -> Go:
       cr_cfg(names, gz, verbose, out, level, n)
     case SCrOut{rs, cfg}, AArr{a}:
       +c = cfg
-      Go{QStatAt{4294967295, Hd.utf8(cfg_out(c)), 1}, SCrId{rs, c}}
+      Go{QStatAt{4294967295, Hs.utf8(cfg_out(c)), 1}, SCrId{rs, c}}
     case SCrId{rs, cfg}, AStat{k, v, ws}:
       cr_out_id(U32.is_eq(k, 0), rs, ws, cfg)
     case SCrHead{sc, bx}, AArr{a}:
@@ -5065,14 +5066,14 @@ def m_other(q: Req, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>,
       +bs = List.take(&2, U32, List.drop(&2, U32, inp, U64.to_nat(off)), U32.to_nat(n))
       Mr{AData{(wb_go(bs, a, start), llen(bs, 0))}, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
     case QSize{name}:
-      m_size(wfile(M.ps_w(ps), Hd.utf8(name)), os, ps, inp, out, th, tr, ms, log)
+      m_size(wfile(M.ps_w(ps), Hs.utf8(name)), os, ps, inp, out, th, tr, ms, log)
     case QFill{name, off, a, start, n}:
-      +bs = List.take(&2, U32, List.drop(&2, U32, mbytes(wfile(M.ps_w(ps), Hd.utf8(name))), U64.to_nat(off)), U32.to_nat(n))
+      +bs = List.take(&2, U32, List.drop(&2, U32, mbytes(wfile(M.ps_w(ps), Hs.utf8(name))), U64.to_nat(off)), U32.to_nat(n))
       Mr{AArr{wb_go(bs, a, start)}, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
     case QPut{+name, a, start, n}:
-      m_wr(String.eq(name, "/dev/stdout"), False{}, Hd.utf8(name), rb_go(U32.to_nat(n), Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log)
+      m_wr(String.eq(name, "/dev/stdout"), False{}, Hs.utf8(name), rb_go(U32.to_nat(n), Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log)
     case QAppend{+name, a, start, n}:
-      m_wr(String.eq(name, "/dev/stdout"), True{}, Hd.utf8(name), rb_go(U32.to_nat(n), Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log)
+      m_wr(String.eq(name, "/dev/stdout"), True{}, Hs.utf8(name), rb_go(U32.to_nat(n), Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log)
     case QSay{line}:
       mw_go(AGo{}, os, ps, inp, out, th, tr, ms, log)
     case QPrint{line}:

@@ -9,7 +9,8 @@ import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../world.bend as Wo
 import ../small.bend as Sm
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ./cr6.bend as C6
 import ./cr7.bend as C7
 import ./cr8.bend as C8
@@ -62,7 +63,7 @@ def GZH(ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: 
     -> C8.G(w, roots0, U, B40, B64, Tar.cr_gzhead(ob, Tar.Sc{roots0, [], Tar.no_fd(), [], [], [], False{}, U64.zero(), U64.zero(), U64.zero()}, Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}), Tar.Mw{Tar.OqM{}, M.Ps{w, []}, [], [], threads, [], [], []}):
   match ob:
     case Words.Sink{a, cap, +pos}:
-      C10.WRS(String.eq(Tar.cr_out(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hd.utf8(Tar.cr_out(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})})), Tar.SCrHead{Tar.Sc{roots0, [], Tar.no_fd(), [], [], [], False{}, U64.zero(), U64.zero(), U64.zero()}, Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}}, w, roots0, U, B40, B64, [], [], [], threads, [], [], [], C10.OUT_T(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}, {==}), x => {==}, a2 => ([], ([], ([], (C7.INIT(w, roots0, U, B40, B64, hk), ({==}, ({==}, {==})))))))
+      C10.WRS(String.eq(Tar.cr_out(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hs.utf8(Tar.cr_out(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})})), Tar.SCrHead{Tar.Sc{roots0, [], Tar.no_fd(), [], [], [], False{}, U64.zero(), U64.zero(), U64.zero()}, Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}}, w, roots0, U, B40, B64, [], [], [], threads, [], [], [], C10.OUT_T(Tar.Bx{0, 0, 0, U64.zero(), False{}, Tar.m_cfg(True{}, level, threads, True{})}, {==}), x => {==}, a2 => ([], ([], ([], (C7.INIT(w, roots0, U, B40, B64, hk), ({==}, ({==}, {==})))))))
 
 def START(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +gz: Bool, +level: U32, +threads: U32, +hk: {Sm.kb_roots(roots0, w, B40) == True{} : Bool})
     -> C8.MQ(w, roots0, U, B40, B64, Tar.m_turn(Tar.cr_begin(True{}, roots0, Tar.m_cfg(gz, level, threads, True{})), Tar.mw_new(Tar.OqM{}, w, [], threads))):

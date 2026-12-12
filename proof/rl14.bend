@@ -16,7 +16,7 @@
 # flen(fds3) >= flen(fds).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as Ft

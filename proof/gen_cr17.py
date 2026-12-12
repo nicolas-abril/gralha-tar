@@ -83,7 +83,8 @@ import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../world.bend as Wo
 import ../small.bend as Sm
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ./cr4.bend as C4
 import ./cr6.bend as C6
 import ./cr7.bend as C7
@@ -406,7 +407,7 @@ P(I + "%Equal.sym(Tar.Stt, " + STOD + ", " + STVD + ", " + STTV("2", "0n", "0", 
 P(I + "+FO = M.FdOpen{i, False{}, 0n}\n")
 P(I + "+hf = HNF(w, i, B40, hkb)\n")
 P(I + "+hkd = Equal.trans(Bool, Sm.kb_node(" + DIR + ", B40), Sm.kb_node(" + NG + ", B40), True{}, Equal.sym(Bool, Sm.kb_node(" + NG + ", B40), Sm.kb_node(" + DIR + ", B40), Equal.cong(Fs.Node, Bool, z => Sm.kb_node(z, B40), " + NG + ", " + DIR + ", hn)), F1.andl(Sm.kb_node(" + NG + ", B40), Bool.not(M.is_free(" + NG + ")), hkb))\n")
-P(I + "+hsort = Equal.trans(List<&2, String>, Hd.sort(" + NAMES + "), M.knames(M.ksort(ks)), M.knames(M.subkids(" + NG + ")), C6.SORT_EQ(ks, B40, e40, hkd), Equal.sym(List<&2, String>, M.knames(M.subkids(" + NG + ")), M.knames(M.ksort(ks)), Equal.cong(Fs.Node, List<&2, String>, z => M.knames(M.subkids(z)), " + NG + ", " + DIR + ", hn)))\n")
+P(I + "+hsort = Equal.trans(List<&2, String>, Hs.sort(" + NAMES + "), M.knames(M.ksort(ks)), M.knames(M.subkids(" + NG + ")), C6.SORT_EQ(ks, B40, e40, hkd), Equal.sym(List<&2, String>, M.knames(M.subkids(" + NG + ")), M.knames(M.ksort(ks)), Equal.cong(Fs.Node, List<&2, String>, z => M.knames(M.subkids(z)), " + NG + ", " + DIR + ", hn)))\n")
 VEP = lambda n: "M.vemit(True{}, " + n + ", i, path, w, M.Va{xs, hl})"
 XD = "M.xe(w, path, Fs.EDir{" + MET + "}, " + MET + ")"
 MFS2 = "C4.Mf{String.append(path, \"/\"), M.subkids(" + NG + "), g} <> mfs"
@@ -415,7 +416,7 @@ FR1 = "(hfd, (F3.FGA_EQ(fds1, FO), ({==}, (hsort, DIRB(w, i, M.flen(fds1), M.fle
 FRN = "(M.flen(fds1), (i, (" + FR1 + ", FR_WK(frames, mfs, w, " + FADD + ", B, M.flen(fds1), U, hB0, C7.FR_ADD(frames, mfs, w, fds1, FO, B, U, hB0, fr0)))))"
 EMD = tup([MFS2, "xs", "hl", "M.flen(" + FADD + ")", XD, "fds1", "cw2", "Nt.lt.self(M.flen(" + FADD + "))", FRN, "ct", "HCA(fds1, FO)", "bh", "bk", "({==}, ({==}, ({==}, ({==}, {==}))))", "Inl{{==}}", "Inl{{==}}"])
 PMD = "Tar.Pm{" + STVD + ", String.append(path, \"/\"), \"\", 53, Tar.no_fd()}"
-P(I + "C15.PGO(" + PMD + ", " + WA + ", roots, Tar.Fr{fd, String.append(path, \"/\"), Hd.sort(" + NAMES + ")} <> frames, open, links, users, groups, warned, odev, oino, tot, bx, " + FADD + ", fuel, ob, " + MWA + ",\n")
+P(I + "C15.PGO(" + PMD + ", " + WA + ", roots, Tar.Fr{fd, String.append(path, \"/\"), Hs.sort(" + NAMES + ")} <> frames, open, links, users, groups, warned, odev, oino, tot, bx, " + FADD + ", fuel, ob, " + MWA + ",\n")
 P(I + "  " + EMD + ")\n\n")
 
 DIRM = "Fs.NDir{m, ks}"

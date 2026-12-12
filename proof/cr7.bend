@@ -29,7 +29,7 @@ import ../core.bend as Tar
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../world.bend as Wo
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ./cr4.bend as C4
 import ./rl2.bend as R2
 import ./fsm1.bend as F1

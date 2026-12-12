@@ -4,7 +4,8 @@
 # roots (HR, from world.bend's u8_all).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ../world.bend as Wo
 import ../../bend2-libs/ustar/ustar.bend as Us
 import ../../bend2-libs/proof-kit/array.bend as Arr
@@ -29,12 +30,12 @@ def FLEN(n: Nat, s: String, h: {Tar.fits(n, s) == True{} : Bool}) -> {Nat.is_lt(
     case 1n+m SCon{x, t}:
       FLEN(m, t, h)
 
-def U8T(+s: String, +ho: {Hd.utf8_ok(s) == True{} : Bool}, hf: {Tar.fits(65536n, s) == True{} : Bool}) -> {Hd.utf8(Tar.u8text(s)) == s : String}:
+def U8T(+s: String, +ho: {Hd.utf8_ok(s) == True{} : Bool}, hf: {Tar.fits(65536n, s) == True{} : Bool}) -> {Hs.utf8(Tar.u8text(s)) == s : String}:
   +L = String.length(s)
   +hl = FLEN(65536n, s, hf)
   +hb = Arr.BP.lt.trans(1n+L, Lk.Bd(16n), Arr.C4.Nat.up(32n, 1n), Arr.BP.lt.trans(1n+L, 65538n, Lk.Bd(16n), hl, {==}), Lk.Bd.lt(16n, {==}))
   +ef = Nt.succ.gen(Us.slen(s, 0), L, R5.SLS(s, hl), hb)
-  %Equal.sym(Nat, U32.to_nat((Us.slen(s, 0) + 1 : U32)), 1n+L, ef) : {Hd.utf8(Tar.u8d(_, s, "", Tar.u8two(s), Tar.u8three(s), Tar.u8four(s))) == s : String}
+  %Equal.sym(Nat, U32.to_nat((Us.slen(s, 0) + 1 : U32)), 1n+L, ef) : {Hs.utf8(Tar.u8d(_, s, "", Tar.u8two(s), Tar.u8three(s), Tar.u8four(s))) == s : String}
   S.MAIN(L, s, ho, FL(s))
 
 # the typed roots' bytes are the roots
@@ -49,4 +50,4 @@ def HR(rs: List<&2, String>, +h: {Wo.u8_all(rs) == True{} : Bool}) -> {Tar.roots
       +hab = Arr.BP.and.l(Bool.and(a, b), c, h)
       +hc = Arr.BP.and.r(Bool.and(a, b), c, h)
       +e = U8T(x, Arr.BP.and.l(a, b, hab), Arr.BP.and.r(a, b, hab))
-      Equal.trans(List<&2, String>, Con{Hd.utf8(Tar.u8text(x)), Tar.roots_bytes(Wo.typed_all(t))}, Con{x, Tar.roots_bytes(Wo.typed_all(t))}, Con{x, t}, Equal.cong(String, List<&2, String>, z => Con{z, Tar.roots_bytes(Wo.typed_all(t))}, Hd.utf8(Tar.u8text(x)), x, e), Equal.cong(List<&2, String>, List<&2, String>, z => Con{x, z}, Tar.roots_bytes(Wo.typed_all(t)), t, HR(t, hc)))
+      Equal.trans(List<&2, String>, Con{Hs.utf8(Tar.u8text(x)), Tar.roots_bytes(Wo.typed_all(t))}, Con{x, Tar.roots_bytes(Wo.typed_all(t))}, Con{x, t}, Equal.cong(String, List<&2, String>, z => Con{z, Tar.roots_bytes(Wo.typed_all(t))}, Hs.utf8(Tar.u8text(x)), x, e), Equal.cong(List<&2, String>, List<&2, String>, z => Con{x, z}, Tar.roots_bytes(Wo.typed_all(t)), t, HR(t, hc)))

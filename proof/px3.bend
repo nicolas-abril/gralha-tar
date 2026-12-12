@@ -136,10 +136,10 @@ def T0D(+X: List<&2, U32>, +S: U64.U64, +B: U64.U64, +t: U32, +T: Nat, +hS: {U64
 # -----------------
 
 # a head want from facts on R, R handed as R2 (R2 == R)
-def MKH(+t: U32, +files: List<&2, Tar.Wf>, +Y: List<&2, U32>, +n: U32, +F: Nat, +W: List<&2, Tar.Wf>, R2: List<&1, T.Member>, -R: List<&1, T.Member>, +e: {R2 == R : List<&1, T.Member>},
+def MKH(+t: U32, +files: List<&2, Tar.Wf>, +Y: List<&2, U32>, +n: U32, +F: Nat, +W: List<&2, Tar.Wf>, R2: List<&1, T.NMember>, -R: List<&1, T.NMember>, +e: {R2 == R : List<&1, T.NMember>},
     +hd: {List.drop(&2, U32, Y, U32.to_nat(t)) == T.xarchive(R) : List<&2, U32>}, +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(R)) == W : List<&2, Tar.Wf>}, +h3: {P1.mok(R) == True{} : Bool},
     +H: Nat, +hH: {P1.mn(R) == H : Nat}, +q: Nat, +hq: {P1.q4(q) == U32.to_nat(t) : Nat}, +hF: {Nat.is_lt(P1.ph(Pk.lenn(Y), H, 1n), F) == True{} : Bool}) -> P1.pwant(Tar.WHead{t}, files, Y, n, F, W):
-  -M = List<&1, T.Member>
+  -M = List<&1, T.NMember>
   (R2, (Equal.trans(List<&2, U32>, List.drop(&2, U32, Y, U32.to_nat(t)), T.xarchive(R), T.xarchive(R2), hd, Equal.cong(M, List<&2, U32>, z => T.xarchive(z), R, R2, Equal.sym(M, R2, R, e))),
     (Equal.trans(List<&2, Tar.Wf>, W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(R2)), W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(R)), W, Equal.cong(M, List<&2, Tar.Wf>, z => W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(z)), R2, R, e), h2),
     (Equal.trans(Bool, P1.mok(R2), P1.mok(R), True{}, Equal.cong(M, Bool, z => P1.mok(z), R2, R, e), h3),
@@ -147,7 +147,7 @@ def MKH(+t: U32, +files: List<&2, Tar.Wf>, +Y: List<&2, U32>, +n: U32, +F: Nat, 
 
 # a head at t = 1 + T1 (inside Y: R's archive is not empty) refilled: the
 # next window holds it at 0, the budget one look lower
-def RFH(+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +S: U64.U64, +B: U64.U64, +n: U32, +t: U32, +T1: Nat, +p: Nat, +o: U64.U64, +v: Bool, +tr: Arr.D.BT, R2: List<&1, T.Member>, -R: List<&1, T.Member>, +e: {R2 == R : List<&1, T.Member>}, +hx: {Nat.is_lt(0n, Pk.lenn(T.xarchive(R))) == True{} : Bool},
+def RFH(+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +S: U64.U64, +B: U64.U64, +n: U32, +t: U32, +T1: Nat, +p: Nat, +o: U64.U64, +v: Bool, +tr: Arr.D.BT, R2: List<&1, T.NMember>, -R: List<&1, T.NMember>, +e: {R2 == R : List<&1, T.NMember>}, +hx: {Nat.is_lt(0n, Pk.lenn(T.xarchive(R))) == True{} : Bool},
     +qw: Nat, +hqw: {P1.q4(qw) == U32.to_nat(Tar.wcap()) : Nat}, +H: Nat, +hH: {P1.mn(R) == H : Nat}, +hp: {Arr.AR.perf(18n, tr) == True{} : Bool}, +hS: {U64.to_nat(S) == Pk.lenn(X) : Nat},
     +hB: {Nat.is_lt(Pk.lenn(X), U64.to_nat(B)) == False{} : Bool}, +hX: {BL.bytes_ok(X) == True{} : Bool}, +ht: {U32.to_nat(t) == 1n+T1 : Nat},
     +hd: {List.drop(&2, U32, List.drop(&2, U32, X, U64.to_nat(B)), U32.to_nat(t)) == T.xarchive(R) : List<&2, U32>},

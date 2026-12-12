@@ -109,7 +109,7 @@ def ghpk(-a: Array<U32>, +t: U32, +n: U32, +name: String, +data: List<&2, U32>, 
 def GHMM.k(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +sd: GM.GsD, +eof: Bool, +p: Nat, +o: U64.U64, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     gw: GX1.gwin(Arr.AR.toArr(tr), GM.up(sd), n, eof, "in", out, z, b, G), +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool},
     +hnb: {Nat.is_lt(U32.to_nat(n), Lk.Bd(18n)) == True{} : Bool}, +hYS: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U64.up(64n, 1n)) == True{} : Bool}, e: Bool, +t: U32, wf: P10.wfit(e, n, t, List.drop(&2, U32, out, U64.to_nat(b))),
-    +name: String, +data: List<&2, U32>, Rt: List<&1, T.Member>, +xr: List<&2, U32>, +exr: {xr == T.xarchive(Rt) : List<&2, U32>},
+    +name: String, +data: List<&2, U32>, Rt: List<&1, T.NMember>, +xr: List<&2, U32>, +exr: {xr == T.xarchive(Rt) : List<&2, U32>},
     +hd: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == BL.app(T.xmember_bytes(name, data), xr) : List<&2, U32>},
     +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(Rt)}) == W : List<&2, Tar.Wf>},
     +hc: {T.nchars_ok(name) == True{} : Bool}, +hname: {Tar.name_ok(name) == True{} : Bool}, +hb: {Nat.is_lt(String.length(name), 4097n) == True{} : Bool}, +hmok: {P1.mok(Rt) == True{} : Bool},
@@ -177,7 +177,7 @@ def GHMM.k(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files:
 def GHMM.r(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +sd: GM.GsD, +eof: Bool, +p: Nat, +o: U64.U64, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     gw: GX1.gwin(Arr.AR.toArr(tr), GM.up(sd), n, eof, "in", out, z, b, G), +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool},
     +hnb: {Nat.is_lt(U32.to_nat(n), Lk.Bd(18n)) == True{} : Bool}, +hYS: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U64.up(64n, 1n)) == True{} : Bool}, e: Bool, +t: U32, wf: P10.wfit(e, n, t, List.drop(&2, U32, out, U64.to_nat(b))),
-    +name: String, +data: List<&2, U32>, -Rt: List<&1, T.Member>,
+    +name: String, +data: List<&2, U32>, -Rt: List<&1, T.NMember>,
     +hd: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == BL.app(T.xmember_bytes(name, data), T.xarchive(Rt)) : List<&2, U32>},
     +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(Rt)}) == W : List<&2, Tar.Wf>},
     +hc: {T.nchars_ok(name) == True{} : Bool}, +hname: {Tar.name_ok(name) == True{} : Bool}, +hb: {Nat.is_lt(String.length(name), 4097n) == True{} : Bool}, +hmok: {P1.mok(Rt) == True{} : Bool},
@@ -194,22 +194,22 @@ def GHMM.r(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files:
                   match r3:
                     case (+e3, +e4):
                       GHMM.k(out, z, W, files, n, sd, eof, p, o, b, G, tr, gw, hu, hl, hnb, hYS, e, t, wf, name, data, R2, T.xarchive(R3),
-                        Equal.cong(List<&1, T.Member>, List<&2, U32>, x => T.xarchive(x), R3, R2, Equal.trans(List<&1, T.Member>, R3, Rt, R2, e3, Equal.sym(List<&1, T.Member>, R2, Rt, e2))),
+                        Equal.cong(List<&1, T.NMember>, List<&2, U32>, x => T.xarchive(x), R3, R2, Equal.trans(List<&1, T.NMember>, R3, Rt, R2, e3, Equal.sym(List<&1, T.NMember>, R2, Rt, e2))),
                         Equal.trans(List<&2, U32>, List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)), BL.app(T.xmember_bytes(name, data), T.xarchive(Rt)), BL.app(T.xmember_bytes(name, data), T.xarchive(R3)), hd,
-                          Equal.cong(List<&1, T.Member>, List<&2, U32>, x => BL.app(T.xmember_bytes(name, data), T.xarchive(x)), Rt, R3, Equal.sym(List<&1, T.Member>, R3, Rt, e3))),
+                          Equal.cong(List<&1, T.NMember>, List<&2, U32>, x => BL.app(T.xmember_bytes(name, data), T.xarchive(x)), Rt, R3, Equal.sym(List<&1, T.NMember>, R3, Rt, e3))),
                         Equal.trans(List<&2, Tar.Wf>, W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(R2)}), W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(Rt)}), W,
-                          Equal.cong(List<&1, T.Member>, List<&2, Tar.Wf>, x => W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(x)}), R2, Rt, e2), h2),
-                        hc, hname, hb, Equal.trans(Bool, P1.mok(R2), P1.mok(Rt), True{}, Equal.cong(List<&1, T.Member>, Bool, x => P1.mok(x), R2, Rt, e2), hmok),
-                        H, Equal.trans(Nat, 1n+P1.mn(R2), 1n+P1.mn(Rt), H, Equal.cong(List<&1, T.Member>, Nat, x => 1n+P1.mn(x), R2, Rt, e2), hH), q, h4, hF)
+                          Equal.cong(List<&1, T.NMember>, List<&2, Tar.Wf>, x => W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(x)}), R2, Rt, e2), h2),
+                        hc, hname, hb, Equal.trans(Bool, P1.mok(R2), P1.mok(Rt), True{}, Equal.cong(List<&1, T.NMember>, Bool, x => P1.mok(x), R2, Rt, e2), hmok),
+                        H, Equal.trans(Nat, 1n+P1.mn(R2), 1n+P1.mn(Rt), H, Equal.cong(List<&1, T.NMember>, Nat, x => 1n+P1.mn(x), R2, Rt, e2), hH), q, h4, hF)
 
 # the head read, its put pending: |Y| < 2^64 and the request (yb)
 def GHMM(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +sd: GM.GsD, +eof: Bool, +p: Nat, +o: U64.U64, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>}, +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool},
     yb: Sigma<&1, &1, {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U64.up(64n, 1n)) == True{} : Bool}, h => GQ.gnxq(eof, tr, n, GM.up(sd), b, out, z, G)>,
-    e: Bool, +t: U32, wf: P10.wfit(e, n, t, List.drop(&2, U32, out, U64.to_nat(b))), +name: String, +data: List<&2, U32>, Rt: List<&1, T.Member>,
-    +hd: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == T.xarchive(Con{T.Member{name, data}, Rt}) : List<&2, U32>},
-    +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(Con{T.Member{name, data}, Rt})) == W : List<&2, Tar.Wf>},
-    +h3: {P1.mok(Con{T.Member{name, data}, Rt}) == True{} : Bool}, +H: Nat, +hH: {P1.mn(Con{T.Member{name, data}, Rt}) == H : Nat}, +q: Nat, +h4: {P1.q4(q) == U32.to_nat(t) : Nat}, +hF: {Nat.is_lt(GX1.gph(G, H, 2n), 1n+P1.bud(p, o)) == True{} : Bool})
+    e: Bool, +t: U32, wf: P10.wfit(e, n, t, List.drop(&2, U32, out, U64.to_nat(b))), +name: String, +data: List<&2, U32>, Rt: List<&1, T.NMember>,
+    +hd: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == T.xarchive(Con{T.NMember{name, data}, Rt}) : List<&2, U32>},
+    +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(Con{T.NMember{name, data}, Rt})) == W : List<&2, Tar.Wf>},
+    +h3: {P1.mok(Con{T.NMember{name, data}, Rt}) == True{} : Bool}, +H: Nat, +hH: {P1.mn(Con{T.NMember{name, data}, Rt}) == H : Nat}, +q: Nat, +h4: {P1.q4(q) == U32.to_nat(t) : Nat}, +hF: {Nat.is_lt(GX1.gph(G, H, 2n), 1n+P1.bud(p, o)) == True{} : Bool})
     -> ghpk(Arr.AR.toArr(tr), t, n, name, data, sd, eof, p, o, files, out, z, W):
   match yb:
     case (+hYS, gn):
@@ -364,7 +364,7 @@ def GHDF.m(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files:
                   GHMX(v, sd, n, False{}, p, o, files, out, z, W, tr, name, (t + Ustar.entry_len(name, T.size_of(data)) - 512 : U32), T.size_of(data), hname, pp)
 
 # at the input's end (gnxq: n is all of Y)
-def GHDE(R: List<&1, T.Member>, +out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +sd: GM.GsD, +p: Nat, +o: U64.U64, +v: Bool, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
+def GHDE(R: List<&1, T.NMember>, +out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +sd: GM.GsD, +p: Nat, +o: U64.U64, +v: Bool, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>},
     +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool}, +hE: {Nat.is_eq(Nat.add(U64.to_nat(b), U32.to_nat(BL.len(G1.wbs(tr, n)))), List.length(&2, U32, out)) == True{} : Bool},
     +t: U32, +hd: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == T.xarchive(R) : List<&2, U32>}, +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(R)) == W : List<&2, Tar.Wf>},
@@ -374,11 +374,11 @@ def GHDE(R: List<&1, T.Member>, +out: List<&2, U32>, +z: List<&2, U32>, +W: List
     case Nil{}:
       %Equal.sym(Ustar.Hdr, Ustar.header_at_x(Arr.AR.toArr(tr), t, n), Ustar.Hdr{Arr.AR.toArr(tr), SNil{}, U64.zero(), 0, t, True{}}, GENDH(True{}, tr, n, out, b, hl, hu, t, GX8.EOFN(tr, n, b, out, hb0, hE), hd, q, h4)) : GX1.GAD(Tar.hd_live(_, n, Tar.CGz{GM.up(sd), n, True{}, "in"}, p, o, True{}, v), P1.bud(p, o), files, out, z, W)
       GHEND(out, z, W, files, n, sd, True{}, p, o, v, b, G, tr, hu, hb0, hn0, hl, hE, t, H, HRV(files, W, h2), hF)
-    case Con{T.Member{+name, +data}, Rt}:
+    case Con{T.NMember{+name, +data}, Rt}:
       GHDE.m(out, z, W, files, n, sd, p, o, v, tr, t, name, data, GHMM(out, z, W, files, n, sd, True{}, p, o, b, G, tr, hu, hb0, hn0, hl, (YT(tr, n, b, out, hb0, hE), hE), True{}, t, GX8.EOFN(tr, n, b, out, hb0, hE), name, data, Rt, hd, h2, h3, H, hH, q, h4, hF))
 
 # where the window holds 32 KiB past t
-def GHDF(R: List<&1, T.Member>, +out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +sd: GM.GsD, +p: Nat, +o: U64.U64, +v: Bool, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
+def GHDF(R: List<&1, T.NMember>, +out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +sd: GM.GsD, +p: Nat, +o: U64.U64, +v: Bool, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>},
     +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool}, gn: GQ.gnxq(False{}, tr, n, GM.up(sd), b, out, z, G),
     +t: U32, +hd: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == T.xarchive(R) : List<&2, U32>}, +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(R)) == W : List<&2, Tar.Wf>},
@@ -388,11 +388,11 @@ def GHDF(R: List<&1, T.Member>, +out: List<&2, U32>, +z: List<&2, U32>, +W: List
     case Nil{}:
       %Equal.sym(Ustar.Hdr, Ustar.header_at_x(Arr.AR.toArr(tr), t, n), Ustar.Hdr{Arr.AR.toArr(tr), SNil{}, U64.zero(), 0, t, True{}}, GENDH(False{}, tr, n, out, b, hl, hu, t, hr, hd, q, h4)) : GX1.GAD(Tar.hd_fit(_, t, n, Tar.CGz{GM.up(sd), n, False{}, "in"}, p, o, True{}, v), P1.bud(p, o), files, out, z, W)
       GHEND(out, z, W, files, n, sd, False{}, p, o, v, b, G, tr, hu, hb0, hn0, hl, gn, t, H, HRV(files, W, h2), hF)
-    case Con{T.Member{+name, +data}, Rt}:
+    case Con{T.NMember{+name, +data}, Rt}:
       GHDF.m(out, z, W, files, n, sd, p, o, v, tr, t, name, data, GHMM(out, z, W, files, n, sd, False{}, p, o, b, G, tr, hu, hb0, hn0, hl, YF(tr, n, GM.up(sd), b, out, z, G, hb0, gn), False{}, t, hr, name, data, Rt, hd, h2, h3, H, hH, q, h4, hF))
 
 # else the window refilled from t
-def GHDN(R: List<&1, T.Member>, +out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +sd: GM.GsD, +p: Nat, +o: U64.U64, +v: Bool, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
+def GHDN(R: List<&1, T.NMember>, +out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +sd: GM.GsD, +p: Nat, +o: U64.U64, +v: Bool, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>},
     +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool}, gn: GQ.gnxq(False{}, tr, n, GM.up(sd), b, out, z, G),
     +t: U32, +hd: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == T.xarchive(R) : List<&2, U32>}, +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(R)) == W : List<&2, Tar.Wf>},

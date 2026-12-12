@@ -15,7 +15,7 @@ import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
 import ../fsm.bend as M
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ./rx0.bend as RX0
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/ustar/proof/tar1.bend as T1

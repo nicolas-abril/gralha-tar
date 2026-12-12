@@ -186,11 +186,11 @@ def NA(xs: List<&2, U32>, -ys: List<&2, U32>, h: {ne(ys) == True{} : Bool}) -> {
       {==}
 
 # an archive is never empty (two zero blocks at least)
-def AN(ms: List<&1, T.Member>) -> {ne(T.xarchive(ms)) == True{} : Bool}:
+def AN(ms: List<&1, T.NMember>) -> {ne(T.xarchive(ms)) == True{} : Bool}:
   match ms:
     case Nil{}:
       {==}
-    case Con{T.Member{+n, +d}, t}:
+    case Con{T.NMember{+n, +d}, t}:
       NA(T.xmember_bytes(n, d), T.xarchive(t), AN(t))
 
 # nor is a gzip stream: its header sink comes first

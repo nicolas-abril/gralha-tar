@@ -68,7 +68,8 @@ import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as T
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ../world.bend as Wo
 import ./fsm1.bend as F1
 import ./sx1.bend as S
@@ -484,10 +485,10 @@ for c, fs in RQ:
         out.append('      MQW(Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), fd, %s, st, H, h, ho, ht)' % MW)
     elif c == 'QSize':
         out.append('    case %s:' % pat(c, fs, {'name'}))
-        out.append('      MSZV(Tar.wfile(M.ps_w(ps), Hd.utf8(name)), %s, st, H, h, ho, ht)' % MW)
+        out.append('      MSZV(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), %s, st, H, h, ho, ht)' % MW)
     elif c in ('QPut', 'QAppend'):
         out.append('    case %s:' % pat(c, fs, {'name'}))
-        out.append('      MWRV(String.eq(name, "/dev/stdout"), %s, Hd.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), %s, st, H, h, ho, ht)'
+        out.append('      MWRV(String.eq(name, "/dev/stdout"), %s, Hs.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), %s, st, H, h, ho, ht)'
                    % ('True{}' if c == 'QAppend' else 'False{}', MW))
     else:
         out.append('    case %s:' % pat(c, fs))

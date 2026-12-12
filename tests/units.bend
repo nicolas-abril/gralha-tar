@@ -28,7 +28,7 @@
 import Base
 import ../../bend2-libs/u64/u64.bend as U64
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../world.bend as Wo
 import ../../bend2-libs/gzip-frame/reader.bend as Rr
 import ../fs.bend as Fs

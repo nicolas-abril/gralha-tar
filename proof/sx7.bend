@@ -17,7 +17,8 @@ import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as T
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ../world.bend as Wo
 import ./fsm1.bend as F1
 import ./sx1.bend as S
@@ -1172,15 +1173,15 @@ def TQ(q: Tar.Req, st: Tar.St, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out:
     case Tar.QThreads{}:
       MRV(Tar.m_other(Tar.QThreads{}, os, ps, inp, out, th, tr, ms, log), st, os, tr, H, {==}, {==}, ho, ht, h)
     case Tar.QSize{+name}:
-      MSZV(Tar.wfile(M.ps_w(ps), Hd.utf8(name)), os, ps, inp, out, th, tr, ms, log, st, H, h, ho, ht)
+      MSZV(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), os, ps, inp, out, th, tr, ms, log, st, H, h, ho, ht)
     case Tar.QFill{name, off, a, start, n}:
       MRV(Tar.m_other(Tar.QFill{name, off, a, start, n}, os, ps, inp, out, th, tr, ms, log), st, os, tr, H, {==}, {==}, ho, ht, h)
     case Tar.QFillIn{name, off, a, start, n}:
       MRV(Tar.m_other(Tar.QFillIn{name, off, a, start, n}, os, ps, inp, out, th, tr, ms, log), st, os, tr, H, {==}, {==}, ho, ht, h)
     case Tar.QPut{+name, a, start, n}:
-      MWRV(String.eq(name, "/dev/stdout"), False{}, Hd.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log, st, H, h, ho, ht)
+      MWRV(String.eq(name, "/dev/stdout"), False{}, Hs.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log, st, H, h, ho, ht)
     case Tar.QAppend{+name, a, start, n}:
-      MWRV(String.eq(name, "/dev/stdout"), True{}, Hd.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log, st, H, h, ho, ht)
+      MWRV(String.eq(name, "/dev/stdout"), True{}, Hs.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log, st, H, h, ho, ht)
     case Tar.QSay{line}:
       MRV(Tar.m_other(Tar.QSay{line}, os, ps, inp, out, th, tr, ms, log), st, os, tr, H, {==}, {==}, ho, ht, h)
     case Tar.QPrint{line}:

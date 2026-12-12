@@ -14,7 +14,7 @@
 # """ (hneu/hneg); their entry's owner names and ids are the header's.
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ./fsm3.bend as F3

@@ -113,7 +113,7 @@ T = r'''# bridge-real, layer 36: RD_X's data phase, one window of a member's dat
 # The trace, mutation log and entry log are existential.
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as Ft

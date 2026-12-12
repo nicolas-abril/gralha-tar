@@ -16,7 +16,8 @@ import ./cr7.bend as C7
 import ./cr8.bend as C8
 import ./cr10.bend as C10
 import ../fst.bend as Ft
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ../../bend2-libs/gzip-frame/gzip.bend as Gzip
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/byte-words/words.bend as Words
@@ -177,7 +178,7 @@ def TRAIL(ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40
     +eout: {Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : String}, +hok: {Bool.or(Tar.bx_is_bad(bx), Wo.create_ok(w, roots0)) == True{} : Bool}) -> C8.G(w, roots0, U, B40, B64, Tar.cr_trailer(ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match ob:
     case Words.Sink{a, cap, +pos}:
-      C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCTrail{bx}, w, roots0, U, B40, B64, fds, inp, out, th, tr, ms, log, C10.OUT_T(bx, eout), x => {==}, a2 => hok)
+      C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hs.utf8(Tar.cr_out(bx)), Tar.SCTrail{bx}, w, roots0, U, B40, B64, fds, inp, out, th, tr, ms, log, C10.OUT_T(bx, eout), x => {==}, a2 => hok)
 
 # the next batch seeded with the carried dictionary
 def SEED(r: Array<U32> & Array<U32>, src: Tar.Cs, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64, +bx: Tar.Bx, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
@@ -193,7 +194,7 @@ def S_PARTS2(parts: List<&1, Words.Sink>, k: Tar.Ka, +w: Fs.World, +roots0: List
     case Con{sk, t}:
       match sk:
         case Words.Sink{a, cap, +pos}:
-          C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCParts{t, k, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx}, w, roots0, U, B40, B64, fds, inp, out, th, tr, ms, log, C10.OUT_T(bx, eout), x => {==}, a2 => (dk, (h, hk)))
+          C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hs.utf8(Tar.cr_out(bx)), Tar.SCParts{t, k, Tar.Sc{roots, frames, open, links, users, groups, warned, odev, oino, tot}, bx}, w, roots0, U, B40, B64, fds, inp, out, th, tr, ms, log, C10.OUT_T(bx, eout), x => {==}, a2 => (dk, (h, hk)))
     case Nil{}:
       match k:
         case Tar.KaTrailer{}:

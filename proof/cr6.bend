@@ -1,18 +1,19 @@
 # Create scan, SORT_EQ: the names tar c pushes for a directory (core's
-# Hd.sort of readdir's names: a merge sort of fuel 40) are the model's walk
+# Hs.sort of readdir's names: a merge sort of fuel 40) are the model's walk
 # order (fsm's ksort: an insertion sort by M.sle), for a directory of at
 # most 2^40 names (small.bend's kb_node).
 # Route: both results are sorted (srt, by M.sle) and hold each name as
 # often as the input (cnt); a sorted list is fixed by its counts (UNIQ,
 # M.sle is a total order: SLE_REFL, SLE_TR, SLE_ANTI, fsm9's SLE_TOT).
-# Hd.slt is the strict order of M.sle (SLT_SLE). merge keeps counts
+# Hs.slt is the strict order of M.sle (SLT_SLE). merge keeps counts
 # (CNT_MERGE) and sortedness (MERGE_SRT, given its flag compares the heads);
 # pairs too (PAIRS_*), and halves the runs (PB), so 40 passes leave one run
 # of at most 2^40 (MS_*).
 import Base
 import ../fs.bend as Fs
 import ../fsm.bend as M
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ../core.bend as Tar
 import ./fsm1.bend as F1
 import ./fsm9.bend as F9
@@ -149,20 +150,20 @@ def SLT.d(d: Bool, +x: U32, +y: U32, +he: {U32.is_eq(x, y) == False{} : Bool}, +
 # core's strict order on names is M.sle's
 
 def SLT.c(c: Bool, +x: U32, +y: U32, +s: String, +t: String, +hc: {U32.is_eq(x, y) == c : Bool},
-    ih: {Hd.slt(s, t) == Bool.not(M.sle(t, s)) : Bool})
-    -> {Hd.slt_go(SCon{Chr{x}, s}, SCon{Chr{y}, t}, c) == Bool.not(Bool.or(U32.is_lt(y, x), Bool.and(U32.is_eq(y, x), M.sle(t, s)))) : Bool}:
+    ih: {Hs.slt(s, t) == Bool.not(M.sle(t, s)) : Bool})
+    -> {Hs.slt_go(SCon{Chr{x}, s}, SCon{Chr{y}, t}, c) == Bool.not(Bool.or(U32.is_lt(y, x), Bool.and(U32.is_eq(y, x), M.sle(t, s)))) : Bool}:
   match c:
     case True{}:
       +exy = Nt.ueq(x, y, hc)
-      %Equal.sym(U32, x, y, exy) : {Hd.slt(s, t) == Bool.not(Bool.or(U32.is_lt(y, _), Bool.and(U32.is_eq(y, _), M.sle(t, s)))) : Bool}
-      %Equal.sym(Bool, U32.is_lt(y, y), False{}, ULT_IRR(y)) : {Hd.slt(s, t) == Bool.not(Bool.or(_, Bool.and(U32.is_eq(y, y), M.sle(t, s)))) : Bool}
-      %Equal.sym(Bool, U32.is_eq(y, y), True{}, Nt.ueqr(y)) : {Hd.slt(s, t) == Bool.not(Bool.or(False{}, Bool.and(_, M.sle(t, s)))) : Bool}
+      %Equal.sym(U32, x, y, exy) : {Hs.slt(s, t) == Bool.not(Bool.or(U32.is_lt(y, _), Bool.and(U32.is_eq(y, _), M.sle(t, s)))) : Bool}
+      %Equal.sym(Bool, U32.is_lt(y, y), False{}, ULT_IRR(y)) : {Hs.slt(s, t) == Bool.not(Bool.or(_, Bool.and(U32.is_eq(y, y), M.sle(t, s)))) : Bool}
+      %Equal.sym(Bool, U32.is_eq(y, y), True{}, Nt.ueqr(y)) : {Hs.slt(s, t) == Bool.not(Bool.or(False{}, Bool.and(_, M.sle(t, s)))) : Bool}
       ih
     case False{}:
       %Equal.sym(Bool, U32.is_eq(y, x), False{}, UEQ_SYM(x, y, hc)) : {U32.is_lt(x, y) == Bool.not(Bool.or(U32.is_lt(y, x), Bool.and(_, M.sle(t, s)))) : Bool}
       SLT.d(U32.is_lt(y, x), x, y, hc, {==})
 
-def SLT_SLE(a: String, b: String) -> {Hd.slt(a, b) == Bool.not(M.sle(b, a)) : Bool}:
+def SLT_SLE(a: String, b: String) -> {Hs.slt(a, b) == Bool.not(M.sle(b, a)) : Bool}:
   match a, b:
     case SNil{}, SNil{}:
       {==}
@@ -363,7 +364,7 @@ def SUB_APPR(l: List<&2, String>, +m: List<&2, String>) -> {sub(m, app(l, m)) ==
 
 # a lower bound of both lists bounds their merge (any flag)
 def MERGE_LB(a: List<&2, String>, b: List<&2, String>, lt: Bool, +z: String, +ha: {lb(a, z) == True{} : Bool}, +hb: {lb(b, z) == True{} : Bool})
-    -> {lb(Hd.merge(a, b, lt), z) == True{} : Bool}:
+    -> {lb(Hs.merge(a, b, lt), z) == True{} : Bool}:
   match a, b, lt:
     case Nil{}, Nil{}, True{}:
       hb
@@ -378,24 +379,24 @@ def MERGE_LB(a: List<&2, String>, b: List<&2, String>, lt: Bool, +z: String, +ha
     case Con{+x, +s}, Nil{}, False{}:
       ha
     case Con{+x, +s}, Con{+y, +t}, True{}:
-      F11.ANDT(M.sle(z, y), lb(Hd.merge(x <> s, t, Hd.slt(Hd.hd(t), x)), z), F1.andl(M.sle(z, y), lb(t, z), hb),
-        MERGE_LB(x <> s, t, Hd.slt(Hd.hd(t), x), z, ha, F1.andr(M.sle(z, y), lb(t, z), hb)))
+      F11.ANDT(M.sle(z, y), lb(Hs.merge(x <> s, t, Hs.slt(Hs.hd(t), x)), z), F1.andl(M.sle(z, y), lb(t, z), hb),
+        MERGE_LB(x <> s, t, Hs.slt(Hs.hd(t), x), z, ha, F1.andr(M.sle(z, y), lb(t, z), hb)))
     case Con{+x, +s}, Con{+y, +t}, False{}:
-      F11.ANDT(M.sle(z, x), lb(Hd.merge(s, y <> t, Hd.slt(y, Hd.hd(s))), z), F1.andl(M.sle(z, x), lb(s, z), ha),
-        MERGE_LB(s, y <> t, Hd.slt(y, Hd.hd(s)), z, F1.andr(M.sle(z, x), lb(s, z), ha), hb))
+      F11.ANDT(M.sle(z, x), lb(Hs.merge(s, y <> t, Hs.slt(y, Hs.hd(s))), z), F1.andl(M.sle(z, x), lb(s, z), ha),
+        MERGE_LB(s, y <> t, Hs.slt(y, Hs.hd(s)), z, F1.andr(M.sle(z, x), lb(s, z), ha), hb))
 
 # the flag True: b's head first, so it is at most a's
-def FL_T(+x: String, +y: String, +h: {Hd.slt(y, x) == True{} : Bool}) -> {M.sle(y, x) == True{} : Bool}:
-  F9.SLE_TOT(x, y, Nt.not.t(M.sle(x, y), Equal.trans(Bool, True{}, Hd.slt(y, x), Bool.not(M.sle(x, y)), Equal.sym(Bool, Hd.slt(y, x), True{}, h), SLT_SLE(y, x))))
+def FL_T(+x: String, +y: String, +h: {Hs.slt(y, x) == True{} : Bool}) -> {M.sle(y, x) == True{} : Bool}:
+  F9.SLE_TOT(x, y, Nt.not.t(M.sle(x, y), Equal.trans(Bool, True{}, Hs.slt(y, x), Bool.not(M.sle(x, y)), Equal.sym(Bool, Hs.slt(y, x), True{}, h), SLT_SLE(y, x))))
 
 # the flag False: a's head first, at most b's
-def FL_F(+x: String, +y: String, +h: {Hd.slt(y, x) == False{} : Bool}) -> {M.sle(x, y) == True{} : Bool}:
-  Nt.not.f(M.sle(x, y), Equal.trans(Bool, False{}, Hd.slt(y, x), Bool.not(M.sle(x, y)), Equal.sym(Bool, Hd.slt(y, x), False{}, h), SLT_SLE(y, x)))
+def FL_F(+x: String, +y: String, +h: {Hs.slt(y, x) == False{} : Bool}) -> {M.sle(x, y) == True{} : Bool}:
+  Nt.not.f(M.sle(x, y), Equal.trans(Bool, False{}, Hs.slt(y, x), Bool.not(M.sle(x, y)), Equal.sym(Bool, Hs.slt(y, x), False{}, h), SLT_SLE(y, x)))
 
 # two sorted lists merged, the flag comparing their heads: sorted
 def MERGE_SRT(a: List<&2, String>, b: List<&2, String>, lt: Bool, +ha: {srt(a) == True{} : Bool}, +hb: {srt(b) == True{} : Bool},
-    +hf: {Hd.slt(Hd.hd(b), Hd.hd(a)) == lt : Bool})
-    -> {srt(Hd.merge(a, b, lt)) == True{} : Bool}:
+    +hf: {Hs.slt(Hs.hd(b), Hs.hd(a)) == lt : Bool})
+    -> {srt(Hs.merge(a, b, lt)) == True{} : Bool}:
   match a, b, lt:
     case Nil{}, Nil{}, True{}:
       hb
@@ -414,17 +415,17 @@ def MERGE_SRT(a: List<&2, String>, b: List<&2, String>, lt: Bool, +ha: {srt(a) =
       +lsx = F1.andl(lb(s, x), srt(s), ha)
       +lty = F1.andl(lb(t, y), srt(t), hb)
       +lxs = F11.ANDT(M.sle(y, x), lb(s, y), yx, LB_TR(s, x, y, lsx, yx))
-      +m = Hd.merge(x <> s, t, Hd.slt(Hd.hd(t), x))
-      F11.ANDT(lb(m, y), srt(m), MERGE_LB(x <> s, t, Hd.slt(Hd.hd(t), x), y, lxs, lty),
-        MERGE_SRT(x <> s, t, Hd.slt(Hd.hd(t), x), ha, F1.andr(lb(t, y), srt(t), hb), {==}))
+      +m = Hs.merge(x <> s, t, Hs.slt(Hs.hd(t), x))
+      F11.ANDT(lb(m, y), srt(m), MERGE_LB(x <> s, t, Hs.slt(Hs.hd(t), x), y, lxs, lty),
+        MERGE_SRT(x <> s, t, Hs.slt(Hs.hd(t), x), ha, F1.andr(lb(t, y), srt(t), hb), {==}))
     case Con{+x, +s}, Con{+y, +t}, False{}:
       +xy = FL_F(x, y, hf)
       +lsx = F1.andl(lb(s, x), srt(s), ha)
       +lty = F1.andl(lb(t, y), srt(t), hb)
       +lyt = F11.ANDT(M.sle(x, y), lb(t, x), xy, LB_TR(t, y, x, lty, xy))
-      +m = Hd.merge(s, y <> t, Hd.slt(y, Hd.hd(s)))
-      F11.ANDT(lb(m, x), srt(m), MERGE_LB(s, y <> t, Hd.slt(y, Hd.hd(s)), x, lsx, lyt),
-        MERGE_SRT(s, y <> t, Hd.slt(y, Hd.hd(s)), F1.andr(lb(s, x), srt(s), ha), hb, {==}))
+      +m = Hs.merge(s, y <> t, Hs.slt(y, Hs.hd(s)))
+      F11.ANDT(lb(m, x), srt(m), MERGE_LB(s, y <> t, Hs.slt(y, Hs.hd(s)), x, lsx, lyt),
+        MERGE_SRT(s, y <> t, Hs.slt(y, Hs.hd(s)), F1.andr(lb(s, x), srt(s), ha), hb, {==}))
 
 def CM.c(c: Bool, +A: Nat, +T: Nat) -> {Bool.pick(Nat, c, 1n+Nat.add(A, T), Nat.add(A, T)) == Nat.add(A, Bool.pick(Nat, c, 1n+T, T)) : Nat}:
   match c:
@@ -446,7 +447,7 @@ def CM2.c(c: Bool, +S: Nat, +B: Nat) -> {Bool.pick(Nat, c, 1n+Nat.add(S, B), Nat
 
 # a merge counts what both lists count (any flag)
 def CNT_MERGE(a: List<&2, String>, b: List<&2, String>, lt: Bool, +z: String)
-    -> {cnt(Hd.merge(a, b, lt), z) == Nat.add(cnt(a, z), cnt(b, z)) : Nat}:
+    -> {cnt(Hs.merge(a, b, lt), z) == Nat.add(cnt(a, z), cnt(b, z)) : Nat}:
   match a, b, lt:
     case Nil{}, Nil{}, True{}:
       {==}
@@ -462,12 +463,12 @@ def CNT_MERGE(a: List<&2, String>, b: List<&2, String>, lt: Bool, +z: String)
       Equal.sym(Nat, Nat.add(cnt(x <> s, z), 0n), cnt(x <> s, z), Arr.C4.Nat.add_zero(cnt(x <> s, z)))
     case Con{+x, +s}, Con{+y, +t}, True{}:
       +A = cnt(x <> s, z)
-      +ih = CNT_MERGE(x <> s, t, Hd.slt(Hd.hd(t), x), z)
-      %Equal.sym(Nat, cnt(Hd.merge(x <> s, t, Hd.slt(Hd.hd(t), x)), z), Nat.add(A, cnt(t, z)), ih) : {Bool.pick(Nat, String.eq(y, z), 1n+_, _) == Nat.add(A, cnt(y <> t, z)) : Nat}
+      +ih = CNT_MERGE(x <> s, t, Hs.slt(Hs.hd(t), x), z)
+      %Equal.sym(Nat, cnt(Hs.merge(x <> s, t, Hs.slt(Hs.hd(t), x)), z), Nat.add(A, cnt(t, z)), ih) : {Bool.pick(Nat, String.eq(y, z), 1n+_, _) == Nat.add(A, cnt(y <> t, z)) : Nat}
       CM.c(String.eq(y, z), A, cnt(t, z))
     case Con{+x, +s}, Con{+y, +t}, False{}:
-      +ih = CNT_MERGE(s, y <> t, Hd.slt(y, Hd.hd(s)), z)
-      %Equal.sym(Nat, cnt(Hd.merge(s, y <> t, Hd.slt(y, Hd.hd(s))), z), Nat.add(cnt(s, z), cnt(y <> t, z)), ih) : {Bool.pick(Nat, String.eq(x, z), 1n+_, _) == Nat.add(cnt(x <> s, z), cnt(y <> t, z)) : Nat}
+      +ih = CNT_MERGE(s, y <> t, Hs.slt(y, Hs.hd(s)), z)
+      %Equal.sym(Nat, cnt(Hs.merge(s, y <> t, Hs.slt(y, Hs.hd(s))), z), Nat.add(cnt(s, z), cnt(y <> t, z)), ih) : {Bool.pick(Nat, String.eq(x, z), 1n+_, _) == Nat.add(cnt(x <> s, z), cnt(y <> t, z)) : Nat}
       CM2.c(String.eq(x, z), cnt(s, z), cnt(y <> t, z))
 
 def allsrt(rs: List<&2, List<&2, String>>) -> Bool:
@@ -484,7 +485,7 @@ def tcnt(rs: List<&2, List<&2, String>>, +x: String) -> Nat:
     case Con{a, t}:
       Nat.add(cnt(a, x), tcnt(t, x))
 
-def PAIRS_SRT(rs: List<&2, List<&2, String>>, +h: {allsrt(rs) == True{} : Bool}) -> {allsrt(Hd.pairs(rs)) == True{} : Bool}:
+def PAIRS_SRT(rs: List<&2, List<&2, String>>, +h: {allsrt(rs) == True{} : Bool}) -> {allsrt(Hs.pairs(rs)) == True{} : Bool}:
   match rs:
     case Nil{}:
       h
@@ -495,18 +496,18 @@ def PAIRS_SRT(rs: List<&2, List<&2, String>>, +h: {allsrt(rs) == True{} : Bool})
       +hr = F1.andr(srt(a), Bool.and(srt(b), allsrt(t)), h)
       +hb = F1.andl(srt(b), allsrt(t), hr)
       +ht = F1.andr(srt(b), allsrt(t), hr)
-      F11.ANDT(srt(Hd.merge(a, b, Hd.slt(Hd.hd(b), Hd.hd(a)))), allsrt(Hd.pairs(t)), MERGE_SRT(a, b, Hd.slt(Hd.hd(b), Hd.hd(a)), ha, hb, {==}), PAIRS_SRT(t, ht))
+      F11.ANDT(srt(Hs.merge(a, b, Hs.slt(Hs.hd(b), Hs.hd(a)))), allsrt(Hs.pairs(t)), MERGE_SRT(a, b, Hs.slt(Hs.hd(b), Hs.hd(a)), ha, hb, {==}), PAIRS_SRT(t, ht))
 
-def PAIRS_CNT(rs: List<&2, List<&2, String>>, +x: String) -> {tcnt(Hd.pairs(rs), x) == tcnt(rs, x) : Nat}:
+def PAIRS_CNT(rs: List<&2, List<&2, String>>, +x: String) -> {tcnt(Hs.pairs(rs), x) == tcnt(rs, x) : Nat}:
   match rs:
     case Nil{}:
       {==}
     case Con{+a, Nil{}}:
       {==}
     case Con{+a, Con{+b, +t}}:
-      +m = Hd.merge(a, b, Hd.slt(Hd.hd(b), Hd.hd(a)))
-      %Equal.sym(Nat, cnt(m, x), Nat.add(cnt(a, x), cnt(b, x)), CNT_MERGE(a, b, Hd.slt(Hd.hd(b), Hd.hd(a)), x)) : {Nat.add(_, tcnt(Hd.pairs(t), x)) == Nat.add(cnt(a, x), Nat.add(cnt(b, x), tcnt(t, x))) : Nat}
-      %Equal.sym(Nat, tcnt(Hd.pairs(t), x), tcnt(t, x), PAIRS_CNT(t, x)) : {Nat.add(Nat.add(cnt(a, x), cnt(b, x)), _) == Nat.add(cnt(a, x), Nat.add(cnt(b, x), tcnt(t, x))) : Nat}
+      +m = Hs.merge(a, b, Hs.slt(Hs.hd(b), Hs.hd(a)))
+      %Equal.sym(Nat, cnt(m, x), Nat.add(cnt(a, x), cnt(b, x)), CNT_MERGE(a, b, Hs.slt(Hs.hd(b), Hs.hd(a)), x)) : {Nat.add(_, tcnt(Hs.pairs(t), x)) == Nat.add(cnt(a, x), Nat.add(cnt(b, x), tcnt(t, x))) : Nat}
+      %Equal.sym(Nat, tcnt(Hs.pairs(t), x), tcnt(t, x), PAIRS_CNT(t, x)) : {Nat.add(Nat.add(cnt(a, x), cnt(b, x)), _) == Nat.add(cnt(a, x), Nat.add(cnt(b, x), tcnt(t, x))) : Nat}
       Arr.C4.Nat.add_assoc(cnt(a, x), cnt(b, x), tcnt(t, x))
 
 def rlen(rs: List<&2, List<&2, String>>) -> Nat:
@@ -517,46 +518,46 @@ def rlen(rs: List<&2, List<&2, String>>) -> Nat:
       1n+rlen(t)
 
 # at most 2B runs pair into at most B
-def PB(rs: List<&2, List<&2, String>>, +B: Nat, +h: {Nat.is_lt(rlen(rs), 1n+Nat.double(B)) == True{} : Bool}) -> {Nat.is_lt(rlen(Hd.pairs(rs)), 1n+B) == True{} : Bool}:
+def PB(rs: List<&2, List<&2, String>>, +B: Nat, +h: {Nat.is_lt(rlen(rs), 1n+Nat.double(B)) == True{} : Bool}) -> {Nat.is_lt(rlen(Hs.pairs(rs)), 1n+B) == True{} : Bool}:
   match rs, B:
     case Nil{}, B:
       {==}
     case Con{+a, Nil{}}, 0n:
-      Arr.C1.Bool.clash.ft({Nat.is_lt(rlen(Hd.pairs(Con{a, Nil{}})), 1n) == True{} : Bool}, h)
+      Arr.C1.Bool.clash.ft({Nat.is_lt(rlen(Hs.pairs(Con{a, Nil{}})), 1n) == True{} : Bool}, h)
     case Con{+a, Nil{}}, 1n+q:
       {==}
     case Con{+a, Con{+b, +t}}, 0n:
-      Arr.C1.Bool.clash.ft({Nat.is_lt(rlen(Hd.pairs(Con{a, Con{b, t}})), 1n) == True{} : Bool}, h)
+      Arr.C1.Bool.clash.ft({Nat.is_lt(rlen(Hs.pairs(Con{a, Con{b, t}})), 1n) == True{} : Bool}, h)
     case Con{+a, Con{+b, +t}}, 1n+q:
       PB(t, q, h)
 
 # 2^p runs, sorted: p passes leave one sorted run holding them all
 def MS_SRT(p: Nat, rs: List<&2, List<&2, String>>, +hb: {Nat.is_lt(rlen(rs), 1n+U64.up(p, 1n)) == True{} : Bool}, +h: {allsrt(rs) == True{} : Bool})
-    -> {srt(Hd.msort_go(p, rs)) == True{} : Bool}:
+    -> {srt(Hs.msort_go(p, rs)) == True{} : Bool}:
   match p, rs:
     case p, Nil{}:
       {==}
     case p, Con{+a, Nil{}}:
       F1.andl(srt(a), True{}, h)
     case 0n, Con{+a, Con{+b, +t}}:
-      Nt.clash.lt0({srt(Hd.msort_go(0n, Con{a, Con{b, t}})) == True{} : Bool}, rlen(t), hb)
+      Nt.clash.lt0({srt(Hs.msort_go(0n, Con{a, Con{b, t}})) == True{} : Bool}, rlen(t), hb)
     case 1n+(+q), Con{+a, Con{+b, +t}}:
-      MS_SRT(q, Hd.pairs(Con{a, Con{b, t}}), PB(Con{a, Con{b, t}}, U64.up(q, 1n), hb), PAIRS_SRT(Con{a, Con{b, t}}, h))
+      MS_SRT(q, Hs.pairs(Con{a, Con{b, t}}), PB(Con{a, Con{b, t}}, U64.up(q, 1n), hb), PAIRS_SRT(Con{a, Con{b, t}}, h))
 
 def MS_CNT(p: Nat, rs: List<&2, List<&2, String>>, +x: String, +hb: {Nat.is_lt(rlen(rs), 1n+U64.up(p, 1n)) == True{} : Bool})
-    -> {cnt(Hd.msort_go(p, rs), x) == tcnt(rs, x) : Nat}:
+    -> {cnt(Hs.msort_go(p, rs), x) == tcnt(rs, x) : Nat}:
   match p, rs:
     case p, Nil{}:
       {==}
     case p, Con{+a, Nil{}}:
       Equal.sym(Nat, Nat.add(cnt(a, x), 0n), cnt(a, x), Arr.C4.Nat.add_zero(cnt(a, x)))
     case 0n, Con{+a, Con{+b, +t}}:
-      Nt.clash.lt0({cnt(Hd.msort_go(0n, Con{a, Con{b, t}}), x) == tcnt(Con{a, Con{b, t}}, x) : Nat}, rlen(t), hb)
+      Nt.clash.lt0({cnt(Hs.msort_go(0n, Con{a, Con{b, t}}), x) == tcnt(Con{a, Con{b, t}}, x) : Nat}, rlen(t), hb)
     case 1n+(+q), Con{+a, Con{+b, +t}}:
-      Equal.trans(Nat, cnt(Hd.msort_go(q, Hd.pairs(Con{a, Con{b, t}})), x), tcnt(Hd.pairs(Con{a, Con{b, t}}), x), tcnt(Con{a, Con{b, t}}, x),
-        MS_CNT(q, Hd.pairs(Con{a, Con{b, t}}), x, PB(Con{a, Con{b, t}}, U64.up(q, 1n), hb)), PAIRS_CNT(Con{a, Con{b, t}}, x))
+      Equal.trans(Nat, cnt(Hs.msort_go(q, Hs.pairs(Con{a, Con{b, t}})), x), tcnt(Hs.pairs(Con{a, Con{b, t}}), x), tcnt(Con{a, Con{b, t}}, x),
+        MS_CNT(q, Hs.pairs(Con{a, Con{b, t}}), x, PB(Con{a, Con{b, t}}, U64.up(q, 1n), hb)), PAIRS_CNT(Con{a, Con{b, t}}, x))
 
-def RUNS_SRT(xs: List<String>) -> {allsrt(Hd.runs(xs)) == True{} : Bool}:
+def RUNS_SRT(xs: List<String>) -> {allsrt(Hs.runs(xs)) == True{} : Bool}:
   match xs:
     case Nil{}:
       {==}
@@ -570,20 +571,20 @@ def RC.c(c: Bool, +C: Nat) -> {Nat.add(Bool.pick(Nat, c, 1n, 0n), C) == Bool.pic
     case False{}:
       {==}
 
-def RUNS_CNT(l: List<&2, String>, +x: String) -> {tcnt(Hd.runs(Tar.strs(l)), x) == cnt(l, x) : Nat}:
+def RUNS_CNT(l: List<&2, String>, +x: String) -> {tcnt(Hs.runs(Tar.strs(l)), x) == cnt(l, x) : Nat}:
   match l:
     case Nil{}:
       {==}
     case Con{+h, +t}:
-      %Equal.sym(Nat, tcnt(Hd.runs(Tar.strs(t)), x), cnt(t, x), RUNS_CNT(t, x)) : {Nat.add(Bool.pick(Nat, String.eq(h, x), 1n, 0n), _) == Bool.pick(Nat, String.eq(h, x), 1n+cnt(t, x), cnt(t, x)) : Nat}
+      %Equal.sym(Nat, tcnt(Hs.runs(Tar.strs(t)), x), cnt(t, x), RUNS_CNT(t, x)) : {Nat.add(Bool.pick(Nat, String.eq(h, x), 1n, 0n), _) == Bool.pick(Nat, String.eq(h, x), 1n+cnt(t, x), cnt(t, x)) : Nat}
       RC.c(String.eq(h, x), cnt(t, x))
 
-def RUNS_LEN(ks: List<&2, Fs.Kid>) -> {rlen(Hd.runs(Tar.strs(M.knames(ks)))) == List.length(&2, Fs.Kid, ks) : Nat}:
+def RUNS_LEN(ks: List<&2, Fs.Kid>) -> {rlen(Hs.runs(Tar.strs(M.knames(ks)))) == List.length(&2, Fs.Kid, ks) : Nat}:
   match ks:
     case Nil{}:
       {==}
     case Con{Fs.Kid{+n, +i}, +t}:
-      Equal.cong(Nat, Nat, z => 1n+z, rlen(Hd.runs(Tar.strs(M.knames(t)))), List.length(&2, Fs.Kid, t), RUNS_LEN(t))
+      Equal.cong(Nat, Nat, z => 1n+z, rlen(Hs.runs(Tar.strs(M.knames(t)))), List.length(&2, Fs.Kid, t), RUNS_LEN(t))
 
 # The model's side: ksort's names, sorted, same counts
 # ----------------------------------------------------
@@ -654,28 +655,28 @@ def LE_LT1(a: Nat, b: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_lt
       LE_LT1(p, q, h)
 
 # the counts agree at every name x (a def: usable at each x)
-def SCNT(+ks: List<&2, Fs.Kid>, +x: String, +h1: {Nat.is_lt(rlen(Hd.runs(Tar.strs(M.knames(ks)))), 1n+U64.up(40n, 1n)) == True{} : Bool})
-    -> {cnt(Hd.sort(Tar.strs(M.knames(ks))), x) == cnt(M.knames(M.ksort(ks)), x) : Nat}:
-  +rs = Hd.runs(Tar.strs(M.knames(ks)))
-  Equal.trans(Nat, cnt(Hd.msort_go(40n, rs), x), tcnt(rs, x), cnt(M.knames(M.ksort(ks)), x), MS_CNT(40n, rs, x, h1),
+def SCNT(+ks: List<&2, Fs.Kid>, +x: String, +h1: {Nat.is_lt(rlen(Hs.runs(Tar.strs(M.knames(ks)))), 1n+U64.up(40n, 1n)) == True{} : Bool})
+    -> {cnt(Hs.sort(Tar.strs(M.knames(ks))), x) == cnt(M.knames(M.ksort(ks)), x) : Nat}:
+  +rs = Hs.runs(Tar.strs(M.knames(ks)))
+  Equal.trans(Nat, cnt(Hs.msort_go(40n, rs), x), tcnt(rs, x), cnt(M.knames(M.ksort(ks)), x), MS_CNT(40n, rs, x, h1),
     Equal.trans(Nat, tcnt(rs, x), cnt(M.knames(ks), x), cnt(M.knames(M.ksort(ks)), x), RUNS_CNT(M.knames(ks), x), Equal.sym(Nat, cnt(M.knames(M.ksort(ks)), x), cnt(M.knames(ks), x), CNT_KSORT(ks, x))))
 
-def SCEQ(W: List<&2, String>, +ks: List<&2, Fs.Kid>, +h1: {Nat.is_lt(rlen(Hd.runs(Tar.strs(M.knames(ks)))), 1n+U64.up(40n, 1n)) == True{} : Bool})
-    -> {ceq(W, Hd.sort(Tar.strs(M.knames(ks))), M.knames(M.ksort(ks))) == True{} : Bool}:
+def SCEQ(W: List<&2, String>, +ks: List<&2, Fs.Kid>, +h1: {Nat.is_lt(rlen(Hs.runs(Tar.strs(M.knames(ks)))), 1n+U64.up(40n, 1n)) == True{} : Bool})
+    -> {ceq(W, Hs.sort(Tar.strs(M.knames(ks))), M.knames(M.ksort(ks))) == True{} : Bool}:
   match W:
     case Nil{}:
       {==}
     case Con{+y, +r}:
       +e = SCNT(ks, y, h1)
-      %e : {Bool.and(Nat.is_eq(cnt(Hd.sort(Tar.strs(M.knames(ks))), y), _), ceq(r, Hd.sort(Tar.strs(M.knames(ks))), M.knames(M.ksort(ks)))) == True{} : Bool}
-      F11.ANDT(Nat.is_eq(cnt(Hd.sort(Tar.strs(M.knames(ks))), y), cnt(Hd.sort(Tar.strs(M.knames(ks))), y)), ceq(r, Hd.sort(Tar.strs(M.knames(ks))), M.knames(M.ksort(ks))),
-        Pk.eq.refl(cnt(Hd.sort(Tar.strs(M.knames(ks))), y)), SCEQ(r, ks, h1))
+      %e : {Bool.and(Nat.is_eq(cnt(Hs.sort(Tar.strs(M.knames(ks))), y), _), ceq(r, Hs.sort(Tar.strs(M.knames(ks))), M.knames(M.ksort(ks)))) == True{} : Bool}
+      F11.ANDT(Nat.is_eq(cnt(Hs.sort(Tar.strs(M.knames(ks))), y), cnt(Hs.sort(Tar.strs(M.knames(ks))), y)), ceq(r, Hs.sort(Tar.strs(M.knames(ks))), M.knames(M.ksort(ks))),
+        Pk.eq.refl(cnt(Hs.sort(Tar.strs(M.knames(ks))), y)), SCEQ(r, ks, h1))
 
 # SORT_EQ: a directory of at most B = 2^40 names: tar c's sorted names are
 # the names of the model's ksort
 def SORT_EQ(+ks: List<&2, Fs.Kid>, +B: Nat, +eB: {U64.up(40n, 1n) == B : Nat}, +hb: {Nat.is_le(List.length(&2, Fs.Kid, ks), B) == True{} : Bool})
-    -> {Hd.sort(Tar.strs(M.knames(ks))) == M.knames(M.ksort(ks)) : List<&2, String>}:
-  +rs = Hd.runs(Tar.strs(M.knames(ks)))
+    -> {Hs.sort(Tar.strs(M.knames(ks))) == M.knames(M.ksort(ks)) : List<&2, String>}:
+  +rs = Hs.runs(Tar.strs(M.knames(ks)))
   +h1 = Equal.trans(Bool, Nat.is_lt(rlen(rs), 1n+U64.up(40n, 1n)), Nat.is_lt(List.length(&2, Fs.Kid, ks), 1n+B), True{},
     Equal.trans(Bool, Nat.is_lt(rlen(rs), 1n+U64.up(40n, 1n)), Nat.is_lt(List.length(&2, Fs.Kid, ks), 1n+U64.up(40n, 1n)), Nat.is_lt(List.length(&2, Fs.Kid, ks), 1n+B),
       Equal.cong(Nat, Bool, z => Nat.is_lt(z, 1n+U64.up(40n, 1n)), rlen(rs), List.length(&2, Fs.Kid, ks), RUNS_LEN(ks)),
@@ -683,6 +684,6 @@ def SORT_EQ(+ks: List<&2, Fs.Kid>, +B: Nat, +eB: {U64.up(40n, 1n) == B : Nat}, +
     LE_LT1(List.length(&2, Fs.Kid, ks), B, hb))
   +sa = MS_SRT(40n, rs, h1, RUNS_SRT(Tar.strs(M.knames(ks))))
   +sb = KSRT(M.ksort(ks), F9.SORTED_KSORT(ks))
-  +L1 = Hd.sort(Tar.strs(M.knames(ks)))
+  +L1 = Hs.sort(Tar.strs(M.knames(ks)))
   +L2 = M.knames(M.ksort(ks))
   UNIQ(L1, L2, app(L1, L2), sa, sb, SUB_APPL(L1, L2), SUB_APPR(L1, L2), SCEQ(app(L1, L2), ks, h1))

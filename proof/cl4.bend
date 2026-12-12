@@ -7,7 +7,8 @@
 # u8d's accumulator (ACC), fits (FT, MONO), and dead u8_go runs (DEAD, OKT).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ../../bend2-libs/ustar/ustar.bend as Us
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -272,23 +273,23 @@ def ORU12(+P: Word(12n), +Y: Word(20n)) -> {U32.or(U32{By.cat(12n, 20n, Word.zer
 # u8c with known flags
 # --------------------
 
-def U8C2(+cp: U32, +t: String, +h1: {U32.is_lt(cp, 128) == False{} : Bool}, +h2: {U32.is_lt(cp, 2048) == True{} : Bool}) -> {Hd.u8c(U32.is_lt(cp, 128), U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == SCon{Chr{(192 + cp / 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}} : String}:
-  %Equal.sym(Bool, U32.is_lt(cp, 128), False{}, h1) : {Hd.u8c(_, U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == SCon{Chr{(192 + cp / 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}} : String}
-  %Equal.sym(Bool, U32.is_lt(cp, 2048), True{}, h2) : {Hd.u8c(False{}, _, U32.is_lt(cp, 65536), cp, t) == SCon{Chr{(192 + cp / 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}} : String}
+def U8C2(+cp: U32, +t: String, +h1: {U32.is_lt(cp, 128) == False{} : Bool}, +h2: {U32.is_lt(cp, 2048) == True{} : Bool}) -> {Hs.u8c(U32.is_lt(cp, 128), U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == SCon{Chr{(192 + cp / 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}} : String}:
+  %Equal.sym(Bool, U32.is_lt(cp, 128), False{}, h1) : {Hs.u8c(_, U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == SCon{Chr{(192 + cp / 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}} : String}
+  %Equal.sym(Bool, U32.is_lt(cp, 2048), True{}, h2) : {Hs.u8c(False{}, _, U32.is_lt(cp, 65536), cp, t) == SCon{Chr{(192 + cp / 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}} : String}
   {==}
 
-def U8C3(+cp: U32, +t: String, +h1: {U32.is_lt(cp, 128) == False{} : Bool}, +h2: {U32.is_lt(cp, 2048) == False{} : Bool}, +h3: {U32.is_lt(cp, 65536) == True{} : Bool}) -> {Hd.u8c(U32.is_lt(cp, 128), U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == SCon{Chr{(224 + cp / 4096 : U32)}, SCon{Chr{(128 + cp / 64 % 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}}} : String}:
+def U8C3(+cp: U32, +t: String, +h1: {U32.is_lt(cp, 128) == False{} : Bool}, +h2: {U32.is_lt(cp, 2048) == False{} : Bool}, +h3: {U32.is_lt(cp, 65536) == True{} : Bool}) -> {Hs.u8c(U32.is_lt(cp, 128), U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == SCon{Chr{(224 + cp / 4096 : U32)}, SCon{Chr{(128 + cp / 64 % 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}}} : String}:
   +R = {SCon{Chr{(224 + cp / 4096 : U32)}, SCon{Chr{(128 + cp / 64 % 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}}} : String}
-  %Equal.sym(Bool, U32.is_lt(cp, 128), False{}, h1) : {Hd.u8c(_, U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == R : String}
-  %Equal.sym(Bool, U32.is_lt(cp, 2048), False{}, h2) : {Hd.u8c(False{}, _, U32.is_lt(cp, 65536), cp, t) == R : String}
-  %Equal.sym(Bool, U32.is_lt(cp, 65536), True{}, h3) : {Hd.u8c(False{}, False{}, _, cp, t) == R : String}
+  %Equal.sym(Bool, U32.is_lt(cp, 128), False{}, h1) : {Hs.u8c(_, U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == R : String}
+  %Equal.sym(Bool, U32.is_lt(cp, 2048), False{}, h2) : {Hs.u8c(False{}, _, U32.is_lt(cp, 65536), cp, t) == R : String}
+  %Equal.sym(Bool, U32.is_lt(cp, 65536), True{}, h3) : {Hs.u8c(False{}, False{}, _, cp, t) == R : String}
   {==}
 
-def U8C4(+cp: U32, +t: String, +h1: {U32.is_lt(cp, 128) == False{} : Bool}, +h2: {U32.is_lt(cp, 2048) == False{} : Bool}, +h3: {U32.is_lt(cp, 65536) == False{} : Bool}) -> {Hd.u8c(U32.is_lt(cp, 128), U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == SCon{Chr{(240 + cp / 262144 : U32)}, SCon{Chr{(128 + cp / 4096 % 64 : U32)}, SCon{Chr{(128 + cp / 64 % 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}}}} : String}:
+def U8C4(+cp: U32, +t: String, +h1: {U32.is_lt(cp, 128) == False{} : Bool}, +h2: {U32.is_lt(cp, 2048) == False{} : Bool}, +h3: {U32.is_lt(cp, 65536) == False{} : Bool}) -> {Hs.u8c(U32.is_lt(cp, 128), U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == SCon{Chr{(240 + cp / 262144 : U32)}, SCon{Chr{(128 + cp / 4096 % 64 : U32)}, SCon{Chr{(128 + cp / 64 % 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}}}} : String}:
   +R = {SCon{Chr{(240 + cp / 262144 : U32)}, SCon{Chr{(128 + cp / 4096 % 64 : U32)}, SCon{Chr{(128 + cp / 64 % 64 : U32)}, SCon{Chr{(128 + cp % 64 : U32)}, t}}}} : String}
-  %Equal.sym(Bool, U32.is_lt(cp, 128), False{}, h1) : {Hd.u8c(_, U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == R : String}
-  %Equal.sym(Bool, U32.is_lt(cp, 2048), False{}, h2) : {Hd.u8c(False{}, _, U32.is_lt(cp, 65536), cp, t) == R : String}
-  %Equal.sym(Bool, U32.is_lt(cp, 65536), False{}, h3) : {Hd.u8c(False{}, False{}, _, cp, t) == R : String}
+  %Equal.sym(Bool, U32.is_lt(cp, 128), False{}, h1) : {Hs.u8c(_, U32.is_lt(cp, 2048), U32.is_lt(cp, 65536), cp, t) == R : String}
+  %Equal.sym(Bool, U32.is_lt(cp, 2048), False{}, h2) : {Hs.u8c(False{}, _, U32.is_lt(cp, 65536), cp, t) == R : String}
+  %Equal.sym(Bool, U32.is_lt(cp, 65536), False{}, h3) : {Hs.u8c(False{}, False{}, _, cp, t) == R : String}
   {==}
 
 # The decoder's accumulator

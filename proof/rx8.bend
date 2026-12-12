@@ -7,7 +7,7 @@
 # bytes, (n >> 3) + 1 is enough fuel (RALL).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt

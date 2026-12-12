@@ -6,7 +6,7 @@
 # sizes (DIG11: below 8^11) read back as written.
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/ustar/SPEC.bend as U
 import ../../bend2-libs/u64/u64.bend as U64

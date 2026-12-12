@@ -16,7 +16,7 @@
 # snoc). DSET_*: the world's cwd, root flag and accounts survive dset.
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ./fsm1.bend as F1

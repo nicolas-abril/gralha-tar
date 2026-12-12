@@ -180,7 +180,7 @@ def APD.k(+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n:
     pw: P1.pwin(Arr.AR.toArr(tr), n, B, S, "in", X),
     +hu: {List.take(&2, U32, List.drop(&2, U32, X, U64.to_nat(B)), U32.to_nat(n)) == Lk.UL(18n, tr, U32.to_nat(n), []) : List<&2, U32>},
     +name: String, +left: U64.U64, +t: U32, +pad: U32, +k: U32,
-    +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.Member>, +F0: List<&2, Tar.Wf>, +Z: List<&2, U32>,
+    +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.NMember>, +F0: List<&2, Tar.Wf>, +Z: List<&2, U32>,
     +hZ: {Z == BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R)) : List<&2, U32>},
     +h0: {files == Con{Tar.Wf{name, Dp}, F0} : List<&2, Tar.Wf>},
     +h1: {List.drop(&2, U32, List.drop(&2, U32, X, U64.to_nat(B)), U32.to_nat(t)) == BL.app(Dr, Z) : List<&2, U32>},

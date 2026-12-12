@@ -57,7 +57,7 @@ def GAPD.k(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files:
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>},
     +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool}, gn: GQ.gnxq(eof, tr, n, GM.up(d), b, out, z, G),
     +name: String, +left: U64.U64, +t: U32, +pad: U32, +k: U32,
-    +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.Member>, +F0: List<&2, Tar.Wf>, +Z: List<&2, U32>,
+    +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.NMember>, +F0: List<&2, Tar.Wf>, +Z: List<&2, U32>,
     +hZ: {Z == BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R)) : List<&2, U32>},
     +h0: {files == Con{Tar.Wf{name, Dp}, F0} : List<&2, Tar.Wf>},
     +h1: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == BL.app(Dr, Z) : List<&2, U32>},
@@ -130,7 +130,7 @@ def GAPD.r(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files:
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>},
     +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool}, gn: GQ.gnxq(eof, tr, n, GM.up(d), b, out, z, G),
     +name: String, +left: U64.U64, +t: U32, +pad: U32, +k: U32,
-    +Dp: List<&2, U32>, +Dr: List<&2, U32>, -R: List<&1, T.Member>, +F0: List<&2, Tar.Wf>,
+    +Dp: List<&2, U32>, +Dr: List<&2, U32>, -R: List<&1, T.NMember>, +F0: List<&2, Tar.Wf>,
     +h0: {files == Con{Tar.Wf{name, Dp}, F0} : List<&2, Tar.Wf>},
     +h1: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == BL.app(Dr, BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R))) : List<&2, U32>},
     +hP: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool}, +hT: {U32.is_le(t, Rr.out_lim()) == True{} : Bool}, +h2: {Pk.lenn(Dr) == U64.to_nat(left) : Nat},
@@ -149,7 +149,7 @@ def GAPD.r(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files:
                 case (+e2, _r3):
                   match _r3:
                     case (+e3, +e4):
-                      -M = List<&1, T.Member>
+                      -M = List<&1, T.NMember>
                       -Ls = List<&2, U32>
                       -Fs = List<&2, Tar.Wf>
                       +hZ = Equal.cong(M, Ls, z => BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(z)), R3, R2, Equal.trans(M, R3, R, R2, e3, Equal.sym(M, R2, R, e2)))
@@ -164,7 +164,7 @@ def GAPD(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: L
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>},
     +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool}, gn: GQ.gnxq(eof, tr, n, GM.up(d), b, out, z, G),
     +name: String, +left: U64.U64, +t: U32, +pad: U32, +k: U32,
-    +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.Member>, +F0: List<&2, Tar.Wf>,
+    +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.NMember>, +F0: List<&2, Tar.Wf>,
     +h0: {files == Con{Tar.Wf{name, Dp}, F0} : List<&2, Tar.Wf>},
     +h1: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == BL.app(Dr, BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R))) : List<&2, U32>},
     +hP: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool}, +hT: {U32.is_le(t, Rr.out_lim()) == True{} : Bool}, +h2: {Pk.lenn(Dr) == U64.to_nat(left) : Nat},
@@ -185,7 +185,7 @@ def GAPD(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: L
 def GCUT.k(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +d: GM.GsD, +eof: Bool, +p: Nat, +o: U64.U64, +v: Bool, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>},
     +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool}, gn: GQ.gnxq(eof, tr, n, GM.up(d), b, out, z, G),
-    +name: String, +size: U64.U64, +t: U32, +pad: U32, +k: U32, +D: List<&2, U32>, R: List<&1, T.Member>, +Z: List<&2, U32>,
+    +name: String, +size: U64.U64, +t: U32, +pad: U32, +k: U32, +D: List<&2, U32>, R: List<&1, T.NMember>, +Z: List<&2, U32>,
     +hZ: {Z == BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R)) : List<&2, U32>},
     +h1: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == BL.app(D, Z) : List<&2, U32>},
     +hP: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool}, +hT: {U32.is_le(t, Rr.out_lim()) == True{} : Bool}, +h2: {Pk.lenn(D) == U64.to_nat(size) : Nat},
@@ -249,7 +249,7 @@ def GCUT.k(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files:
 def GCUT.r(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +d: GM.GsD, +eof: Bool, +p: Nat, +o: U64.U64, +v: Bool, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>},
     +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool}, gn: GQ.gnxq(eof, tr, n, GM.up(d), b, out, z, G),
-    +name: String, +size: U64.U64, +t: U32, +pad: U32, +k: U32, +D: List<&2, U32>, -R: List<&1, T.Member>,
+    +name: String, +size: U64.U64, +t: U32, +pad: U32, +k: U32, +D: List<&2, U32>, -R: List<&1, T.NMember>,
     +h1: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == BL.app(D, BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R))) : List<&2, U32>},
     +hP: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool}, +hT: {U32.is_le(t, Rr.out_lim()) == True{} : Bool}, +h2: {Pk.lenn(D) == U64.to_nat(size) : Nat},
     +h3: {W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, D}, W1.wfs(R)}) == W : List<&2, Tar.Wf>}, +h4: {P1.mok(R) == True{} : Bool},
@@ -267,7 +267,7 @@ def GCUT.r(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files:
                 case (+e2, _r3):
                   match _r3:
                     case (+e3, +e4):
-                      -M = List<&1, T.Member>
+                      -M = List<&1, T.NMember>
                       -Ls = List<&2, U32>
                       -Fs = List<&2, Tar.Wf>
                       +hZ = Equal.cong(M, Ls, z => BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(z)), R3, R2, Equal.trans(M, R3, R, R2, e3, Equal.sym(M, R2, R, e2)))
@@ -280,7 +280,7 @@ def GCUT.r(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files:
 def GCUT.a(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +d: GM.GsD, +eof: Bool, +p: Nat, +o: U64.U64, +v: Bool, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>},
     +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool}, gn: GQ.gnxq(eof, tr, n, GM.up(d), b, out, z, G),
-    +name: String, +size: U64.U64, +t: U32, +pad: U32, +k: U32, +D: List<&2, U32>, R: List<&1, T.Member>,
+    +name: String, +size: U64.U64, +t: U32, +pad: U32, +k: U32, +D: List<&2, U32>, R: List<&1, T.NMember>,
     +h1: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == BL.app(D, BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R))) : List<&2, U32>},
     +hP: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool}, +hT: {U32.is_le(t, Rr.out_lim()) == True{} : Bool}, +h2: {Pk.lenn(D) == U64.to_nat(size) : Nat},
     +h3: {W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, D}, W1.wfs(R)}) == W : List<&2, Tar.Wf>}, +h4: {P1.mok(R) == True{} : Bool},
@@ -299,7 +299,7 @@ def GCUT.a(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files:
 def GCUT(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +d: GM.GsD, +eof: Bool, +p: Nat, +o: U64.U64, +v: Bool, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     +hu: {BL.unpack(Arr.AR.toArr(tr), n) == List.take(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(n)) : List<&2, U32>},
     +hb0: {Nat.is_lt(Pk.lenn(out), U64.to_nat(b)) == False{} : Bool}, +hn0: {Nat.is_lt(Pk.lenn(List.drop(&2, U32, out, U64.to_nat(b))), U32.to_nat(n)) == False{} : Bool}, +hl: {U32.is_le(n, Rr.out_lim()) == True{} : Bool}, gn: GQ.gnxq(eof, tr, n, GM.up(d), b, out, z, G),
-    +name: String, +off: U32, +size: U64.U64, +D: List<&2, U32>, R: List<&1, T.Member>,
+    +name: String, +off: U32, +size: U64.U64, +D: List<&2, U32>, R: List<&1, T.NMember>,
     +h1: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat((off + 512 : U32))) == BL.app(D, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), T.xarchive(R))) : List<&2, U32>},
     +h2: {Pk.lenn(D) == U64.to_nat(size) : Nat},
     +h3: {W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, D}, W1.wfs(R)}) == W : List<&2, Tar.Wf>}, +h4: {P1.mok(R) == True{} : Bool},

@@ -5,7 +5,7 @@
 # HB0 takes one). Lengths are hypotheses here (the writer's: rx3).
 import Base
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/ustar/proof/tar1.bend as T1

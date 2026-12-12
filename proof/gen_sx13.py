@@ -66,7 +66,8 @@ import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as T
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ./fsm1.bend as F1
 import ./fst6.bend as X6
 import ./sx2.bend as X
@@ -144,7 +145,7 @@ for c, fs in RQ:
         o.append('      X12.OMW(Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), fd, os, %s, st, w0, xr, ho, hm, ht, h)' % ARGS)
     elif c == 'QSize':
         o.append('    case %s:' % pat(c, fs, plus=set(fs)))
-        o.append('      X12.MSZ(Tar.wfile(M.ps_w(%s), Hd.utf8(name)), os, %s, st, w0, xr, ho, hm, ht, h)' % (PS, ARGS))
+        o.append('      X12.MSZ(Tar.wfile(M.ps_w(%s), Hs.utf8(name)), os, %s, st, w0, xr, ho, hm, ht, h)' % (PS, ARGS))
     elif c in FS:
         o.append('    case %s:' % pat(c, fs, plus=set(fs)))
         o.append('      X12.MQR(%s, {==}, os, %s, st, w0, xr, ho, hm, ht, h)' % (FS[c], ARGS))

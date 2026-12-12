@@ -23,7 +23,7 @@ import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as T
 import ../core.bend as Tar
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ./sx1.bend as S
 import ../../bend2-libs/u64/u64.bend as U64
 

@@ -17,7 +17,8 @@ import ./cr23.bend as C23
 import ./fsm1.bend as F1
 import ./fsm11.bend as F11
 import ../fst.bend as Ft
-import ../hdr.bend as Hd
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../hdr.bend as Hs
 import ../../bend2-libs/deflate/deflate.bend as Deflate
 import ../../bend2-libs/crc32/crc32.bend as Crc32
 import ../../bend2-libs/ustar/ustar.bend as Ustar
@@ -237,11 +238,11 @@ def FIRST(parts: List<&1, Words.Sink>, k: Tar.Ka, +w: Fs.World, +roots0: List<&2
     +hk: {C8.kz(k, Tar.sc_done(sc)) == True{} : Bool}, +eout: {Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : String}, dk: C8.DIK(w, fds, k), h: C8.SPT(w, roots0, U, B40, B64, sc, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.cb_first(parts, k, sc, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
   match parts:
     case Nil{}:
-      WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(0), Tar.Rb{Array.new(U32, 2n, 0), []}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCParts{[], k, sc, bx}, w, roots0, U, B40, B64, fds, inp, out, th, tr, ms, log, OUT_T(bx, eout), x => {==}, a => (dk, (h, hk)))
+      WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(0), Tar.Rb{Array.new(U32, 2n, 0), []}, 0), Hs.utf8(Tar.cr_out(bx)), Tar.SCParts{[], k, sc, bx}, w, roots0, U, B40, B64, fds, inp, out, th, tr, ms, log, OUT_T(bx, eout), x => {==}, a => (dk, (h, hk)))
     case Con{sk, t}:
       match sk:
         case Words.Sink{a, cap, +pos}:
-          WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCParts{t, k, sc, bx}, w, roots0, U, B40, B64, fds, inp, out, th, tr, ms, log, OUT_T(bx, eout), x => {==}, a2 => (dk, (h, hk)))
+          WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hs.utf8(Tar.cr_out(bx)), Tar.SCParts{t, k, sc, bx}, w, roots0, U, B40, B64, fds, inp, out, th, tr, ms, log, OUT_T(bx, eout), x => {==}, a2 => (dk, (h, hk)))
 
 def CARRY(g: Tar.Gc, src: Tar.Cs, +dd: U32, +nn: U32, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms: List<&2, Fs.Mut>, log: List<&2, Fs.Xe>,
     +hz: {C8.imp(C8.zd(src), Tar.sc_done(sc)) == True{} : Bool}, +eout: {Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : String}, di: C8.DI(w, fds, src), h: C8.SPT(w, roots0, U, B40, B64, sc, bx, fds)) -> C8.G(w, roots0, U, B40, B64, Tar.cb_carry(g, src, dd, nn, sc, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}):
@@ -270,7 +271,7 @@ def CBM2(gz: Bool, src: Tar.Cs, ob: Words.Sink, fin: Bool, +w: Fs.World, +roots0
     case False{}:
       match ob:
         case Words.Sink{a, cap, +pos}:
-          WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCPlain{src, fin, sc, Tar.bx_after(bx, Tar.bx_crc(bx), pos)}, w, roots0, U, B40, B64, fds, inp, out, th, tr, ms, log, OUT_T(bx, eout), x => {==},
+          WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{a, []}, 0), Hs.utf8(Tar.cr_out(bx)), Tar.SCPlain{src, fin, sc, Tar.bx_after(bx, Tar.bx_crc(bx), pos)}, w, roots0, U, B40, B64, fds, inp, out, th, tr, ms, log, OUT_T(bx, eout), x => {==},
             a2 => (di, (SPT_AFTER(w, roots0, U, B40, B64, sc, bx, Tar.bx_crc(bx), pos, fds, h), (hz1, hz2))))
     case True{}:
       match ob:

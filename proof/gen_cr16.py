@@ -320,11 +320,11 @@ HYF = ("+hB: {Nat.is_lt(B, 1n+M.flen(fds)) == True{} : Bool}, fr: C7.FR(frames, 
        "nu: C7.nmok(users, Fs.users(w)), ng: C7.nmok(groups, Fs.groups(w)), +et: {tot == C7.rtot(xs) : U64.U64}, +erf: {C7.rfit(xs) == True{} : Bool}, "
        "+eod: {odev == U64.zero() : U64.U64}, +ecn: {Nat.is_lt(M.flen(fds1), 1n+List.length(&2, Fs.Xe, xs)) == True{} : Bool}, "
        "+hc: {Nat.is_lt(M.flen(fds), 2n+M.flen(fds1)) == True{} : Bool}, bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, roots)), "
-       "bk: C8.bok(Tar.bx_cfg(bx)), op: C7.OP(fd, B, fds, U), "
+       "bk: C8.bok(Tar.bx_cfg(bx)), dz: C8.DRZ(w, fds, fd, Bool.pick(U64.U64, U32.is_eq(kind, 48), sz, U64.zero())), op: C7.OP(fd, B, fds, U), "
        "+hp0: {path == p : String}, +hp: {path == Wo.e_path(p, " + KX + ") : String}, +hlk: {link == Wo.e_link(" + KX + ") : String}, "
        "+hsz: {Bool.pick(U64.U64, U32.is_eq(kind, 48), sz, U64.zero()) == Wo.e_size(" + KX + ") : U64.U64}, "
        "+he: {M.nlink(Fs.nodes(w), i) == nl : Nat}, +hnU: {Nat.is_lt(nl, U) == True{} : Bool}, +hiB: {Nat.is_lt(i, B64) == True{} : Bool}")
-HYA = "hB, fr, c1, c2, nu, ng, et, erf, eod, ecn, hc, bh, bk, op, hp0, hp, hlk, hsz, he, hnU, hiB"
+HYA = "hB, fr, c1, c2, nu, ng, et, erf, eod, ecn, hc, bh, bk, dz, op, hp0, hp, hlk, hsz, he, hnU, hiB"
 
 
 def tup(xs):
@@ -333,9 +333,9 @@ def tup(xs):
     return "(" + xs[0] + ", " + tup(xs[1:]) + ")"
 
 
-def EMV(hlv, x, cw, c1v, c2v, eo):
+def EMV(hlv, x, cw, c1v, c2v, eo, dz="dz"):
     ct = tup([c1v, c2v, "nu", "ng", "et", "erf", "eod", "ecn"])
-    return tup(["mfs", "xs", hlv, "B", x, "fds1", cw, "hB", "fr", ct, "hc", "bh", "bk", eo, "op"])
+    return tup(["mfs", "xs", hlv, "B", x, "fds1", cw, "hB", "fr", ct, "hc", "bh", "bk", eo, dz, "op"])
 
 
 PM = "Tar.Pm{" + STT + ", " + PMA + "}"
@@ -363,7 +363,7 @@ P("      cw2 = TCW(w, roots0, B40, roots, mfs, " + VS + ", M.Va{" + XL + " <> xs
 P("      +eu = Equal.trans(List<&2, Tar.Hl>, " + LU + ", " + LU.replace("links", "R2.hmap(hl)") + ", R2.hmap(M.hdec(hl, i)), Equal.cong(List<&2, Tar.Hl>, List<&2, Tar.Hl>, z => " + LU.replace("links", "z") + ", links, R2.hmap(hl), c1), HL_USE(hl, i, B64, U, eB, eU, " + HOKP + ", hiB))\n")
 P("      +c2b = AND_TT(R2.hl_ok(M.hdec(hl, i), B64, U), C7.hnl(M.hdec(hl, i), Fs.nodes(w)), HDEC_OK(hl, i, B64, U, " + HOKP + "), HNL_DEC(hl, i, Fs.nodes(w), " + HNLP + "))\n")
 PMQ = "Tar.Pm{" + STT + ", path, q, 49, fd}"
-P("      " + PGO(PMQ, LU, EMV("M.hdec(hl, i)", XL, "cw2", "eu", "c2b", "(hp0, ({==}, ({==}, ({==}, {==}))))")) + "\n\n")
+P("      " + PGO(PMQ, LU, EMV("M.hdec(hl, i)", XL, "cw2", "eu", "c2b", "(hp0, ({==}, ({==}, ({==}, {==}))))", "Inl{{==}}")) + "\n\n")
 
 P("# pm_link of a non-directory (c: two names or more)\n")
 P("def PLK(c: Bool, " + PLF + ", cw: " + CW(VS) + ", " + HYF + ",\n    +hcn: {Nat.is_lt(1n, nl) == c : Bool}, +hcm: {" + MANY + " == c : Bool})\n    -> " + G("Tar.pm_link(" + STT + ", " + PMA + ", " + SC + ", fuel, ob, bx)") + ":\n")

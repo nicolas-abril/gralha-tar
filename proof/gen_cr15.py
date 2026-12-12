@@ -118,8 +118,8 @@ CPF = ("+x: Fs.Xe, +mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.
        "nu: C7.nmok(users, Fs.users(w)), ng: C7.nmok(groups, Fs.groups(w)), +erf: {C7.rfit(xs) == True{} : Bool}, +eod: {odev == U64.zero() : U64.U64}, "
        "+ecn: {Nat.is_lt(M.flen(fds1), 1n+List.length(&2, Fs.Xe, xs)) == True{} : Bool}, +hc: {Nat.is_lt(M.flen(fds), 2n+M.flen(fds1)) == True{} : Bool}, "
        "bh: " + BH + ", +hchk: {" + CHK + " == True{} : Bool}, +hverb: {Tar.cfg_verbose(Tar.bx_cfg(bx)) == False{} : Bool}, +hout: {Tar.cfg_out(Tar.bx_cfg(bx)) == \"/dev/stdout\" : String}, "
-       "op: " + OP + ", +hT: {T2 == C7.xtot(x, C7.rtot(xs)) : U64.U64}")
-CPA = "x, mfs, xs, hl, B, fds1, T2, cw, hB, fr, c1, c2, nu, ng, erf, eod, ecn, hc, bh, hchk, hverb, hout, op, hT"
+       "dz: C8.DRZ(w, fds, fd, sz), op: " + OP + ", +hT: {T2 == C7.xtot(x, C7.rtot(xs)) : U64.U64}")
+CPA = "x, mfs, xs, hl, B, fds1, T2, cw, hB, fr, c1, c2, nu, ng, erf, eod, ecn, hc, bh, hchk, hverb, hout, dz, op, hT"
 BASEF = W + ", " + SCF.replace("+open: U32, ", "") + ", +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, " + MWF
 BASEA = WA + ", " + SCA.replace("open, ", "") + ", bx, fds, fuel, ob, " + MWA
 P("# pm_check with the member's checks ok, rm (xok of x): passed, a scan point\n# over x <> xs; failed, a death\n")
@@ -139,14 +139,14 @@ P("      +rf = AND_TT(C7.rfit(xs), C7.xok(x, C7.rtot(xs)), erf, hx)\n")
 P("      +cnt = Nt.le.trans(M.flen(fds), 1n+M.flen(fds1), 1n+List.length(&2, Fs.Xe, xs), hc, ecn)\n")
 CMT2 = "(c1, (c2, (nu, (ng, (hT, (rf, (eod, cnt)))))))"
 SPT = "(mfs, (x <> xs, (hl, ((cw, (B, ((hB, (fr, (op, " + CMT2 + "))), bh))), (hchk, (hverb, hout))))))"
-P("      C10.CFN(16384n, True{}, Tar.CsHead{h, Hd.slen(h), fd, sz, path}, ob, Tar.bx_limit(bx), " + G5 + ", eU, we, roots, frames, fd, links, users, groups, warned, odev, oino, T2, bx, fds, " + MWA + ", {==},\n        " + SPT + ")\n\n")
+P("      C10.CFN(16384n, True{}, Tar.CsHead{h, Hd.slen(h), fd, sz, path}, ob, Tar.bx_limit(bx), " + G5 + ", eU, we, roots, frames, fd, links, users, groups, warned, odev, oino, T2, bx, fds, " + MWA + ", {==}, dz,\n        " + SPT + ")\n\n")
 
 # PEM3: x taken apart, em_ok's equations give XT / XOK
 EMTAIL = ("+mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Nat, +fds1: List<&2, M.Fd>, "
           "cw: " + CW + ", +hB: {Nat.is_lt(B, 1n+M.flen(fds)) == True{} : Bool}, fr: " + FR + ", "
           "ct: C7.CMT(w, U, B64, links, users, groups, tot, odev, xs, hl, fds1), +hc: {Nat.is_lt(M.flen(fds), 2n+M.flen(fds1)) == True{} : Bool}, "
-          "bh: " + BH + ", bk: C8.bok(Tar.bx_cfg(bx)), eo: C8.em_ok(" + PM + ", x, w), op: " + OP)
-EMTA = "mfs, xs, hl, B, fds1, cw, hB, fr, ct, hc, bh, bk, eo, op"
+          "bh: " + BH + ", bk: C8.bok(Tar.bx_cfg(bx)), eo: C8.em_ok(" + PM + ", x, w), dz: C8.DRZ(w, fds, C8.pm_fd(" + PM + "), C8.pm_sz(" + PM + ")), op: " + OP)
+EMTA = "mfs, xs, hl, B, fds1, cw, hB, fr, ct, hc, bh, bk, eo, dz, op"
 UNG = ("+un: String, +gn: String, +hu: {un == M.acct_name(Fs.users(w), uid) : String}, +hg: {gn == M.acct_name(Fs.groups(w), gid) : String}")
 GE = G("Tar.pm_emit(" + PM + ", un, gn, " + SC + ", fuel, ob, bx)")
 P("# the member's entry x taken apart: pm_check's checks are xok of x\n")
@@ -191,12 +191,12 @@ P(I + "+hT = XT(" + XA + ")\n")
 P(I + "+hx = Equal.sym(Bool, " + OKX("path", "link", SZ, "un", "gn", "tot") + ", C7.xok(" + X + ", C7.rtot(xs)), XOK(" + XA + "))\n")
 HD = "Hd.head(Hd.Mh{path, kind, mode, uid, gid, " + SZ + ", mtime, ns, un, gn, link, maj, min})"
 P(I + "PCK(Tar.str4_ok(path, link, un, gn), Tar.room(" + T2 + "), " + BASEA + ", " + HD + ", fd, " + SZ + ", path,\n")
-P(I + "  " + X + ", mfs, xs, hl, B, fds1, " + T2 + ", cw, hB, fr, c1, c2, nu, ng, erf, eod, ecn, hc, bh, hchk, hverb, hout, op, hT, hx)\n\n")
+P(I + "  " + X + ", mfs, xs, hl, B, fds1, " + T2 + ", cw, hB, fr, c1, c2, nu, ng, erf, eod, ecn, hc, bh, hchk, hverb, hout, dz, op, hT, hx)\n\n")
 
 # PEMIT: EM taken apart
 P("# pm_emit of a member whose names are the world's\n")
 P("def PEM2(" + BASEF + ", +open: U32, " + PMF + ", " + UNG + ", em: C8.EM(" + G5 + ", " + SC + ", bx, fds, " + PM + "))\n    -> " + GE + ":\n")
-NAMES = ["mfs", "xs", "hl", "B", "x", "fds1", "cw", "hB", "fr", "ct", "hc", "bh", "bk", "eo"]
+NAMES = ["mfs", "xs", "hl", "B", "x", "fds1", "cw", "hB", "fr", "ct", "hc", "bh", "bk", "eo", "dz"]
 PLUS = {"mfs", "xs", "hl", "B", "x", "fds1", "hB", "hc"}
 ind = 2
 cur = "em"
@@ -252,7 +252,7 @@ def tup(xs):
     return "(" + xs[0] + ", " + tup(xs[1:]) + ")"
 
 
-EMN = ["mfs", "xs", "hl", "B", "x", "fds1", "cw", "hB", "fr", "ct", "hc", "bh", "bk", "eo", "op"]
+EMN = ["mfs", "xs", "hl", "B", "x", "fds1", "cw", "hB", "fr", "ct", "hc", "bh", "bk", "eo", "dz", "op"]
 CTN = ["c1", "c2", "nu", "ng", "et", "erf", "eod", "ecn"]
 EPL = {"mfs", "xs", "hl", "B", "x", "fds1", "hB", "hc", "c1", "c2", "et", "erf", "eod", "ecn"}
 SCP = SCF.replace("+open: U32", "+open: U32")
@@ -270,7 +270,7 @@ def em_map(name, doc, extra, sc2, nu2, ng2):
     c, ind = nest("em", EMN, EPL, 2, {"ct": CTN})
     P(c)
     ct = tup(["c1", "c2", nu2, ng2, "et", "erf", "eod", "ecn"])
-    P(" " * ind + tup(["mfs", "xs", "hl", "B", "x", "fds1", "cw", "hB", "fr", ct, "hc", "bh", "bk", "eo", "op"]) + "\n\n")
+    P(" " * ind + tup(["mfs", "xs", "hl", "B", "x", "fds1", "cw", "hB", "fr", ct, "hc", "bh", "bk", "eo", "dz", "op"]) + "\n\n")
 
 
 P("""
@@ -308,18 +308,18 @@ EPF = ("+mfs: List<&2, C4.Mf>, +xs: List<&2, Fs.Xe>, +hl: List<&2, M.Hl>, +B: Na
        "+c2: {Bool.and(R2.hl_ok(hl, B64, U), C7.hnl(hl, Fs.nodes(w))) == True{} : Bool}, +et: {tot == C7.rtot(xs) : U64.U64}, +erf: {C7.rfit(xs) == True{} : Bool}, "
        "+eod: {odev == U64.zero() : U64.U64}, +ecn: {Nat.is_lt(M.flen(fds1), 1n+List.length(&2, Fs.Xe, xs)) == True{} : Bool}, "
        "+hc: {Nat.is_lt(M.flen(fds), 2n+M.flen(fds1)) == True{} : Bool}, bh: C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, roots)), "
-       "bk: C8.bok(Tar.bx_cfg(bx)), eo: C8.em_ok(pm, x, w), op: C7.OP(C8.pm_fd(pm), B, fds, U)")
+       "bk: C8.bok(Tar.bx_cfg(bx)), eo: C8.em_ok(pm, x, w), dz: C8.DRZ(w, fds, C8.pm_fd(pm), C8.pm_sz(pm)), op: C7.OP(C8.pm_fd(pm), B, fds, U)")
 P("def EM_NM2(" + EMP + ", " + EPF + ",\n    pu: Sigma<&1, &1, C7.nmok(users, Fs.users(w)), _ => C7.nmok(users, Fs.users(w))>, pg: Sigma<&1, &1, C7.nmok(groups, Fs.groups(w)), _ => C7.nmok(groups, Fs.groups(w))>)\n    -> Sigma<&1, &1, C7.nmok(users, Fs.users(w)), _ => Sigma<&1, &1, C7.nmok(groups, Fs.groups(w)), _ => " + EMT(SC) + ">>:\n")
 P("  match pu:\n    case (nu, nu2):\n      match pg:\n        case (ng, ng2):\n")
 ct = tup(["c1", "c2", "nu2", "ng2", "et", "erf", "eod", "ecn"])
-P("          (nu, (ng, " + tup(["mfs", "xs", "hl", "B", "x", "fds1", "cw", "hB", "fr", ct, "hc", "bh", "bk", "eo", "op"]) + "))\n\n")
+P("          (nu, (ng, " + tup(["mfs", "xs", "hl", "B", "x", "fds1", "cw", "hB", "fr", ct, "hc", "bh", "bk", "eo", "dz", "op"]) + "))\n\n")
 
 # EM_NM: the caches' invariants out of EM
 P("# the caches' invariants, out of EM (EM kept)\n")
 P("def EM_NM(" + EMP + ", em: " + EMT(SC) + ")\n    -> Sigma<&1, &1, C7.nmok(users, Fs.users(w)), _ => Sigma<&1, &1, C7.nmok(groups, Fs.groups(w)), _ => " + EMT(SC) + ">>:\n")
 c, ind = nest("em", EMN, EPL, 2, {"ct": CTN})
 P(c)
-P(" " * ind + "EM_NM2(" + EMA + ", mfs, xs, hl, B, x, fds1, cw, hB, fr, c1, c2, et, erf, eod, ecn, hc, bh, bk, eo, op, NMD(users, Fs.users(w), nu), NMD(groups, Fs.groups(w), ng))\n\n")
+P(" " * ind + "EM_NM2(" + EMA + ", mfs, xs, hl, B, x, fds1, cw, hB, fr, c1, c2, et, erf, eod, ecn, hc, bh, bk, eo, dz, op, NMD(users, Fs.users(w), nu), NMD(groups, Fs.groups(w), ng))\n\n")
 # PIDS2 / PIDS / PGO
 GOF = W + ", " + SCF + ", +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, " + MWF
 GOA = WA + ", " + SCA + ", bx, fds, fuel, ob, " + MWA

@@ -93,7 +93,7 @@ P(f"""
 # fits, the state's J at the descriptors after it
 def OPN({G5P}, +D: M.Dir, +c: String, +flw: U32, ST: Tar.St, +fds: List<&2, M.Fd>, +i: Nat, {MWF},
     +he: {{M.openat(M.Ps{{w, fds}}, D, c, Tar.m_fl(flw), 0) == M.Pr{{M.Ps{{w, {FADD}}}, M.ROk{{M.flen(fds)}}}} : M.Pr}},
-    +hf: {{Tar.fd_fits(M.flen(fds)) == True{{}} : Bool}},
+    +hf: {{Tar.fd_fits(M.flen(fds)) == True{{}} : Bool}}, +hak: {{C8.ak(ST, Tar.AKv{{0, U32.from_nat(M.flen(fds))}}) == True{{}} : Bool}},
     j: C8.JS({G5}, ST, Tar.AKv{{0, U32.from_nat(M.flen(fds))}}, {FADD}))
     -> C8.GR({G5}, ST, Tar.m_om(Ft.mans(M.Ps{{w, fds}}, Ft.QOpen{{D, c, Tar.m_fl(flw), 0}}), Ft.QOpen{{D, c, Tar.m_fl(flw), 0}}, M.Ps{{w, fds}}, {MWA})):
   %Equal.sym(M.Pr, M.openat(M.Ps{{w, fds}}, D, c, Tar.m_fl(flw), 0), M.Pr{{M.Ps{{w, {FADD}}}, M.ROk{{M.flen(fds)}}}}, he) : C8.GR({G5}, ST, Tar.m_om(Ft.ma_pr(_), Ft.QOpen{{D, c, Tar.m_fl(flw), 0}}, M.Ps{{w, fds}}, {MWA}))
@@ -183,12 +183,12 @@ def KH_{K}2({W}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words
 {rw}""")
     if K == "REG":
         P(f"""          OPN({G5}, Tar.m_dir(d), name, 81, Tar.SScan{{Tar.KOpenF{{p}}, {SC}, fuel, ob, bx}}, fds, i, {MWA},
-            R2.OPENF(w, fds, Tar.m_dir(d), name, dd, cc, i, {MT}, data, hat, hn), C12.FITS(M.flen(fds), U, eU, hU),
+            R2.OPENF(w, fds, Tar.m_dir(d), name, dd, cc, i, {MT}, data, hat, hn), C12.FITS(M.flen(fds), U, eU, hU), {{==}},
             (fds, (i, ({MT}, (data, ({{==}}, (hU, ({{==}}, (hn, {PB})))))))))
 """)
     elif K == "DIR":
         P(f"""          OPN({G5}, Tar.m_dir(d), name, 49, Tar.SScan{{Tar.KOpenD{{Tar.stt_of(Tar.st_words(M.St{{2, {MT}, 0n, i, M.nlink(Fs.nodes(w), i), 0, 0}})), p}}, {SC}, fuel, ob, bx}}, fds, i, {MWA},
-            OPEND_AT(w, fds, Tar.m_dir(d), name, dd, cc, i, {MT}, ks, hat, hn), C12.FITS(M.flen(fds), U, eU, hU),
+            OPEND_AT(w, fds, Tar.m_dir(d), name, dd, cc, i, {MT}, ks, hat, hn), C12.FITS(M.flen(fds), U, eU, hU), {{==}},
             Inl{{(fds, (i, ({MT}, (ks, ({{==}}, (hU, ({{==}}, (hn, ({{==}}, {PB})))))))))}})
 """)
     else:
@@ -211,7 +211,7 @@ P(f"""
 # KGo: the scan's turn in the fill
 def KGO({W}, +we: {{Sm.walks_end(w) == True{{}} : Bool}}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, {MWF}, a: Tar.Ans,
     h: C8.SPT({G5}, {SC}, bx, fds)) -> {G("Tar.sk_step(Tar.KGo{}, a, " + SC + ", fuel, ob, bx)")}:
-  C10.CFN2(Tar.CfScan{{fuel, ob}}, {G5}, eU, we, {SCA}, bx, fds, {MWA}, Unit{{}}, h)
+  C10.CFN2(Tar.CfScan{{fuel, ob}}, {G5}, eU, we, {SCA}, bx, fds, {MWA}, Unit{{}}, Unit{{}}, h)
 
 # KErr: the error's text said, then KGo
 def KERR({G5P}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, {MWF}, +line: String, a: Tar.Ans,

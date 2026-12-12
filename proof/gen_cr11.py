@@ -168,7 +168,7 @@ def FINISH(bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: N
     case Tar.Bx{{dict, crc, total, base, bad, cfg}}:
       match bad:
         case True{{}}:
-          {{==}}
+          (Tar.Mt{{Tar.SDie{{}}, Tar.Mr{{Tar.AGo{{}}, Tar.Mw{{Tar.OqM{{}}, M.Ps{{w, fds}}, inp, out, th, tr, ms, log}}, True{{}}}}}}, ({{==}}, {{==}}))
         case False{{}}:
           C8.FIN(w, roots0, U, B40, B64, {MW}, hok)
 
@@ -178,65 +178,65 @@ def FINISH(bx: Tar.Bx, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: N
 # SCrHead (the gzip header written): the first batch
 def S_HEAD({W}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, a: Array<U32>, {MWF},
     h: {SPT(SC, "bx")}) -> {G("Tar.step(Tar.SCrHead{" + SC + ", bx}, Tar.AArr{a})")}:
-  C10.CFN(16384n, True{{}}, Tar.CsNext{{}}, Tar.batch_new(Tar.cfg_depth(Tar.bx_cfg(bx)), Tar.cfg_cap(Tar.bx_cfg(bx))), Tar.bx_limit(bx), {WA}, {SCA}, bx, fds, {MWA}, {{==}}, h)
+  C10.CFN(16384n, True{{}}, Tar.CsNext{{}}, Tar.batch_new(Tar.cfg_depth(Tar.bx_cfg(bx)), Tar.cfg_cap(Tar.bx_cfg(bx))), Tar.bx_limit(bx), {WA}, {SCA}, bx, fds, {MWA}, {{==}}, Unit{{}}, h)
 
 # a pread answered: in full (the fill goes on), else the warning, the
 # error flag set
 def S_READ(ok: Bool, fuel: Nat, more: Bool, src: Tar.Cs, a: Array<U32>, +cap: U32, +pos: U32, +path: String, {W}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, {MWF},
-    +hz: {{C8.imp(C8.zd(src), {D}) == True{{}} : Bool}}, h: {SPT(SC, "bx")}) -> {G("Tar.cr_read(ok, fuel, more, src, a, cap, pos, path, " + SC + ", bx)")}:
+    +hz: {{C8.imp(C8.zd(src), {D}) == True{{}} : Bool}}, di: C8.DI(w, fds, src), h: {SPT(SC, "bx")}) -> {G("Tar.cr_read(ok, fuel, more, src, a, cap, pos, path, " + SC + ", bx)")}:
   match ok:
     case True{{}}:
-      C10.CFN(fuel, more, src, Words.Sink{{a, cap, pos}}, Tar.bx_limit(bx), {WA}, {SCA}, bx, fds, {MWA}, hz, h)
+      C10.CFN(fuel, more, src, Words.Sink{{a, cap, pos}}, Tar.bx_limit(bx), {WA}, {SCA}, bx, fds, {MWA}, hz, di, h)
     case False{{}}:
-      (fds, ({{==}}, ({{==}}, (SPT_BAD({G5}, {SC}, bx, fds, h), hz))))
+      (Tar.m_turn(Tar.cr_read(False{{}}, fuel, more, src, a, cap, pos, path, {SC}, bx), Tar.Mw{{Tar.OqM{{}}, M.Ps{{w, fds}}, inp, out, th, tr, ms, log}}), ({{==}}, (fds, ({{==}}, ({{==}}, (di, (SPT_BAD({G5}, {SC}, bx, fds, h), hz)))))))
 
 def S_RD(fuel: Nat, more: Bool, src: Tar.Cs, a: Array<U32>, +cap: U32, +pos: U32, {W}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, {MWF},
-    +hz: {{C8.imp(C8.zd(src), {D}) == True{{}} : Bool}}, h: {SPT(SC, "bx")}) -> {G("Tar.step(Tar.SCRd{fuel, more, src, a, cap, pos, " + SC + ", bx}, Tar.AGo{})")}:
-  C10.CFN(fuel, more, src, Words.Sink{{a, cap, pos}}, Tar.bx_limit(bx), {WA}, {SCA}, bx, fds, {MWA}, hz, h)
+    +hz: {{C8.imp(C8.zd(src), {D}) == True{{}} : Bool}}, di: C8.DI(w, fds, src), h: {SPT(SC, "bx")}) -> {G("Tar.step(Tar.SCRd{fuel, more, src, a, cap, pos, " + SC + ", bx}, Tar.AGo{})")}:
+  C10.CFN(fuel, more, src, Words.Sink{{a, cap, pos}}, Tar.bx_limit(bx), {WA}, {SCA}, bx, fds, {MWA}, hz, di, h)
 
 # a plain batch written: the end (done), or the next batch
 def S_PLAIN(done: Bool, src: Tar.Cs, {W}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, {MWF},
-    +hz1: {{C8.imp(C8.zd(src), {D}) == True{{}} : Bool}}, +hz2: {{C8.imp(done, {D}) == True{{}} : Bool}}, h: {SPT(SC, "bx")}) -> {G("Tar.cr_plain_next(done, src, " + SC + ", bx)")}:
+    +hz1: {{C8.imp(C8.zd(src), {D}) == True{{}} : Bool}}, +hz2: {{C8.imp(done, {D}) == True{{}} : Bool}}, di: C8.DI(w, fds, src), h: {SPT(SC, "bx")}) -> {G("Tar.cr_plain_next(done, src, " + SC + ", bx)")}:
   match done:
     case True{{}}:
       FINISH(bx, {G5}, fds, {MWA}, DONE_OK({G5}, {SCA}, bx, fds, hz2, h))
     case False{{}}:
-      C10.CFN(16384n, True{{}}, src, Tar.batch_new(Tar.cfg_depth(Tar.bx_cfg(bx)), Tar.cfg_cap(Tar.bx_cfg(bx))), Tar.bx_limit(bx), {WA}, {SCA}, bx, fds, {MWA}, hz1, h)
+      C10.CFN(16384n, True{{}}, src, Tar.batch_new(Tar.cfg_depth(Tar.bx_cfg(bx)), Tar.cfg_cap(Tar.bx_cfg(bx))), Tar.bx_limit(bx), {WA}, {SCA}, bx, fds, {MWA}, hz1, di, h)
 
 # the gzip trailer out: SCTrail owes the error flag or create_ok
 def TRAIL(ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +bx: Tar.Bx, +fds: List<&2, M.Fd>, {MWF},
     +eout: {{Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : String}}, +hok: {{Bool.or(Tar.bx_is_bad(bx), Wo.create_ok(w, roots0)) == True{{}} : Bool}}) -> {G("Tar.cr_trailer(ob, bx)")}:
   match ob:
     case Words.Sink{{a, cap, +pos}}:
-      C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{{a, []}}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCTrail{{bx}}, {G5}, fds, {MWA}, C10.OUT_T(bx, eout), a2 => hok)
+      C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{{a, []}}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCTrail{{bx}}, {G5}, fds, {MWA}, C10.OUT_T(bx, eout), x => {{==}}, a2 => hok)
 
 # the next batch seeded with the carried dictionary
 def SEED(r: Array<U32> & Array<U32>, src: Tar.Cs, {W}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, {MWF},
-    +hz: {{C8.imp(C8.zd(src), {D}) == True{{}} : Bool}}, h: {SPT(SC, "bx")}) -> {G("Tar.cr_seed(r, src, " + SC + ", bx)")}:
+    +hz: {{C8.imp(C8.zd(src), {D}) == True{{}} : Bool}}, di: C8.DI(w, fds, src), h: {SPT(SC, "bx")}) -> {G("Tar.cr_seed(r, src, " + SC + ", bx)")}:
   match r:
     case (dw, dst):
-      C10.CFN(16384n, True{{}}, src, Words.Sink{{dst, Tar.cfg_cap(Tar.bx_cfg(bx)), 32768}}, Tar.bx_limit(Tar.bx_set_dict(bx, 32768)), {WA}, {SCA}, Tar.bx_set_dict(bx, 32768), fds, {MWA}, hz, SPT_DICT({G5}, {SC}, bx, 32768, fds, h))
+      C10.CFN(16384n, True{{}}, src, Words.Sink{{dst, Tar.cfg_cap(Tar.bx_cfg(bx)), 32768}}, Tar.bx_limit(Tar.bx_set_dict(bx, 32768)), {WA}, {SCA}, Tar.bx_set_dict(bx, 32768), fds, {MWA}, hz, di, SPT_DICT({G5}, {SC}, bx, 32768, fds, h))
 
 # a gzip part written: the next part, the trailer, or the next batch
 def S_PARTS2(parts: List<&1, Words.Sink>, k: Tar.Ka, {W}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, {MWF},
-    +hk: {{C8.kz(k, {D}) == True{{}} : Bool}}, +eout: {{Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : String}}, h: {SPT(SC, "bx")}) -> {G("Tar.cr_parts_next(parts, k, " + SC + ", bx)")}:
+    +hk: {{C8.kz(k, {D}) == True{{}} : Bool}}, +eout: {{Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : String}}, dk: C8.DIK(w, fds, k), h: {SPT(SC, "bx")}) -> {G("Tar.cr_parts_next(parts, k, " + SC + ", bx)")}:
   match parts:
     case Con{{sk, t}}:
       match sk:
         case Words.Sink{{a, cap, +pos}}:
-          C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{{a, []}}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCParts{{t, k, {SC}, bx}}, {G5}, fds, {MWA}, C10.OUT_T(bx, eout), a2 => (h, hk))
+          C10.WRS(String.eq(Tar.cr_out(bx), "/dev/stdout"), Tar.rb_go(U32.to_nat(pos), Tar.Rb{{a, []}}, 0), Hd.utf8(Tar.cr_out(bx)), Tar.SCParts{{t, k, {SC}, bx}}, {G5}, fds, {MWA}, C10.OUT_T(bx, eout), x => {{==}}, a2 => (dk, (h, hk)))
     case Nil{{}}:
       match k:
         case Tar.KaTrailer{{}}:
           TRAIL(Gzip.trailer(Words.sink_new(), Tar.bx_crc(bx), Tar.bx_total(bx)), {G5}, bx, fds, {MWA}, eout, DONE_OK({G5}, {SCA}, bx, fds, hk, h))
         case Tar.KaNext{{src, dw}}:
-          SEED(Tar.gc_pair(Tar.carry_copy(dw, 0, Array.new(U32, U32.to_nat(Tar.cfg_depth(Tar.bx_cfg(bx))), 0))), src, {WA}, {SCA}, bx, fds, {MWA}, hk, h)
+          SEED(Tar.gc_pair(Tar.carry_copy(dw, 0, Array.new(U32, U32.to_nat(Tar.cfg_depth(Tar.bx_cfg(bx))), 0))), src, {WA}, {SCA}, bx, fds, {MWA}, hk, dk, h)
 
 def S_PARTS(parts: List<&1, Words.Sink>, k: Tar.Ka, {W}, {SCF}, +bx: Tar.Bx, +fds: List<&2, M.Fd>, {MWF},
-    +hk: {{C8.kz(k, {D}) == True{{}} : Bool}}, q: Sigma<&1, &1, {{Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : String}}, _ => {SPT(SC, "bx")}>) -> {G("Tar.cr_parts_next(parts, k, " + SC + ", bx)")}:
+    +hk: {{C8.kz(k, {D}) == True{{}} : Bool}}, dk: C8.DIK(w, fds, k), q: Sigma<&1, &1, {{Tar.cfg_out(Tar.bx_cfg(bx)) == "/dev/stdout" : String}}, _ => {SPT(SC, "bx")}>) -> {G("Tar.cr_parts_next(parts, k, " + SC + ", bx)")}:
   match q:
     case (+eout, h):
-      S_PARTS2(parts, k, {WA}, {SCA}, bx, fds, {MWA}, hk, eout, h)
+      S_PARTS2(parts, k, {WA}, {SCA}, bx, fds, {MWA}, hk, eout, dk, h)
 
 # the trailer written: the end
 def S_TRAIL(bx: Tar.Bx, a: Array<U32>, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +fds: List<&2, M.Fd>, {MWF},

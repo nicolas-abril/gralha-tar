@@ -7,7 +7,7 @@ W5F = "+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat"
 G5 = "w, roots0, U, B40, B64"
 WF = W5F + ", +eU: {U64.up(32n, 1n) == U : Nat}, +we: {Sm.walks_end(w) == True{} : Bool}, +eB: {U64.up(64n, 1n) == B64 : Nat}, +e40: {U64.up(40n, 1n) == B40 : Nat}"
 HSF = ("+hsm: {Nat.is_lt(List.length(&2, Fs.Xe, M.entries(w, roots0)), U) == True{} : Bool}, +hnl: {Sm.nl_ok(Fs.nodes(w), Fs.nodes(w), 0n, U) == True{} : Bool}, "
-       "+hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, "
+       "+hnlen: {Nat.is_lt(M.nlen(Fs.nodes(w)), 1n+B64) == True{} : Bool}, +hsz: {Sm.sz_ok(Fs.nodes(w), B64) == True{} : Bool}, +hno: {M.nodes_ok(Fs.nodes(w), Fs.nodes(w), 0n, Fs.root(w)) == True{} : Bool}, "
        "+hcd: {M.is_dir(M.nget(Fs.nodes(w), Fs.cwd(w))) == True{} : Bool}")
 SCF = "+roots: List<&2, String>, +frames: List<&2, Tar.Fr>, +open: U32, +links: List<&2, Tar.Hl>, +users: List<&2, Tar.Nm>, +groups: List<&2, Tar.Nm>, +warned: Bool, +odev: U64.U64, +oino: U64.U64, +tot: U64.U64"
 SCA = "roots, frames, open, links, users, groups, warned, odev, oino, tot"
@@ -16,9 +16,9 @@ MWF = "inp: List<&2, U32>, out: List<&2, U32>, +th: U32, tr: List<&2, Ft.Ev>, ms
 MWA = "inp, out, th, tr, ms, log"
 MW = "Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, " + MWA + "}"
 BASEF = WF + ", " + HSF + ", " + SCF + ", +bx: Tar.Bx, +fds: List<&2, M.Fd>, +fuel: Nat, ob: Words.Sink, " + MWF
-BASEA = "w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hno, hcd, " + SCA + ", bx, fds, fuel, ob, " + MWA
+BASEA = "w, roots0, U, B40, B64, eU, we, eB, e40, hsm, hnl, hnlen, hsz, hno, hcd, " + SCA + ", bx, fds, fuel, ob, " + MWA
 TAIL = SCA + ", bx, fds, fuel, ob, " + MWA
-C17A = "w, roots0, U, B40, B64, eU, we, eB, hnl, hnlen, " + TAIL
+C17A = "w, roots0, U, B40, B64, eU, we, eB, hnl, hnlen, hsz, " + TAIL
 NG = "M.nget(Fs.nodes(w), i)"
 CWD = "M.nget(Fs.nodes(w), Fs.cwd(w))"
 

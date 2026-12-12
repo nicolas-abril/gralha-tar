@@ -21,6 +21,7 @@ import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/byte-words/words.bend as Words
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ./cr5.bend as C5
 import ./fsm1.bend as F1
 import ./fsm3.bend as F3
@@ -77,6 +78,93 @@ def bok(+c: Tar.Cfg) -> Type:
   Sigma<&1, &1, {Tar.cfg_chk(c) == True{} : Bool}, _ =>
   Sigma<&1, &1, {Tar.cfg_verbose(c) == False{} : Bool}, _ =>
   {Tar.cfg_out(c) == "/dev/stdout" : String}>>
+
+# a regular file's data from at: descriptor fd open (read-only, offset 0)
+# on node i, a regular file whose data's length is size, at <= size
+def DRF(+w: Fs.World, +fds: List<&2, M.Fd>, +fd: U32, +size: U64.U64, +at: U64.U64) -> Type:
+  Sigma<&1, &1, Nat, i => Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, U32>, data =>
+  Sigma<&1, &1, {M.fget(fds, U32.to_nat(fd)) == M.FdOpen{i, False{}, 0n} : M.Fd}, _ =>
+  Sigma<&1, &1, {M.nget(Fs.nodes(w), i) == Fs.NReg{m, data} : Fs.Node}, _ =>
+  Sigma<&1, &1, {U64.to_nat(size) == Pk.lenn(data) : Nat}, _ =>
+  {Nat.is_lt(U64.to_nat(size), U64.to_nat(at)) == False{} : Bool}>>>>>>
+
+# a member's data to come: none, or a regular file's from its start
+def DRZ(+w: Fs.World, +fds: List<&2, M.Fd>, +fd: U32, +size: U64.U64) -> Type:
+  Either<&1, &1, {U64.is_zero(size) == True{} : Bool}, DRF(w, fds, fd, size, U64.zero())>
+
+# the stream's data reads are the model's file's (a member's head: DRZ;
+# its data: DRF)
+def DI(+w: Fs.World, +fds: List<&2, M.Fd>, src: Tar.Cs) -> Type:
+  match src:
+    case Tar.CsHead{h, len, +fd, +size, path}:
+      DRZ(w, fds, fd, size)
+    case Tar.CsData{+fd, +size, +at, path}:
+      DRF(w, fds, fd, size, at)
+    case _:
+      Unit
+
+def DIK(+w: Fs.World, +fds: List<&2, M.Fd>, k: Tar.Ka) -> Type:
+  match k:
+    case Tar.KaNext{src, dw}:
+      DI(w, fds, src)
+    case Tar.KaTrailer{}:
+      Unit
+
+def is_arr(a: Tar.Ans) -> Bool:
+  match a:
+    case Tar.AArr{x}:
+      True{}
+    case _:
+      False{}
+
+def is_go(a: Tar.Ans) -> Bool:
+  match a:
+    case Tar.AGo{}:
+      True{}
+    case _:
+      False{}
+
+def is_str(a: Tar.Ans) -> Bool:
+  match a:
+    case Tar.AStr{e, s}:
+      True{}
+    case _:
+      False{}
+
+# a read answered in full
+def rd_ok(a: Tar.Ans, +n: U32) -> Bool:
+  match a:
+    case Tar.ARead{x, err, got}:
+      Bool.and(U32.is_eq(err, 0), U32.is_eq(got, n))
+    case _:
+      False{}
+
+def sk_ok(k: Tar.Sk, a: Tar.Ans) -> Bool:
+  match k:
+    case Tar.KErr{line}:
+      is_str(a)
+    case _:
+      True{}
+
+# the answer is of the kind the state asked for (a read: in full)
+def ak(st: Tar.St, a: Tar.Ans) -> Bool:
+  match st:
+    case Tar.SCrHead{sc, bx}:
+      is_arr(a)
+    case Tar.SScan{k, sc, fuel, ob, bx}:
+      sk_ok(k, a)
+    case Tar.SCRead{fuel, more, src, cap, pos, +n, path, sc, bx}:
+      rd_ok(a, n)
+    case Tar.SCRd{fuel, more, src, arr, cap, pos, sc, bx}:
+      is_go(a)
+    case Tar.SCPlain{src, done, sc, bx}:
+      is_arr(a)
+    case Tar.SCParts{parts, kk, sc, bx}:
+      is_arr(a)
+    case Tar.SCTrail{bx}:
+      is_arr(a)
+    case _:
+      True{}
 
 # a scan point
 def SPT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>) -> Type:
@@ -185,7 +273,8 @@ def EM(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, s
       Sigma<&1, &1, C7.BH(Tar.bx_is_bad(bx), Wo.roots_hit(w, roots0), Wo.roots_hit(w, roots)), _ =>
       Sigma<&1, &1, bok(Tar.bx_cfg(bx)), _ =>
       Sigma<&1, &1, em_ok(pm, x, w), _ =>
-      C7.OP(pm_fd(pm), B, fds, U)>>>>>>>>>>>>>>
+      Sigma<&1, &1, DRZ(w, fds, pm_fd(pm), pm_sz(pm)), _ =>
+      C7.OP(pm_fd(pm), B, fds, U)>>>>>>>>>>>>>>>
 
 # a gzip batch's continuation: the trailer only once the scan is done
 def kz(k: Tar.Ka, +d: Bool) -> Bool:
@@ -280,13 +369,13 @@ def JS(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, s
     case Tar.SScan{k, sc, fuel, ob, bx}:
       JK(w, roots0, U, B40, B64, k, a, sc, bx, fds)
     case Tar.SCRead{fuel, more, src, cap, pos, n, path, +sc, bx}:
-      Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => {imp(zd(src), Tar.sc_done(sc)) == True{} : Bool}>
+      Sigma<&1, &1, DI(w, fds, src), _ => Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => {imp(zd(src), Tar.sc_done(sc)) == True{} : Bool}>>
     case Tar.SCRd{fuel, more, src, arr, cap, pos, +sc, bx}:
-      Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => {imp(zd(src), Tar.sc_done(sc)) == True{} : Bool}>
+      Sigma<&1, &1, DI(w, fds, src), _ => Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => {imp(zd(src), Tar.sc_done(sc)) == True{} : Bool}>>
     case Tar.SCPlain{src, done, +sc, bx}:
-      Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => Sigma<&1, &1, {imp(zd(src), Tar.sc_done(sc)) == True{} : Bool}, _ => {imp(done, Tar.sc_done(sc)) == True{} : Bool}>>
+      Sigma<&1, &1, DI(w, fds, src), _ => Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => Sigma<&1, &1, {imp(zd(src), Tar.sc_done(sc)) == True{} : Bool}, _ => {imp(done, Tar.sc_done(sc)) == True{} : Bool}>>>
     case Tar.SCParts{parts, kk, +sc, bx}:
-      Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => {kz(kk, Tar.sc_done(sc)) == True{} : Bool}>
+      Sigma<&1, &1, DIK(w, fds, kk), _ => Sigma<&1, &1, SPT(w, roots0, U, B40, B64, sc, bx, fds), _ => {kz(kk, Tar.sc_done(sc)) == True{} : Bool}>>
     case Tar.SCTrail{bx}:
       {Bool.or(Tar.bx_is_bad(bx), Wo.create_ok(w, roots0)) == True{} : Bool}
     case _:
@@ -297,7 +386,7 @@ def J(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, st
     case Tar.Mw{os, ps, inp, out, th, tr, ms, log}:
       Sigma<&1, &1, List<&2, M.Fd>, fds =>
       Sigma<&1, &1, {ps == M.Ps{w, fds} : M.Ps}, _ =>
-      Sigma<&1, &1, {is_oqm(os) == True{} : Bool}, _ =>
+      Sigma<&1, &1, {Bool.and(is_oqm(os), ak(st, a)) == True{} : Bool}, _ =>
       JS(w, roots0, U, B40, B64, st, a, fds)>>>
 
 # a state with the model's answer: stopped (then it did not end well

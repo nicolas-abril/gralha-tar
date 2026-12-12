@@ -34,6 +34,7 @@ import ../../bend2-libs/proof-kit/lists.bend as Lk
 import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/ustar/ustar.bend as Ustar
+import ../../bend2-libs/ustar/hdr.bend as Hd
 import ./ce1.bend as CE1
 import ./ce2.bend as CE2
 import ./ce4.bend as CE4
@@ -289,6 +290,71 @@ def TIE(+w: Fs.World, +roots0: List<&2, String>, +ms: List<&2, CE1.Mm>, +xs: Lis
   Sigma<&1, &1, {CE2.rdall(ms) == List.reverse(&2, Fs.Xe, xs) : List<&2, Fs.Xe>}, _ =>
   Sigma<&1, &1, {tot == C7.rtot(xs) : U64.U64}, _ =>
   {C7.rfit(xs) == True{} : Bool}>>>>
+
+# The member at a name lookup (KX, for KUser{pm} / KGroup{pm, un})
+# ----------------------------------------------------------------
+
+# a model kind with its meta set to m (ELink has none)
+def kset(k: Fs.EKind, +m: Fs.Meta) -> Fs.EKind:
+  match k:
+    case Fs.EReg{m2, +d}:
+      Fs.EReg{m, d}
+    case Fs.EDir{m2}:
+      Fs.EDir{m}
+    case Fs.ESym{m2, +tg}:
+      Fs.ESym{m, tg}
+    case Fs.EFifo{m2}:
+      Fs.EFifo{m}
+    case Fs.EDev{m2, +bk, +xx, +yy}:
+      Fs.EDev{m, bk, xx, yy}
+    case Fs.ELink{+q}:
+      Fs.ELink{q}
+
+# the scan's Pm for an entry p of kind k, node meta m (ke4's shapes): the
+# stat's t, dev, ino, nlink any; size any but a regular file's (its data's
+# length); maj/min a device's, any for a hard link (a, b), else 0
+def kpm(+p: String, k: Fs.EKind, m: Fs.Meta, +t: U32, +size: U64.U64, +dev: U64.U64, +ino: U64.U64, +nlink: U32, +a: U32, +b: U32, +fd: U32) -> Tar.Pm:
+  match k, m:
+    case Fs.EReg{m2, +d}, Fs.Meta{+md, +tm, +x, +u, +g}:
+      Tar.Pm{Tar.Stt{t, md, u, g, U64.from_nat(List.length(&2, U32, d)), tm, x, dev, ino, nlink, 0, 0}, p, "", 48, fd}
+    case Fs.EDir{m2}, Fs.Meta{+md, +tm, +x, +u, +g}:
+      Tar.Pm{Tar.Stt{t, md, u, g, size, tm, x, dev, ino, nlink, 0, 0}, String.append(p, "/"), "", 53, fd}
+    case Fs.ESym{m2, +tg}, Fs.Meta{+md, +tm, +x, +u, +g}:
+      Tar.Pm{Tar.Stt{t, md, u, g, size, tm, x, dev, ino, nlink, 0, 0}, p, tg, 50, fd}
+    case Fs.EFifo{m2}, Fs.Meta{+md, +tm, +x, +u, +g}:
+      Tar.Pm{Tar.Stt{t, md, u, g, size, tm, x, dev, ino, nlink, 0, 0}, p, "", 54, fd}
+    case Fs.EDev{m2, +bk, +xx, +yy}, Fs.Meta{+md, +tm, +x, +u, +g}:
+      Tar.Pm{Tar.Stt{t, md, u, g, size, tm, x, dev, ino, nlink, xx, yy}, p, "", Hd.pick(bk, 52, 51), fd}
+    case Fs.ELink{+q}, Fs.Meta{+md, +tm, +x, +u, +g}:
+      Tar.Pm{Tar.Stt{t, md, u, g, size, tm, x, dev, ino, nlink, a, b}, p, q, 49, fd}
+
+# a regular file's data: empty, or descriptor fd open on it (ke4's dds)
+def kdd(+w: Fs.World, +fds: List<&2, M.Fd>, k: Fs.EKind, +fd: U32) -> Type:
+  match k:
+    case Fs.EReg{m2, +d}:
+      Either<&1, &1, {U64.is_zero(U64.from_nat(List.length(&2, U32, d))) == True{} : Bool}, pd(w, fds, fd, d)>
+    case _:
+      Unit
+
+# pm is the Pm of the model's next entry after xs (O's), xe(w, p, kset(k, m), m)
+def KX(+w: Fs.World, +roots0: List<&2, String>, +fds: List<&2, M.Fd>, +xs: List<&2, Fs.Xe>, pm: Tar.Pm) -> Type:
+  Sigma<&1, &1, String, p => Sigma<&1, &1, Fs.EKind, k => Sigma<&1, &1, Fs.Meta, m =>
+  Sigma<&1, &1, U32, t => Sigma<&1, &1, U64.U64, size => Sigma<&1, &1, U64.U64, dev => Sigma<&1, &1, U64.U64, ino =>
+  Sigma<&1, &1, U32, nlink => Sigma<&1, &1, U32, a => Sigma<&1, &1, U32, b => Sigma<&1, &1, U32, fd =>
+  Sigma<&1, &1, {pm == kpm(p, k, m, t, size, dev, ino, nlink, a, b, fd) : Tar.Pm}, _ =>
+  Sigma<&1, &1, kdd(w, fds, k, fd), _ =>
+  Sigma<&1, &1, List<&2, Fs.Xe>, pre =>
+  {F(w, roots0) == List.append(&2, Fs.Xe, pre, Con{M.xe(w, p, kset(k, m), m), xs}) : List<&2, Fs.Xe>}>>>>>>>>>>>>>>
+
+# KX at a name lookup's Sk, Unit at the others
+def KXS(+w: Fs.World, +roots0: List<&2, String>, +fds: List<&2, M.Fd>, +xs: List<&2, Fs.Xe>, k: Tar.Sk) -> Type:
+  match k:
+    case Tar.KUser{pm}:
+      KX(w, roots0, fds, xs, pm)
+    case Tar.KGroup{pm, un}:
+      KX(w, roots0, fds, xs, pm)
+    case _:
+      Unit
 
 # the batch context: the run's settings C, the fill's limit L
 def BXK(+C: Tar.Cfg, +L: U32, +bx: Tar.Bx) -> Type:

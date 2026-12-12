@@ -30,10 +30,6 @@ def PEEL(+X: String, +T: String, +L: Nat, +i: Nat, +k: Nat, +hL: {String.length(
   %hL : {Tar.hb(String.append(X, T), Nat.add(_, i), k) == Tar.hb(T, i, k) : String}
   Equal.cong(String, String, z => Ustar.stake(k, z), Ustar.sdrop(Nat.add(String.length(X), i), String.append(X, T)), Ustar.sdrop(i, T), T1.sdr(X, i, T))
 
-# ++ is right-nested
-def ASSOC3(+a: String, +b: String, +c: String) -> {a ++ b ++ c == String.append(a, String.append(b, c)) : String}:
-  {==}
-
 # The block
 # ---------
 

@@ -31,13 +31,6 @@ import ./rx10.bend as R10
 # Well-formed records
 # -------------------
 
-def RK(c: Bool, +k: String, +v: String, +h: {R8.rok1(True{}, k, v) == True{} : Bool}) -> {R8.rok1(c, k, v) == True{} : Bool}:
-  match c:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
 def R1(+k: String, +v: String, +hk: {R8.noeq(k) == True{} : Bool}, +hb: {Nat.is_lt(Nat.add(String.length(k), String.length(v)), 65560n) == True{} : Bool}, +h3: {Nat.is_lt(3n, Nat.add(String.length(k), String.length(v))) == True{} : Bool}) -> {R8.rok1(True{}, k, v) == True{} : Bool}:
   +KV = Nat.add(String.length(k), String.length(v))
   Arr.BP.and.mk(R8.noeq(k), Bool.and(Nat.is_lt(KV, 65560n), Nat.is_lt(3n, KV)), hk, Arr.BP.and.mk(Nat.is_lt(KV, 65560n), Nat.is_lt(3n, KV), hb, h3))

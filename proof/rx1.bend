@@ -3,7 +3,7 @@
 # add_u32). Over a run of octal digits whose value stays below 2^64 it
 # is SPEC's octn (OGA, OGN), so the writer's 6-digit ids (OCT6: values
 # below 2^18; bigger ones go in pax records) and 11-digit times and
-# sizes (DIG11: below 8^11) read back as written; zdev reads 0 (ZDEV).
+# sizes (DIG11: below 8^11) read back as written.
 import Base
 import ../core.bend as Tar
 import ../hdr.bend as Hd
@@ -169,10 +169,6 @@ def DIG11(v: U64.U64, +hv: {U32.is_lt(U64.high(v), 2) == True{} : Bool}) -> {Tar
       +V = U64.to_nat(w)
       +e = NUMD(X, " ", V, DG.DALL(11n, w, SNil{}, {==}), NE(X, 10n, DG.DLEN(11n, w, 8, SNil{})), DG.DNV(11n, w, DG.SM1(hi, lo, hv)), UP.VAL(w))
       Equal.trans(U64.U64, Tar.num(String.append(X, " ")), U64.from_nat(V), w, Equal.trans(U64.U64, Tar.num(String.append(X, " ")), Tar.oct_go(" ", U64.from_nat(V), Tar.hoct(" "), False{}), U64.from_nat(V), e, TSP(U64.from_nat(V))), UP.FROMTO(w))
-
-# a device field written for a non-device: 0
-def ZDEV() -> {Tar.num(Hd.zdev()) == U64.zero() : U64.U64}:
-  {==}
 
 # the writer's id field for an id below 2^18
 def FID6(+v: U32, +hv: {U32.is_lt(v, 262144) == True{} : Bool}) -> {Tar.num(Hd.f_id(v)) == U64.from_u32(v) : U64.U64}:

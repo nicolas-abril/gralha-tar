@@ -7,7 +7,7 @@
 # proofs (law, sf, xb/gb*, dd, clil/bs*, px*, gx*, ...: over the old List<Wf>
 # world and the old runners Wt/Xt) are kept in proof/ for reuse but no longer
 # check; the laws they proved are still to be proved here: tar_real,
-# tar_entries, tar_dies, tar_cli (tar_dead_prefix is proved: proof/cr3.bend
+# tar_entries, tar_cli (tar_dead_prefix is proved: proof/cr3.bend
 # DEADP, wired below).
 import Base
 import ./LAWS.bend as Laws
@@ -18,6 +18,7 @@ import ./proof/sx7.bend as Sa
 import ./proof/sx23.bend as Sf
 import ./proof/cr3.bend as Cr
 import ./proof/cr20.bend as Cr20
+import ./proof/cr38.bend as Cr38
 import ./proof/tm3.bend as Tm
 import ./proof/gzr8.bend as Gzb
 
@@ -77,6 +78,15 @@ def Laws.tar_dead_prefix(w, roots, gz, level, threads, dead):
 # False the run did not end: it died (CK, TAR_CHECK).
 def Laws.tar_check(w, roots, gz, level, threads, ok, we, sm, bad):
   Cr20.TAR_CHECK(w, roots, gz, level, threads, ok, we, sm, bad)
+
+# tar c dies exactly when the check fails: proof/cr24-cr38.bend. With
+# create_ok False, TAR_CHECK. With it True the run stops within its depth:
+# a potential per create state (cr30's phi, under cr30's im) drops at every
+# step (cr31-cr37: one lemma per state, cr37's TDEC), the start's is below
+# 2^64 (cr38's STT, NB1), so cr24's run lemma stops it (cr38's STOPS); Q
+# there (cr20's RUN) says a stopped state ended iff create_ok held.
+def Laws.tar_dies(w, roots, gz, level, threads, ok, we, sm):
+  Cr38.TAR_DIES(w, roots, gz, level, threads, ok, we, sm)
 
 # tar x stops within its 2^112 steps: proof/tm1-tm3.bend. A potential per
 # state of tar x (tm2's sp: four times the walk's fuel f + 2^21 o, plus a

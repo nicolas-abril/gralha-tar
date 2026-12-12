@@ -19,7 +19,9 @@ import ../fst.bend as Ft
 import ./fsm2.bend as F2
 import ./fsm3.bend as F3
 import ./cr5.bend as C5
+import ./rl4.bend as RL4
 import ./rl7.bend as RL7
+import ./rl18.bend as RL18
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
@@ -67,7 +69,8 @@ def NPL_GE(t: List<&2, String>, +k: Nat, +U: Nat, +h: {Nat.is_lt(npl(t, k), U) =
       C5.LT1(k, U, NPL_GE(r, 1n+k, U, h))
 def PR(+todo: List<&2, String>, +p: Nat, +m: Hd.Mh, +last: String, +cs: List<&2, String>, +off: U32, +fin: Bool, +raw: String, +dev: U64.U64, +ino: U64.U64, +on: Bool, +stk: List<&2, Tar.Pd>, +defer: List<&2, Tar.Dm>, +R: Bool, +bad: Bool, +slash: Bool, +at: U32, +kv: List<&2, Tar.Kv>, +cu: Tar.Ic, +cg: Tar.Ic, +uw: U32, +gw: U32, +gk: List<&2, Tar.Kv>, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +e: Nat) -> Type:
   Sigma<&1, &1, List<&2, M.Fd>, fds2 => Sigma<&1, &1, {RL7.fxr(pf(todo, p), RL7.FzX{Tar.x_go(Tar.Mc{m, todo, last, cs, 0n, off, fin, raw, dev, ino}, RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)), M.Ps{w, fds}}) == RL7.fxr(p, RL7.FzX{Tar.x_go(Tar.Mc{m, [], last, cs, 0n, off, fin, raw, dev, ino}, RL7.xs_of(on, spush(todo, stk, n), defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)), M.Ps{w, fds2}}) : RL7.Fz}, h1 =>
-    Sigma<&1, &1, {M.dres(M.Ps{w, fds2}, Tar.m_dir(Tar.xs_top(RL7.xs_of(on, spush(todo, stk, n), defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)))) == M.DOk{e} : M.Dr}, h2 => Sigma<&1, &1, F3.FR(fds, fds2, n), h3 => {M.flen(fds2) == npl(todo, n) : Nat}>>>>
+    Sigma<&1, &1, {M.dres(M.Ps{w, fds2}, Tar.m_dir(Tar.xs_top(RL7.xs_of(on, spush(todo, stk, n), defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)))) == M.DOk{e} : M.Dr}, h2 => Sigma<&1, &1, F3.FR(fds, fds2, n), h3 =>
+    Sigma<&1, &1, {M.flen(fds2) == npl(todo, n) : Nat}, h4 => Sigma<&1, &1, {RL4.stk_d(spush(todo, stk, n), fds2, Fs.nodes(w), Fs.cwd(w)) == Some{e} : Maybe<&2, Nat>}, h5 => {RL4.sdec(spush(todo, stk, n), npl(todo, n)) == True{} : Bool}>>>>>>
 # PAR.s's last step: the open, then the rest (ih's package)
 def PAR.c(+c: String, +t: List<&2, String>, +p: Nat, +m: Hd.Mh, +last: String, +cs: List<&2, String>, +off: U32, +fin: Bool, +raw: String, +dev: U64.U64, +ino: U64.U64, +on: Bool, +stk: List<&2, Tar.Pd>, +defer: List<&2, Tar.Dm>, +R: Bool, +bad: Bool, +slash: Bool, +at: U32, +kv: List<&2, Tar.Kv>, +cu: Tar.Ic, +cg: Tar.Ic, +uw: U32, +gw: U32, +gk: List<&2, Tar.Kv>, +w: Fs.World, +fds: List<&2, M.Fd>, +fds1: List<&2, M.Fd>, +n: Nat, +e: Nat,
     +e12: {RL7.fxr(pf(Con{c, t}, p), RL7.FzX{Tar.x_go(Tar.Mc{m, Con{c, t}, last, cs, 0n, off, fin, raw, dev, ino}, RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)), M.Ps{w, fds}}) == RL7.fxr((1n + pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(n)}, M.Ps{w, fds1}}, Tar.XoOpenP{False{}}, Tar.Mc{m, Con{c, t}, last, cs, 0n, off, fin, raw, dev, ino}, RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)}) : RL7.Fz},
@@ -81,18 +84,19 @@ def PAR.c(+c: String, +t: List<&2, String>, +p: Nat, +m: Hd.Mh, +last: String, +
           match r2:
             case (+hd2, r3):
               match r3:
-                case (fr, +hl):
+                case (fr, r4):
                   -L0 = RL7.fxr(pf(Con{c, t}, p), RL7.FzX{Tar.x_go(Tar.Mc{m, Con{c, t}, last, cs, 0n, off, fin, raw, dev, ino}, RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)), M.Ps{w, fds}})
                   -B2 = RL7.fxr((1n + pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(n)}, M.Ps{w, fds1}}, Tar.XoOpenP{False{}}, Tar.Mc{m, Con{c, t}, last, cs, 0n, off, fin, raw, dev, ino}, RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)})
                   -C = RL7.fxr(p, RL7.FzX{Tar.x_go(Tar.Mc{m, [], last, cs, 0n, off, fin, raw, dev, ino}, RL7.xs_of(on, spush(Con{c, t}, stk, n), defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)), M.Ps{w, fds2}})
                   (fds2, (Equal.trans(RL7.Fz, L0, B2, C, e12, eq), (hd2,
                     (+j => +hj => Equal.trans(M.Fd, M.fget(fds2, j), M.fget(fds1, j), M.fget(fds, j),
-                        fr(j, F3.LT_TR(j, n, 1n+n, hj, F3.NLT_S(n, n, F3.NLT_REFL(n)))), hfr(j, hj)), hl))))
+                        fr(j, F3.LT_TR(j, n, 1n+n, hj, F3.NLT_S(n, n, F3.NLT_REFL(n)))), hfr(j, hj)), r4))))
 def PAR.s(+c: String, +t: List<&2, String>, +p: Nat, +m: Hd.Mh, +last: String, +cs: List<&2, String>, +off: U32, +fin: Bool, +raw: String, +dev: U64.U64, +ino: U64.U64, +on: Bool, +stk: List<&2, Tar.Pd>, +defer: List<&2, Tar.Dm>, +R: Bool, +bad: Bool, +slash: Bool, +at: U32, +kv: List<&2, Tar.Kv>, +cu: Tar.Ic, +cg: Tar.Ic, +uw: U32, +gw: U32, +gk: List<&2, Tar.Kv>, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +d: Nat, +e: Nat, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
     +hn: {M.flen(fds) == n : Nat}, +hD: {M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.xs_top(RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)))) == M.DOk{d} : M.Dr},
     +i: Nat, +hk: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), d)), c) == Some{i} : Maybe<&2, Nat>}, +mm: Fs.Meta, +ks: List<&2, Fs.Kid>, +hnd: {M.nget(Fs.nodes(w), i) == Fs.NDir{mm, ks} : Fs.Node}, +hc: {M.cname_ok(c) == True{} : Bool},
-    +hb: {Nat.is_lt(npl(Con{c, t}, n), U) == True{} : Bool},
-    ih: @+fds1: List<&2, M.Fd> -> @+hn1: {M.flen(fds1) == 1n+n : Nat} -> @+hD1: {M.dres(M.Ps{w, fds1}, Tar.m_dir(Tar.xs_top(RL7.xs_of(on, Tar.Pd{c, U32.from_nat(n)} <> stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)))) == M.DOk{i} : M.Dr} -> @+hb1: {Nat.is_lt(npl(t, 1n+n), U) == True{} : Bool} -> PR(t, p, m, last, cs, off, fin, raw, dev, ino, on, Tar.Pd{c, U32.from_nat(n)} <> stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds1, 1n+n, e))
+    +hb: {Nat.is_lt(npl(Con{c, t}, n), U) == True{} : Bool}, +hS: {RL4.stk_d(stk, fds, Fs.nodes(w), Fs.cwd(w)) == Some{d} : Maybe<&2, Nat>}, +hQ: {RL4.sdec(stk, n) == True{} : Bool},
+    ih: @+fds1: List<&2, M.Fd> -> @+hn1: {M.flen(fds1) == 1n+n : Nat} -> @+hD1: {M.dres(M.Ps{w, fds1}, Tar.m_dir(Tar.xs_top(RL7.xs_of(on, Tar.Pd{c, U32.from_nat(n)} <> stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)))) == M.DOk{i} : M.Dr} -> @+hb1: {Nat.is_lt(npl(t, 1n+n), U) == True{} : Bool}
+      -> @+hS1: {RL4.stk_d(Tar.Pd{c, U32.from_nat(n)} <> stk, fds1, Fs.nodes(w), Fs.cwd(w)) == Some{i} : Maybe<&2, Nat>} -> @+hQ1: {RL4.sdec(Tar.Pd{c, U32.from_nat(n)} <> stk, 1n+n) == True{} : Bool} -> PR(t, p, m, last, cs, off, fin, raw, dev, ino, on, Tar.Pd{c, U32.from_nat(n)} <> stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds1, 1n+n, e))
     -> PR(Con{c, t}, p, m, last, cs, off, fin, raw, dev, ino, on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds, n, e):
   +X = {M.FdOpen{i, False{}, 0n} : M.Fd}
   +fds1 = M.fadd(fds, X)
@@ -114,15 +118,23 @@ def PAR.s(+c: String, +t: List<&2, String>, +p: Nat, +m: Hd.Mh, +last: String, +
   -B2 = RL7.fxr((1n + pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(n)}, M.Ps{w, fds1}}, Tar.XoOpenP{False{}}, MC, X0})
   PAR.c(c, t, p, m, last, cs, off, fin, raw, dev, ino, on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds, fds1, n, e, Equal.trans(RL7.Fz, L0, B1, B2, e1, e2),
     +j => +hj => F3.FGA_LT(fds, j, X, Equal.trans(Bool, Nat.is_lt(j, M.flen(fds)), Nat.is_lt(j, n), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(j, z), M.flen(fds), n, hn), hj)),
-    ih(fds1, eF, hD1, hb))
+    ih(fds1, eF, hD1, hb, RL18.STK_PUSH(stk, c, n, fds, ns, Fs.cwd(w), d, i, mm, ks, U, eU, hF, hn, hS, hQ, hk, hnd, hc), RL18.SDEC_PUSH(stk, c, n, U, eU, hF, hQ)))
+# PAR with nothing to open: the chain is empty (d == e)
+def PAR.n(+p: Nat, +m: Hd.Mh, +last: String, +cs: List<&2, String>, +off: U32, +fin: Bool, +raw: String, +dev: U64.U64, +ino: U64.U64, +on: Bool, +stk: List<&2, Tar.Pd>, +defer: List<&2, Tar.Dm>, +R: Bool, +bad: Bool, +slash: Bool, +at: U32, +kv: List<&2, Tar.Kv>, +cu: Tar.Ic, +cg: Tar.Ic, +uw: U32, +gw: U32, +gk: List<&2, Tar.Kv>, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +d: Nat, +e: Nat,
+    +hn: {M.flen(fds) == n : Nat}, +hD: {M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.xs_top(RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)))) == M.DOk{d} : M.Dr},
+    +hS: {RL4.stk_d(stk, fds, Fs.nodes(w), Fs.cwd(w)) == Some{d} : Maybe<&2, Nat>}, +hQ: {RL4.sdec(stk, n) == True{} : Bool}, +hp: {d == e : Nat})
+    -> PR([], p, m, last, cs, off, fin, raw, dev, ino, on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds, n, e):
+  (fds, ({==}, (Equal.trans(M.Dr, M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.xs_top(RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)))), M.DOk{d}, M.DOk{e}, hD, Equal.cong(Nat, M.Dr, z => M.DOk{z}, d, e, hp)), (+j => +hj => {==}, (hn,
+    (Equal.trans(Maybe<&2, Nat>, RL4.stk_d(stk, fds, Fs.nodes(w), Fs.cwd(w)), Some{d}, Some{e}, hS, Equal.cong(Nat, Maybe<&2, Nat>, z => Some{z}, d, e, hp)), hQ))))))
 # PAR: the parents todo, a chain of directories from d to e, all opened
 def PAR(todo: List<&2, String>, +p: Nat, +m: Hd.Mh, +last: String, +cs: List<&2, String>, +off: U32, +fin: Bool, +raw: String, +dev: U64.U64, +ino: U64.U64, +on: Bool, +stk: List<&2, Tar.Pd>, +defer: List<&2, Tar.Dm>, +R: Bool, +bad: Bool, +slash: Bool, +at: U32, +kv: List<&2, Tar.Kv>, +cu: Tar.Ic, +cg: Tar.Ic, +uw: U32, +gw: U32, +gk: List<&2, Tar.Kv>, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +d: Nat, +e: Nat, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
     +hn: {M.flen(fds) == n : Nat}, +hD: {M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.xs_top(RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)))) == M.DOk{d} : M.Dr},
+    +hS: {RL4.stk_d(stk, fds, Fs.nodes(w), Fs.cwd(w)) == Some{d} : Maybe<&2, Nat>}, +hQ: {RL4.sdec(stk, n) == True{} : Bool},
     hp: F3.CP(todo, Fs.nodes(w), d, e), +hb: {Nat.is_lt(npl(todo, n), U) == True{} : Bool})
     -> PR(todo, p, m, last, cs, off, fin, raw, dev, ino, on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds, n, e):
   match todo:
     case Nil{}:
-      (fds, ({==}, (Equal.trans(M.Dr, M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.xs_top(RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)))), M.DOk{d}, M.DOk{e}, hD, Equal.cong(Nat, M.Dr, z => M.DOk{z}, d, e, hp)), (+j => +hj => {==}, hn))))
+      PAR.n(p, m, last, cs, off, fin, raw, dev, ino, on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds, n, d, e, hn, hD, hS, hQ, hp)
     case Con{+c, +t}:
       match hp:
         case (+i, h1):
@@ -136,8 +148,8 @@ def PAR(todo: List<&2, String>, +p: Nat, +m: Hd.Mh, +last: String, +cs: List<&2,
                         case (+hnd, h5):
                           match h5:
                             case (+hc, hr):
-                              PAR.s(c, t, p, m, last, cs, off, fin, raw, dev, ino, on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds, n, d, e, U, eU, hn, hD, i, hk, mm, ks, hnd, hc, hb,
-                                +fds1 => +hn1 => +hD1 => +hb1 => PAR(t, p, m, last, cs, off, fin, raw, dev, ino, on, Tar.Pd{c, U32.from_nat(n)} <> stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds1, 1n+n, i, e, U, eU, hn1, hD1, hr, hb1))
+                              PAR.s(c, t, p, m, last, cs, off, fin, raw, dev, ino, on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds, n, d, e, U, eU, hn, hD, i, hk, mm, ks, hnd, hc, hb, hS, hQ,
+                                +fds1 => +hn1 => +hD1 => +hb1 => +hS1 => +hQ1 => PAR(t, p, m, last, cs, off, fin, raw, dev, ino, on, Tar.Pd{c, U32.from_nat(n)} <> stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk, w, fds1, 1n+n, i, e, U, eU, hn1, hD1, hS1, hQ1, hr, hb1))
 
 # The parents held open past the shared prefix closed (pops of them, the
 # innermost first): world unchanged, 2 fuel each; the stack loses them

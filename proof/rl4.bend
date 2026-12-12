@@ -9,7 +9,9 @@
 #                    - stk_ok: the parents held open (innermost first) are
 #                      the directories their names lead to from the current
 #                      directory, each descriptor open on its directory and
-#                      not the word 4294967295 (AT_FDCWD)
+#                      not the word 4294967295 (AT_FDCWD); sdec: their words
+#                      strictly decrease down the stack, the top one below
+#                      flen(fds) (distinct, all below the next descriptor)
 #                    - dfr: the deferred directories match fs_apply's, in
 #                      order: same components, metadata and owner names as
 #                      read back (dm_meta), and the device word {0, 1} and
@@ -68,6 +70,15 @@ def stk_d(stk: List<&2, Tar.Pd>, +fds: List<&2, M.Fd>, +ns: List<&2, Fs.Node>, +
       Some{cwd}
     case Con{Tar.Pd{+n, +fd}, t}:
       pd_d(stk_d(t, fds, ns, cwd), n, fd, fds, ns)
+
+# the held descriptor words strictly decreasing from the top, the top below
+# B (= flen(fds) in rx_b: distinct, each below the model's next descriptor)
+def sdec(stk: List<&2, Tar.Pd>, +B: Nat) -> Bool:
+  match stk:
+    case Nil{}:
+      True{}
+    case Con{Tar.Pd{n, +fd}, t}:
+      Bool.and(Nat.is_lt(U32.to_nat(fd), B), sdec(t, U32.to_nat(fd)))
 
 def stk_ok(+x: Tar.Xs, +ps: M.Ps) -> Bool:
   +w = M.ps_w(ps)
@@ -135,7 +146,7 @@ def rx_b(+x: Tar.Xs, +ps: M.Ps, +X: M.Xs) -> Bool:
   +w = M.ps_w(ps)
   +ns = Fs.nodes(w)
   +a = Bool.and(Tar.xs_on(x), b_eq(Tar.xs_root(x), M.is_root(w)))
-  +b = Bool.and(stk_ok(x, ps), dfr(Tar.xs_take_defer(x), F6.xdf(X), ns, Fs.cwd(w)))
+  +b = Bool.and(Bool.and(stk_ok(x, ps), sdec(Tar.xs_stk(x), M.flen(M.ps_fds(ps)))), dfr(Tar.xs_take_defer(x), F6.xdf(X), ns, Fs.cwd(w)))
   +c = Bool.and(ic_ok(Tar.xs_cu(x), Fs.users(w)), ic_ok(Tar.xs_cg(x), Fs.groups(w)))
   Bool.and(Bool.and(a, b), c)
 

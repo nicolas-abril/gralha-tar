@@ -31,7 +31,9 @@ import ../fst.bend as Ft
 import ./fsm2.bend as F2
 import ./fsm3.bend as F3
 import ./cr5.bend as C5
+import ./rl4.bend as RL4
 import ./rl7.bend as RL7
+import ./rl18.bend as RL18
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
@@ -80,7 +82,8 @@ def NPL_GE(t: List<&2, String>, +k: Nat, +U: Nat, +h: {Nat.is_lt(npl(t, k), U) =
 ''')
 a('''def PR(+todo: List<&2, String>, +p: Nat, %s, %s, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +e: Nat) -> Type:
   Sigma<&1, &1, List<&2, M.Fd>, fds2 => Sigma<&1, &1, {RL7.fxr(pf(todo, p), RL7.FzX{Tar.x_go(%s, %s), M.Ps{w, fds}}) == RL7.fxr(p, RL7.FzX{Tar.x_go(%s, %s), M.Ps{w, fds2}}) : RL7.Fz}, h1 =>
-    Sigma<&1, &1, {M.dres(M.Ps{w, fds2}, Tar.m_dir(Tar.xs_top(%s))) == M.DOk{e} : M.Dr}, h2 => Sigma<&1, &1, F3.FR(fds, fds2, n), h3 => {M.flen(fds2) == npl(todo, n) : Nat}>>>>
+    Sigma<&1, &1, {M.dres(M.Ps{w, fds2}, Tar.m_dir(Tar.xs_top(%s))) == M.DOk{e} : M.Dr}, h2 => Sigma<&1, &1, F3.FR(fds, fds2, n), h3 =>
+    Sigma<&1, &1, {M.flen(fds2) == npl(todo, n) : Nat}, h4 => Sigma<&1, &1, {RL4.stk_d(spush(todo, stk, n), fds2, Fs.nodes(w), Fs.cwd(w)) == Some{e} : Maybe<&2, Nat>}, h5 => {RL4.sdec(spush(todo, stk, n), npl(todo, n)) == True{} : Bool}>>>>>>
 ''' % (MH, XS, mc("todo"), xs("stk"), mc("[]"), xs("spush(todo, stk, n)"), xs("spush(todo, stk, n)")))
 S1 = "Tar.Pd{c, U32.from_nat(n)} <> stk"
 a('''# PAR.s's last step: the open, then the rest (ih's package)
@@ -96,19 +99,20 @@ def PAR.c(+c: String, +t: List<&2, String>, +p: Nat, %(MH)s, %(XS)s, +w: Fs.Worl
           match r2:
             case (+hd2, r3):
               match r3:
-                case (fr, +hl):
+                case (fr, r4):
                   -L0 = RL7.fxr(pf(Con{c, t}, p), RL7.FzX{Tar.x_go(%(MC)s, %(X0)s), M.Ps{w, fds}})
                   -B2 = RL7.fxr((1n + pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(n)}, M.Ps{w, fds1}}, Tar.XoOpenP{False{}}, %(MC)s, %(X0)s})
                   -C = RL7.fxr(p, RL7.FzX{Tar.x_go(%(MCN)s, %(XE)s), M.Ps{w, fds2}})
                   (fds2, (Equal.trans(RL7.Fz, L0, B2, C, e12, eq), (hd2,
                     (+j => +hj => Equal.trans(M.Fd, M.fget(fds2, j), M.fget(fds1, j), M.fget(fds, j),
-                        fr(j, F3.LT_TR(j, n, 1n+n, hj, F3.NLT_S(n, n, F3.NLT_REFL(n)))), hfr(j, hj)), hl))))
+                        fr(j, F3.LT_TR(j, n, 1n+n, hj, F3.NLT_S(n, n, F3.NLT_REFL(n)))), hfr(j, hj)), r4))))
 ''' % dict(MH=MH, XS=XS, MHa=MHa, X0=xs("stk"), XS0a=XSa("stk"), XS1a=XSa(S1), MC=mc("Con{c, t}"), MCN=mc("[]"), XE=xs("spush(Con{c, t}, stk, n)")))
 a('''def PAR.s(+c: String, +t: List<&2, String>, +p: Nat, %(MH)s, %(XS)s, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +d: Nat, +e: Nat, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
     +hn: {M.flen(fds) == n : Nat}, +hD: {M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.xs_top(%(X0)s))) == M.DOk{d} : M.Dr},
     +i: Nat, +hk: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), d)), c) == Some{i} : Maybe<&2, Nat>}, +mm: Fs.Meta, +ks: List<&2, Fs.Kid>, +hnd: {M.nget(Fs.nodes(w), i) == Fs.NDir{mm, ks} : Fs.Node}, +hc: {M.cname_ok(c) == True{} : Bool},
-    +hb: {Nat.is_lt(npl(Con{c, t}, n), U) == True{} : Bool},
-    ih: @+fds1: List<&2, M.Fd> -> @+hn1: {M.flen(fds1) == 1n+n : Nat} -> @+hD1: {M.dres(M.Ps{w, fds1}, Tar.m_dir(Tar.xs_top(%(X1)s))) == M.DOk{i} : M.Dr} -> @+hb1: {Nat.is_lt(npl(t, 1n+n), U) == True{} : Bool} -> PR(t, p, %(MHa)s, %(XS1a)s, w, fds1, 1n+n, e))
+    +hb: {Nat.is_lt(npl(Con{c, t}, n), U) == True{} : Bool}, +hS: {RL4.stk_d(stk, fds, Fs.nodes(w), Fs.cwd(w)) == Some{d} : Maybe<&2, Nat>}, +hQ: {RL4.sdec(stk, n) == True{} : Bool},
+    ih: @+fds1: List<&2, M.Fd> -> @+hn1: {M.flen(fds1) == 1n+n : Nat} -> @+hD1: {M.dres(M.Ps{w, fds1}, Tar.m_dir(Tar.xs_top(%(X1)s))) == M.DOk{i} : M.Dr} -> @+hb1: {Nat.is_lt(npl(t, 1n+n), U) == True{} : Bool}
+      -> @+hS1: {RL4.stk_d(%(S1)s, fds1, Fs.nodes(w), Fs.cwd(w)) == Some{i} : Maybe<&2, Nat>} -> @+hQ1: {RL4.sdec(%(S1)s, 1n+n) == True{} : Bool} -> PR(t, p, %(MHa)s, %(XS1a)s, w, fds1, 1n+n, e))
     -> PR(Con{c, t}, p, %(MHa)s, %(XS0a)s, w, fds, n, e):
   +X = {M.FdOpen{i, False{}, 0n} : M.Fd}
   +fds1 = M.fadd(fds, X)
@@ -130,16 +134,25 @@ a('''def PAR.s(+c: String, +t: List<&2, String>, +p: Nat, %(MH)s, %(XS)s, +w: Fs
   -B2 = RL7.fxr((1n + pf(t, p) : Nat), RL7.FzA{RL7.Ma{Tar.AKv{0, U32.from_nat(n)}, M.Ps{w, fds1}}, Tar.XoOpenP{False{}}, MC, X0})
   PAR.c(c, t, p, %(MHa)s, %(XS0a)s, w, fds, fds1, n, e, Equal.trans(RL7.Fz, L0, B1, B2, e1, e2),
     +j => +hj => F3.FGA_LT(fds, j, X, Equal.trans(Bool, Nat.is_lt(j, M.flen(fds)), Nat.is_lt(j, n), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(j, z), M.flen(fds), n, hn), hj)),
-    ih(fds1, eF, hD1, hb))
-''' % dict(MH=MH, XS=XS, MHa=MHa, X0=xs("stk"), X1=xs(S1), XS0a=XSa("stk"), XS1a=XSa(S1), MC=mc("Con{c, t}"), MCN=mc("[]"), XE=xs("spush(Con{c, t}, stk, n)")))
+    ih(fds1, eF, hD1, hb, RL18.STK_PUSH(stk, c, n, fds, ns, Fs.cwd(w), d, i, mm, ks, U, eU, hF, hn, hS, hQ, hk, hnd, hc), RL18.SDEC_PUSH(stk, c, n, U, eU, hF, hQ)))
+''' % dict(MH=MH, XS=XS, MHa=MHa, X0=xs("stk"), X1=xs(S1), S1=S1, XS0a=XSa("stk"), XS1a=XSa(S1), MC=mc("Con{c, t}"), MCN=mc("[]"), XE=xs("spush(Con{c, t}, stk, n)")))
+a('''# PAR with nothing to open: the chain is empty (d == e)
+def PAR.n(+p: Nat, %(MH)s, %(XS)s, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +d: Nat, +e: Nat,
+    +hn: {M.flen(fds) == n : Nat}, +hD: {M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.xs_top(%(X0)s))) == M.DOk{d} : M.Dr},
+    +hS: {RL4.stk_d(stk, fds, Fs.nodes(w), Fs.cwd(w)) == Some{d} : Maybe<&2, Nat>}, +hQ: {RL4.sdec(stk, n) == True{} : Bool}, +hp: {d == e : Nat})
+    -> PR([], p, %(MHa)s, %(XS0a)s, w, fds, n, e):
+  (fds, ({==}, (Equal.trans(M.Dr, M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.xs_top(%(X0)s))), M.DOk{d}, M.DOk{e}, hD, Equal.cong(Nat, M.Dr, z => M.DOk{z}, d, e, hp)), (+j => +hj => {==}, (hn,
+    (Equal.trans(Maybe<&2, Nat>, RL4.stk_d(stk, fds, Fs.nodes(w), Fs.cwd(w)), Some{d}, Some{e}, hS, Equal.cong(Nat, Maybe<&2, Nat>, z => Some{z}, d, e, hp)), hQ))))))
+''' % dict(MH=MH.replace("+m: Hd.Mh, ", "+m: Hd.Mh, "), XS=XS, MHa=MHa, X0=xs("stk"), XS0a=XSa("stk")))
 a('''# PAR: the parents todo, a chain of directories from d to e, all opened
 def PAR(todo: List<&2, String>, +p: Nat, %(MH)s, %(XS)s, +w: Fs.World, +fds: List<&2, M.Fd>, +n: Nat, +d: Nat, +e: Nat, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
     +hn: {M.flen(fds) == n : Nat}, +hD: {M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.xs_top(%(X0)s))) == M.DOk{d} : M.Dr},
+    +hS: {RL4.stk_d(stk, fds, Fs.nodes(w), Fs.cwd(w)) == Some{d} : Maybe<&2, Nat>}, +hQ: {RL4.sdec(stk, n) == True{} : Bool},
     hp: F3.CP(todo, Fs.nodes(w), d, e), +hb: {Nat.is_lt(npl(todo, n), U) == True{} : Bool})
     -> PR(todo, p, %(MHa)s, %(XS0a)s, w, fds, n, e):
   match todo:
     case Nil{}:
-      (fds, ({==}, (Equal.trans(M.Dr, M.dres(M.Ps{w, fds}, Tar.m_dir(Tar.xs_top(%(X0)s))), M.DOk{d}, M.DOk{e}, hD, Equal.cong(Nat, M.Dr, z => M.DOk{z}, d, e, hp)), (+j => +hj => {==}, hn))))
+      PAR.n(p, %(MHa)s, %(XS0a)s, w, fds, n, d, e, hn, hD, hS, hQ, hp)
     case Con{+c, +t}:
       match hp:
         case (+i, h1):
@@ -153,8 +166,8 @@ def PAR(todo: List<&2, String>, +p: Nat, %(MH)s, %(XS)s, +w: Fs.World, +fds: Lis
                         case (+hnd, h5):
                           match h5:
                             case (+hc, hr):
-                              PAR.s(c, t, p, %(MHa)s, %(XS0a)s, w, fds, n, d, e, U, eU, hn, hD, i, hk, mm, ks, hnd, hc, hb,
-                                +fds1 => +hn1 => +hD1 => +hb1 => PAR(t, p, %(MHa)s, %(XS1a)s, w, fds1, 1n+n, i, e, U, eU, hn1, hD1, hr, hb1))
+                              PAR.s(c, t, p, %(MHa)s, %(XS0a)s, w, fds, n, d, e, U, eU, hn, hD, i, hk, mm, ks, hnd, hc, hb, hS, hQ,
+                                +fds1 => +hn1 => +hD1 => +hb1 => +hS1 => +hQ1 => PAR(t, p, %(MHa)s, %(XS1a)s, w, fds1, 1n+n, i, e, U, eU, hn1, hD1, hS1, hQ1, hr, hb1))
 ''' % dict(MH=MH, XS=XS, MHa=MHa, X0=xs("stk"), XS0a=XSa("stk"), XS1a=XSa(S1)))
 print("".join(o), end="")
 MHt = "+m: Hd.Mh, +todo: List<&2, String>, +last: String, +cs: List<&2, String>, +off: U32, +fin: Bool, +raw: String, +dev: U64.U64, +ino: U64.U64"

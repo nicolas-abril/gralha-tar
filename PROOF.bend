@@ -8,7 +8,7 @@
 # world and the old runners Wt/Xt) are kept in proof/ for reuse but no longer
 # check; the laws they proved are still to be proved here: tar_real,
 # tar_entries, tar_dies, tar_dead_prefix,
-# tar_gz_bad, tar_cli.
+# tar_cli.
 import Base
 import ./LAWS.bend as Laws
 import ./proof/bh.bend as Bh
@@ -19,6 +19,7 @@ import ./proof/sx23.bend as Sf
 import ./proof/cr3.bend as Cr
 import ./proof/cr20.bend as Cr20
 import ./proof/tm3.bend as Tm
+import ./proof/gzr8.bend as Gzb
 
 # A header whose checksum fails stops the walk there: proof/bh.bend. The
 # walk goes to the deferred directories' pass (x_fin), whose every move is
@@ -86,3 +87,14 @@ def Laws.tar_check(w, roots, gz, level, threads, ok, we, sm, bad):
 # is below 2^depth (R, STOPS).
 def Laws.tar_total(bytes, gz, w):
   Tm.TOTAL(bytes, gz, w)
+
+# tar x of damaged gzip input dies: proof/gzr1-gzr8.bend. The reader's
+# reachable states (gzr1) never finish on damaged input (gzr2: DM, from
+# gralha-gzip-frame's damage law); each request of the gzip walk keeps a
+# reached state (gzr4-gzr6's GI: the window, fill, yield and park of
+# pl_go, and the fs layer between), the model answers so the run goes on
+# (gzr7's Q, TURN), every step keeps Q (gzr8's STEP; the start's first
+# fill passes gin's magic test, MTWk), and the run, which stops (tm3's
+# TOTAL), stops dead (FIN, LAW).
+def Laws.tar_gz_bad(bytes, gz, out, v, isb, hz, ho, gin, w):
+  Gzb.LAW(bytes, gz, out, v, isb, hz, ho, gin, w)

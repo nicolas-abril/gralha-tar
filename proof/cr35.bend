@@ -279,12 +279,12 @@ def ZEND(+fuel: Nat, ob: Words.Sink, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: 
         case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
           match cfg:
             case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-              +I3 = Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120))
+              +I3 = Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))
               +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), I3), hb)
               +hd = C29.ANDL(U32.is_le(dict, 32768), I3, h2)
               +h3 = C29.ANDR(U32.is_le(dict, 32768), I3, h2)
-              +hY = C29.ANDL(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120), h3)
-              +hy = C29.ANDR(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120), h3)
+              +hY = C29.ANDL(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), h3)
+              +hy = C29.ANDL(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), h3))
               +hlo = C29.ANDL(Nat.is_lt(U32.to_nat(dict), 1n+U32.to_nat(pos)), Nat.is_lt(U32.to_nat(pos), U32.to_nat((dict + pl : U32))), hp)
               +hlt = C29.ANDR(Nat.is_lt(U32.to_nat(dict), 1n+U32.to_nat(pos)), Nat.is_lt(U32.to_nat(pos), U32.to_nat((dict + pl : U32))), hp)
               +z = U32.to_nat(Tar.zeros(Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, pos))

@@ -28,7 +28,7 @@ def bc(done: Bool, src: Tar.Cs) -> Nat:
 
 def BOP(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
     +hb: {C30.ibx(bx) == True{} : Bool}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool},
-    +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
+    +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == False{} : Bool}, +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_mode(False{}, s, ob2, done, sc, bx), mw)):
   match s:
     case Tar.CsNext{}:
@@ -40,13 +40,13 @@ def BOP(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsNext{}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsNext{}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsNext{}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsNext{}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsNext{}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
             case False{}:
               match bx:
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsNext{}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsNext{})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsNext{}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsNext{}), Nat.add(64n, C30.nb(Tar.CsNext{})), Nt.le.addl(64n, C30.nb(Tar.CsNext{}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsNext{}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsNext{}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsNext{})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsNext{}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsNext{}), Nat.add(64n, C30.nb(Tar.CsNext{})), Nt.le.addl(64n, C30.nb(Tar.CsNext{}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsNext{}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsNext{}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
     case Tar.CsHead{+h, +len, +fd, +size, +path}:
       match ob2:
         case Words.Sink{a, +cap, +pos}:
@@ -56,13 +56,13 @@ def BOP(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsHead{h, len, fd, size, path}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsHead{h, len, fd, size, path}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsHead{h, len, fd, size, path}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsHead{h, len, fd, size, path}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsHead{h, len, fd, size, path}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
             case False{}:
               match bx:
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsHead{h, len, fd, size, path}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsHead{h, len, fd, size, path})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsHead{h, len, fd, size, path}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsHead{h, len, fd, size, path}), Nat.add(64n, C30.nb(Tar.CsHead{h, len, fd, size, path})), Nt.le.addl(64n, C30.nb(Tar.CsHead{h, len, fd, size, path}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsHead{h, len, fd, size, path}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsHead{h, len, fd, size, path}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsHead{h, len, fd, size, path})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsHead{h, len, fd, size, path}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsHead{h, len, fd, size, path}), Nat.add(64n, C30.nb(Tar.CsHead{h, len, fd, size, path})), Nt.le.addl(64n, C30.nb(Tar.CsHead{h, len, fd, size, path}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsHead{h, len, fd, size, path}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsHead{h, len, fd, size, path}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
     case Tar.CsData{+fd, +size, +at, +path}:
       match ob2:
         case Words.Sink{a, +cap, +pos}:
@@ -72,13 +72,13 @@ def BOP(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsData{fd, size, at, path}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsData{fd, size, at, path}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsData{fd, size, at, path}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsData{fd, size, at, path}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsData{fd, size, at, path}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
             case False{}:
               match bx:
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsData{fd, size, at, path}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsData{fd, size, at, path})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsData{fd, size, at, path}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsData{fd, size, at, path}), Nat.add(64n, C30.nb(Tar.CsData{fd, size, at, path})), Nt.le.addl(64n, C30.nb(Tar.CsData{fd, size, at, path}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsData{fd, size, at, path}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsData{fd, size, at, path}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsData{fd, size, at, path})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsData{fd, size, at, path}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsData{fd, size, at, path}), Nat.add(64n, C30.nb(Tar.CsData{fd, size, at, path})), Nt.le.addl(64n, C30.nb(Tar.CsData{fd, size, at, path}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsData{fd, size, at, path}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsData{fd, size, at, path}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
     case Tar.CsPad{+left}:
       match ob2:
         case Words.Sink{a, +cap, +pos}:
@@ -88,13 +88,13 @@ def BOP(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsPad{left}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsPad{left}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsPad{left}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsPad{left}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsPad{left}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
             case False{}:
               match bx:
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsPad{left}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsPad{left})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsPad{left}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsPad{left}), Nat.add(64n, C30.nb(Tar.CsPad{left})), Nt.le.addl(64n, C30.nb(Tar.CsPad{left}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsPad{left}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsPad{left}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsPad{left})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsPad{left}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsPad{left}), Nat.add(64n, C30.nb(Tar.CsPad{left})), Nt.le.addl(64n, C30.nb(Tar.CsPad{left}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsPad{left}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsPad{left}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
     case Tar.CsZero{+left}:
       match ob2:
         case Words.Sink{a, +cap, +pos}:
@@ -104,13 +104,13 @@ def BOP(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsZero{left}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsZero{left}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsZero{left}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsZero{left}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsZero{left}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
             case False{}:
               match bx:
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsZero{left}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsZero{left})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsZero{left}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsZero{left}), Nat.add(64n, C30.nb(Tar.CsZero{left})), Nt.le.addl(64n, C30.nb(Tar.CsZero{left}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsZero{left}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsZero{left}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsZero{left})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsZero{left}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsZero{left}), Nat.add(64n, C30.nb(Tar.CsZero{left})), Nt.le.addl(64n, C30.nb(Tar.CsZero{left}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsZero{left}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsZero{left}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
     case Tar.CsDone{}:
       match ob2:
         case Words.Sink{a, +cap, +pos}:
@@ -120,13 +120,13 @@ def BOP(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsDone{}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsDone{}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsDone{}, True{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), 0n), Nat.add(C30.wsc(C, sc), Nat.add(64n, 1n)), n, Nt.add.le.r(C30.wsc(C, sc), 0n, Nat.add(64n, 1n), {==}), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsDone{}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsDone{}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
             case False{}:
               match bx:
                 case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
                   match cfg:
                     case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsDone{}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsDone{})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsDone{}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsDone{}), Nat.add(64n, C30.nb(Tar.CsDone{})), Nt.le.addl(64n, C30.nb(Tar.CsDone{}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), C28.sinv(Tar.CsDone{}, C30.HM()), hb, hs))))}
+                      Inr{(C30.phi(C, Tar.SCPlain{Tar.CsDone{}, False{}, sc, Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}}), ({==}, (Nt.le.lt(Nat.add(C30.wsc(C, sc), C30.nb(Tar.CsDone{})), Nat.add(C30.wsc(C, sc), Nat.add(64n, C30.nb(Tar.CsDone{}))), n, Nt.add.le.r(C30.wsc(C, sc), C30.nb(Tar.CsDone{}), Nat.add(64n, C30.nb(Tar.CsDone{})), Nt.le.addl(64n, C30.nb(Tar.CsDone{}))), hn), C31.AND2(C30.ibx(Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}), Bool.and(C28.sinv(Tar.CsDone{}, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(Tar.CsDone{}, C30.HM()), U32.is_le(dict, 0), hs, C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg))))))}
 
 # The gzip batch's payload: dict <= pos <= limit = dict + payload, no wrap
 # ------------------------------------------------------------------------
@@ -247,7 +247,7 @@ def LTK(-k: Tar.Ka, +K: Nat, +W: Nat, +n: Nat, eK: {C30.kb(k) == K : Nat}, h: {N
   %C25.SYT(Nat, C30.kb(k), K, eK) : {Nat.is_lt(Nat.add(W, Nat.add(0n, _)), n) == True{} : Bool}
   h
 
-def CBF2(-t: List<&1, Words.Sink>, k: Tar.Ka, -a: Array<U32>, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool},
+def CBF2(-t: List<&1, Words.Sink>, k: Tar.Ka, -a: Array<U32>, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool}, +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool},
     +hc: {Nat.is_lt(R.parts_count(t), 64n) == True{} : Bool}, +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, K)), n) == True{} : Bool}, q: LPK(t))
     -> C31.TM(C, n, Tar.m_turn(Tar.Go{Tar.QAppend{Tar.cr_out(bx), a, 0, pos}, Tar.SCParts{t, k, sc, bx}}, mw)):
   match q:
@@ -262,24 +262,24 @@ def CBF2(-t: List<&1, Words.Sink>, k: Tar.Ka, -a: Array<U32>, +pos: U32, +sc: Ta
                   +W = C30.wsc(C, sc)
                   Inr{(C30.phi(C, Tar.SCParts{t2, k, sc, bx}), ({==}, (LTL(t2, k, N, K, W, n, eL, eK,
                     Nt.le.lt(Nat.add(W, Nat.add(N, K)), Nat.add(W, Nat.add(64n, K)), n, Nt.add.le.r(W, Nat.add(N, K), Nat.add(64n, K), Nt.add.le.l(N, 64n, K, Nt.lt.le1(N, 64n, NC(t, t2, N, et, eC, hc)))), hn)),
-                    C31.AND2(C30.ibx(bx), C30.ika(k), hb, hk))))}
+                    C31.AND2(C30.ibx(bx), Bool.and(C30.ika(k), Tar.cfg_gz(Tar.bx_cfg(bx))), hb, C31.AND2(C30.ika(k), Tar.cfg_gz(Tar.bx_cfg(bx)), hk, hg)))))}
 
 # cb_first: the parts' first write, SCParts on the rest (count < 65: at most 63 left)
-def CBF(parts: List<&1, Words.Sink>, k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool},
+def CBF(parts: List<&1, Words.Sink>, k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool}, +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool},
     +hc: {Nat.is_lt(R.parts_count(parts), 65n) == True{} : Bool}, +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, K)), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_first(parts, k, sc, bx), mw)):
   match parts:
     case Nil{}:
       +W = C30.wsc(C, sc)
       Inr{(C30.phi(C, Tar.SCParts{[], k, sc, bx}), ({==}, (LTK(k, K, W, n, eK, Nt.le.lt(Nat.add(W, Nat.add(0n, K)), Nat.add(W, Nat.add(64n, K)), n, Nt.add.le.r(W, Nat.add(0n, K), Nat.add(64n, K), Nt.le.addl(64n, K)), hn)),
-        C31.AND2(C30.ibx(bx), C30.ika(k), hb, hk))))}
+        C31.AND2(C30.ibx(bx), Bool.and(C30.ika(k), Tar.cfg_gz(Tar.bx_cfg(bx))), hb, C31.AND2(C30.ika(k), Tar.cfg_gz(Tar.bx_cfg(bx)), hk, hg)))))}
     case Con{h, t}:
       match h:
         case Words.Sink{a, +cap, +pos}:
-          CBF2(t, k, a, pos, sc, bx, mw, C, n, K, eK, hk, hb, hc, hn, LP(t))
+          CBF2(t, k, a, pos, sc, bx, mw, C, n, K, eK, hk, hb, hg, hc, hn, LP(t))
 
 # the parts of X, handed back with their count
-def CBG(-X: List<&1, Words.Sink>, q: C34.PK(X), k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool},
+def CBG(-X: List<&1, Words.Sink>, q: C34.PK(X), k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool}, +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool},
     +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, K)), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_first(X, k, sc, bx), mw)):
   match q:
@@ -287,20 +287,20 @@ def CBG(-X: List<&1, Words.Sink>, q: C34.PK(X), k: Tar.Ka, +sc: Tar.Sc, +bx: Tar
       match s:
         case (eL, hc):
           %eL : C31.TM(C, n, Tar.m_turn(Tar.cb_first(_, k, sc, bx), mw))
-          CBF(L, k, sc, bx, mw, C, n, K, eK, hk, hb, hc, hn)
+          CBF(L, k, sc, bx, mw, C, n, K, eK, hk, hb, hg, hc, hn)
 
 # a carried batch: the next batch's source s, its window dw
 def BG2(gc: Tar.Gc, s: Tar.Cs, +NB: Nat, +eNB: {C30.nb(s) == NB : Nat}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool}, +dd: U32, +nn: U32, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
-    +hb: {C30.ibx(bx) == True{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(nn), 1n+Arr.AR.P2(24n)) == True{} : Bool}, +hle: {U32.is_le(nn, 15237120) == True{} : Bool},
+    +hb: {C30.ibx(bx) == True{} : Bool}, +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(nn), 1n+Arr.AR.P2(24n)) == True{} : Bool}, +hle: {U32.is_le(nn, 15237120) == True{} : Bool},
     +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, NB)), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_carry(gc, s, dd, nn, sc, bx), mw)):
   match gc:
     case Tar.Gc{a3, dw}:
-      CBG(D.parts_list(D.compress(a3, dd, nn, Tar.cfg_level(Tar.bx_cfg(bx)), False{}), []), C34.PARTSP(dd, nn, Tar.cfg_level(Tar.bx_cfg(bx)), False{}, hN, hle, a3), Tar.KaNext{s, dw}, sc, bx, mw, C, n, NB, eNB, hs, hb, hn)
+      CBG(D.parts_list(D.compress(a3, dd, nn, Tar.cfg_level(Tar.bx_cfg(bx)), False{}), []), C34.PARTSP(dd, nn, Tar.cfg_level(Tar.bx_cfg(bx)), False{}, hN, hle, a3), Tar.KaNext{s, dw}, sc, bx, mw, C, n, NB, eNB, hs, hb, hg, hn)
 
 # the batch's CRC (any words back), then the last batch or a carried one
 def BG1(r: Array<U32> & U32, s: Tar.Cs, done: Bool, +NB: Nat, +eNB: {C30.nb(s) == NB : Nat}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool}, +dd: U32, +nn: U32, +pp: U32, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
-    +hb: {C30.ibx(bx) == True{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(nn), 1n+Arr.AR.P2(24n)) == True{} : Bool}, +hle: {U32.is_le(nn, 15237120) == True{} : Bool},
+    +hb: {C30.ibx(bx) == True{} : Bool}, +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(nn), 1n+Arr.AR.P2(24n)) == True{} : Bool}, +hle: {U32.is_le(nn, 15237120) == True{} : Bool},
     +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, Bool.pick(Nat, done, 1n, NB))), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_gz(r, s, done, dd, nn, pp, sc, bx), mw)):
   match r:
@@ -311,20 +311,20 @@ def BG1(r: Array<U32> & U32, s: Tar.Cs, done: Bool, +NB: Nat, +eNB: {C30.nb(s) =
             case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  CBG(D.parts_list(D.compress(a2, dd, nn, l, True{}), []), C34.PARTSP(dd, nn, l, True{}, hN, hle, a2), Tar.KaTrailer{}, sc, Tar.Bx{dict, c, (total + nn : U32), U64.add_u32(base, nn), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, 1n, {==}, {==}, hb, hn)
+                  CBG(D.parts_list(D.compress(a2, dd, nn, l, True{}), []), C34.PARTSP(dd, nn, l, True{}, hN, hle, a2), Tar.KaTrailer{}, sc, Tar.Bx{dict, c, (total + nn : U32), U64.add_u32(base, nn), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, 1n, {==}, {==}, hb, hg, hn)
         case False{}:
           match bx:
             case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  BG2(Tar.carry_copy(a2, (pp - 32768 : U32), Array.new(U32, 13n, 0)), s, NB, eNB, hs, dd, nn, sc, Tar.Bx{dict, c, (total + nn : U32), U64.add_u32(base, nn), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hN, hle, hn)
+                  BG2(Tar.carry_copy(a2, (pp - 32768 : U32), Array.new(U32, 13n, 0)), s, NB, eNB, hs, dd, nn, sc, Tar.Bx{dict, c, (total + nn : U32), U64.add_u32(base, nn), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hg, hN, hle, hn)
 
 # a gzip batch out: its payload pos - dict checked (CRC), compressed into
 # fewer than 65 parts, SCParts on all but the first
 def BOG(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
     +hb: {C30.ibx(bx) == True{} : Bool}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool},
     +hlo: {Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+U32.to_nat(C27.spos(ob2))) == True{} : Bool}, +hpl: {Nat.is_lt(U32.to_nat(C27.spos(ob2)), 1n+U32.to_nat(Tar.bx_limit(bx))) == True{} : Bool},
-    +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
+    +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool}, +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_mode(True{}, s, ob2, done, sc, bx), mw)):
   match s:
     case Tar.CsNext{}:
@@ -334,10 +334,10 @@ def BOG(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
             case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120))), hb)
-                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2)
-                  +hy = C29.ANDR(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2))
-                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsNext{}, done, C30.nb(Tar.CsNext{}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
+                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)
+                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)
+                  +hy = C29.ANDL(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)))
+                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsNext{}, done, C30.nb(Tar.CsNext{}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hg, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
     case Tar.CsHead{+h, +len, +fd, +size, +path}:
       match ob2:
         case Words.Sink{a, +cap, +pos}:
@@ -345,10 +345,10 @@ def BOG(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
             case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120))), hb)
-                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2)
-                  +hy = C29.ANDR(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2))
-                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsHead{h, len, fd, size, path}, done, C30.nb(Tar.CsHead{h, len, fd, size, path}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
+                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)
+                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)
+                  +hy = C29.ANDL(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)))
+                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsHead{h, len, fd, size, path}, done, C30.nb(Tar.CsHead{h, len, fd, size, path}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hg, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
     case Tar.CsData{+fd, +size, +at, +path}:
       match ob2:
         case Words.Sink{a, +cap, +pos}:
@@ -356,10 +356,10 @@ def BOG(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
             case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120))), hb)
-                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2)
-                  +hy = C29.ANDR(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2))
-                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsData{fd, size, at, path}, done, C30.nb(Tar.CsData{fd, size, at, path}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
+                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)
+                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)
+                  +hy = C29.ANDL(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)))
+                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsData{fd, size, at, path}, done, C30.nb(Tar.CsData{fd, size, at, path}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hg, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
     case Tar.CsPad{+left}:
       match ob2:
         case Words.Sink{a, +cap, +pos}:
@@ -367,10 +367,10 @@ def BOG(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
             case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120))), hb)
-                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2)
-                  +hy = C29.ANDR(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2))
-                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsPad{left}, done, C30.nb(Tar.CsPad{left}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
+                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)
+                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)
+                  +hy = C29.ANDL(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)))
+                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsPad{left}, done, C30.nb(Tar.CsPad{left}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hg, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
     case Tar.CsZero{+left}:
       match ob2:
         case Words.Sink{a, +cap, +pos}:
@@ -378,10 +378,10 @@ def BOG(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
             case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120))), hb)
-                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2)
-                  +hy = C29.ANDR(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2))
-                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsZero{left}, done, C30.nb(Tar.CsZero{left}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
+                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)
+                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)
+                  +hy = C29.ANDL(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)))
+                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsZero{left}, done, C30.nb(Tar.CsZero{left}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hg, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
     case Tar.CsDone{}:
       match ob2:
         case Words.Sink{a, +cap, +pos}:
@@ -389,21 +389,21 @@ def BOG(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: T
             case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120))), hb)
-                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2)
-                  +hy = C29.ANDR(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120)), h2))
-                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsDone{}, done, C30.nb(Tar.CsDone{}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
+                  +h2 = C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)
+                  +hd = C29.ANDL(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)
+                  +hy = C29.ANDL(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), h2)))
+                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), Tar.CsDone{}, done, C30.nb(Tar.CsDone{}), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hg, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)
 
 def BOM(g: Bool, s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
-    +hb: {C30.ibx(bx) == True{} : Bool}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool},
+    +eg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == g : Bool}, +hb: {C30.ibx(bx) == True{} : Bool}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool},
     +hlo: {Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+U32.to_nat(C27.spos(ob2))) == True{} : Bool}, +hpl: {Nat.is_lt(U32.to_nat(C27.spos(ob2)), 1n+U32.to_nat(Tar.bx_limit(bx))) == True{} : Bool},
     +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_mode(g, s, ob2, done, sc, bx), mw)):
   match g:
     case True{}:
-      BOG(s, ob2, done, sc, bx, mw, C, n, hb, hs, hlo, hpl, hn)
+      BOG(s, ob2, done, sc, bx, mw, C, n, hb, hs, hlo, hpl, eg, hn)
     case False{}:
-      BOP(s, ob2, done, sc, bx, mw, C, n, hb, hs, hn)
+      BOP(s, ob2, done, sc, bx, mw, C, n, hb, hs, eg, hn)
 
 # a batch out, either mode
 def BO(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
@@ -411,4 +411,4 @@ def BO(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Ta
     +hlo: {Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+U32.to_nat(C27.spos(ob2))) == True{} : Bool}, +hpl: {Nat.is_lt(U32.to_nat(C27.spos(ob2)), 1n+U32.to_nat(Tar.bx_limit(bx))) == True{} : Bool},
     +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_mode(Tar.cfg_gz(Tar.bx_cfg(bx)), s, ob2, done, sc, bx), mw)):
-  BOM(Tar.cfg_gz(Tar.bx_cfg(bx)), s, ob2, done, sc, bx, mw, C, n, hb, hs, hlo, hpl, hn)
+  BOM(Tar.cfg_gz(Tar.bx_cfg(bx)), s, ob2, done, sc, bx, mw, C, n, {==}, hb, hs, hlo, hpl, hn)

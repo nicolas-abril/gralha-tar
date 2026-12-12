@@ -118,7 +118,7 @@ def LTK(-k: Tar.Ka, +K: Nat, +W: Nat, +n: Nat, eK: {C30.kb(k) == K : Nat}, h: {N
   %C25.SYT(Nat, C30.kb(k), K, eK) : {Nat.is_lt(Nat.add(W, Nat.add(0n, _)), n) == True{} : Bool}
   h
 
-def CBF2(-t: List<&1, Words.Sink>, k: Tar.Ka, -a: Array<U32>, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool},
+def CBF2(-t: List<&1, Words.Sink>, k: Tar.Ka, -a: Array<U32>, +pos: U32, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool}, +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool},
     +hc: {Nat.is_lt(R.parts_count(t), 64n) == True{} : Bool}, +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, K)), n) == True{} : Bool}, q: LPK(t))
     -> C31.TM(C, n, Tar.m_turn(Tar.Go{Tar.QAppend{Tar.cr_out(bx), a, 0, pos}, Tar.SCParts{t, k, sc, bx}}, mw)):
   match q:
@@ -133,24 +133,24 @@ def CBF2(-t: List<&1, Words.Sink>, k: Tar.Ka, -a: Array<U32>, +pos: U32, +sc: Ta
                   +W = C30.wsc(C, sc)
                   Inr{(C30.phi(C, Tar.SCParts{t2, k, sc, bx}), ({==}, (LTL(t2, k, N, K, W, n, eL, eK,
                     Nt.le.lt(Nat.add(W, Nat.add(N, K)), Nat.add(W, Nat.add(64n, K)), n, Nt.add.le.r(W, Nat.add(N, K), Nat.add(64n, K), Nt.add.le.l(N, 64n, K, Nt.lt.le1(N, 64n, NC(t, t2, N, et, eC, hc)))), hn)),
-                    C31.AND2(C30.ibx(bx), C30.ika(k), hb, hk))))}
+                    C31.AND2(C30.ibx(bx), Bool.and(C30.ika(k), Tar.cfg_gz(Tar.bx_cfg(bx))), hb, C31.AND2(C30.ika(k), Tar.cfg_gz(Tar.bx_cfg(bx)), hk, hg)))))}
 
 # cb_first: the parts' first write, SCParts on the rest (count < 65: at most 63 left)
-def CBF(parts: List<&1, Words.Sink>, k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool},
+def CBF(parts: List<&1, Words.Sink>, k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool}, +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool},
     +hc: {Nat.is_lt(R.parts_count(parts), 65n) == True{} : Bool}, +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, K)), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_first(parts, k, sc, bx), mw)):
   match parts:
     case Nil{}:
       +W = C30.wsc(C, sc)
       Inr{(C30.phi(C, Tar.SCParts{[], k, sc, bx}), ({==}, (LTK(k, K, W, n, eK, Nt.le.lt(Nat.add(W, Nat.add(0n, K)), Nat.add(W, Nat.add(64n, K)), n, Nt.add.le.r(W, Nat.add(0n, K), Nat.add(64n, K), Nt.le.addl(64n, K)), hn)),
-        C31.AND2(C30.ibx(bx), C30.ika(k), hb, hk))))}
+        C31.AND2(C30.ibx(bx), Bool.and(C30.ika(k), Tar.cfg_gz(Tar.bx_cfg(bx))), hb, C31.AND2(C30.ika(k), Tar.cfg_gz(Tar.bx_cfg(bx)), hk, hg)))))}
     case Con{h, t}:
       match h:
         case Words.Sink{a, +cap, +pos}:
-          CBF2(t, k, a, pos, sc, bx, mw, C, n, K, eK, hk, hb, hc, hn, LP(t))
+          CBF2(t, k, a, pos, sc, bx, mw, C, n, K, eK, hk, hb, hg, hc, hn, LP(t))
 
 # the parts of X, handed back with their count
-def CBG(-X: List<&1, Words.Sink>, q: C34.PK(X), k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool},
+def CBG(-X: List<&1, Words.Sink>, q: C34.PK(X), k: Tar.Ka, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat, +K: Nat, +eK: {C30.kb(k) == K : Nat}, +hk: {C30.ika(k) == True{} : Bool}, +hb: {C30.ibx(bx) == True{} : Bool}, +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool},
     +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, K)), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_first(X, k, sc, bx), mw)):
   match q:
@@ -158,20 +158,20 @@ def CBG(-X: List<&1, Words.Sink>, q: C34.PK(X), k: Tar.Ka, +sc: Tar.Sc, +bx: Tar
       match s:
         case (eL, hc):
           %eL : C31.TM(C, n, Tar.m_turn(Tar.cb_first(_, k, sc, bx), mw))
-          CBF(L, k, sc, bx, mw, C, n, K, eK, hk, hb, hc, hn)
+          CBF(L, k, sc, bx, mw, C, n, K, eK, hk, hb, hg, hc, hn)
 
 # a carried batch: the next batch's source s, its window dw
 def BG2(gc: Tar.Gc, s: Tar.Cs, +NB: Nat, +eNB: {C30.nb(s) == NB : Nat}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool}, +dd: U32, +nn: U32, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
-    +hb: {C30.ibx(bx) == True{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(nn), 1n+Arr.AR.P2(24n)) == True{} : Bool}, +hle: {U32.is_le(nn, 15237120) == True{} : Bool},
+    +hb: {C30.ibx(bx) == True{} : Bool}, +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(nn), 1n+Arr.AR.P2(24n)) == True{} : Bool}, +hle: {U32.is_le(nn, 15237120) == True{} : Bool},
     +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, NB)), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_carry(gc, s, dd, nn, sc, bx), mw)):
   match gc:
     case Tar.Gc{a3, dw}:
-      CBG(D.parts_list(D.compress(a3, dd, nn, Tar.cfg_level(Tar.bx_cfg(bx)), False{}), []), C34.PARTSP(dd, nn, Tar.cfg_level(Tar.bx_cfg(bx)), False{}, hN, hle, a3), Tar.KaNext{s, dw}, sc, bx, mw, C, n, NB, eNB, hs, hb, hn)
+      CBG(D.parts_list(D.compress(a3, dd, nn, Tar.cfg_level(Tar.bx_cfg(bx)), False{}), []), C34.PARTSP(dd, nn, Tar.cfg_level(Tar.bx_cfg(bx)), False{}, hN, hle, a3), Tar.KaNext{s, dw}, sc, bx, mw, C, n, NB, eNB, hs, hb, hg, hn)
 
 # the batch's CRC (any words back), then the last batch or a carried one
 def BG1(r: Array<U32> & U32, s: Tar.Cs, done: Bool, +NB: Nat, +eNB: {C30.nb(s) == NB : Nat}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool}, +dd: U32, +nn: U32, +pp: U32, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
-    +hb: {C30.ibx(bx) == True{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(nn), 1n+Arr.AR.P2(24n)) == True{} : Bool}, +hle: {U32.is_le(nn, 15237120) == True{} : Bool},
+    +hb: {C30.ibx(bx) == True{} : Bool}, +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(nn), 1n+Arr.AR.P2(24n)) == True{} : Bool}, +hle: {U32.is_le(nn, 15237120) == True{} : Bool},
     +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, Bool.pick(Nat, done, 1n, NB))), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_gz(r, s, done, dd, nn, pp, sc, bx), mw)):
   match r:
@@ -182,10 +182,10 @@ def BG1(r: Array<U32> & U32, s: Tar.Cs, done: Bool, +NB: Nat, +eNB: {C30.nb(s) =
             case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  CBG(D.parts_list(D.compress(a2, dd, nn, l, True{}), []), C34.PARTSP(dd, nn, l, True{}, hN, hle, a2), Tar.KaTrailer{}, sc, Tar.Bx{dict, c, (total + nn : U32), U64.add_u32(base, nn), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, 1n, {==}, {==}, hb, hn)
+                  CBG(D.parts_list(D.compress(a2, dd, nn, l, True{}), []), C34.PARTSP(dd, nn, l, True{}, hN, hle, a2), Tar.KaTrailer{}, sc, Tar.Bx{dict, c, (total + nn : U32), U64.add_u32(base, nn), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, 1n, {==}, {==}, hb, hg, hn)
         case False{}:
           match bx:
             case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
               match cfg:
                 case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:
-                  BG2(Tar.carry_copy(a2, (pp - 32768 : U32), Array.new(U32, 13n, 0)), s, NB, eNB, hs, dd, nn, sc, Tar.Bx{dict, c, (total + nn : U32), U64.add_u32(base, nn), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hN, hle, hn)
+                  BG2(Tar.carry_copy(a2, (pp - 32768 : U32), Array.new(U32, 13n, 0)), s, NB, eNB, hs, dd, nn, sc, Tar.Bx{dict, c, (total + nn : U32), U64.add_u32(base, nn), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hg, hN, hle, hn)

@@ -42,15 +42,16 @@ def beq(a: Bool, +b: Bool) -> Bool:
 # The invariant
 # -------------
 
-# the batch's settings: checked, 1015808 <= payload <= 15237120, dict <= 32768
+# the batch's settings: checked, 1015808 <= payload <= 15237120, dict <= 32768,
+# plain: dict 0
 # (the payload's bounds on words: a big Nat literal against a word's value
 # or 2^k expands unary in the checker)
 def ibx(+bx: Tar.Bx) -> Bool:
   match bx:
-    case Tar.Bx{dict, crc, total, base, bad, cfg}:
+    case Tar.Bx{+dict, crc, total, base, bad, cfg}:
       match cfg:
         case Tar.Cfg{gz, verbose, out, level, depth, cap, +payload, chk}:
-          Bool.and(chk, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, payload), U32.is_le(payload, 15237120))))
+          Bool.and(chk, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, payload), Bool.and(U32.is_le(payload, 15237120), Bool.or(gz, U32.is_le(dict, 0))))))
 
 # a pending head (verbose: its line said first) is a good source
 def ik(k: Tar.Sk) -> Bool:
@@ -88,7 +89,7 @@ def ipl(+bx: Tar.Bx, +P: Nat) -> Bool:
 def im(st: Tar.St) -> Bool:
   match st:
     case Tar.SCrHead{sc, +bx}:
-      ibx(bx)
+      Bool.and(ibx(bx), U32.is_le(Tar.bx_dict(bx), 0))
     case Tar.SScan{k, sc, fuel, ob, +bx}:
       Bool.and(ibx(bx), Bool.and(Nat.is_lt(1n, fuel), Bool.and(ipl(bx, U32.to_nat(C27.spos(ob))), ik(k))))
     case Tar.SCRead{+fuel, +more, src, cap, +pos, n, path, sc, +bx}:
@@ -96,9 +97,9 @@ def im(st: Tar.St) -> Bool:
     case Tar.SCRd{+fuel, +more, src, a, cap, +pos, sc, +bx}:
       Bool.and(ibx(bx), Bool.and(Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+U32.to_nat(pos)), ird(fuel, more, src, pos, U32.to_nat(Tar.bx_limit(bx)))))
     case Tar.SCPlain{src, done, sc, +bx}:
-      Bool.and(ibx(bx), C28.sinv(src, HM()))
+      Bool.and(ibx(bx), Bool.and(C28.sinv(src, HM()), U32.is_le(Tar.bx_dict(bx), 0)))
     case Tar.SCParts{parts, k, sc, +bx}:
-      Bool.and(ibx(bx), ika(k))
+      Bool.and(ibx(bx), Bool.and(ika(k), Tar.cfg_gz(Tar.bx_cfg(bx))))
     case _:
       True{}
 

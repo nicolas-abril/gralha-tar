@@ -68,6 +68,14 @@ def AND2(-a: Bool, -b: Bool, +ha: {a == True{} : Bool}, +hb: {b == True{} : Bool
   %Equal.sym(Bool, a, True{}, ha) : {Bool.and(_, b) == True{} : Bool}
   hb
 
+# or(g, z) with g False: z (ibx's plain conjunct)
+def ORF(g: Bool, -z: Bool, h: {Bool.or(g, z) == True{} : Bool}, hg: {g == False{} : Bool}) -> {z == True{} : Bool}:
+  match g:
+    case True{}:
+      Nt.clash.ft({z == True{} : Bool}, Equal.sym(Bool, True{}, False{}, hg))
+    case False{}:
+      h
+
 # a < b: a + x < b + x
 def LTR(a: Nat, b: Nat, +x: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(Nat.add(a, x), Nat.add(b, x)) == True{} : Bool}:
   match a, b:

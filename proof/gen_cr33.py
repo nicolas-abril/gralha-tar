@@ -39,7 +39,7 @@ BX = "Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}"
 BX2 = "Tar.Bx{dict, crc, (total + pos : U32), U64.add_u32(base, pos), bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}"
 P("""def BOP(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
     +hb: {C30.ibx(bx) == True{} : Bool}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool},
-    +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
+    +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == False{} : Bool}, +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_mode(False{}, s, ob2, done, sc, bx), mw)):
   match s:""")
 for c, fs in CS:
@@ -60,7 +60,8 @@ for c, fs in CS:
         else:
             NB = "C30.nb(%s)" % S
             lt = "Nt.le.lt(Nat.add(%s, %s), Nat.add(%s, Nat.add(64n, %s)), n, Nt.add.le.r(%s, %s, Nat.add(64n, %s), Nt.le.addl(64n, %s)), hn)" % (W, NB, W, NB, W, NB, NB, NB)
-        im = "C31.AND2(C30.ibx(%s), C28.sinv(%s, C30.HM()), hb, hs)" % (BX2, S)
+        HZ0 = "C31.ORF(g, U32.is_le(dict, 0), C29.ANDR(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)))), C29.ANDR(ch, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))), hb)))), hg)"
+        im = "C31.AND2(C30.ibx(%s), Bool.and(C28.sinv(%s, C30.HM()), U32.is_le(dict, 0)), hb, C31.AND2(C28.sinv(%s, C30.HM()), U32.is_le(dict, 0), hs, %s))" % (BX2, S, S, HZ0)
         P("                      Inr{(C30.phi(C, Tar.SCPlain{%s, %s{}, sc, %s}), ({==}, (%s, %s)))}" % (S, d, BX2, lt, im))
 P(open(__file__.replace("gen_cr33.py", "cr33_static.bend.in")).read())
 # BOG: a gzip batch's write, per source (matched into its Data fields)
@@ -70,7 +71,7 @@ P("""# a gzip batch out: its payload pos - dict checked (CRC), compressed into
 def BOG(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
     +hb: {C30.ibx(bx) == True{} : Bool}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool},
     +hlo: {Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+U32.to_nat(C27.spos(ob2))) == True{} : Bool}, +hpl: {Nat.is_lt(U32.to_nat(C27.spos(ob2)), 1n+U32.to_nat(Tar.bx_limit(bx))) == True{} : Bool},
-    +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
+    +hg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == True{} : Bool}, +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_mode(True{}, s, ob2, done, sc, bx), mw)):
   match s:""")
 for c, fs in CS:
@@ -82,23 +83,23 @@ for c, fs in CS:
     P("            case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:")
     P("              match cfg:")
     P("                case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:")
-    I3 = "Bool.and(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120))"
+    I3 = "Bool.and(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))))"
     I2 = "Bool.and(U32.is_le(dict, 32768), %s)" % I3
     P("                  +h2 = C29.ANDR(ch, %s, hb)" % I2)
     P("                  +hd = C29.ANDL(U32.is_le(dict, 32768), %s, h2)" % I3)
-    P("                  +hy = C29.ANDR(U32.is_lt(1015807, pl), U32.is_le(pl, 15237120), C29.ANDR(U32.is_le(dict, 32768), %s, h2))" % I3)
-    P("                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), %s, done, C30.nb(%s), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)" % (S, S))
+    P("                  +hy = C29.ANDL(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0)), C29.ANDR(U32.is_lt(1015807, pl), Bool.and(U32.is_le(pl, 15237120), Bool.or(g, U32.is_le(dict, 0))), C29.ANDR(U32.is_le(dict, 32768), %s, h2)))" % I3)
+    P("                  BG1(Crc32.fast(a, dict, (pos - dict : U32), crc), %s, done, C30.nb(%s), {==}, hs, dict, (pos - dict : U32), pos, sc, Tar.Bx{dict, crc, total, base, bad, Tar.Cfg{g, v, o, l, dp, cp, pl, ch}}, mw, C, n, hb, hg, N24B(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, {==}, hlo, hpl), NLEB(dict, pl, pos, 15237120, 32768, hd, {==}, hy, {==}, hlo, hpl), hn)" % (S, S))
 P("""
 def BOM(g: Bool, s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
-    +hb: {C30.ibx(bx) == True{} : Bool}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool},
+    +eg: {Tar.cfg_gz(Tar.bx_cfg(bx)) == g : Bool}, +hb: {C30.ibx(bx) == True{} : Bool}, +hs: {C28.sinv(s, C30.HM()) == True{} : Bool},
     +hlo: {Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+U32.to_nat(C27.spos(ob2))) == True{} : Bool}, +hpl: {Nat.is_lt(U32.to_nat(C27.spos(ob2)), 1n+U32.to_nat(Tar.bx_limit(bx))) == True{} : Bool},
     +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_mode(g, s, ob2, done, sc, bx), mw)):
   match g:
     case True{}:
-      BOG(s, ob2, done, sc, bx, mw, C, n, hb, hs, hlo, hpl, hn)
+      BOG(s, ob2, done, sc, bx, mw, C, n, hb, hs, hlo, hpl, eg, hn)
     case False{}:
-      BOP(s, ob2, done, sc, bx, mw, C, n, hb, hs, hn)
+      BOP(s, ob2, done, sc, bx, mw, C, n, hb, hs, eg, hn)
 
 # a batch out, either mode
 def BO(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Tar.Mw, +C: Nat, +n: Nat,
@@ -106,5 +107,5 @@ def BO(s: Tar.Cs, ob2: Words.Sink, done: Bool, +sc: Tar.Sc, +bx: Tar.Bx, -mw: Ta
     +hlo: {Nat.is_lt(U32.to_nat(Tar.bx_dict(bx)), 1n+U32.to_nat(C27.spos(ob2))) == True{} : Bool}, +hpl: {Nat.is_lt(U32.to_nat(C27.spos(ob2)), 1n+U32.to_nat(Tar.bx_limit(bx))) == True{} : Bool},
     +hn: {Nat.is_lt(Nat.add(C30.wsc(C, sc), Nat.add(64n, bc(done, s))), n) == True{} : Bool})
     -> C31.TM(C, n, Tar.m_turn(Tar.cb_mode(Tar.cfg_gz(Tar.bx_cfg(bx)), s, ob2, done, sc, bx), mw)):
-  BOM(Tar.cfg_gz(Tar.bx_cfg(bx)), s, ob2, done, sc, bx, mw, C, n, hb, hs, hlo, hpl, hn)""")
+  BOM(Tar.cfg_gz(Tar.bx_cfg(bx)), s, ob2, done, sc, bx, mw, C, n, {==}, hb, hs, hlo, hpl, hn)""")
 print("\n".join(o))

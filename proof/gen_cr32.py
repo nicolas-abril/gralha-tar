@@ -316,7 +316,7 @@ def IBC(+bx: Tar.Bx, +h: {C30.ibx(bx) == True{} : Bool}) -> {Tar.cfg_chk(Tar.bx_
     case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
       match cfg:
         case Tar.Cfg{+gz, +verbose, +out, +level, +depth, +cap, +payload, +chk}:
-          ANDL(chk, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, payload), U32.is_le(payload, 15237120))), h)
+          ANDL(chk, Bool.and(U32.is_le(dict, 32768), Bool.and(U32.is_lt(1015807, payload), Bool.and(U32.is_le(payload, 15237120), Bool.or(gz, U32.is_le(dict, 0))))), h)
 
 # a scan point's im with its request's own fact s
 def IMK(+fuel: Nat, +pos: U32, +bx: Tar.Bx, -s: Bool, +hb: {C30.ibx(bx) == True{} : Bool}, +hf: {Nat.is_lt(1n, fuel) == True{} : Bool}, +hp: {""" + IPL + """ == True{} : Bool}, +hs: {s == True{} : Bool})

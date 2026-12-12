@@ -3,7 +3,7 @@
 # tar t (run_list), part 21: ls13 MS for the size-0 kinds 54 50 51 52.
 import sys
 
-KS = sys.argv[1:] or ["54", "50", "51", "52"]
+KS = sys.argv[1:] or ["54", "50", "51", "52", "49", "53"]
 
 A13 = "path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min"
 P13 = ("+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, "
@@ -19,10 +19,11 @@ ENVP = ("+t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List
         "+tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>")
 ENVA = "t, z, B, inp, out, th, tr, mss"
 def PREP(K):
+    hil = "+hiL: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(link))), 1n+B) == True{} : Bool}, " if K == "49" else ""
     return ("+hmk: {CE21.mokm(%s) == True{} : Bool}, "
-            "+hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, "
+            "+hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, " + hil +
             "+hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}") % MM(K)
-PREA = "hmk, hiB, hI, h8"
+def PREA(K): return "hmk, hiB, hiL, hI, h8" if K == "49" else "hmk, hiB, hI, h8"
 def HL(K): return "L15.hl(%s)" % H(K)
 def CH(K): return "Nat.add(4n, 1n+%s)" % HL(K)
 CS = "Tar.comps(path)"
@@ -34,12 +35,20 @@ XK = "RL51.xk(x, g, kv)"
 X3 = "L17.x3(x, g, kv, %s, %s, k)" % (TODO, PP)
 X1 = "L3.pusha(%s, L3.popn(%s, %s), k)" % (TODO, PP, XK)
 def GW(c): return "Nat.add(Nat.double(%s), Nat.add(Nat.double(List.length(&2, String, %s)), Nat.add(%s, 0n)))" % (PP, TODO, c)
+LKC = "Tar.comps(link)"
+LB = "M.seq(%s, %s)" % (LKC, "Tar.comps(path)")
+LB2 = "Tar.has_dd(%s) || Tar.lnil(%s)" % (LKC, LKC)
+LFDT = "L4.lfd(Tar.ini(%s), L3.oyn(%s, k), [])" % (LKC, TODO)
+G49 = ("Nat.add(Nat.double(%s), Nat.add(Nat.double(List.length(&2, String, %s)), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(%s))), "
+       "Nat.add(Nat.double(List.length(&2, U32, %s)), Nat.add(1n, 0n))))))") % (PP, TODO, LKC, LFDT)
 INFO = {
     # x after, counter after, G (walk units), gb name
     "54": (X1, "L3.oyn(%s, k)" % TODO, GW("7n"), "gb7"),
     "50": ("L4.bx(Tar.has_nul(link), %s)" % X1, "L3.oyn(%s, k)" % TODO, GW("7n"), "gb7"),
     "51": ("Tar.xs_bad(%s)" % XK, "k", "Nat.add(3n, 0n)", "gb3"),
     "52": ("Tar.xs_bad(%s)" % XK, "k", "Nat.add(3n, 0n)", "gb3"),
+    "49": ("L4.lkx(%s, %s, %s)" % (LB, LB2, X1), "L4.lkn2(%s, %s, %s, L3.oyn(%s, k))" % (LB, LB2, LKC, TODO), G49, "gb49"),
+    "53": (X1, "L3.oyn(%s, k)" % TODO, GW("5n"), "gb5"),
 }
 def AK(K):
     return ("path, (mode .&. 4095 : U32), uid, gid, U64.zero(), mtime, Hd.pick(M.needm(%s), ns, 0), uname, gname, link, "
@@ -123,6 +132,7 @@ import ./ls17.bend as L17
 import ./ls18.bend as L18
 import ./ls19.bend as L19
 import ./ls20.bend as L20
+import ./ls23.bend as L23
 import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -140,6 +150,12 @@ def gb7(+B: Nat) -> Nat:
 
 def gb3(+B: Nat) -> Nat:
   Nat.add(3n, 0n)
+
+def gb5(+B: Nat) -> Nat:
+  Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(5n, 0n)))
+
+def gb49(+B: Nat) -> Nat:
+  Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(4n, Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(1n, 0n))))))
 """)
 for K in KS:
     gbn = INFO[K][3]
@@ -223,6 +239,46 @@ def XVK(+x: Tar.Xs, +g: U32, +kv: List<&2, Tar.Kv>, +B: Nat, v: L13.xv(x, B)) ->
           (Equal.trans(Bool, Tar.xs_on(RL51.xk(x, g, kv)), Tar.xs_on(x), True{}, L17.XOK(x, g, kv), hon),
            (Equal.trans(List<&2, Tar.Kv>, Tar.xs_gk(RL51.xk(x, g, kv)), Tar.xs_gk(x), [], L17.XGK(x, g, kv), hg),
             Nt.le.rw(L17.lstk(RL51.xk(x, g, kv)), L17.lstk(x), B, L17.XKS(x, g, kv), hs)))
+
+# a hard link's x: lkx keeps xq and xv
+def XQLKX(b: Bool, b2: Bool, +y: Tar.Xs) -> {L13.xq(L4.lkx(b, b2, y)) == L13.xq(y) : Bool}:
+  match b:
+    case True{}:
+      XQBAD(y)
+    case False{}:
+      XQB(b2, y)
+
+def XVLKX(b: Bool, b2: Bool, +y: Tar.Xs, +B: Nat, v: L13.xv(y, B)) -> L13.xv(L4.lkx(b, b2, y), B):
+  match b:
+    case True{}:
+      XVBAD(y, B, v)
+    case False{}:
+      XVB(b2, y, B, v)
+
+# a hard link's walk units: G49 <= gb49(B) (link's parents at most B)
+def GB49(+x: Tar.Xs, +par: List<&2, String>, +lk: List<&2, String>, +m: U32, +B: Nat,
+    +hs: {Nat.is_lt(L17.lstk(x), 1n+B) == True{} : Bool}, +hp: {Nat.is_lt(Tar.lnat(par), 1n+B) == True{} : Bool},
+    +hl: {Nat.is_lt(Tar.lnat(Tar.ini(lk)), 1n+B) == True{} : Bool})
+    -> {Nat.is_lt(Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, par), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, par), par))),
+          Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(lk))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.add(1n, 0n)))))),
+          1n+gb49(B)) == True{} : Bool}:
+  +cc = L17.cm(x, par)
+  +hpB = Nt.le.rw(Tar.lnat(Tar.ldrop(cc, L17.nms(x))), Nat.sub(Tar.lnat(L17.nms(x)), cc), B, L17.LDL(cc, L17.nms(x)),
+    Nt.le.trans(Nat.sub(Tar.lnat(L17.nms(x)), cc), Tar.lnat(L17.nms(x)), B, RL43.SUBLE(Tar.lnat(L17.nms(x)), cc), Nt.le.rw(Tar.lnat(L17.nms(x)), L17.lstk(x), B, L17.NML(x), hs)))
+  +htB = Nt.le.rw(List.length(&2, String, Tar.ldrop(cc, par)), Tar.lnat(Tar.ldrop(cc, par)), B, Equal.sym(Nat, Tar.lnat(Tar.ldrop(cc, par)), List.length(&2, String, Tar.ldrop(cc, par)), L17.LNL(Tar.ldrop(cc, par))),
+    Nt.le.rw(Tar.lnat(Tar.ldrop(cc, par)), Nat.sub(Tar.lnat(par), cc), B, L17.LDL(cc, par), Nt.le.trans(Nat.sub(Tar.lnat(par), cc), Tar.lnat(par), B, RL43.SUBLE(Tar.lnat(par), cc), hp)))
+  +hiL = Nt.le.rw(List.length(&2, String, Tar.ini(lk)), Tar.lnat(Tar.ini(lk)), B, Equal.sym(Nat, Tar.lnat(Tar.ini(lk)), List.length(&2, String, Tar.ini(lk)), L17.LNL(Tar.ini(lk))), hl)
+  +hfd = Nt.le.rw(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, [])), List.length(&2, String, Tar.ini(lk)), B, L23.LFD0(Tar.ini(lk), m), hiL)
+  Nt.add.le(Nat.double(Tar.lnat(Tar.ldrop(cc, L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(cc, par))), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(lk))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.add(1n, 0n))))),
+    Nat.double(B), Nat.add(Nat.double(B), Nat.add(4n, Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(1n, 0n))))),
+    Nt.DM(Tar.lnat(Tar.ldrop(cc, L17.nms(x))), B, hpB),
+    Nt.add.le(Nat.double(List.length(&2, String, Tar.ldrop(cc, par))), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(lk))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.add(1n, 0n)))),
+      Nat.double(B), Nat.add(4n, Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(1n, 0n)))),
+      Nt.DM(List.length(&2, String, Tar.ldrop(cc, par)), B, htB),
+      Nt.add.le.r(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(lk))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.add(1n, 0n))), Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(1n, 0n))),
+        Nt.add.le(Nat.double(List.length(&2, String, Tar.ini(lk))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.add(1n, 0n)), Nat.double(B), Nat.add(Nat.double(B), Nat.add(1n, 0n)),
+          Nt.DM(List.length(&2, String, Tar.ini(lk)), B, hiL),
+          Nt.add.le.l(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.double(B), Nat.add(1n, 0n), Nt.DM(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, [])), B, hfd))))))
 """)
 
 def xfacts(K):
@@ -233,6 +289,11 @@ def xfacts(K):
     gb7 = "GBC(x, %s, B, 7n, hs, hiB)" % PAR
     if K == "54":
         return hx3, xv3, gb7
+    if K == "53":
+        return hx3, xv3, "GBC(x, %s, B, 5n, hs, hiB)" % PAR
+    if K == "49":
+        hx = "Equal.trans(Bool, L13.xq(L4.lkx(%s, %s, %s)), L13.xq(%s), True{}, XQLKX(%s, %s, %s), %s)" % (LB, LB2, X3, X3, LB, LB2, X3, hx3)
+        return hx, "XVLKX(%s, %s, %s, B, %s)" % (LB, LB2, X3, xv3), "GB49(x, %s, %s, L3.oyn(%s, k), B, hs, hiB, hiL)" % (PAR, LKC, TODO)
     if K == "50":
         hx = "Equal.trans(Bool, L13.xq(L4.bx(Tar.has_nul(link), %s)), L13.xq(%s), True{}, XQB(Tar.has_nul(link), %s), %s)" % (X3, X3, X3, hx3)
         return hx, "XVB(Tar.has_nul(link), %s, B, %s)" % (X3, xv3), gb7
@@ -240,6 +301,20 @@ def xfacts(K):
           % (XK, XK, XK, XK))
     v = "XVBAD(%s, B, XVK(x, g, kv, B, (hon, (hg, hs))))" % XK
     return hx, v, "Nt.le.refl(Nat.add(3n, 0n))"
+
+def E2(K):
+    if K != "53":
+        return "e2"
+    XS, NC, G, gbn = INFO[K]
+    AKH = AK(K).replace("path, ", "path, 53, ", 1)
+    MC = "Tar.Mc{Hd.Mh{%s}, [], Tar.lst(%s), %s, 0n, off, False{}, path, U64.zero(), U64.zero()}" % (AKH, CS, CS)
+    DXS = "L4.dxs(L4.sdir(L12.ps0(), %s, Tar.lst(%s)), %s, %s)" % (X1, CS, MC, X1)
+    lam = "y => L13.look(L13.Lq{f3, o3, T2, %s, n2, base2, eof2, y, %s}, inp, out, th, tr, mss, Con{CE1.rd(%s), log})" % (TT, NC, MM(K))
+    L2D = "L13.look(L13.Lq{f3, o3, T2, %s, n2, base2, eof2, %s, %s}, inp, out, th, tr, mss, Con{CE1.rd(%s), log})" % (TT, DXS, NC, MM(K))
+    he = "L23.LHE(path, L18.MLN(%s, [], hmk), L18.MHD(%s, [], hmk))" % (F(K), F(K))
+    ha = "L23.LHA(path, L18.MLN(%s, [], hmk), L18.MHD(%s, [], hmk))" % (F(K), F(K))
+    return ("Equal.trans(Tar.Mt, Tar.m_steps(C2, %s), %s, %s, e2, Equal.cong(Tar.Xs, Tar.Mt, %s, %s, %s, L12.DEFER0(%s, Tar.lst(%s), %s, %s, %s)))"
+            % (XQT(K), L2D, LOOK2(K), lam, DXS, X1, X1, CS, MC, he, ha))
 
 for K in KS:
     XS, NC, G, gbn = INFO[K]
@@ -266,10 +341,10 @@ def M3_%(K)s(%(pre)s,
             case (+o3, r3):
               match r3:
                 case (+e2, +fu2):
-                  +e = Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C1, C2), %(LOOK0)s), Tar.m_steps(C2, %(XQT)s), %(LOOK2)s, L14.CH(C1, C2, %(LOOK0)s, %(XQT)s, e1), e2)
+                  +e = Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C1, C2), %(LOOK0)s), Tar.m_steps(C2, %(XQT)s), %(LOOK2)s, L14.CH(C1, C2, %(LOOK0)s, %(XQT)s, e1), %(E2)s)
                   +fu = L19.FUEL(%(LW)s, %(LW2)s, %(LW3)s, %(CH)s, %(G)s, %(GB)s, 3n, fu1, fu2, %(gbh)s)
                   (Nat.add(C1, C2), (%(Q2)s, (e, ((j2, (ht2, ((Nat.add(qo, 128n), eqt), (na2, (hx2, v2))))), fu))))
-""" % dict(K=K, pre=", ".join(pre), TT=TT, DQ=DQ, XS=XS, MTTK=MTTK, MST=MST(K), LOOK0=LOOK0, XQT=XQT(K), LOOK2=LOOK2(K),
+""" % dict(K=K, E2=E2(K), pre=", ".join(pre), TT=TT, DQ=DQ, XS=XS, MTTK=MTTK, MST=MST(K), LOOK0=LOOK0, XQT=XQT(K), LOOK2=LOOK2(K),
            LW=LW, LW2=LW2, LW3=LW3, CH=CH(K), G=G, GB=GB, gbh=gbh, Q2=Q2(K)))
     # M2W: open w
     w("""
@@ -302,7 +377,7 @@ def M2W_%(K)s(%(pre)s,
                       M3_%(K)s(%(args)s, L19.SJN(T2, (off + 512 : U32), n2, base2, eof2, inp, U64.zero(), t, z, q2, eq2, hpf, hJ, htn, hN, hB, he), ht2, eqt, %(hx2)s, %(v2)s,
                         L10.MT%(K)s(%(margs)s, hr, L18.MLN(%(F)s, [], hmk), L18.MHD(%(F)s, [], hmk), {==}, hL))
 """ % dict(K=K, pre=", ".join(pre), Q=Q, MST=MST(K), O5N=O5N, DQ=DQ, PAD=PAD, PADN=PADN, TT=TT, CH=CH(K), R=R, LW=LW, LW2=LW2,
-           G=G, GB=GB, gbh=gbh, XK=XK, args=", ".join([A13, ENVA, PREA, LQA, XA, A2]), hx2=hx2, v2=v2, margs=margs(K), F=F(K)))
+           G=G, GB=GB, gbh=gbh, XK=XK, args=", ".join([A13, ENVA, PREA(K), LQA, XA, A2]), hx2=hx2, v2=v2, margs=margs(K), F=F(K)))
     # M2: unpack MHT
     MHT = "L15.MHT(f, o, T, t0, n, base, eof, x, k, inp, out, th, tr, mss, log, %s, %s, %s)" % (H(K), Q, CH(K))
     w("""
@@ -346,7 +421,7 @@ def M2_%(K)s(%(p13)s, %(env)s, %(prep)s, %(lqp)s, %(xp)s,
                                                                       match hqo:
                                                                         case (+qo, +eqo):
                                                                           M2W_%(K)s(%(args)s, C1, f2, o2, T2, n2, base2, eof2, off, g, kv, e1, q2, eq2, qo, eqo, ho, na2, fu1, w)
-""" % dict(K=K, p13=P13, env=ENVP, prep=PREP(K), lqp=LQP, xp=XP(K), MHT=MHT, MST=MST(K), args=", ".join([A13, ENVA, PREA, LQA, XA])))
+""" % dict(K=K, p13=P13, env=ENVP, prep=PREP(K), lqp=LQP, xp=XP(K), MHT=MHT, MST=MST(K), args=", ".join([A13, ENVA, PREA(K), LQA, XA])))
     # M1 + MS<K>
     S = "CE2.plain(Con{%s, t}, z)" % MM(K)
     w("""
@@ -382,6 +457,6 @@ def MS%(K)s(%(p13)s, %(env)s, %(prep)s, px: L15.PXH(%(H)s, 1n+%(HL)s))
     -> L13.MS(%(MM)s, t, z, %(C)s, B, inp, out, th, tr, mss):
   q => log => i => hf => M1_%(K)s(%(a13)s, %(enva)s, %(prea)s, px, q, log, i, hf)
 """ % dict(K=K, p13=P13, env=ENVP, prep=PREP(K), H=H(K), HL=HL(K), S=S, C=C(K), MM=MM(K), Q=Q, F=F(K), CH=CH(K), R=R, LW=LW,
-           args=", ".join([A13, ENVA, PREA, LQA, XA]), a13=A13, enva=ENVA, prea=PREA))
+           args=", ".join([A13, ENVA, PREA(K), LQA, XA]), a13=A13, enva=ENVA, prea=PREA(K)))
 
 sys.stdout.write("".join(out))

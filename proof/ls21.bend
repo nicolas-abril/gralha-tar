@@ -42,6 +42,7 @@ import ./ls17.bend as L17
 import ./ls18.bend as L18
 import ./ls19.bend as L19
 import ./ls20.bend as L20
+import ./ls23.bend as L23
 import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -60,6 +61,12 @@ def gb7(+B: Nat) -> Nat:
 def gb3(+B: Nat) -> Nat:
   Nat.add(3n, 0n)
 
+def gb5(+B: Nat) -> Nat:
+  Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(5n, 0n)))
+
+def gb49(+B: Nat) -> Nat:
+  Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(4n, Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(1n, 0n))))))
+
 def c54(+L: Nat, +B: Nat) -> Nat:
   Nat.add(Nat.add(4n, 1n+L), Nat.add(gb7(B), 2n+3n))
 
@@ -71,6 +78,12 @@ def c51(+L: Nat, +B: Nat) -> Nat:
 
 def c52(+L: Nat, +B: Nat) -> Nat:
   Nat.add(Nat.add(4n, 1n+L), Nat.add(gb3(B), 2n+3n))
+
+def c49(+L: Nat, +B: Nat) -> Nat:
+  Nat.add(Nat.add(4n, 1n+L), Nat.add(gb49(B), 2n+3n))
+
+def c53(+L: Nat, +B: Nat) -> Nat:
+  Nat.add(Nat.add(4n, 1n+L), Nat.add(gb5(B), 2n+3n))
 
 # ls17 GB with the walk's constant a parameter: G <= 2B + 2B + c
 def GBC(+x: Tar.Xs, +par: List<&2, String>, +B: Nat, +c: Nat,
@@ -146,6 +159,46 @@ def XVK(+x: Tar.Xs, +g: U32, +kv: List<&2, Tar.Kv>, +B: Nat, v: L13.xv(x, B)) ->
           (Equal.trans(Bool, Tar.xs_on(RL51.xk(x, g, kv)), Tar.xs_on(x), True{}, L17.XOK(x, g, kv), hon),
            (Equal.trans(List<&2, Tar.Kv>, Tar.xs_gk(RL51.xk(x, g, kv)), Tar.xs_gk(x), [], L17.XGK(x, g, kv), hg),
             Nt.le.rw(L17.lstk(RL51.xk(x, g, kv)), L17.lstk(x), B, L17.XKS(x, g, kv), hs)))
+
+# a hard link's x: lkx keeps xq and xv
+def XQLKX(b: Bool, b2: Bool, +y: Tar.Xs) -> {L13.xq(L4.lkx(b, b2, y)) == L13.xq(y) : Bool}:
+  match b:
+    case True{}:
+      XQBAD(y)
+    case False{}:
+      XQB(b2, y)
+
+def XVLKX(b: Bool, b2: Bool, +y: Tar.Xs, +B: Nat, v: L13.xv(y, B)) -> L13.xv(L4.lkx(b, b2, y), B):
+  match b:
+    case True{}:
+      XVBAD(y, B, v)
+    case False{}:
+      XVB(b2, y, B, v)
+
+# a hard link's walk units: G49 <= gb49(B) (link's parents at most B)
+def GB49(+x: Tar.Xs, +par: List<&2, String>, +lk: List<&2, String>, +m: U32, +B: Nat,
+    +hs: {Nat.is_lt(L17.lstk(x), 1n+B) == True{} : Bool}, +hp: {Nat.is_lt(Tar.lnat(par), 1n+B) == True{} : Bool},
+    +hl: {Nat.is_lt(Tar.lnat(Tar.ini(lk)), 1n+B) == True{} : Bool})
+    -> {Nat.is_lt(Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, par), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, par), par))),
+          Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(lk))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.add(1n, 0n)))))),
+          1n+gb49(B)) == True{} : Bool}:
+  +cc = L17.cm(x, par)
+  +hpB = Nt.le.rw(Tar.lnat(Tar.ldrop(cc, L17.nms(x))), Nat.sub(Tar.lnat(L17.nms(x)), cc), B, L17.LDL(cc, L17.nms(x)),
+    Nt.le.trans(Nat.sub(Tar.lnat(L17.nms(x)), cc), Tar.lnat(L17.nms(x)), B, RL43.SUBLE(Tar.lnat(L17.nms(x)), cc), Nt.le.rw(Tar.lnat(L17.nms(x)), L17.lstk(x), B, L17.NML(x), hs)))
+  +htB = Nt.le.rw(List.length(&2, String, Tar.ldrop(cc, par)), Tar.lnat(Tar.ldrop(cc, par)), B, Equal.sym(Nat, Tar.lnat(Tar.ldrop(cc, par)), List.length(&2, String, Tar.ldrop(cc, par)), L17.LNL(Tar.ldrop(cc, par))),
+    Nt.le.rw(Tar.lnat(Tar.ldrop(cc, par)), Nat.sub(Tar.lnat(par), cc), B, L17.LDL(cc, par), Nt.le.trans(Nat.sub(Tar.lnat(par), cc), Tar.lnat(par), B, RL43.SUBLE(Tar.lnat(par), cc), hp)))
+  +hiL = Nt.le.rw(List.length(&2, String, Tar.ini(lk)), Tar.lnat(Tar.ini(lk)), B, Equal.sym(Nat, Tar.lnat(Tar.ini(lk)), List.length(&2, String, Tar.ini(lk)), L17.LNL(Tar.ini(lk))), hl)
+  +hfd = Nt.le.rw(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, [])), List.length(&2, String, Tar.ini(lk)), B, L23.LFD0(Tar.ini(lk), m), hiL)
+  Nt.add.le(Nat.double(Tar.lnat(Tar.ldrop(cc, L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(cc, par))), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(lk))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.add(1n, 0n))))),
+    Nat.double(B), Nat.add(Nat.double(B), Nat.add(4n, Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(1n, 0n))))),
+    Nt.DM(Tar.lnat(Tar.ldrop(cc, L17.nms(x))), B, hpB),
+    Nt.add.le(Nat.double(List.length(&2, String, Tar.ldrop(cc, par))), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(lk))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.add(1n, 0n)))),
+      Nat.double(B), Nat.add(4n, Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(1n, 0n)))),
+      Nt.DM(List.length(&2, String, Tar.ldrop(cc, par)), B, htB),
+      Nt.add.le.r(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(lk))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.add(1n, 0n))), Nat.add(Nat.double(B), Nat.add(Nat.double(B), Nat.add(1n, 0n))),
+        Nt.add.le(Nat.double(List.length(&2, String, Tar.ini(lk))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.add(1n, 0n)), Nat.double(B), Nat.add(Nat.double(B), Nat.add(1n, 0n)),
+          Nt.DM(List.length(&2, String, Tar.ini(lk)), B, hiL),
+          Nt.add.le.l(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, []))), Nat.double(B), Nat.add(1n, 0n), Nt.DM(List.length(&2, U32, L4.lfd(Tar.ini(lk), m, [])), B, hfd))))))
 
 # Kind 54
 # -------
@@ -634,3 +687,247 @@ def M1_52(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns:
 def MS52(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 52, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, px: L15.PXH(Hd.Mh{path, 52, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, 1n+L15.hl(Hd.Mh{path, 52, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})))
     -> L13.MS(CE1.Mm{Hd.Mh{path, 52, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c52(L15.hl(Hd.Mh{path, 52, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, inp, out, th, tr, mss):
   q => log => i => hf => M1_52(path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, t, z, B, inp, out, th, tr, mss, hmk, hiB, hI, h8, px, q, log, i, hf)
+
+# Kind 49
+# -------
+
+def M3_49(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hiL: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(link))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t0: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +k: U32, +log: List<&2, Fs.Xe>, +hx: {L13.xq(x) == True{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}, +hs: {Nat.is_lt(List.length(&2, Tar.Pd, Tar.xs_stk(x)), 1n+B) == True{} : Bool}, +hf: {Nat.is_lt(c49(L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), RL29.lw(f, o)) == True{} : Bool}, +C1: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT, +n2: U32, +base2: U64.U64, +eof2: Bool, +off: U32, +g: U32, +kv: List<&2, Tar.Kv>, +e1: {Tar.m_steps(C1, L13.look(L13.Lq{f, o, T, t0, n, base, eof, x, k}, inp, out, th, tr, mss, log)) == Tar.m_turn(RL51.XQE(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)) : Tar.Mt}, +q2: Nat, +eq2: {U64.to_nat(base2) == RL41.dd(q2) : Nat}, +qo: Nat, +eqo: {U32.to_nat(off) == RL41.dd(qo) : Nat}, +ho: {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool}, +na2: {Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{} : Bool}, +fu1: {Nat.is_lt(RL29.lw(f, o), 1n+Nat.add(Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})), RL29.lw(f2, o2))) == True{} : Bool},
+    j2: RL48.SJ(T2, ((off + 512 : U32) + Ustar.padding(U64.zero()) : U32), n2, base2, eof2, inp, CE2.plain(t, z)), +ht2: {Nat.is_lt(U32.to_nat(((off + 512 : U32) + Ustar.padding(U64.zero()) : U32)), 512n+U32.to_nat(n2)) == True{} : Bool},
+    +eqt: {U32.to_nat(((off + 512 : U32) + Ustar.padding(U64.zero()) : U32)) == RL41.dd(Nat.add(qo, 128n)) : Nat}, +hx2: {L13.xq(L4.lkx(M.seq(Tar.comps(link), Tar.comps(path)), Tar.has_dd(Tar.comps(link)) || Tar.lnil(Tar.comps(link)), L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k))) == True{} : Bool}, v2: L13.xv(L4.lkx(M.seq(Tar.comps(link), Tar.comps(path)), Tar.has_dd(Tar.comps(link)) || Tar.lnil(Tar.comps(link)), L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k)), B),
+    r: L10.MTT49(path, (mode .&. 4095 : U32), uid, gid, U64.zero(), mtime, Hd.pick(M.needm(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), ns, 0), uname, gname, link, Hd.pick(Hd.is_dev(49), maj, 0), Hd.pick(Hd.is_dev(49), min, 0), Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lst(Tar.comps(path)), Tar.comps(path), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), off, path, U64.zero(), U64.zero(), RL51.xk(x, g, kv), f2, o2, T2, n2, base2, eof2, "/dev/stdin", k, L12.ps0(), inp, out, th, tr, mss, log))
+    -> L13.MST(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c49(L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, L13.Lq{f, o, T, t0, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+  match r:
+    case (+C2, r1):
+      match r1:
+        case (+f3, r2):
+          match r2:
+            case (+o3, r3):
+              match r3:
+                case (+e2, +fu2):
+                  +e = Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C1, C2), L13.look(L13.Lq{f, o, T, t0, n, base, eof, x, k}, inp, out, th, tr, mss, log)), Tar.m_steps(C2, Tar.m_turn(RL51.XQE(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log))), L13.look(L13.Lq{f3, o3, T2, ((off + 512 : U32) + Ustar.padding(U64.zero()) : U32), n2, base2, eof2, L4.lkx(M.seq(Tar.comps(link), Tar.comps(path)), Tar.has_dd(Tar.comps(link)) || Tar.lnil(Tar.comps(link)), L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k)), L4.lkn2(M.seq(Tar.comps(link), Tar.comps(path)), Tar.has_dd(Tar.comps(link)) || Tar.lnil(Tar.comps(link)), Tar.comps(link), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k))}, inp, out, th, tr, mss, Con{CE1.rd(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), log}), L14.CH(C1, C2, L13.look(L13.Lq{f, o, T, t0, n, base, eof, x, k}, inp, out, th, tr, mss, log), Tar.m_turn(RL51.XQE(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)), e1), e2)
+                  +fu = L19.FUEL(RL29.lw(f, o), RL29.lw(f2, o2), RL29.lw(f3, o3), Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})), Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))))), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(Tar.comps(link)))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(Tar.comps(link)), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k), []))), Nat.add(1n, 0n)))))), gb49(B), 3n, fu1, fu2, GB49(x, Tar.ini(Tar.comps(path)), Tar.comps(link), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k), B, hs, hiB, hiL))
+                  (Nat.add(C1, C2), (L13.Lq{f3, o3, T2, ((off + 512 : U32) + Ustar.padding(U64.zero()) : U32), n2, base2, eof2, L4.lkx(M.seq(Tar.comps(link), Tar.comps(path)), Tar.has_dd(Tar.comps(link)) || Tar.lnil(Tar.comps(link)), L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k)), L4.lkn2(M.seq(Tar.comps(link), Tar.comps(path)), Tar.has_dd(Tar.comps(link)) || Tar.lnil(Tar.comps(link)), Tar.comps(link), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k))}, (e, ((j2, (ht2, ((Nat.add(qo, 128n), eqt), (na2, (hx2, v2))))), fu))))
+
+def M2W_49(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hiL: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(link))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t0: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +k: U32, +log: List<&2, Fs.Xe>, +hx: {L13.xq(x) == True{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}, +hs: {Nat.is_lt(List.length(&2, Tar.Pd, Tar.xs_stk(x)), 1n+B) == True{} : Bool}, +hf: {Nat.is_lt(c49(L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), RL29.lw(f, o)) == True{} : Bool}, +C1: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT, +n2: U32, +base2: U64.U64, +eof2: Bool, +off: U32, +g: U32, +kv: List<&2, Tar.Kv>, +e1: {Tar.m_steps(C1, L13.look(L13.Lq{f, o, T, t0, n, base, eof, x, k}, inp, out, th, tr, mss, log)) == Tar.m_turn(RL51.XQE(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)) : Tar.Mt}, +q2: Nat, +eq2: {U64.to_nat(base2) == RL41.dd(q2) : Nat}, +qo: Nat, +eqo: {U32.to_nat(off) == RL41.dd(qo) : Nat}, +ho: {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool}, +na2: {Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{} : Bool}, +fu1: {Nat.is_lt(RL29.lw(f, o), 1n+Nat.add(Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})), RL29.lw(f2, o2))) == True{} : Bool},
+    w: RL45.WJ(T2, (off + 512 : U32), n2, base2, eof2, inp, BL.app(BL.zeros(U32.to_nat(Ustar.padding(U64.zero()))), CE2.plain(t, z))))
+    -> L13.MST(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c49(L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, L13.Lq{f, o, T, t0, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+  match w:
+    case (+hpf, w2):
+      match w2:
+        case (+hJ, w3):
+          match w3:
+            case (+htn, w4):
+              match w4:
+                case (+hN, w5):
+                  match w5:
+                    case (+hB, he):
+                      +eO = Equal.trans(Nat, U32.to_nat((off + 512 : U32)), Nat.add(U32.to_nat(off), 512n), RL41.dd(Nat.add(qo, 128n)), RL52.OFFA(off, n2, 512, ho, hN),
+                        Equal.trans(Nat, Nat.add(U32.to_nat(off), 512n), Nat.add(RL41.dd(qo), 512n), RL41.dd(Nat.add(qo, 128n)),
+                          Equal.cong(Nat, Nat, y => Nat.add(y, 512n), U32.to_nat(off), RL41.dd(qo), eqo),
+                          Equal.sym(Nat, RL41.dd(Nat.add(qo, 128n)), Nat.add(RL41.dd(qo), 512n), Nt.DDA(qo, 128n))))
+                      +ea = L17.EA((off + 512 : U32), n2, Ustar.padding(U64.zero()), htn, hN, HDP.PADL(U64.zero()))
+                      +eqt = Equal.trans(Nat, U32.to_nat(((off + 512 : U32) + Ustar.padding(U64.zero()) : U32)), Nat.add(U32.to_nat((off + 512 : U32)), U32.to_nat(Ustar.padding(U64.zero()))), RL41.dd(Nat.add(qo, 128n)), ea,
+                        Equal.trans(Nat, Nat.add(U32.to_nat((off + 512 : U32)), U32.to_nat(Ustar.padding(U64.zero()))), Nat.add(RL41.dd(Nat.add(qo, 128n)), U32.to_nat(Ustar.padding(U64.zero()))), RL41.dd(Nat.add(qo, 128n)),
+                          Equal.cong(Nat, Nat, y => Nat.add(y, U32.to_nat(Ustar.padding(U64.zero()))), U32.to_nat((off + 512 : U32)), RL41.dd(Nat.add(qo, 128n)), eO), Arr.C4.Nat.add_zero(RL41.dd(Nat.add(qo, 128n)))))
+                      +ht2 = L19.HT((off + 512 : U32), n2, Ustar.padding(U64.zero()), ea, htn, HDP.PADL(U64.zero()))
+                      +hR = L13.SND(Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})), Nat.add(gb49(B), 2n+3n), RL29.lw(f, o), RL29.lw(f2, o2), hf, fu1)
+                      +hL5 = L19.HLF(Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))))), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(Tar.comps(link)))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(Tar.comps(link)), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k), []))), Nat.add(1n, 0n)))))), gb49(B), 3n, RL29.lw(f2, o2), GB49(x, Tar.ini(Tar.comps(path)), Tar.comps(link), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k), B, hs, hiB, hiL), hR)
+                      +hL = Nt.le.lt(Nat.add(Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))))), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(Tar.comps(link)))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(Tar.comps(link)), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k), []))), Nat.add(1n, 0n)))))), 2n), Nat.add(Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))))), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(Tar.comps(link)))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(Tar.comps(link)), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k), []))), Nat.add(1n, 0n)))))), 2n+3n), RL29.lw(f2, o2), Nt.add.le.r(Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))))), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(Tar.comps(link)))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(Tar.comps(link)), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k), []))), Nat.add(1n, 0n)))))), 2n, 2n+3n, {==}), hL5)
+                      +hr = Equal.trans(Bool, Tar.xs_root(RL51.xk(x, g, kv)), Tar.xs_root(x), False{}, L17.XRK(x, g, kv), L19.ANR(Tar.xs_root(x), List.is_empty(&2, Tar.Dm, Tar.xs_take_defer(x)), hx))
+                      M3_49(path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, t, z, B, inp, out, th, tr, mss, hmk, hiB, hiL, hI, h8, f, o, T, t0, n, base, eof, x, k, log, hx, hon, hg, hs, hf, C1, f2, o2, T2, n2, base2, eof2, off, g, kv, e1, q2, eq2, qo, eqo, ho, na2, fu1, L19.SJN(T2, (off + 512 : U32), n2, base2, eof2, inp, U64.zero(), t, z, q2, eq2, hpf, hJ, htn, hN, hB, he), ht2, eqt, Equal.trans(Bool, L13.xq(L4.lkx(M.seq(Tar.comps(link), Tar.comps(path)), Tar.has_dd(Tar.comps(link)) || Tar.lnil(Tar.comps(link)), L17.x3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k))), L13.xq(L17.x3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k)), True{}, XQLKX(M.seq(Tar.comps(link), Tar.comps(path)), Tar.has_dd(Tar.comps(link)) || Tar.lnil(Tar.comps(link)), L17.x3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k)), Equal.trans(Bool, L13.xq(L17.x3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k)), L13.xq(x), True{}, L17.XQ3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k), hx)), XVLKX(M.seq(Tar.comps(link), Tar.comps(path)), Tar.has_dd(Tar.comps(link)) || Tar.lnil(Tar.comps(link)), L17.x3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k), B, L17.XV3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k, B, (hon, (hg, hs)), Nt.lt.rw(L17.lstk(L17.x3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k)), Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B, L17.STKW(x, g, kv, Tar.ini(Tar.comps(path)), k), hiB))),
+                        L10.MT49(path, (mode .&. 4095 : U32), uid, gid, U64.zero(), mtime, Hd.pick(M.needm(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), ns, 0), uname, gname, link, Hd.pick(Hd.is_dev(49), maj, 0), Hd.pick(Hd.is_dev(49), min, 0), Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lst(Tar.comps(path)), Tar.comps(path), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), off, path, U64.zero(), U64.zero(), RL51.xk(x, g, kv), f2, o2, T2, n2, base2, eof2, "/dev/stdin", k, L12.ps0(), inp, out, th, tr, mss, log, hr, L18.MLN(path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk), L18.MHD(path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk), {==}, hL))
+
+def M2_49(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hiL: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(link))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t0: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +k: U32, +log: List<&2, Fs.Xe>, +hx: {L13.xq(x) == True{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}, +hs: {Nat.is_lt(List.length(&2, Tar.Pd, Tar.xs_stk(x)), 1n+B) == True{} : Bool}, +hf: {Nat.is_lt(c49(L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), RL29.lw(f, o)) == True{} : Bool},
+    r: L15.MHT(f, o, T, t0, n, base, eof, x, k, inp, out, th, tr, mss, log, Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, BL.app(BL.zeros(U32.to_nat(Ustar.padding(U64.zero()))), CE2.plain(t, z)), Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}))))
+    -> L13.MST(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c49(L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, L13.Lq{f, o, T, t0, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+  match r:
+    case (+C1, r1):
+      match r1:
+        case (+f2, r2):
+          match r2:
+            case (+o2, r3):
+              match r3:
+                case (+T2, r4):
+                  match r4:
+                    case (+n2, r5):
+                      match r5:
+                        case (+base2, r6):
+                          match r6:
+                            case (+eof2, r7):
+                              match r7:
+                                case (+off, r8):
+                                  match r8:
+                                    case (+g, r9):
+                                      match r9:
+                                        case (+kv, r10):
+                                          match r10:
+                                            case (+e1, r11):
+                                              match r11:
+                                                case (w, r12):
+                                                  match r12:
+                                                    case (+ho, r13):
+                                                      match r13:
+                                                        case (+na2, r14):
+                                                          match r14:
+                                                            case (+hq2, r15):
+                                                              match hq2:
+                                                                case (+q2, +eq2):
+                                                                  match r15:
+                                                                    case (+hqo, +fu1):
+                                                                      match hqo:
+                                                                        case (+qo, +eqo):
+                                                                          M2W_49(path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, t, z, B, inp, out, th, tr, mss, hmk, hiB, hiL, hI, h8, f, o, T, t0, n, base, eof, x, k, log, hx, hon, hg, hs, hf, C1, f2, o2, T2, n2, base2, eof2, off, g, kv, e1, q2, eq2, qo, eqo, ho, na2, fu1, w)
+
+def M1_49(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hiL: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(link))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, px: L15.PXH(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, 1n+L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})),
+    +q: L13.Lq, +log: List<&2, Fs.Xe>, i: L13.INV(q, inp, CE2.plain(Con{CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t}, z), B), +hf: {Nat.is_lt(c49(L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), L13.qlw(q)) == True{} : Bool})
+    -> L13.MST(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c49(L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, q, log, inp, out, th, tr, mss):
+  match q:
+    case L13.Lq{+f, +o, +T, +t0, +n, +base, +eof, +x, +k}:
+      match i:
+        case (j, i1):
+          match i1:
+            case (+ht, i2):
+              match i2:
+                case (+hq, i3):
+                  match hq:
+                    case (+qt, +eqt):
+                      match i3:
+                        case (+na, i4):
+                          match i4:
+                            case (+hx, v):
+                              match v:
+                                case (+hon, v1):
+                                  match v1:
+                                    case (+hg, +hs):
+                                      M2_49(path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, t, z, B, inp, out, th, tr, mss, hmk, hiB, hiL, hI, h8, f, o, T, t0, n, base, eof, x, k, log, hx, hon, hg, hs, hf,
+                                        L15.HDM(f, o, T, t0, n, base, eof, x, k, inp, out, th, tr, mss, log, CE2.plain(Con{CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t}, z), BL.app(BL.zeros(U32.to_nat(Ustar.padding(U64.zero()))), CE2.plain(t, z)), Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, hI, h8, j, ht, qt, eqt, na,
+                                          L16.SP(path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], t, z), 1n+Lk.Bd(14n), {==}, CGH.HOKM(1n+Lk.Bd(14n), {==}, Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, [], hmk), L18.MMOK(path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk), {==},
+                                          L20.HPM(path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk), {==}, hon, hg, Arr.C4.Nat.up(32n, 1n), {==}, px,
+                                          L13.FST(Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})), Nat.add(gb49(B), 2n+3n), RL29.lw(f, o), hf)))
+
+# the member step for a member of kind 49 (size 0)
+def MS49(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hiL: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(link))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, px: L15.PXH(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, 1n+L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})))
+    -> L13.MS(CE1.Mm{Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c49(L15.hl(Hd.Mh{path, 49, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, inp, out, th, tr, mss):
+  q => log => i => hf => M1_49(path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, t, z, B, inp, out, th, tr, mss, hmk, hiB, hiL, hI, h8, px, q, log, i, hf)
+
+# Kind 53
+# -------
+
+def M3_53(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t0: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +k: U32, +log: List<&2, Fs.Xe>, +hx: {L13.xq(x) == True{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}, +hs: {Nat.is_lt(List.length(&2, Tar.Pd, Tar.xs_stk(x)), 1n+B) == True{} : Bool}, +hf: {Nat.is_lt(c53(L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), RL29.lw(f, o)) == True{} : Bool}, +C1: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT, +n2: U32, +base2: U64.U64, +eof2: Bool, +off: U32, +g: U32, +kv: List<&2, Tar.Kv>, +e1: {Tar.m_steps(C1, L13.look(L13.Lq{f, o, T, t0, n, base, eof, x, k}, inp, out, th, tr, mss, log)) == Tar.m_turn(RL51.XQE(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)) : Tar.Mt}, +q2: Nat, +eq2: {U64.to_nat(base2) == RL41.dd(q2) : Nat}, +qo: Nat, +eqo: {U32.to_nat(off) == RL41.dd(qo) : Nat}, +ho: {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool}, +na2: {Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{} : Bool}, +fu1: {Nat.is_lt(RL29.lw(f, o), 1n+Nat.add(Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})), RL29.lw(f2, o2))) == True{} : Bool},
+    j2: RL48.SJ(T2, ((off + 512 : U32) + Ustar.padding(U64.zero()) : U32), n2, base2, eof2, inp, CE2.plain(t, z)), +ht2: {Nat.is_lt(U32.to_nat(((off + 512 : U32) + Ustar.padding(U64.zero()) : U32)), 512n+U32.to_nat(n2)) == True{} : Bool},
+    +eqt: {U32.to_nat(((off + 512 : U32) + Ustar.padding(U64.zero()) : U32)) == RL41.dd(Nat.add(qo, 128n)) : Nat}, +hx2: {L13.xq(L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k)) == True{} : Bool}, v2: L13.xv(L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k), B),
+    r: L10.MTT53(path, (mode .&. 4095 : U32), uid, gid, U64.zero(), mtime, Hd.pick(M.needm(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), ns, 0), uname, gname, link, Hd.pick(Hd.is_dev(53), maj, 0), Hd.pick(Hd.is_dev(53), min, 0), Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lst(Tar.comps(path)), Tar.comps(path), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), off, path, U64.zero(), U64.zero(), RL51.xk(x, g, kv), f2, o2, T2, n2, base2, eof2, "/dev/stdin", k, L12.ps0(), inp, out, th, tr, mss, log))
+    -> L13.MST(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c53(L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, L13.Lq{f, o, T, t0, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+  match r:
+    case (+C2, r1):
+      match r1:
+        case (+f3, r2):
+          match r2:
+            case (+o3, r3):
+              match r3:
+                case (+e2, +fu2):
+                  +e = Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C1, C2), L13.look(L13.Lq{f, o, T, t0, n, base, eof, x, k}, inp, out, th, tr, mss, log)), Tar.m_steps(C2, Tar.m_turn(RL51.XQE(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log))), L13.look(L13.Lq{f3, o3, T2, ((off + 512 : U32) + Ustar.padding(U64.zero()) : U32), n2, base2, eof2, L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k)}, inp, out, th, tr, mss, Con{CE1.rd(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), log}), L14.CH(C1, C2, L13.look(L13.Lq{f, o, T, t0, n, base, eof, x, k}, inp, out, th, tr, mss, log), Tar.m_turn(RL51.XQE(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)), e1), Equal.trans(Tar.Mt, Tar.m_steps(C2, Tar.m_turn(RL51.XQE(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log))), L13.look(L13.Lq{f3, o3, T2, ((off + 512 : U32) + Ustar.padding(U64.zero()) : U32), n2, base2, eof2, L4.dxs(L4.sdir(L12.ps0(), L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k), Tar.lst(Tar.comps(path))), Tar.Mc{Hd.Mh{path, 53, (mode .&. 4095 : U32), uid, gid, U64.zero(), mtime, Hd.pick(M.needm(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), ns, 0), uname, gname, link, Hd.pick(Hd.is_dev(53), maj, 0), Hd.pick(Hd.is_dev(53), min, 0)}, [], Tar.lst(Tar.comps(path)), Tar.comps(path), 0n, off, False{}, path, U64.zero(), U64.zero()}, L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k)), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k)}, inp, out, th, tr, mss, Con{CE1.rd(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), log}), L13.look(L13.Lq{f3, o3, T2, ((off + 512 : U32) + Ustar.padding(U64.zero()) : U32), n2, base2, eof2, L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k)}, inp, out, th, tr, mss, Con{CE1.rd(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), log}), e2, Equal.cong(Tar.Xs, Tar.Mt, y => L13.look(L13.Lq{f3, o3, T2, ((off + 512 : U32) + Ustar.padding(U64.zero()) : U32), n2, base2, eof2, y, L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k)}, inp, out, th, tr, mss, Con{CE1.rd(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}), log}), L4.dxs(L4.sdir(L12.ps0(), L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k), Tar.lst(Tar.comps(path))), Tar.Mc{Hd.Mh{path, 53, (mode .&. 4095 : U32), uid, gid, U64.zero(), mtime, Hd.pick(M.needm(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), ns, 0), uname, gname, link, Hd.pick(Hd.is_dev(53), maj, 0), Hd.pick(Hd.is_dev(53), min, 0)}, [], Tar.lst(Tar.comps(path)), Tar.comps(path), 0n, off, False{}, path, U64.zero(), U64.zero()}, L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k)), L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k), L12.DEFER0(L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k), Tar.lst(Tar.comps(path)), Tar.Mc{Hd.Mh{path, 53, (mode .&. 4095 : U32), uid, gid, U64.zero(), mtime, Hd.pick(M.needm(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), ns, 0), uname, gname, link, Hd.pick(Hd.is_dev(53), maj, 0), Hd.pick(Hd.is_dev(53), min, 0)}, [], Tar.lst(Tar.comps(path)), Tar.comps(path), 0n, off, False{}, path, U64.zero(), U64.zero()}, L23.LHE(path, L18.MLN(path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk), L18.MHD(path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk)), L23.LHA(path, L18.MLN(path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk), L18.MHD(path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk))))))
+                  +fu = L19.FUEL(RL29.lw(f, o), RL29.lw(f2, o2), RL29.lw(f3, o3), Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})), Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))))), Nat.add(5n, 0n))), gb5(B), 3n, fu1, fu2, GBC(x, Tar.ini(Tar.comps(path)), B, 5n, hs, hiB))
+                  (Nat.add(C1, C2), (L13.Lq{f3, o3, T2, ((off + 512 : U32) + Ustar.padding(U64.zero()) : U32), n2, base2, eof2, L3.pusha(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), L3.popn(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), RL51.xk(x, g, kv)), k), L3.oyn(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), k)}, (e, ((j2, (ht2, ((Nat.add(qo, 128n), eqt), (na2, (hx2, v2))))), fu))))
+
+def M2W_53(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t0: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +k: U32, +log: List<&2, Fs.Xe>, +hx: {L13.xq(x) == True{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}, +hs: {Nat.is_lt(List.length(&2, Tar.Pd, Tar.xs_stk(x)), 1n+B) == True{} : Bool}, +hf: {Nat.is_lt(c53(L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), RL29.lw(f, o)) == True{} : Bool}, +C1: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT, +n2: U32, +base2: U64.U64, +eof2: Bool, +off: U32, +g: U32, +kv: List<&2, Tar.Kv>, +e1: {Tar.m_steps(C1, L13.look(L13.Lq{f, o, T, t0, n, base, eof, x, k}, inp, out, th, tr, mss, log)) == Tar.m_turn(RL51.XQE(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log)) : Tar.Mt}, +q2: Nat, +eq2: {U64.to_nat(base2) == RL41.dd(q2) : Nat}, +qo: Nat, +eqo: {U32.to_nat(off) == RL41.dd(qo) : Nat}, +ho: {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool}, +na2: {Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{} : Bool}, +fu1: {Nat.is_lt(RL29.lw(f, o), 1n+Nat.add(Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})), RL29.lw(f2, o2))) == True{} : Bool},
+    w: RL45.WJ(T2, (off + 512 : U32), n2, base2, eof2, inp, BL.app(BL.zeros(U32.to_nat(Ustar.padding(U64.zero()))), CE2.plain(t, z))))
+    -> L13.MST(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c53(L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, L13.Lq{f, o, T, t0, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+  match w:
+    case (+hpf, w2):
+      match w2:
+        case (+hJ, w3):
+          match w3:
+            case (+htn, w4):
+              match w4:
+                case (+hN, w5):
+                  match w5:
+                    case (+hB, he):
+                      +eO = Equal.trans(Nat, U32.to_nat((off + 512 : U32)), Nat.add(U32.to_nat(off), 512n), RL41.dd(Nat.add(qo, 128n)), RL52.OFFA(off, n2, 512, ho, hN),
+                        Equal.trans(Nat, Nat.add(U32.to_nat(off), 512n), Nat.add(RL41.dd(qo), 512n), RL41.dd(Nat.add(qo, 128n)),
+                          Equal.cong(Nat, Nat, y => Nat.add(y, 512n), U32.to_nat(off), RL41.dd(qo), eqo),
+                          Equal.sym(Nat, RL41.dd(Nat.add(qo, 128n)), Nat.add(RL41.dd(qo), 512n), Nt.DDA(qo, 128n))))
+                      +ea = L17.EA((off + 512 : U32), n2, Ustar.padding(U64.zero()), htn, hN, HDP.PADL(U64.zero()))
+                      +eqt = Equal.trans(Nat, U32.to_nat(((off + 512 : U32) + Ustar.padding(U64.zero()) : U32)), Nat.add(U32.to_nat((off + 512 : U32)), U32.to_nat(Ustar.padding(U64.zero()))), RL41.dd(Nat.add(qo, 128n)), ea,
+                        Equal.trans(Nat, Nat.add(U32.to_nat((off + 512 : U32)), U32.to_nat(Ustar.padding(U64.zero()))), Nat.add(RL41.dd(Nat.add(qo, 128n)), U32.to_nat(Ustar.padding(U64.zero()))), RL41.dd(Nat.add(qo, 128n)),
+                          Equal.cong(Nat, Nat, y => Nat.add(y, U32.to_nat(Ustar.padding(U64.zero()))), U32.to_nat((off + 512 : U32)), RL41.dd(Nat.add(qo, 128n)), eO), Arr.C4.Nat.add_zero(RL41.dd(Nat.add(qo, 128n)))))
+                      +ht2 = L19.HT((off + 512 : U32), n2, Ustar.padding(U64.zero()), ea, htn, HDP.PADL(U64.zero()))
+                      +hR = L13.SND(Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})), Nat.add(gb5(B), 2n+3n), RL29.lw(f, o), RL29.lw(f2, o2), hf, fu1)
+                      +hL5 = L19.HLF(Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))))), Nat.add(5n, 0n))), gb5(B), 3n, RL29.lw(f2, o2), GBC(x, Tar.ini(Tar.comps(path)), B, 5n, hs, hiB), hR)
+                      +hL = Nt.le.lt(Nat.add(Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))))), Nat.add(5n, 0n))), 2n), Nat.add(Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))))), Nat.add(5n, 0n))), 2n+3n), RL29.lw(f2, o2), Nt.add.le.r(Nat.add(Nat.double(Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x)))), Nat.add(Nat.double(List.length(&2, String, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))))), Nat.add(5n, 0n))), 2n, 2n+3n, {==}), hL5)
+                      +hr = Equal.trans(Bool, Tar.xs_root(RL51.xk(x, g, kv)), Tar.xs_root(x), False{}, L17.XRK(x, g, kv), L19.ANR(Tar.xs_root(x), List.is_empty(&2, Tar.Dm, Tar.xs_take_defer(x)), hx))
+                      M3_53(path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, t, z, B, inp, out, th, tr, mss, hmk, hiB, hI, h8, f, o, T, t0, n, base, eof, x, k, log, hx, hon, hg, hs, hf, C1, f2, o2, T2, n2, base2, eof2, off, g, kv, e1, q2, eq2, qo, eqo, ho, na2, fu1, L19.SJN(T2, (off + 512 : U32), n2, base2, eof2, inp, U64.zero(), t, z, q2, eq2, hpf, hJ, htn, hN, hB, he), ht2, eqt, Equal.trans(Bool, L13.xq(L17.x3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k)), L13.xq(x), True{}, L17.XQ3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k), hx), L17.XV3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k, B, (hon, (hg, hs)), Nt.lt.rw(L17.lstk(L17.x3(x, g, kv, Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), k)), Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B, L17.STKW(x, g, kv, Tar.ini(Tar.comps(path)), k), hiB)),
+                        L10.MT53(path, (mode .&. 4095 : U32), uid, gid, U64.zero(), mtime, Hd.pick(M.needm(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), ns, 0), uname, gname, link, Hd.pick(Hd.is_dev(53), maj, 0), Hd.pick(Hd.is_dev(53), min, 0), Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), Tar.ini(Tar.comps(path))), Tar.lst(Tar.comps(path)), Tar.comps(path), Tar.lnat(Tar.ldrop(L17.cm(x, Tar.ini(Tar.comps(path))), L17.nms(x))), off, path, U64.zero(), U64.zero(), RL51.xk(x, g, kv), f2, o2, T2, n2, base2, eof2, "/dev/stdin", k, L12.ps0(), inp, out, th, tr, mss, log, hr, L18.MLN(path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk), L18.MHD(path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk), {==}, hL))
+
+def M2_53(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t0: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +k: U32, +log: List<&2, Fs.Xe>, +hx: {L13.xq(x) == True{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}, +hs: {Nat.is_lt(List.length(&2, Tar.Pd, Tar.xs_stk(x)), 1n+B) == True{} : Bool}, +hf: {Nat.is_lt(c53(L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), RL29.lw(f, o)) == True{} : Bool},
+    r: L15.MHT(f, o, T, t0, n, base, eof, x, k, inp, out, th, tr, mss, log, Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, BL.app(BL.zeros(U32.to_nat(Ustar.padding(U64.zero()))), CE2.plain(t, z)), Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}))))
+    -> L13.MST(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c53(L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, L13.Lq{f, o, T, t0, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+  match r:
+    case (+C1, r1):
+      match r1:
+        case (+f2, r2):
+          match r2:
+            case (+o2, r3):
+              match r3:
+                case (+T2, r4):
+                  match r4:
+                    case (+n2, r5):
+                      match r5:
+                        case (+base2, r6):
+                          match r6:
+                            case (+eof2, r7):
+                              match r7:
+                                case (+off, r8):
+                                  match r8:
+                                    case (+g, r9):
+                                      match r9:
+                                        case (+kv, r10):
+                                          match r10:
+                                            case (+e1, r11):
+                                              match r11:
+                                                case (w, r12):
+                                                  match r12:
+                                                    case (+ho, r13):
+                                                      match r13:
+                                                        case (+na2, r14):
+                                                          match r14:
+                                                            case (+hq2, r15):
+                                                              match hq2:
+                                                                case (+q2, +eq2):
+                                                                  match r15:
+                                                                    case (+hqo, +fu1):
+                                                                      match hqo:
+                                                                        case (+qo, +eqo):
+                                                                          M2W_53(path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, t, z, B, inp, out, th, tr, mss, hmk, hiB, hI, h8, f, o, T, t0, n, base, eof, x, k, log, hx, hon, hg, hs, hf, C1, f2, o2, T2, n2, base2, eof2, off, g, kv, e1, q2, eq2, qo, eqo, ho, na2, fu1, w)
+
+def M1_53(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, px: L15.PXH(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, 1n+L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})),
+    +q: L13.Lq, +log: List<&2, Fs.Xe>, i: L13.INV(q, inp, CE2.plain(Con{CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t}, z), B), +hf: {Nat.is_lt(c53(L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), L13.qlw(q)) == True{} : Bool})
+    -> L13.MST(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c53(L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, q, log, inp, out, th, tr, mss):
+  match q:
+    case L13.Lq{+f, +o, +T, +t0, +n, +base, +eof, +x, +k}:
+      match i:
+        case (j, i1):
+          match i1:
+            case (+ht, i2):
+              match i2:
+                case (+hq, i3):
+                  match hq:
+                    case (+qt, +eqt):
+                      match i3:
+                        case (+na, i4):
+                          match i4:
+                            case (+hx, v):
+                              match v:
+                                case (+hon, v1):
+                                  match v1:
+                                    case (+hg, +hs):
+                                      M2_53(path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, t, z, B, inp, out, th, tr, mss, hmk, hiB, hI, h8, f, o, T, t0, n, base, eof, x, k, log, hx, hon, hg, hs, hf,
+                                        L15.HDM(f, o, T, t0, n, base, eof, x, k, inp, out, th, tr, mss, log, CE2.plain(Con{CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t}, z), BL.app(BL.zeros(U32.to_nat(Ustar.padding(U64.zero()))), CE2.plain(t, z)), Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, hI, h8, j, ht, qt, eqt, na,
+                                          L16.SP(path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], t, z), 1n+Lk.Bd(14n), {==}, CGH.HOKM(1n+Lk.Bd(14n), {==}, Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, [], hmk), L18.MMOK(path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk), {==},
+                                          L20.HPM(path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min, [], hmk), {==}, hon, hg, Arr.C4.Nat.up(32n, 1n), {==}, px,
+                                          L13.FST(Nat.add(4n, 1n+L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})), Nat.add(gb5(B), 2n+3n), RL29.lw(f, o), hf)))
+
+# the member step for a member of kind 53 (size 0)
+def MS53(+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}) == True{} : Bool}, +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, px: L15.PXH(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, 1n+L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min})))
+    -> L13.MS(CE1.Mm{Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, []}, t, z, c53(L15.hl(Hd.Mh{path, 53, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}), B), B, inp, out, th, tr, mss):
+  q => log => i => hf => M1_53(path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, t, z, B, inp, out, th, tr, mss, hmk, hiB, hI, h8, px, q, log, i, hf)

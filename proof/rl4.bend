@@ -13,7 +13,7 @@
 #                      strictly decrease down the stack, the top one below
 #                      flen(fds) (distinct, all below the next descriptor)
 #                    - dfr: the deferred directories match fs_apply's, in
-#                      order: same components, mode and times as read back,
+#                      order: same components (not empty), mode and times as read back,
 #                      as root the owner ids fs_apply's x_uid / x_gid
 #                      (dm_meta), and the device word {0, 1} and inode
 #                      word of the directory the components lead to
@@ -115,7 +115,7 @@ def ino_at(m: Maybe<&2, Nat>, +ino: U64.U64) -> Bool:
 def dm_df(d: Tar.Dm, f: M.Df, +ns: List<&2, Fs.Node>, +cwd: Nat, +r: Bool, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>) -> Bool:
   match d, f:
     case Tar.Dm{+comps, +h, +dev, +ino}, M.Df{+cs, +m, +un, +gn}:
-      +a = Bool.and(M.seq(comps, cs), dm_meta(h, m, un, gn, r, us, gs))
+      +a = Bool.and(Bool.and(M.seq(comps, cs), Bool.not(Tar.lnil(cs))), dm_meta(h, m, un, gn, r, us, gs))
       Bool.and(a, Bool.and(U64.eq(dev, U64.U64{0, 1}), ino_at(F16.tres(cs, ns, cwd), ino)))
 
 def dfr(ds: List<&2, Tar.Dm>, fs: List<&2, M.Df>, +ns: List<&2, Fs.Node>, +cwd: Nat, +r: Bool, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>) -> Bool:

@@ -2,7 +2,8 @@
 # its parents open (x_go reached Mc{.., [], c, cs, 0, off, fin True, raw,
 # dev, ino}), tar x asks fstatat on the name c, finds the directory i it
 # made (type 2, dev {0, 1}, ino i: mc_same), then QLMetaAt (setmode 1)
-# with the header's ids, mode, mtime and ns, and goes on (FxSkip). 4 fuel.
+# with the header's ids, mode, mtime and ns, and goes on (FxSkip). 4 fuel
+# (any kind: the deferred pass looks only at the header's ids and times).
 # The world: node i's metadata set as lmetaat does (lmg_n); FIN_W says it
 # is fsm6 FIN1's dset(w, i, NDir{xm(w, m, un, gn, True, im), iks}) given
 # b_eq(root, is_root w) and, as root, the ids x_uid / x_gid (rl8 MSET).
@@ -96,7 +97,7 @@ def RS_OK(R: Bool, +w: Fs.World, +hr: {RL4.b_eq(R, M.is_root(w)) == True{} : Boo
 def fin_w(+w: Fs.World, +i: Nat, +md: U32, +t: U64.U64, +nx: U32, +u: U32, +g: U32, +iks: List<&2, Fs.Kid>, +R: Bool, +uid: U32, +gid: U32, +mode: U32, +mtime: U64.U64, +ns: U32) -> Fs.World:
   F6.dset(w, i, RL7.lmg_n(w, Fs.NDir{Fs.Meta{md, t, nx, u, g}, iks}, Tar.u_nz(Ustar.b2u(R)), uid, gid, Tar.u_nz(1), mode, mtime, ns))
 
-def FX_FIN(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
+def FX_FIN(+p: Nat, +path: String, +kind: U32, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +c: String, +cs: List<&2, String>, +off: U32, +raw: String,
     +on: Bool, +stk: List<&2, Tar.Pd>, +defer: List<&2, Tar.Dm>, +R: Bool, +bad: Bool, +slash: Bool, +at: U32, +kv: List<&2, Tar.Kv>, +cu: Tar.Ic, +cg: Tar.Ic, +uw: U32, +gw: U32, +gk: List<&2, Tar.Kv>,
     +w: Fs.World, +fds: List<&2, M.Fd>, +d: Nat, +i: Nat, +md: U32, +t: U64.U64, +nx: U32, +u: U32, +g: U32, +iks: List<&2, Fs.Kid>,
@@ -104,9 +105,9 @@ def FX_FIN(+p: Nat, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.
     +hk: {M.kfind(M.kids_of(M.nget(Fs.nodes(w), d)), c) == Some{i} : Maybe<&2, Nat>},
     +hn: {M.nget(Fs.nodes(w), i) == Fs.NDir{Fs.Meta{md, t, nx, u, g}, iks} : Fs.Node}, +hc: {M.cname_ok(c) == True{} : Bool},
     +hr: {RL4.b_eq(R, M.is_root(w)) == True{} : Bool})
-    -> {RL7.fxr((4n + p : Nat), RL7.FzX{Tar.x_final(True{}, True{}, mcf(RL7.mh_k(path, 53, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min), c, cs, off, raw, i), RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)), M.Ps{w, fds}})
+    -> {RL7.fxr((4n + p : Nat), RL7.FzX{Tar.x_final(True{}, True{}, mcf(RL7.mh_k(path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min), c, cs, off, raw, i), RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)), M.Ps{w, fds}})
         == RL7.fxr(p, RL7.FzX{Tar.FxSkip{RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)}, M.Ps{fin_w(w, i, md, t, nx, u, g, iks, R, uid, gid, mode, mtime, ns), fds}}) : RL7.Fz}:
-  +h = RL7.mh_k(path, 53, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min)
+  +h = RL7.mh_k(path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min)
   +mc = mcf(h, c, cs, off, raw, i)
   +x = RL7.xs_of(on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk)
   +top = Tar.xs_top(x)

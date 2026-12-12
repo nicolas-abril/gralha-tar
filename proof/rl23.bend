@@ -191,7 +191,8 @@ def DMNEW(+R: Bool, +path: String, +mode: U32, +UID: U32, +GID: U32, +size: U64.
     Equal.cong(List<&2, String>, Maybe<&2, Nat>, z => F16.tres(z, NW, Fs.cwd(w)), cs, List.append(&2, String, M.sinit(cs), [M.slast(cs)]), Equal.sym(List<&2, String>, List.append(&2, String, M.sinit(cs), [M.slast(cs)]), cs, RL21.IL(cs, hln))), ht0)
   +hi = Equal.trans(Bool, RL4.ino_at(F16.tres(cs, NW, Fs.cwd(w)), U64.from_nat(L)), RL4.ino_at(Some{L}, U64.from_nat(L)), True{},
     Equal.cong(Maybe<&2, Nat>, Bool, z => RL4.ino_at(z, U64.from_nat(L)), F16.tres(cs, NW, Fs.cwd(w)), Some{L}, ht), U64_EQR(U64.from_nat(L)))
-  +A = Bool.and(M.seq(cs, cs), RL4.dm_meta(RL7.mh_k(path, 53, mode, UID, GID, size, mtime, nx, uname, gname, link, maj, min), Fs.Meta{mode, mtime, nx, u0, g0}, un, gn, R, us, gs))
+  +A = Bool.and(Bool.and(M.seq(cs, cs), Bool.not(Tar.lnil(cs))), RL4.dm_meta(RL7.mh_k(path, 53, mode, UID, GID, size, mtime, nx, uname, gname, link, maj, min), Fs.Meta{mode, mtime, nx, u0, g0}, un, gn, R, us, gs))
   +B = Bool.and(U64.eq(U64.U64{0, 1}, U64.U64{0, 1}), RL4.ino_at(F16.tres(cs, NW, Fs.cwd(w)), U64.from_nat(L)))
-  F11.ANDT(A, B, F11.ANDT(M.seq(cs, cs), RL4.dm_meta(RL7.mh_k(path, 53, mode, UID, GID, size, mtime, nx, uname, gname, link, maj, min), Fs.Meta{mode, mtime, nx, u0, g0}, un, gn, R, us, gs), SEQ_REFL(cs), hm),
+  +NL = Equal.cong(Bool, Bool, b => Bool.not(b), Tar.lnil(cs), False{}, hln)
+  F11.ANDT(A, B, F11.ANDT(Bool.and(M.seq(cs, cs), Bool.not(Tar.lnil(cs))), RL4.dm_meta(RL7.mh_k(path, 53, mode, UID, GID, size, mtime, nx, uname, gname, link, maj, min), Fs.Meta{mode, mtime, nx, u0, g0}, un, gn, R, us, gs), F11.ANDT(M.seq(cs, cs), Bool.not(Tar.lnil(cs)), SEQ_REFL(cs), NL), hm),
     F11.ANDT(U64.eq(U64.U64{0, 1}, U64.U64{0, 1}), RL4.ino_at(F16.tres(cs, NW, Fs.cwd(w)), U64.from_nat(L)), {==}, hi))

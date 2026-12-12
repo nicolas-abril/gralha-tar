@@ -74,7 +74,7 @@ def DM_GROW(d: Tar.Dm, f: M.Df, +ns: List<&2, Fs.Node>, +ns2: List<&2, Fs.Node>,
     -> {RL4.dm_df(d, f, ns2, cwd, r, us, gs) == True{} : Bool}:
   match d, f:
     case Tar.Dm{+comps, +hh, +dev, +ino}, M.Df{+cs, +m, +un, +gn}:
-      +A = Bool.and(M.seq(comps, cs), RL4.dm_meta(hh, m, un, gn, r, us, gs))
+      +A = Bool.and(Bool.and(M.seq(comps, cs), Bool.not(Tar.lnil(cs))), RL4.dm_meta(hh, m, un, gn, r, us, gs))
       +B = U64.eq(dev, U64.U64{0, 1})
       +I1 = RL4.ino_at(F16.tres(cs, ns, cwd), ino)
       +I2 = RL4.ino_at(F16.tres(cs, ns2, cwd), ino)

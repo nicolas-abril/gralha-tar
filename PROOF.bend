@@ -7,8 +7,8 @@
 # proofs (law, sf, xb/gb*, dd, clil/bs*, px*, gx*, ...: over the old List<Wf>
 # world and the old runners Wt/Xt) are kept in proof/ for reuse but no longer
 # check; the laws they proved are still to be proved here: tar_real,
-# tar_entries, tar_dies, tar_dead_prefix,
-# tar_cli.
+# tar_entries, tar_dies, tar_cli (tar_dead_prefix is proved: proof/cr3.bend
+# DEADP, wired below).
 import Base
 import ./LAWS.bend as Laws
 import ./proof/bh.bend as Bh

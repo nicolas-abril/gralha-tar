@@ -337,28 +337,23 @@ def nxg(+xr: T.Xr, st: Tar.St, v: Tar.Av) -> Type:
     case s:
       sa(s, v, xr)
 
-def nqaf(f: Tar.Fq, +xr: T.Xr, st: Tar.St, v: Tar.Av) -> Type:
+def nqf(f: Tar.Fq, +xr: T.Xr, st: Tar.St, v: Tar.Av) -> Type:
   match f:
     case Tar.FqRq{+r}:
-      sa(st, v, T.xstep(xr, r))
+      nxg(T.xstep(xr, r), st, v)
     case Tar.FqWrite{+r, y}:
-      sa(st, v, T.xstep(xr, r))
+      nxg(T.xstep(xr, r), st, v)
     case Tar.FqNo{q}:
-      sa(st, v, xr)
+      nxg(xr, st, v)
 
-def nqa(q: Tar.Req, +xr: T.Xr, st: Tar.St, v: Tar.Av) -> Type:
+# st's invariant after the replay takes q (for SX, nqs's: k only through
+# cxok)
+def nq(q: Tar.Req, +xr: T.Xr, st: Tar.St, v: Tar.Av) -> Type:
   match q:
     case Tar.QWrite{+fd, a, start, n}:
-      @+bs: List<&2, U32> -> sa(st, v, T.xstep(xr, T.QWrite{U32.to_nat(fd), bs}))
+      @+bs: List<&2, U32> -> nxg(T.xstep(xr, T.QWrite{U32.to_nat(fd), bs}), st, v)
     case q2:
-      nqaf(Tar.fs_rq(q2), xr, st, v)
-
-def nq(q: Tar.Req, +xr: T.Xr, st: Tar.St, v: Tar.Av) -> Type:
-  match st:
-    case Tar.SX{+mc, xo, +x, k}:
-      nqs(q, xr, mc, xo, x, X.cxok(k), v)
-    case s:
-      nqa(q, xr, s, v)
+      nqf(Tar.fs_rq(q2), xr, st, v)
 
 def gok(g: Tar.Go, +xr: T.Xr) -> Type:
   match g:
@@ -390,12 +385,3 @@ def fxk(r: Tar.Fx, k: Tar.Cx, +xr: T.Xr) -> Type:
       fxs(x, k, xr)
     case Tar.FxData{x, fd, m}:
       fxd(x, fd, m, k, xr)
-
-def XQ(r: Tar.Fx, k: Tar.Cx, +xr: T.Xr, h: fxw(r, k, xr)) -> GQ(Tar.x_q(r, k), xr):
-  match r:
-    case Tar.FxQ{q, xo, mc, x}:
-      (Tar.Go{q, Tar.SX{mc, xo, x, k}}, ({==}, h))
-    case Tar.FxSkip{x}:
-      (Tar.x_q(Tar.FxSkip{x}, k), ({==}, (Unit{}, +v => a => h)))
-    case Tar.FxData{x, fd, m}:
-      (Tar.x_q(Tar.FxData{x, fd, m}, k), ({==}, (Unit{}, +v => a => h)))

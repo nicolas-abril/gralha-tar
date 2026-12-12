@@ -381,3 +381,60 @@ def OM_P.m(+b: Bool, +D: M.Dir, +nm: String, +w: Fs.World, +fds: List<&2, M.Fd>,
 def OM_P(+b: Bool, +D: M.Dir, +nm: String, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, st: Tar.St, +w0: Fs.World, +xr: T.Xr, hm: md(M.Ps{w, fds}, xr), +ht: {T.xrun(tr, w0) == xr : T.Xr}, h: @+v: Tar.Av -> X11.aoko(ro(b, D, nm), xr, v) -> X11.nxg(T.xstep(xr, ro(b, D, nm)), st, v))
     -> MP(w0, Tar.Mt{st, Tar.m_om(T.mans(M.Ps{w, fds}, ro(b, D, nm)), ro(b, D, nm), M.Ps{w, fds}, inp, out, th, tr, ms, log)}):
   OM_P.m(b, D, nm, w, fds, inp, out, th, tr, ms, log, MV(T.mans(M.Ps{w, fds}, ro(b, D, nm))), st, w0, xr, hm, ht, h)
+
+# A data write; a file's size; an fs call that is no open, from the list
+# --------------------------------------------------------------------
+
+def OMW.m(a: Array<U32>, +r: T.Rq, +hq: {S10.is_open(r) == False{} : Bool}, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, c: mvt(T.mans(M.Ps{w, fds}, r)), st: Tar.St, +w0: Fs.World, +xr: T.Xr,
+    hm: md(M.Ps{w, fds}, xr), +ht: {T.xrun(tr, w0) == xr : T.Xr}, h: @+v: Tar.Av -> Unit -> X11.nxg(T.xstep(xr, r), st, v))
+    -> MP(w0, Tar.Mt{st, Tar.m_omw(T.mans(M.Ps{w, fds}, r), a, r, inp, out, th, tr, ms, log)}):
+  match c:
+    case (+ps2, q1):
+      match q1:
+        case (+fa, +eM):
+          %Equal.sym(T.Man, T.mans(M.Ps{w, fds}, r), T.Man{ps2, fa}, eM) : MP(w0, Tar.Mt{st, Tar.m_omw(_, a, r, inp, out, th, tr, ms, log)})
+          PACK(v => Unit, Tar.m_omw(T.Man{ps2, fa}, a, r, inp, out, th, tr, ms, log), st, w0, T.xstep(xr, r), {==},
+            Equal.cong(T.Xr, T.Xr, z => T.xstep(z, r), T.xrun(tr, w0), xr, ht), OMOD(r, w, fds, ps2, fa, xr, hq, eM, hm), Unit{}, h)
+
+def OMW(rb: Tar.Rb, +fd: U32, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, st: Tar.St, +w0: Fs.World, +xr: T.Xr, +ho: {oqm(os) == True{} : Bool}, hm: md(M.Ps{w, fds}, xr), +ht: {T.xrun(tr, w0) == xr : T.Xr},
+    h: @+v: Tar.Av -> Unit -> @+bs: List<&2, U32> -> X11.nxg(T.xstep(xr, T.QWrite{U32.to_nat(fd), bs}), st, v))
+    -> MP(w0, Tar.Mt{st, Tar.m_q(Tar.fq_write(fd, rb), os, M.Ps{w, fds}, inp, out, th, tr, ms, log)}):
+  match rb:
+    case Tar.Rb{a, +o}:
+      match os:
+        case Tar.OqM{}:
+          OMW.m(a, T.QWrite{U32.to_nat(fd), List.reverse(&2, U32, o)}, {==}, w, fds, inp, out, th, tr, ms, log, MV(T.mans(M.Ps{w, fds}, T.QWrite{U32.to_nat(fd), List.reverse(&2, U32, o)})), st, w0, xr, hm, ht,
+            +v => u => h(v, u, List.reverse(&2, U32, o)))
+        case Tar.OqL{as}:
+          Arr.C1.Bool.clash.ft(MP(w0, Tar.Mt{st, Tar.m_q(Tar.fq_write(fd, Tar.Rb{a, o}), Tar.OqL{as}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}), ho)
+        case Tar.OqY{n}:
+          Arr.C1.Bool.clash.ft(MP(w0, Tar.Mt{st, Tar.m_q(Tar.fq_write(fd, Tar.Rb{a, o}), Tar.OqY{n}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}), ho)
+
+def MSZ(f: Maybe<&2, List<&2, U32>>, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, st: Tar.St, +w0: Fs.World, +xr: T.Xr, +ho: {oqm(os) == True{} : Bool}, hm: md(M.Ps{w, fds}, xr), +ht: {T.xrun(tr, w0) == xr : T.Xr},
+    h: @+v: Tar.Av -> Unit -> X11.nxg(xr, st, v)) -> MP(w0, Tar.Mt{st, Tar.m_size(f, os, M.Ps{w, fds}, inp, out, th, tr, ms, log)}):
+  match f:
+    case Some{bs}:
+      PACK(v => Unit, Tar.m_size(Some{bs}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
+    case None{}:
+      PACK(v => Unit, Tar.m_size(None{}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
+
+def MQR(+r: T.Rq, +hq: {S10.is_open(r) == False{} : Bool}, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, st: Tar.St, +w0: Fs.World, +xr: T.Xr, +ho: {oqm(os) == True{} : Bool}, hm: md(M.Ps{w, fds}, xr),
+    +ht: {T.xrun(tr, w0) == xr : T.Xr}, h: @+v: Tar.Av -> Unit -> X11.nxg(T.xstep(xr, r), st, v)) -> MP(w0, Tar.Mt{st, Tar.m_q(Tar.FqRq{r}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log)}):
+  match os:
+    case Tar.OqM{}:
+      OM_O(r, w, fds, inp, out, th, tr, ms, log, st, w0, xr, hq, hm, ht, h)
+    case Tar.OqL{as}:
+      Arr.C1.Bool.clash.ft(MP(w0, Tar.Mt{st, Tar.m_q(Tar.FqRq{r}, Tar.OqL{as}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}), ho)
+    case Tar.OqY{n}:
+      Arr.C1.Bool.clash.ft(MP(w0, Tar.Mt{st, Tar.m_q(Tar.FqRq{r}, Tar.OqY{n}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}), ho)
+
+def MQO(+b: Bool, +D: M.Dir, +nm: String, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, st: Tar.St, +w0: Fs.World, +xr: T.Xr, +ho: {oqm(os) == True{} : Bool}, hm: md(M.Ps{w, fds}, xr),
+    +ht: {T.xrun(tr, w0) == xr : T.Xr}, h: @+v: Tar.Av -> X11.aoko(ro(b, D, nm), xr, v) -> X11.nxg(T.xstep(xr, ro(b, D, nm)), st, v))
+    -> MP(w0, Tar.Mt{st, Tar.m_q(Tar.FqRq{ro(b, D, nm)}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log)}):
+  match os:
+    case Tar.OqM{}:
+      OM_P(b, D, nm, w, fds, inp, out, th, tr, ms, log, st, w0, xr, hm, ht, h)
+    case Tar.OqL{as}:
+      Arr.C1.Bool.clash.ft(MP(w0, Tar.Mt{st, Tar.m_q(Tar.FqRq{ro(b, D, nm)}, Tar.OqL{as}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}), ho)
+    case Tar.OqY{n}:
+      Arr.C1.Bool.clash.ft(MP(w0, Tar.Mt{st, Tar.m_q(Tar.FqRq{ro(b, D, nm)}, Tar.OqY{n}, M.Ps{w, fds}, inp, out, th, tr, ms, log)}), ho)

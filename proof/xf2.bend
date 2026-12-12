@@ -10,6 +10,7 @@
 #              model window toArr(ntf(d, c, T, B, ..)) = MS(bsf, d, T, 0), d a
 #              parameter; STEP18F at tar's window (d = 18, c = wcap()).
 # Oracle-free: the file's bytes are a parameter, tied to the world by hF.
+# The model's fs oracle os is a parameter (QFill is m_other's for any os).
 import Base
 import ../core.bend as Tar
 import ../hdr.bend as Hs
@@ -70,12 +71,12 @@ def BSB(+d: Nat, +c: U32, +hc: {Nat.is_lt(U32.to_nat(c), Lk.Bd(d)) == True{} : B
 
 # the refill, answered
 def GO_FILE(f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, -a: Array<U32>, +n: U32, +base: U64.U64, +sz: U64.U64, +path: String, +x: Tar.Xs, +v: Bool,
-    +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
-    -> {Tar.m_steps(1n, Tar.m_turn(Tar.pl_go(f, o, Tar.refill(f, o, w, s, a, Tar.CFile{n, base, sz, path}, x, v), x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}))
+    -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
+    -> {Tar.m_steps(1n, Tar.m_turn(Tar.pl_go(f, o, Tar.refill(f, o, w, s, a, Tar.CFile{n, base, sz, path}, x, v), x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}))
         == Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)),
                Tar.wb_go(bsf(Tar.wcap(), fbytes(ps, path), sz, base, s), a, 0),
                Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v),
-             Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}) : Tar.Mt}:
+             Tar.Mw{os, ps, inp, out, th, tr, ms, log}) : Tar.Mt}:
   match f:
     case 0n:
       {==}
@@ -85,33 +86,33 @@ def GO_FILE(f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, -a: Array<U32>, +n: U32,
 # the step: the walk looks at the model window ntf
 def STEP_FILE(+d: Nat, +hd: {Nat.is_lt(d, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+d, 32n) == True{} : Bool}, +hc: {Nat.is_lt(U32.to_nat(Tar.wcap()), Lk.Bd(d)) == True{} : Bool},
     f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, +h: {Arr.AR.perf(d, T) == True{} : Bool}, +n: U32, +base: U64.U64, +sz: U64.U64, +path: String, +x: Tar.Xs, +v: Bool,
-    +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +B: List<&2, U32>, +hF: {Tar.wfile(M.ps_w(ps), Hs.utf8(path)) == Some{B} : Maybe<&2, List<&2, U32>>})
-    -> {Tar.m_steps(1n, Tar.m_turn(Tar.pl_go(f, o, Tar.refill(f, o, w, s, Arr.AR.toArr(T), Tar.CFile{n, base, sz, path}, x, v), x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}))
+    -> {Tar.m_steps(1n, Tar.m_turn(Tar.pl_go(f, o, Tar.refill(f, o, w, s, Arr.AR.toArr(T), Tar.CFile{n, base, sz, path}, x, v), x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}))
         == Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Arr.AR.toArr(ntf(d, Tar.wcap(), T, B, sz, base, s)),
                Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v),
-             Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}) : Tar.Mt}:
+             Tar.Mw{os, ps, inp, out, th, tr, ms, log}) : Tar.Mt}:
   +eF = Equal.cong(Maybe<&2, List<&2, U32>>, List<&2, U32>, m => Tar.mbytes(m), Tar.wfile(M.ps_w(ps), Hs.utf8(path)), Some{B}, hF)
   +ea = XF1.ARR0(d, hd, h2, bsf(Tar.wcap(), B, sz, base, s), T, h, BSB(d, Tar.wcap(), hc, B, sz, base, s))
-  Equal.trans(Tar.Mt, Tar.m_steps(1n, Tar.m_turn(Tar.pl_go(f, o, Tar.refill(f, o, w, s, Arr.AR.toArr(T), Tar.CFile{n, base, sz, path}, x, v), x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log})),
-    Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Tar.wb_go(bsf(Tar.wcap(), fbytes(ps, path), sz, base, s), Arr.AR.toArr(T), 0), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}),
-    Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Arr.AR.toArr(ntf(d, Tar.wcap(), T, B, sz, base, s)), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}),
-    GO_FILE(f, o, w, s, Arr.AR.toArr(T), n, base, sz, path, x, v, ps, inp, out, th, tr, ms, log),
+  Equal.trans(Tar.Mt, Tar.m_steps(1n, Tar.m_turn(Tar.pl_go(f, o, Tar.refill(f, o, w, s, Arr.AR.toArr(T), Tar.CFile{n, base, sz, path}, x, v), x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),
+    Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Tar.wb_go(bsf(Tar.wcap(), fbytes(ps, path), sz, base, s), Arr.AR.toArr(T), 0), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
+    Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Arr.AR.toArr(ntf(d, Tar.wcap(), T, B, sz, base, s)), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
+    GO_FILE(f, o, w, s, Arr.AR.toArr(T), n, base, sz, path, x, v, os, ps, inp, out, th, tr, ms, log),
     Equal.trans(Tar.Mt,
-      Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Tar.wb_go(bsf(Tar.wcap(), fbytes(ps, path), sz, base, s), Arr.AR.toArr(T), 0), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}),
-      Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Tar.wb_go(bsf(Tar.wcap(), B, sz, base, s), Arr.AR.toArr(T), 0), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}),
-      Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Arr.AR.toArr(ntf(d, Tar.wcap(), T, B, sz, base, s)), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}),
-      Equal.cong(List<&2, U32>, Tar.Mt, z => Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Tar.wb_go(bsf(Tar.wcap(), z, sz, base, s), Arr.AR.toArr(T), 0), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}),
+      Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Tar.wb_go(bsf(Tar.wcap(), fbytes(ps, path), sz, base, s), Arr.AR.toArr(T), 0), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
+      Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Tar.wb_go(bsf(Tar.wcap(), B, sz, base, s), Arr.AR.toArr(T), 0), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
+      Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Arr.AR.toArr(ntf(d, Tar.wcap(), T, B, sz, base, s)), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
+      Equal.cong(List<&2, U32>, Tar.Mt, z => Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Tar.wb_go(bsf(Tar.wcap(), z, sz, base, s), Arr.AR.toArr(T), 0), Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
         fbytes(ps, path), B, eF),
-      Equal.cong(Array<U32>, Tar.Mt, z => Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), z, Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}),
+      Equal.cong(Array<U32>, Tar.Mt, z => Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), z, Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}),
         Tar.wb_go(bsf(Tar.wcap(), B, sz, base, s), Arr.AR.toArr(T), 0), Arr.AR.toArr(ntf(d, Tar.wcap(), T, B, sz, base, s)), ea)))
 
 # at tar's window
 def STEP18F(f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, +h: {Arr.AR.perf(18n, T) == True{} : Bool}, +n: U32, +base: U64.U64, +sz: U64.U64, +path: String, +x: Tar.Xs, +v: Bool,
-    +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +B: List<&2, U32>, +hF: {Tar.wfile(M.ps_w(ps), Hs.utf8(path)) == Some{B} : Maybe<&2, List<&2, U32>>})
-    -> {Tar.m_steps(1n, Tar.m_turn(Tar.pl_go(f, o, Tar.refill(f, o, w, s, Arr.AR.toArr(T), Tar.CFile{n, base, sz, path}, x, v), x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}))
+    -> {Tar.m_steps(1n, Tar.m_turn(Tar.pl_go(f, o, Tar.refill(f, o, w, s, Arr.AR.toArr(T), Tar.CFile{n, base, sz, path}, x, v), x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}))
         == Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.w_shift(w, ssf(sz, base, s)), Arr.AR.toArr(ntf(18n, Tar.wcap(), T, B, sz, base, s)),
                Tar.CFile{kf(Tar.wcap(), sz, base, s), b2f(sz, base, s), sz, path}}, x, v),
-             Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}) : Tar.Mt}:
-  STEP_FILE(18n, {==}, {==}, RL43.WB18(), f, o, w, s, T, h, n, base, sz, path, x, v, ps, inp, out, th, tr, ms, log, B, hF)
+             Tar.Mw{os, ps, inp, out, th, tr, ms, log}) : Tar.Mt}:
+  STEP_FILE(18n, {==}, {==}, RL43.WB18(), f, o, w, s, T, h, n, base, sz, path, x, v, os, ps, inp, out, th, tr, ms, log, B, hF)

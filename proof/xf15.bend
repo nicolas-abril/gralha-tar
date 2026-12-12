@@ -5,8 +5,9 @@
 #            reach m_turn(x_gz(gz || mg, toArr(t1(B, K)), x, v, path, sz,
 #            clamp(sz, wcap)), Mw) given is_gzip(toArr t1) == (toArr t1, mg).
 #   FIRST_Z: gzip'd (gz || mg == True): the walk's first look reads through
-#            the gzip reader: pl_go(xinner(sz), sz, AcRd{WHead{0},
-#            gz_start(toArr t1, clamp(sz, wcap), sz, 1048576), path}, x, v).
+#            the gzip reader: pl_go(xinner(sz), max, AcRd{WHead{0},
+#            gz_start(toArr t1, clamp(sz, wcap), sz, 1048576), path}, x, v),
+#            max = u64_max() (the gz walk's outer fuel is stdin's, 2^64 - 1).
 #   FIRST_P: plain (gz || mg == False): the AcWin look over CFile (FIRST_FILE
 #            for any gz).
 # (sz = fsize(B), K = to_nat(clamp(sz, wcap)); hF: wfile(ps_w ps, utf8 path)
@@ -45,7 +46,7 @@ def FIRST_Z(+gz: Bool, +mg: Bool, +x: Tar.Xs, +v: Bool, +path: String,
     +hm: {Gz.is_gzip(Arr.AR.toArr(XF5.t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap()))))) == (Arr.AR.toArr(XF5.t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), mg) : Array<U32> & Bool},
     +hz: {Bool.or(gz, mg) == True{} : Bool})
     -> {Tar.m_steps(2n, Tar.m_turn(Tar.x_start(gz, x, v, path), Tar.Mw{os, ps, inp, out, th, tr, ms, log}))
-        == Tar.m_turn(Tar.pl_go(Tar.xinner(Tar.fsize(B)), Tar.fsize(B), Tar.AcRd{Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(XF5.t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), U64.clamp(Tar.fsize(B), Tar.wcap()), Tar.fsize(B), 1048576), path}, x, v),
+        == Tar.m_turn(Tar.pl_go(Tar.xinner(Tar.fsize(B)), Tar.u64_max(), Tar.AcRd{Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(XF5.t1(B, U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap())))), U64.clamp(Tar.fsize(B), Tar.wcap()), Tar.fsize(B), 1048576), path}, x, v),
              Tar.Mw{os, ps, inp, out, th, tr, ms, log}) : Tar.Mt}:
   +sz = Tar.fsize(B)
   Equal.trans(Tar.Mt, Tar.m_steps(2n, Tar.m_turn(Tar.x_start(gz, x, v, path), Tar.Mw{os, ps, inp, out, th, tr, ms, log})),

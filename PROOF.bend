@@ -7,7 +7,7 @@
 # proofs (law, sf, xb/gb*, dd, clil/bs*, px*, gx*, ...: over the old List<Wf>
 # world and the old runners Wt/Xt) are kept in proof/ for reuse but no longer
 # check; the laws they proved are still to be proved here: tar_real,
-# tar_entries, tar_dies, tar_check, tar_dead_prefix, tar_safe,
+# tar_entries, tar_dies, tar_check, tar_dead_prefix,
 # tar_gz_bad, tar_cli.
 import Base
 import ./LAWS.bend as Laws
@@ -15,6 +15,7 @@ import ./proof/bh.bend as Bh
 import ./proof/tgz.bend as Tgz
 import ./proof/su5.bend as Su
 import ./proof/sx7.bend as Sa
+import ./proof/sx23.bend as Sf
 import ./proof/cr3.bend as Cr
 import ./proof/tm3.bend as Tm
 
@@ -42,6 +43,18 @@ def Laws.tar_unprivileged(bytes, gz, w, nr):
 # trace is safe (FIN).
 def Laws.tar_safe_any(bytes, gz, answers):
   Sa.SAFEANY(bytes, gz, answers)
+
+# Safe extraction on the model: proof/sx8-sx23.bend. The model's run is
+# replayed from w (fst.bend's xrun: the names each call changed, Fs.Mut);
+# each state of tar x keeps its stack's descriptors the replay's ghosts of
+# safe directories (sx8-sx11's J: xs_ok, swa, gin; sx18's Bool view for the
+# reading states), so every logged change is inside; the fs layer's moves
+# keep it (sx14-sx16), so do the deferred pass and the walk (sx17,
+# sx19-sx21); each step hands on its Go with that invariant (sx22's STEP),
+# the model's answer keeps the run fine (sx12-sx13's TURN), so does the run
+# at any depth (sx23's RUN), and a fine run's replay is inside (FIN).
+def Laws.tar_safe(bytes, gz, w):
+  Sf.SAFE(bytes, gz, w)
 
 # A dead tar c left a prefix of its stream: proof/cr1-cr3.bend. The run with
 # its limits checked and the run with them off (create_stream) move in

@@ -194,6 +194,15 @@ def ORUN(+d: Nat, +ds: List<&2, Nat>, """ + PP + """, ih: """ + OM("SD(ds, " + W
       OR1(p, """ + WA + """, U, B40, B64, SD(ds, """ + WA + """), QP(ds, """ + WA + """, """ + QA + """), ih,
         x => ORUN(p, Con{p, ds}, """ + PA + """, ORUN(p, ds, """ + PA + """, x)))
 
+# O at every state of m_run's tree (bridge-cli's lockstep: any reachable
+# state, e.g. the tail point before the end's zeros)
+def OSD(+ds: List<&2, Nat>, """ + PP + """) -> """ + OM("SD(ds, " + WA + ")") + """:
+  match ds:
+    case Nil{}:
+      OSTART(""" + WA + """, """ + HA + """)
+    case Con{+d, +t}:
+      ORUN(d, t, """ + PA + """, OSD(t, """ + PA + """))
+
 # O at tar c's end (create_run at depth())
 def OFIN(""" + PP + """) -> """ + OM("Tar.create_run(w, roots0, False{}, level, threads, True{})") + """:
   ORUN(Tar.depth(), [], """ + PA + """, OSTART(""" + WA + """, """ + HA + """))

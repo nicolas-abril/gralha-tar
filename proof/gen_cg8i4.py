@@ -45,6 +45,128 @@ FH = ('+hd: {Nat.is_lt(%s, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+%s, 32n) =
       '+hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(%s)) == True{} : Bool}') % (DD, DD, DD)
 OP = ('+out: List<&2, U32>, +vo: List<&2, U32>, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, '
       '+T0: Arr.D.BT, +w0: Nat, +B: Tar.Bx, +U: Nat')
+# FSTEPD (bridge-gzo 29): cg8e FSTEPB with a copy of the pre-state frame (FSI, AH)
+import re as _re
+_CORE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core.bend")).read()
+def _ctors(name):
+  i = _CORE.index("type %s is Type:\n" % name)
+  out = []
+  for ln in _CORE[i:].split("\n")[1:]:
+    if not ln.startswith("  "):
+      break
+    m = _re.match(r"  (\w+)\{(.*)\}$", ln)
+    fs = m.group(2).strip()
+    out.append((m.group(1), len(_re.split(r",\s*(?![^<]*>)", fs)) if fs else 0))
+  return out
+def _v(c, n, pre):
+  return "Tar.%s{%s}" % (c, ", ".join("%s%d" % (pre, i) for i in range(n)))
+_FP = ("+D: Nat, +T0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +B: Tar.Bx, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, "
+       "+hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, "
+       "+hB: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool}")
+_FA = "D, T0, w0, L, U, B, eU, hd, h2, hB"
+_RT = "Pair(Sigma<&1, &1, CG3F.FG(Tar.step(CG3.cs(%s), %s), D, T0, w0, L, B, U), _ => CG5D.lim(%s, L)>, FIT(%s, %s, D, T0, w0, L, B, U))"
+def _rt(st, a):
+  return _RT % (st, a, st, st, a)
+_SS = "Tar.SScan{k, sc, fuel, ob, bx}"
+_SR = "Tar.SCRead{fuel, more, src, cap, pos, n, path, sc, bx}"
+_SD = "Tar.SCRd{fuel, more, src, ar, cap, pos, sc, bx}"
+_AR = "Tar.ARead{ar, err, got}"
+_SRP = "fuel: Nat, more: Bool, src: Tar.Cs, cap: U32, pos: U32, n: U32, path: String, sc: Tar.Sc, bx: Tar.Bx"
+def _hsi(st):
+  return "+hs: {CG5.vs0b(%s) == True{} : Bool}, +hi: {C30.im(%s) == True{} : Bool}" % (st, st)
+def _bp(bx):
+  return "bp: Pair(CG3F.BXR(CG3.nb(%s), B, L), CG3F.BXR(CG3.nb(%s), B, L))" % (bx, bx)
+def _fp(sk):
+  return "fp: Pair(CG3G2.FW(D, T0, w0, L, %s), CG3G2.FW(D, T0, w0, L, %s))" % (sk, sk)
+def _fstepd():
+  o = []
+  w = o.append
+  w("""def FWD(-D: Nat, -T0: Arr.D.BT, -w0: Nat, -L: U32, -ob: Words.Sink, fw: CG3G2.FW(D, T0, w0, L, ob))
+    -> Pair(CG3G2.FW(D, T0, w0, L, ob), CG3G2.FW(D, T0, w0, L, ob)):
+  match fw:
+    case (+t, (+p, (+e1, (+pf, (+wl, (+hw, +hp)))))):
+      ((t, (p, (e1, (pf, (wl, (hw, hp)))))), (t, (p, (e1, (pf, (wl, (hw, hp)))))))
+
+def BXRD(-bx: Tar.Bx, -B: Tar.Bx, -L: U32, b: CG3F.BXR(bx, B, L)) -> Pair(CG3F.BXR(bx, B, L), CG3F.BXR(bx, B, L)):
+  match b:
+    case (+e1, (+e2, +e3)):
+      ((e1, (e2, e3)), (e1, (e2, e3)))
+
+# a scan state: FW(ob) and BXR copied
+def FSC1(%(FP)s, k: Tar.Sk, sc: Tar.Sc, fuel: Nat, ob: Words.Sink, bx: Tar.Bx, a: Tar.Ans, %(HSS)s,
+    ah: CG3F.AH(%(SS)s, a, D, T0, w0, L), +hh: {CG3F.SKH(k, L, U) == True{} : Bool}, %(FPS)s, %(BPS)s)
+    -> %(RS)s:
+  match fp:
+    case (f1, f2):
+      match bp:
+        case (b1, b2):
+          (CG8E.FSTEPB(%(FA)s, %(SS)s, a, hs, hi, (f1, (b1, hh)), ah), ((f2, (b2, hh)), Unit{}))
+
+# a read's ARead answer: BXR and the answer's FW copied
+def FSC2(%(FP)s, %(SRP)s, ar: Array<U32>, err: U32, got: U32, %(HSR)s, %(BPR)s, %(FPR)s)
+    -> %(RR)s:
+  match bp:
+    case (b1, b2):
+      match fp:
+        case (f1, f2):
+          (CG8E.FSTEPB(%(FA)s, %(SR)s, %(AR)s, hs, hi, b1, f1), (b2, f2))
+
+# a read's other answers: BXR copied, AH is Unit (u, given at the constructor)
+def FSC3(%(FP)s, %(SRP)s, a: Tar.Ans, %(HSRA)s, ah: CG3F.AH(%(SR)s, a, D, T0, w0, L), u: CG3F.AH(%(SR)s, a, D, T0, w0, L), %(BPR)s)
+    -> %(RA)s:
+  match bp:
+    case (b1, b2):
+      (CG8E.FSTEPB(%(FA)s, %(SR)s, a, hs, hi, b1, ah), (b2, u))
+
+# SCRd: its sink's FW and BXR copied
+def FSC4(%(FP)s, fuel: Nat, more: Bool, src: Tar.Cs, ar: Array<U32>, cap: U32, pos: U32, sc: Tar.Sc, bx: Tar.Bx, a: Tar.Ans, %(HSD)s,
+    ah: CG3F.AH(%(SD)s, a, D, T0, w0, L), %(FPD)s, %(BPR)s)
+    -> %(RD)s:
+  match fp:
+    case (f1, f2):
+      match bp:
+        case (b1, b2):
+          (CG8E.FSTEPB(%(FA)s, %(SD)s, a, hs, hi, (f1, b1), ah), ((f2, b2), Unit{}))
+
+def FSTEPD(%(FP)s, st: Tar.St, a: Tar.Ans, +hs: {CG5.vs0b(st) == True{} : Bool}, +hi: {C30.im(st) == True{} : Bool},
+    fsi: CG8B.FSI(CG3.cs(st), D, T0, w0, L, B, U), ah: CG3F.AH(st, a, D, T0, w0, L))
+    -> %(RG)s:
+  match st:
+""" % dict(FP=_FP, FA=_FA, SS=_SS, SR=_SR, SD=_SD, AR=_AR, SRP=_SRP, HSS=_hsi(_SS), HSR=_hsi(_SR), HSRA=_hsi(_SR), HSD=_hsi(_SD),
+           FPS=_fp("ob"), BPS=_bp("bx"), BPR=_bp("bx"), FPR=_fp("Words.Sink{ar, cap, pos}"), FPD=_fp("Words.Sink{ar, cap, pos}"),
+           RS=_rt(_SS, "a"), RR=_rt(_SR, _AR), RA=_rt(_SR, "a"), RD=_rt(_SD, "a"), RG=_rt("st", "a")))
+  for c, n in _ctors("St"):
+    v = _v(c, n, "z")
+    zs = ", ".join("z%d" % i for i in range(n))
+    if c == "SScan":
+      w("""    case %s:
+      match fsi:
+        case (fw, (bxr, +hh)):
+          FSC1(%s, %s, a, hs, hi, ah, hh, FWD(D, T0, w0, L, z3, fw), BXRD(CG3.nb(z4), B, L, bxr))
+""" % (v, _FA, zs))
+    elif c == "SCRead":
+      w("    case %s:\n      match a:\n" % v)
+      for ac, an in _ctors("Ans"):
+        av = _v(ac, an, "y")
+        ys = ", ".join("y%d" % i for i in range(an))
+        if ac == "ARead":
+          w("""        case %s:
+          FSC2(%s, %s, %s, hs, hi, BXRD(CG3.nb(z8), B, L, fsi), FWD(D, T0, w0, L, Words.Sink{y0, z3, z4}, ah))
+""" % (av, _FA, zs, ys))
+        else:
+          w("""        case %s:
+          FSC3(%s, %s, %s, hs, hi, ah, Unit{}, BXRD(CG3.nb(z8), B, L, fsi))
+""" % (av, _FA, zs, av))
+    elif c == "SCRd":
+      w("""    case %s:
+      match fsi:
+        case (fw, bxr):
+          FSC4(%s, %s, a, hs, hi, ah, FWD(D, T0, w0, L, Words.Sink{z3, z4, z5}, fw), BXRD(CG3.nb(z7), B, L, bxr))
+""" % (v, _FA, zs))
+    else:
+      w("    case %s:\n      (CG8E.FSTEPB(%s, %s, a, hs, hi, fsi, ah), (Unit{}, Unit{}))\n" % (v, _FA, v))
+  return "".join(o)
+
 M = [
   ('@CTXA@', 'ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L'),
   ('@CTX@', '+ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, '
@@ -69,6 +191,7 @@ M = [
   ('@HL@', ' => '.join(n for n, _ in H)),
   ('@HA@', ', '.join(n for n, _ in H)),
   ('@HP@', ', '.join(f'+{n}: {t}' for n, t in H)),
+  ('@FSTEPD@', _fstepd()),
   ('@MT1@', MT1), ('@MW1@', MW1), ('@MWO@', MWO), ('@MWV@', MWV), ('@DD@', DD), ('@C0@', C0),
 ]
 

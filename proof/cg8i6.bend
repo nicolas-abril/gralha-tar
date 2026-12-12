@@ -8,7 +8,7 @@
 #   EMT        G8I4.LFT at a scan state SScan{k, sc, fuel, ob, bx} with
 #              ema(k, a) (vs0b / stk / zss hold there by computation, so
 #              they are dropped): J and O at the image, the image move's
-#              frame fg -> LXFP at the real step.
+#              frame fg, the pre-state frame (fsi, ah) -> LXFP at the real step.
 #   EMA()      EMT at the closed config, with G8I4.LFA's binders (ZSTPT's
 #              25 hypotheses, L, T0, w0, B, hBL), so KE7 / KEL12 / KEB /
 #              KELB can be instantiated at C0.
@@ -25,6 +25,7 @@ import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/lists.bend as Lk
 import ./cg3.bend as CG3
 import ./cg3f.bend as CG3F
+import ./cg8b.bend as CG8B
 import ./cg5c.bend as CG5C
 import ./ce9.bend as CE9
 import ./ce19.bend as CE19
@@ -94,6 +95,7 @@ def EMT(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +L: U32, +T0: Arr.
   @jv: C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SScan{k, sc, fuel, ob, bx}), a, Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log}) ->
   @o: CE9.O(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, CG3.cs(Tar.SScan{k, sc, fuel, ob, bx}), a, Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log}) ->
   @fg: CG3F.FG(Tar.step(CG3.cs(Tar.SScan{k, sc, fuel, ob, bx}), a), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U) ->
+  @fsi: CG8B.FSI(CG3.cs(Tar.SScan{k, sc, fuel, ob, bx}), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U) -> @ah: CG3F.AH(Tar.SScan{k, sc, fuel, ob, bx}, a, U32.to_nat(Tar.cfg_depth(C)), T0, w0, L) ->
   G0.LXFP(Tar.m_turn(Tar.step(Tar.SScan{k, sc, fuel, ob, bx}, a), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U)
 
 # EMT at the closed config, with G8I4.LFA's binders

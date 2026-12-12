@@ -39,6 +39,12 @@ import ./ce2.bend as CE2
 import ./ce4.bend as CE4
 import ./ce5.bend as CE5
 import ./cr7.bend as C7
+import ./ce6.bend as CE6
+import ./ce7.bend as CE7
+import ../hdr.bend as Hs
+import ../fst.bend as Ft
+import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/proof-kit/nat.bend as Nt
 
 def imp(a: Bool, +b: Bool) -> Bool:
   Bool.or(Bool.not(a), b)
@@ -355,3 +361,285 @@ def OM(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, t
               FINO(w, roots0, st, mw)
             case False{}:
               O(w, roots0, C, D, L, st, a, mw)
+
+# Lists
+# -----
+
+def RAPP(acc: List<&2, U32>, -out: List<&2, U32>, -Y: List<&2, U32>) -> {Lk.rev_onto(List.append(&2, U32, acc, out), Y) == Lk.rev_onto(out, Lk.rev_onto(acc, Y)) : List<&2, U32>}:
+  match acc:
+    case Nil{}:
+      {==}
+    case Con{+h, t}:
+      RAPP(t, out, Con{h, Y})
+
+def ROA(xs: List<&2, U32>, +Y: List<&2, U32>, +Z: List<&2, U32>) -> {Lk.rev_onto(xs, BL.app(Y, Z)) == BL.app(Lk.rev_onto(xs, Y), Z) : List<&2, U32>}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+h, t}:
+      ROA(t, Con{h, Y}, Z)
+
+def BZ(k: Nat) -> {BL.bytes_ok(BL.zeros(k)) == True{} : Bool}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+p:
+      BZ(p)
+
+def BRO(xs: List<&2, U32>, +y: List<&2, U32>, +hx: {BL.bytes_ok(xs) == True{} : Bool}, +hy: {BL.bytes_ok(y) == True{} : Bool}) -> {BL.bytes_ok(Lk.rev_onto(xs, y)) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      hy
+    case Con{+b, +t}:
+      BRO(t, Con{b, y}, CE6.ANDR(U32.is_lt(b, 256), BL.bytes_ok(t), hx), CE6.BYC(b, y, CE6.ANDL(U32.is_lt(b, 256), BL.bytes_ok(t), hx), hy))
+
+# the stream into the end's zeros: out ++ acc was the members; with k
+# zeros owed after acc it is plain(ms, k)
+def PZ(+out: List<&2, U32>, +acc: List<&2, U32>, +ms: List<&2, CE1.Mm>, +k: Nat, +h: {Lk.rev_onto(out, Lk.rev_onto(acc, [])) == CE2.plain(ms, 0n) : List<&2, U32>})
+    -> {Lk.rev_onto(out, Lk.rev_onto(acc, BL.zeros(k))) == CE2.plain(ms, k) : List<&2, U32>}:
+  -L = List<&2, U32>
+  +Zs = BL.zeros(k)
+  +e1 = Equal.cong(L, L, y => Lk.rev_onto(out, y), Lk.rev_onto(acc, BL.app([], Zs)), BL.app(Lk.rev_onto(acc, []), Zs), ROA(acc, [], Zs))
+  +e2 = ROA(out, Lk.rev_onto(acc, []), Zs)
+  +e3 = Equal.cong(L, L, y => BL.app(y, Zs), Lk.rev_onto(out, Lk.rev_onto(acc, [])), CE2.plain(ms, 0n), h)
+  +e4 = Equal.cong(L, L, y => BL.app(y, Zs), BL.app(CE2.tarb(ms), []), CE2.tarb(ms), CE6.APPN(CE2.tarb(ms)))
+  Equal.trans(L, Lk.rev_onto(out, Lk.rev_onto(acc, Zs)), BL.app(Lk.rev_onto(out, Lk.rev_onto(acc, [])), Zs), CE2.plain(ms, k),
+    Equal.trans(L, Lk.rev_onto(out, Lk.rev_onto(acc, Zs)), Lk.rev_onto(out, BL.app(Lk.rev_onto(acc, []), Zs)), BL.app(Lk.rev_onto(out, Lk.rev_onto(acc, [])), Zs), e1, e2),
+    Equal.trans(L, BL.app(Lk.rev_onto(out, Lk.rev_onto(acc, [])), Zs), BL.app(BL.app(CE2.tarb(ms), []), Zs), BL.app(CE2.tarb(ms), Zs), e3, e4))
+
+# ce6's ANDR / BYS / BYR with the right half erased
+def ANDR2(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
+  match a:
+    case False{}:
+      Arr.C1.Bool.clash.ft({b == True{} : Bool}, h)
+    case True{}:
+      h
+
+def BYS2(+b: U32, +t: List<&2, U32>, -y: List<&2, U32>, r: Sigma<&1, &1, {BL.bytes_ok(t) == True{} : Bool}, _ => {BL.bytes_ok(Con{b, y}) == True{} : Bool}>)
+    -> Sigma<&1, &1, {BL.bytes_ok(Con{b, t}) == True{} : Bool}, _ => {BL.bytes_ok(y) == True{} : Bool}>:
+  match r:
+    case (+bt, +by):
+      +hb = CE6.ANDL(U32.is_lt(b, 256), BL.bytes_ok(y), by)
+      (CE6.BYC(b, t, hb, bt), ANDR2(U32.is_lt(b, 256), BL.bytes_ok(y), by))
+
+def BYR2(xs: List<&2, U32>, -y: List<&2, U32>, +h: {BL.bytes_ok(Lk.rev_onto(xs, y)) == True{} : Bool})
+    -> Sigma<&1, &1, {BL.bytes_ok(xs) == True{} : Bool}, _ => {BL.bytes_ok(y) == True{} : Bool}>:
+  match xs:
+    case Nil{}:
+      ({==}, h)
+    case Con{+b, +t}:
+      BYS2(b, t, y, BYR2(t, Con{b, y}, h))
+
+def BYL(-xs: List<&2, U32>, -y: List<&2, U32>, p: Sigma<&1, &1, {BL.bytes_ok(xs) == True{} : Bool}, _ => {BL.bytes_ok(y) == True{} : Bool}>) -> {BL.bytes_ok(xs) == True{} : Bool}:
+  match p:
+    case (a, b):
+      a
+
+def BYRR(-xs: List<&2, U32>, -y: List<&2, U32>, p: Sigma<&1, &1, {BL.bytes_ok(xs) == True{} : Bool}, _ => {BL.bytes_ok(y) == True{} : Bool}>) -> {BL.bytes_ok(y) == True{} : Bool}:
+  match p:
+    case (a, b):
+      b
+
+def BXA(+bx: Tar.Bx, +c: U32, +nn: U32, +C: Tar.Cfg, +L: U32, +ec: {Tar.bx_cfg(bx) == C : Tar.Cfg}, +eL: {Tar.bx_limit(bx) == L : U32}) -> BXK(C, L, Tar.bx_after(bx, c, nn)):
+  match bx:
+    case Tar.Bx{dict, crc, total, base, bad, cfg}:
+      (ec, eL)
+
+# The fill's request, plain mode (cr10's CFN twin)
+# -----------------------------------------------
+
+# the facts at a scan point (OS's SScan case)
+def OSCN(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +sc: Tar.Sc, ob: Words.Sink, +bx: Tar.Bx, +out: List<&2, U32>) -> Type:
+  Sigma<&1, &1, List<&2, CE1.Mm>, ms => Sigma<&1, &1, List<&2, Fs.Xe>, xs => Sigma<&1, &1, List<&2, U32>, acc => Sigma<&1, &1, U32, pp =>
+  Sigma<&1, &1, TIE(w, roots0, ms, xs, Tar.sc_tot(sc)), _ =>
+  Sigma<&1, &1, BXK(C, L, bx), _ =>
+  Sigma<&1, &1, {ob == CE4.snk(D, acc, pp) : Words.Sink}, _ =>
+  Sigma<&1, &1, {U32.to_nat(pp) == Pk.lenn(acc) : Nat}, _ =>
+  Sigma<&1, &1, {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool}, _ =>
+  Sigma<&1, &1, {BL.bytes_ok(acc) == True{} : Bool}, _ =>
+  {Lk.rev_onto(out, Lk.rev_onto(acc, [])) == CE2.plain(ms, 0n) : List<&2, U32>}>>>>>>>>>>
+
+# the scan's move from a scan point (given by the scan's lemmas)
+def SCK(+w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32, +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>,
+    +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+  @fuel: Nat -> @ob: Words.Sink -> @h: OSCN(w, roots0, C, D, L, sc, ob, bx, out) ->
+  OM(w, roots0, C, D, L, Tar.m_turn(Tar.sc_next(sc, fuel, ob, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}))
+
+# a full batch out: appended to the output (plain), then SCPlain
+def OFULL(-s: Tar.Cs, -ob: Words.Sink, +fin: Bool, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
+    +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool},
+    +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String},
+    +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +d: List<&2, U32>, +V: List<&2, U32>, +z: Nat,
+    tie: TIE(w, roots0, ms, xs, Tar.sc_tot(sc)), bk: BXK(C, L, bx), +hb: {BL.bytes_ok(V) == True{} : Bool}, +ho: {Lk.rev_onto(out, V) == CE2.plain(ms, z) : List<&2, U32>},
+    r: CE5.FS(D, d, V, L, s, ob), f: rf(Tar.CfFull{s, ob, fin}, w, fds, d, z))
+    -> OM(w, roots0, C, D, L, Tar.m_turn(Tar.cb_mode(Tar.cfg_gz(Tar.bx_cfg(bx)), s, ob, fin, sc, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+  match bk:
+    case (+ec, +eL):
+      match r:
+        case (+acc, r1):
+          match r1:
+            case (+pp, r2):
+              match r2:
+                case (eob, r3):
+                  match r3:
+                    case (+hP, r4):
+                      match r4:
+                        case (+hl, r5):
+                          match r5:
+                            case (hs, +hV):
+                              match f:
+                                case (dds, f2):
+                                  match f2:
+                                    case (zks, +hf):
+                                      -LU = List<&2, U32>
+                                      -MW = {Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log} : Tar.Mw}
+                                      +A = Pk.packr(D, acc)
+                                      +eg = Equal.trans(Bool, Tar.cfg_gz(Tar.bx_cfg(bx)), Tar.cfg_gz(C), False{}, Equal.cong(Tar.Cfg, Bool, c => Tar.cfg_gz(c), Tar.bx_cfg(bx), C, ec), hg)
+                                      +eo = Equal.trans(Bool, String.eq(Tar.cr_out(bx), "/dev/stdout"), String.eq(Tar.cfg_out(C), "/dev/stdout"), True{},
+                                        Equal.cong(Tar.Cfg, Bool, c => String.eq(Tar.cfg_out(c), "/dev/stdout"), Tar.bx_cfg(bx), C, ec),
+                                        Equal.cong(String, Bool, x => String.eq(x, "/dev/stdout"), Tar.cfg_out(C), "/dev/stdout", hout))
+                                      +hby = Equal.trans(Bool, BL.bytes_ok(Lk.rev_onto(acc, CE4.cb(s, d))), BL.bytes_ok(V), True{}, Equal.cong(LU, Bool, y => BL.bytes_ok(y), Lk.rev_onto(acc, CE4.cb(s, d)), V, hV), hb)
+                                      +Lim = U32.to_nat(L)
+                                      +hLB = Nt.lt.k(16n, Lim, Lk.Bd(D), hBL)
+                                      +hlb = Nt.le.lt(Pk.lenn(acc), Lim, Lk.Bd(D), Nt.le.rw(Pk.lenn(acc), U32.to_nat(pp), Lim, Equal.sym(Nat, U32.to_nat(pp), Pk.lenn(acc), hP), hl), hLB)
+                                      +hout2 = Equal.trans(LU, Lk.rev_onto(List.append(&2, U32, acc, out), CE4.cb(s, d)), Lk.rev_onto(out, Lk.rev_onto(acc, CE4.cb(s, d))), CE2.plain(ms, z),
+                                        RAPP(acc, out, CE4.cb(s, d)), Equal.trans(LU, Lk.rev_onto(out, Lk.rev_onto(acc, CE4.cb(s, d))), Lk.rev_onto(out, V), CE2.plain(ms, z), Equal.cong(LU, LU, y => Lk.rev_onto(out, y), Lk.rev_onto(acc, CE4.cb(s, d)), V, hV), ho))
+                                      +hba = BYL(acc, CE4.cb(s, d), BYR2(acc, CE4.cb(s, d), hby))
+                                      +hbc = BYRR(acc, CE4.cb(s, d), BYR2(acc, CE4.cb(s, d), hby))
+                                      %Equal.sym(Bool, Tar.cfg_gz(Tar.bx_cfg(bx)), False{}, eg) : OM(w, roots0, C, D, L, Tar.m_turn(Tar.cb_mode(_, s, ob, fin, sc, bx), MW))
+                                      %Equal.sym(Words.Sink, ob, CE4.snk(D, acc, pp), eob) : OM(w, roots0, C, D, L, Tar.m_turn(Tar.cb_mode(False{}, s, _, fin, sc, bx), MW))
+                                      %Equal.sym(Bool, String.eq(Tar.cr_out(bx), "/dev/stdout"), True{}, eo) : OM(w, roots0, C, D, L, Tar.Mt{Tar.SCPlain{s, fin, sc, Tar.bx_after(bx, Tar.bx_crc(bx), pp)}, Tar.m_wr(_, True{}, Hs.utf8(Tar.cr_out(bx)), Tar.rb_go(U32.to_nat(pp), Tar.Rb{Arr.AR.toArr(A), []}, 0), Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log)})
+                                      %Equal.sym(Tar.Mr, Tar.m_wr(True{}, True{}, Hs.utf8(Tar.cr_out(bx)), Tar.rb_go(U32.to_nat(pp), Tar.Rb{Arr.AR.toArr(A), []}, 0), Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log), Tar.Mr{Tar.AArr{Arr.AR.toArr(A)}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, List.append(&2, U32, acc, out), th, tr, mu, log}, False{}},
+                                        CE6.BOUT(D, hd, acc, pp, hP, hlb, hba, Hs.utf8(Tar.cr_out(bx)), Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log)) : OM(w, roots0, C, D, L, Tar.Mt{Tar.SCPlain{s, fin, sc, Tar.bx_after(bx, Tar.bx_crc(bx), pp)}, _})
+                                      (fds, ({==}, (ms, (xs, (d, (z, (tie, (BXA(bx, Tar.bx_crc(bx), pp, C, L, ec, eL), (hbc, (hout2, (hs, (dds, (zks, hf)))))))))))))
+
+# the end's fill finished: its batch out; else the run dies
+def OEND(cf: Tar.Cf, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
+    +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool},
+    +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String},
+    +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +d: List<&2, U32>, +V: List<&2, U32>, +z: Nat,
+    tie: TIE(w, roots0, ms, xs, Tar.sc_tot(sc)), bk: BXK(C, L, bx), +hb: {BL.bytes_ok(V) == True{} : Bool}, +ho: {Lk.rev_onto(out, V) == CE2.plain(ms, z) : List<&2, U32>},
+    r: CE5.R(cf, D, d, V, L), f: rf(cf, w, fds, d, z))
+    -> OM(w, roots0, C, D, L, Tar.m_turn(Tar.cf_end(cf, sc, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+  match cf:
+    case Tar.CfFull{s, ob, fin}:
+      OFULL(s, ob, fin, w, roots0, C, D, L, hd, hBL, hg, hout, sc, bx, fds, inp, out, th, tr, mu, log, ms, xs, d, V, z, tie, bk, hb, ho, r, f)
+    case Tar.CfNeed{fuel, more, s, fd, at, a, start, n, cap, pos, path}:
+      Unit{}
+    case Tar.CfScan{fuel, ob}:
+      Unit{}
+
+# the scan done: the end's zero blocks into the batch (z = 1024 + e)
+def OZ(+fuel: Nat, ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
+    +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool},
+    +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String},
+    +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +d: List<&2, U32>, +V: List<&2, U32>, +z: Nat,
+    tie: TIE(w, roots0, ms, xs, Tar.sc_tot(sc)), bk: BXK(C, L, bx), +hb: {BL.bytes_ok(V) == True{} : Bool}, +ho: {Lk.rev_onto(out, V) == CE2.plain(ms, z) : List<&2, U32>}, +hz: {z == 0n : Nat},
+    +acc: List<&2, U32>, +pp: U32, eob: {ob == CE4.snk(D, acc, pp) : Words.Sink}, +hP: {U32.to_nat(pp) == Pk.lenn(acc) : Nat}, +hl: {Nat.is_lt(U32.to_nat(pp), 1n+U32.to_nat(L)) == True{} : Bool},
+    +hV: {Lk.rev_onto(acc, []) == V : List<&2, U32>})
+    -> OM(w, roots0, C, D, L, Tar.m_turn(Tar.cf_end(Tar.cf_zero(fuel, ob, bx), sc, bx), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+  match bx:
+    case Tar.Bx{+dict, +crc, +total, +base, +bad, +cfg}:
+      match bk:
+        case (+ec, +eL):
+          -LU = List<&2, U32>
+          +B = {Tar.Bx{dict, crc, total, base, bad, cfg} : Tar.Bx}
+          -MW = {Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log} : Tar.Mw}
+          +Z = U32.to_nat(Tar.zeros(B, pp))
+          +V2 = Lk.rev_onto(acc, BL.zeros(Z))
+          +hby = Equal.trans(Bool, BL.bytes_ok(Lk.rev_onto(acc, [])), BL.bytes_ok(V), True{}, Equal.cong(LU, Bool, y => BL.bytes_ok(y), Lk.rev_onto(acc, []), V, hV), hb)
+          +hacc = BYL(acc, [], BYR2(acc, [], hby))
+          +h0 = Equal.trans(LU, Lk.rev_onto(out, Lk.rev_onto(acc, [])), CE2.plain(ms, z), CE2.plain(ms, 0n),
+            Equal.trans(LU, Lk.rev_onto(out, Lk.rev_onto(acc, [])), Lk.rev_onto(out, V), CE2.plain(ms, z), Equal.cong(LU, LU, y => Lk.rev_onto(out, y), Lk.rev_onto(acc, []), V, hV), ho),
+            Equal.cong(Nat, LU, k => CE2.plain(ms, k), z, 0n, hz))
+          +ho2 = PZ(out, acc, ms, Z, h0)
+          +hb2 = BRO(acc, BL.zeros(Z), hacc, BZ(Z))
+          %Equal.sym(Words.Sink, ob, CE4.snk(D, acc, pp), eob) : OM(w, roots0, C, D, L, Tar.m_turn(Tar.cf_end(Tar.cf_zero(fuel, _, B), sc, B), MW))
+          %Equal.sym(U32, Tar.bx_limit(B), L, eL) : OM(w, roots0, C, D, L, Tar.m_turn(Tar.cf_end(Tar.cf_go(fuel, True{}, Tar.CsZero{Tar.zeros(B, pp)}, CE4.snk(D, acc, pp), _), sc, B), MW))
+          CFDK(fuel, True{}, Tar.CsZero{Tar.zeros(B, pp)}, CE4.snk(D, acc, pp), L, w, fds, d, Z,
+            cf => CE5.R(cf, D, d, V2, L) -> OM(w, roots0, C, D, L, Tar.m_turn(Tar.cf_end(cf, sc, B), MW)),
+            cf => f2 => r2 => OEND(cf, w, roots0, C, D, L, hd, hBL, hg, hout, sc, B, fds, inp, out, th, tr, mu, log, ms, xs, d, V2, Z, tie, (ec, eL), hb2, ho2, r2, f2),
+            Unit{}, CE7.ZB(dict, crc, total, base, bad, cfg, pp))(CE5.CFG(D, d, V2, L, hd, h2, hBL, fuel, True{}, Tar.CsZero{Tar.zeros(B, pp)}, acc, pp, hP, hl, Unit{}, {==}))
+
+# the fill stopped for the scan: a scan point (the scan's move, ksc), or,
+# the scan done, the end's zero blocks
+def OSC(c: Bool, +fuel: Nat, ob: Words.Sink, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
+    +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool},
+    +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String},
+    +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +d: List<&2, U32>, +V: List<&2, U32>, +z: Nat,
+    tie: TIE(w, roots0, ms, xs, Tar.sc_tot(sc)), bk: BXK(C, L, bx), +hb: {BL.bytes_ok(V) == True{} : Bool}, +ho: {Lk.rev_onto(out, V) == CE2.plain(ms, z) : List<&2, U32>},
+    +hc: {Tar.sc_done(sc) == c : Bool}, r: CE5.FS(D, d, V, L, Tar.CsNext{}, ob), +hz: {z == 0n : Nat},
+    ksc: SCK(w, roots0, C, D, L, sc, bx, fds, inp, out, th, tr, mu, log))
+    -> OM(w, roots0, C, D, L, Tar.m_turn(Tar.cf_next(Tar.CfScan{fuel, ob}, sc, bx, Tar.sc_done(sc)), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+  match c:
+    case False{}:
+      match r:
+        case (+acc, r1):
+          match r1:
+            case (+pp, r2):
+              match r2:
+                case (eob, r3):
+                  match r3:
+                    case (+hP, r4):
+                      match r4:
+                        case (+hl, r5):
+                          match r5:
+                            case (hs, +hV):
+                              -LU = List<&2, U32>
+                              -MW = {Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log} : Tar.Mw}
+                              +hby = Equal.trans(Bool, BL.bytes_ok(Lk.rev_onto(acc, [])), BL.bytes_ok(V), True{}, Equal.cong(LU, Bool, y => BL.bytes_ok(y), Lk.rev_onto(acc, []), V, hV), hb)
+                              +hacc = BYL(acc, [], BYR2(acc, [], hby))
+                              +h0 = Equal.trans(LU, Lk.rev_onto(out, Lk.rev_onto(acc, [])), CE2.plain(ms, z), CE2.plain(ms, 0n),
+                                Equal.trans(LU, Lk.rev_onto(out, Lk.rev_onto(acc, [])), Lk.rev_onto(out, V), CE2.plain(ms, z), Equal.cong(LU, LU, y => Lk.rev_onto(out, y), Lk.rev_onto(acc, []), V, hV), ho),
+                                Equal.cong(Nat, LU, k => CE2.plain(ms, k), z, 0n, hz))
+                              %Equal.sym(Bool, Tar.sc_done(sc), False{}, hc) : OM(w, roots0, C, D, L, Tar.m_turn(Tar.cf_next(Tar.CfScan{fuel, ob}, sc, bx, _), MW))
+                              ksc(fuel, ob, (ms, (xs, (acc, (pp, (tie, (bk, (eob, (hP, (hl, (hacc, h0)))))))))))
+    case True{}:
+      match r:
+        case (+acc, r1):
+          match r1:
+            case (+pp, r2):
+              match r2:
+                case (eob, r3):
+                  match r3:
+                    case (+hP, r4):
+                      match r4:
+                        case (+hl, r5):
+                          match r5:
+                            case (hs, +hV):
+                              -MW = {Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log} : Tar.Mw}
+                              %Equal.sym(Bool, Tar.sc_done(sc), True{}, hc) : OM(w, roots0, C, D, L, Tar.m_turn(Tar.cf_next(Tar.CfScan{fuel, ob}, sc, bx, _), MW))
+                              OZ(fuel, ob, w, roots0, C, D, L, hd, h2, hBL, hg, hout, sc, bx, fds, inp, out, th, tr, mu, log, ms, xs, d, V, z, tie, bk, hb, ho, hz, acc, pp, eob, hP, hl, hV)
+
+# OCFN: a fill's result with O's facts (R, rf) makes the next state's O:
+# a pread (SCRead's O via ce7 RESP), a scan point (ksc) or the end's
+# zeros, or a full batch out (SCPlain)
+def OCFN(cf: Tar.Cf, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Nat, +L: U32,
+    +hd: {Nat.is_lt(D, 32n) == True{} : Bool}, +h2: {Nat.is_lt(2n+D, 32n) == True{} : Bool}, +hBL: {Nat.is_lt(Nat.add(16n, U32.to_nat(L)), Lk.Bd(D)) == True{} : Bool},
+    +hg: {Tar.cfg_gz(C) == False{} : Bool}, +hout: {Tar.cfg_out(C) == "/dev/stdout" : String},
+    +sc: Tar.Sc, +bx: Tar.Bx, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mu: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +ms: List<&2, CE1.Mm>, +xs: List<&2, Fs.Xe>, +d: List<&2, U32>, +V: List<&2, U32>, +z: Nat,
+    tie: TIE(w, roots0, ms, xs, Tar.sc_tot(sc)), bk: BXK(C, L, bx), +hb: {BL.bytes_ok(V) == True{} : Bool}, +ho: {Lk.rev_onto(out, V) == CE2.plain(ms, z) : List<&2, U32>},
+    r: CE5.R(cf, D, d, V, L), f: rf(cf, w, fds, d, z), ksc: SCK(w, roots0, C, D, L, sc, bx, fds, inp, out, th, tr, mu, log))
+    -> OM(w, roots0, C, D, L, Tar.m_turn(Tar.cf_next(cf, sc, bx, Tar.sc_done(sc)), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})):
+  match cf:
+    case Tar.CfNeed{fuel, more, s, +fd, +at, a, +start, +n, +cap, +pos, path}:
+      match f:
+        case (pdx, f2):
+          match pdx:
+            case (+i, p1):
+              match p1:
+                case (+m, p2):
+                  match p2:
+                    case (+hf, +hn):
+                      match f2:
+                        case (dds, zks):
+                          (fds, ({==}, (ms, (xs, (d, (V, (z, (tie, (bk, (hb, (ho, (CE7.RESP(D, d, V, L, hd, h2, hBL, w, fds, i, m, fuel, more, s, fd, at, a, start, n, cap, pos, path, hf, hn, r), (dds, zks)))))))))))))
+    case Tar.CfScan{+fuel, ob}:
+      OSC(Tar.sc_done(sc), fuel, ob, w, roots0, C, D, L, hd, h2, hBL, hg, hout, sc, bx, fds, inp, out, th, tr, mu, log, ms, xs, d, V, z, tie, bk, hb, ho, {==}, r, f, ksc)
+    case Tar.CfFull{s, ob, fin}:
+      OFULL(s, ob, fin, w, roots0, C, D, L, hd, hBL, hg, hout, sc, bx, fds, inp, out, th, tr, mu, log, ms, xs, d, V, z, tie, bk, hb, ho, r, f)

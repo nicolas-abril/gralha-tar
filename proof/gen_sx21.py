@@ -96,7 +96,7 @@ def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.
       R2.PLG(Tar.xinner(size), Tar.u64_max(), Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path}, x, v, xr,
         (R1.KRd{}, (Tar.WHead{0}, (Tar.gz_start(a, k, size, 1048576), (path, ({==}, h))))), R2.SUP(Tar.xinner(size)))
     case False{}:
-      R2.PLG(Tar.xinner(size), size, Tar.AcWin{Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, path}}, x, v, xr,
+      R2.PLG(Tar.xinner(size), Tar.u64_max(), Tar.AcWin{Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, path}}, x, v, xr,
         (R1.KWin{}, (Tar.WHead{0}, (a, (Tar.CFile{k, U64.zero(), size, path}, ({==}, h))))), R2.SUP(Tar.xinner(size)))
 
 def XFIRST(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +xr: T.Xr, +h: {B.xrb(x, xr) == True{} : Bool})

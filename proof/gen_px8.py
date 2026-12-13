@@ -77,10 +77,10 @@ ABC = ("+ha: {Nat.is_lt(U64.to_nat(left), U32.to_nat(k)) == False{} : Bool}, +hb
 BASE = f"+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +B: U64.U64, +S: U64.U64, +p: Nat, +o: U64.U64, +v: Bool, +tr: Arr.D.BT, pw: P1.pwin({A}, n, B, S, \"in\", X), +hp: {{Arr.AR.perf(18n, tr) == True{{}} : Bool}}, +hu: {{List.take(&2, U32, {Y}, U32.to_nat(n)) == Lk.UL(18n, tr, U32.to_nat(n), []) : List<&2, U32>}}"
 
 emit(f"""# the append, with R copied (it is linear) and the take's facts
-def APD.r({BASE}, {KP}, -R: List<&1, T.Member>, {FP}, {ABC}, {ER}, r: P6.RDP(R))
+def APD.r({BASE}, {KP}, -R: List<&1, T.NMember>, {FP}, {ABC}, {ER}, r: P6.RDP(R))
     -> {GOAL_AP}:""")
 body = [
-  "-M = List<&1, T.Member>",
+  "-M = List<&1, T.NMember>",
   "-Ls = List<&2, U32>",
   "-Fs = List<&2, Tar.Wf>",
   "+hZ = Equal.cong(M, Ls, z => BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(z)), R3, R2, Equal.trans(M, R3, R, R2, e3, Equal.sym(M, R2, R, e2)))",
@@ -94,7 +94,7 @@ L.extend(destr("r", ["R2", "R3", "R4", "+e2", "+e3", "+e4"], body, 2))
 emit("")
 
 emit(f"""# the append (let-free: a bound over 2^20 among the params)
-def APD({BASE}, +hnb: {{Nat.is_lt(U32.to_nat(n), Lk.Bd(18n)) == True{{}} : Bool}}, {KP}, R: List<&1, T.Member>, {FP}, tk: P7.TKP(left, t, n, k))
+def APD({BASE}, +hnb: {{Nat.is_lt(U32.to_nat(n), Lk.Bd(18n)) == True{{}} : Bool}}, {KP}, R: List<&1, T.NMember>, {FP}, tk: P7.TKP(left, t, n, k))
     -> {GOAL_AP}:""")
 body = ["APD.r(X, W, files, n, B, S, p, o, v, tr, pw, hp, hu, name, left, t, pad, k, Dp, Dr, R, F0, h0, h1, hP, h2, h3, h4, H, hH, q, hq, hF, ha, hb, hc, P7.RBQ(tr, hp, t, k, P7.BND(U32.to_nat(n), Nat.add(U32.to_nat(t), U32.to_nat(k)), hb, hnb)), P6.RDUP(R))"]
 L.extend(destr("tk", ["+ha", "+hb", "+hc"], body, 2))
@@ -135,7 +135,7 @@ emit("")
 
 # DTD: refill
 GOAL_D = f"P3.PAD(Tar.refill(p, o, Tar.WData{{name, left, t, pad}}, t, {A}, {CF}, True{{}}, v), P1.bud(p, o), files, X, W)"
-FD = (f"+Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.Member>, +F0: List<&2, Tar.Wf>, +h0: {{files == Con{{Tar.Wf{{name, Dp}}, F0}} : List<&2, Tar.Wf>}},\n"
+FD = (f"+Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.NMember>, +F0: List<&2, Tar.Wf>, +h0: {{files == Con{{Tar.Wf{{name, Dp}}, F0}} : List<&2, Tar.Wf>}},\n"
       f"    +h1: {{List.drop(&2, U32, {Y}, U32.to_nat(t)) == {ZR} : List<&2, U32>}}, +hP: {{Nat.is_lt(U32.to_nat(pad), 512n) == True{{}} : Bool}}, +h2: {{Pk.lenn(Dr) == U64.to_nat(left) : Nat}},\n"
       f"    +h3: {{W1.wcat(List.reverse(&2, Tar.Wf, F0), Con{{Tar.Wf{{name, BL.app(Dp, Dr)}}, W1.wfs(R)}}) == W : List<&2, Tar.Wf>}}, +h4: {{P1.mok(R) == True{{}} : Bool}}, +H: Nat, +hH: {{P1.mn(R) == H : Nat}},\n"
       f"    +q: Nat, +hq: {{P1.q4(q) == Nat.add(Nat.add(U32.to_nat(t), Pk.lenn(Dr)), U32.to_nat(pad)) : Nat}}")

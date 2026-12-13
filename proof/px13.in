@@ -33,7 +33,7 @@ def HMM.r(+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n:
     +hS: {U64.to_nat(S) == Pk.lenn(X) : Nat}, +hB: {Nat.is_lt(Pk.lenn(X), U64.to_nat(B)) == False{} : Bool},
     +hp: {Arr.AR.perf(18n, tr) == True{} : Bool}, +hu: {List.take(&2, U32, @Y, U32.to_nat(n)) == Lk.UL(18n, tr, U32.to_nat(n), []) : List<&2, U32>}, +hn: {U32.is_le(n, Tar.wcap()) == True{} : Bool},
     +hnb: {Nat.is_lt(U32.to_nat(n), Lk.Bd(18n)) == True{} : Bool}, e: Bool, +t: U32, wf: P10.wfit(e, n, t, @Y),
-    +name: String, +data: List<&2, U32>, -Rt: List<&1, T.Member>,
+    +name: String, +data: List<&2, U32>, -Rt: List<&1, T.NMember>,
     +hd: {List.drop(&2, U32, @Y, U32.to_nat(t)) == BL.app(T.xmember_bytes(name, data), T.xarchive(Rt)) : List<&2, U32>},
     +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(Rt)}) == W : List<&2, Tar.Wf>},
     +hc: {T.nchars_ok(name) == True{} : Bool}, +hname: {Tar.name_ok(name) == True{} : Bool}, +hb: {Nat.is_lt(String.length(name), 4097n) == True{} : Bool}, +hmok: {P1.mok(Rt) == True{} : Bool},
@@ -51,22 +51,22 @@ def HMM.r(+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n:
                   match r3:
                     case (+e3, +e4):
                       P12.HMM.k(X, W, files, n, B, S, p, o, tr, pw, hS, hB, hp, hu, hn, hnb, e, t, wf, name, data, R2, T.xarchive(R3),
-                        Equal.cong(List<&1, T.Member>, List<&2, U32>, z => T.xarchive(z), R3, R2, Equal.trans(List<&1, T.Member>, R3, Rt, R2, e3, Equal.sym(List<&1, T.Member>, R2, Rt, e2))),
+                        Equal.cong(List<&1, T.NMember>, List<&2, U32>, z => T.xarchive(z), R3, R2, Equal.trans(List<&1, T.NMember>, R3, Rt, R2, e3, Equal.sym(List<&1, T.NMember>, R2, Rt, e2))),
                         Equal.trans(List<&2, U32>, List.drop(&2, U32, @Y, U32.to_nat(t)), BL.app(T.xmember_bytes(name, data), T.xarchive(Rt)), BL.app(T.xmember_bytes(name, data), T.xarchive(R3)), hd,
-                          Equal.cong(List<&1, T.Member>, List<&2, U32>, z => BL.app(T.xmember_bytes(name, data), T.xarchive(z)), Rt, R3, Equal.sym(List<&1, T.Member>, R3, Rt, e3))),
+                          Equal.cong(List<&1, T.NMember>, List<&2, U32>, z => BL.app(T.xmember_bytes(name, data), T.xarchive(z)), Rt, R3, Equal.sym(List<&1, T.NMember>, R3, Rt, e3))),
                         Equal.trans(List<&2, Tar.Wf>, W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(R2)}), W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(Rt)}), W,
-                          Equal.cong(List<&1, T.Member>, List<&2, Tar.Wf>, z => W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(z)}), R2, Rt, e2), h2),
-                        hc, hname, hb, Equal.trans(Bool, P1.mok(R2), P1.mok(Rt), True{}, Equal.cong(List<&1, T.Member>, Bool, z => P1.mok(z), R2, Rt, e2), hmok),
-                        H, Equal.trans(Nat, 1n+P1.mn(R2), 1n+P1.mn(Rt), H, Equal.cong(List<&1, T.Member>, Nat, z => 1n+P1.mn(z), R2, Rt, e2), hH), q, h4, hF)
+                          Equal.cong(List<&1, T.NMember>, List<&2, Tar.Wf>, z => W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1.wfs(z)}), R2, Rt, e2), h2),
+                        hc, hname, hb, Equal.trans(Bool, P1.mok(R2), P1.mok(Rt), True{}, Equal.cong(List<&1, T.NMember>, Bool, z => P1.mok(z), R2, Rt, e2), hmok),
+                        H, Equal.trans(Nat, 1n+P1.mn(R2), 1n+P1.mn(Rt), H, Equal.cong(List<&1, T.NMember>, Nat, z => 1n+P1.mn(z), R2, Rt, e2), hH), q, h4, hF)
 
 # the head read, its put pending (let-free: bounds over 2^20 among the args)
 def HMM(+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +B: U64.U64, +S: U64.U64, +p: Nat, +o: U64.U64, +tr: Arr.D.BT, pw: P1.pwin(@A, n, B, S, "in", X),
     +hS: {U64.to_nat(S) == Pk.lenn(X) : Nat}, +hB: {Nat.is_lt(Pk.lenn(X), U64.to_nat(B)) == False{} : Bool},
     +hp: {Arr.AR.perf(18n, tr) == True{} : Bool}, +hu: {List.take(&2, U32, @Y, U32.to_nat(n)) == Lk.UL(18n, tr, U32.to_nat(n), []) : List<&2, U32>}, +hn: {U32.is_le(n, Tar.wcap()) == True{} : Bool},
-    e: Bool, +t: U32, wf: P10.wfit(e, n, t, @Y), +name: String, +data: List<&2, U32>, Rt: List<&1, T.Member>,
-    +hd: {List.drop(&2, U32, @Y, U32.to_nat(t)) == T.xarchive(Con{T.Member{name, data}, Rt}) : List<&2, U32>},
-    +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(Con{T.Member{name, data}, Rt})) == W : List<&2, Tar.Wf>},
-    +h3: {P1.mok(Con{T.Member{name, data}, Rt}) == True{} : Bool}, +H: Nat, +hH: {P1.mn(Con{T.Member{name, data}, Rt}) == H : Nat}, +q: Nat, +h4: {P1.q4(q) == U32.to_nat(t) : Nat},
+    e: Bool, +t: U32, wf: P10.wfit(e, n, t, @Y), +name: String, +data: List<&2, U32>, Rt: List<&1, T.NMember>,
+    +hd: {List.drop(&2, U32, @Y, U32.to_nat(t)) == T.xarchive(Con{T.NMember{name, data}, Rt}) : List<&2, U32>},
+    +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(Con{T.NMember{name, data}, Rt})) == W : List<&2, Tar.Wf>},
+    +h3: {P1.mok(Con{T.NMember{name, data}, Rt}) == True{} : Bool}, +H: Nat, +hH: {P1.mn(Con{T.NMember{name, data}, Rt}) == H : Nat}, +q: Nat, +h4: {P1.q4(q) == U32.to_nat(t) : Nat},
     +hF: {Nat.is_lt(P1.ph(Pk.lenn(@Y), H, 1n), 1n+P1.bud(p, o)) == True{} : Bool})
     -> P12.hpk(@A, t, n, name, data, B, S, P1.bud(p, o), files, X, W):
   HMM.r(X, W, files, n, B, S, p, o, tr, pw, hS, hB, hp, hu, hn, P8.NBD(n, hn), e, t, wf, name, data, Rt, hd, h2,
@@ -165,13 +165,13 @@ def HDE.m(+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n:
                   %Equal.sym(Bool, U32.is_lt(65536, Ustar.slen(name, 0)), False{}, hl) : P3.PAD(Tar.hd_name(_, @A, name, T.size_of(data), 48, @O, n, @CF, p, o, True{}, v), P1.bud(p, o), files, X, W)
                   HMX(v, X, W, files, n, B, S, p, o, tr, hp, hu, hn, name, @O, T.size_of(data), hname, pp)
 
-def HDE(R: List<&1, T.Member>, @WP, +w5: {U64.le(U64.sub(S, B), U64.from_u32(n)) == True{} : Bool}, +w6: {U32.to_nat(n) == Pk.lenn(@Y) : Nat}, @RP, @HF)
+def HDE(R: List<&1, T.NMember>, @WP, +w5: {U64.le(U64.sub(S, B), U64.from_u32(n)) == True{} : Bool}, +w6: {U32.to_nat(n) == Pk.lenn(@Y) : Nat}, @RP, @HF)
     -> P3.PAD(Tar.hd_live(Ustar.header_at_x(@A, t, n), n, @CF, p, o, True{}, v), P1.bud(p, o), files, X, W):
   match R:
     case Nil{}:
       %Equal.sym(Ustar.Hdr, Ustar.header_at_x(@A, t, n), Ustar.Hdr{@A, SNil{}, U64.zero(), 0, t, True{}}, ENDH(True{}, X, B, tr, hp, n, t, hn, hu, w6, hd, q, h4)) : P3.PAD(Tar.hd_live(_, n, @CF, p, o, True{}, v), P1.bud(p, o), files, X, W)
       HEND(X, W, files, n, B, S, p, o, v, tr, P8.PWB(@WA, True{}, w5, w6), t, HRV(files, W, h2), P10.POS(P1.q4(Nat.add(Pk.lenn(@Y), H)), P1.bud(p, o), hF))
-    case Con{T.Member{+name, +data}, Rt}:
+    case Con{T.NMember{+name, +data}, Rt}:
       HDE.m(X, W, files, n, B, S, p, o, v, tr, hp, hu, hn, t, name, data, HMM(X, W, files, n, B, S, p, o, tr, P8.PWB(@WA, True{}, w5, w6), hS, hB, hp, hu, hn, True{}, t, w6, name, data, Rt, hd, h2, h3, H, hH, q, h4, hF))
 
 # where the window holds 32 KiB past t
@@ -192,18 +192,18 @@ def HDF.m(+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n:
                   %Equal.sym(Bool, U32.is_lt(65536, Ustar.slen(name, 0)), False{}, hl) : P3.PAD(Tar.hd_name(_, @A, name, T.size_of(data), 48, @O, n, @CF, p, o, True{}, v), P1.bud(p, o), files, X, W)
                   HMX(v, X, W, files, n, B, S, p, o, tr, hp, hu, hn, name, @O, T.size_of(data), hname, pp)
 
-def HDF(R: List<&1, T.Member>, @WP, +w5: {U64.le(U64.sub(S, B), U64.from_u32(n)) == False{} : Bool}, w6: P1.wmd(False{}, n, U32.to_nat(n), Pk.lenn(@Y)), @RP,
+def HDF(R: List<&1, T.NMember>, @WP, +w5: {U64.le(U64.sub(S, B), U64.from_u32(n)) == False{} : Bool}, w6: P1.wmd(False{}, n, U32.to_nat(n), Pk.lenn(@Y)), @RP,
     +hr: {(U32.is_lt(32768, n) && U32.is_le(t, (n - 32768 : U32))) == True{} : Bool}, @HF)
     -> P3.PAD(Tar.hd_fit(Ustar.header_at_x(@A, t, n), t, n, @CF, p, o, True{}, v), P1.bud(p, o), files, X, W):
   match R:
     case Nil{}:
       %Equal.sym(Ustar.Hdr, Ustar.header_at_x(@A, t, n), Ustar.Hdr{@A, SNil{}, U64.zero(), 0, t, True{}}, ENDH(False{}, X, B, tr, hp, n, t, hn, hu, hr, hd, q, h4)) : P3.PAD(Tar.hd_fit(_, t, n, @CF, p, o, True{}, v), P1.bud(p, o), files, X, W)
       HEND(X, W, files, n, B, S, p, o, v, tr, P8.PWB(@WA, False{}, w5, w6), t, HRV(files, W, h2), P10.POS(P1.q4(Nat.add(Pk.lenn(@Y), H)), P1.bud(p, o), hF))
-    case Con{T.Member{+name, +data}, Rt}:
+    case Con{T.NMember{+name, +data}, Rt}:
       HDF.m(X, W, files, n, B, S, p, o, v, tr, hp, hu, hn, t, name, data, HMM(X, W, files, n, B, S, p, o, tr, P8.PWB(@WA, False{}, w5, w6), hS, hB, hp, hu, hn, False{}, t, hr, name, data, Rt, hd, h2, h3, H, hH, q, h4, hF))
 
 # else the window refilled from t
-def HDN.n(@WP, @RP, -R: List<&1, T.Member>, @HF, np: Sigma<&1, &1, Nat, T1 => {U32.to_nat(t) == 1n+T1 : Nat}>, wq: Sigma<&1, &1, Nat, q => {P1.q4(q) == U32.to_nat(Tar.wcap()) : Nat}>, r: P6.RDP(R))
+def HDN.n(@WP, @RP, -R: List<&1, T.NMember>, @HF, np: Sigma<&1, &1, Nat, T1 => {U32.to_nat(t) == 1n+T1 : Nat}>, wq: Sigma<&1, &1, Nat, q => {P1.q4(q) == U32.to_nat(Tar.wcap()) : Nat}>, r: P6.RDP(R))
     -> P3.PAD(Tar.refill(p, o, Tar.WHead{t}, t, @A, @CF, True{}, v), P1.bud(p, o), files, X, W):
   match np:
     case (+T1, +ht):
@@ -220,10 +220,10 @@ def HDN.n(@WP, @RP, -R: List<&1, T.Member>, @HF, np: Sigma<&1, &1, Nat, T1 => {U
                           match r3:
                             case (+e3, +e4):
                               P3.RFH(X, W, files, S, B, n, t, T1, p, o, v, tr, R2, R, e2,
-                                Equal.trans(Bool, Nat.is_lt(0n, Pk.lenn(T.xarchive(R))), Nat.is_lt(0n, Pk.lenn(T.xarchive(R3))), True{}, Equal.cong(List<&1, T.Member>, Bool, z => Nat.is_lt(0n, Pk.lenn(T.xarchive(z))), R, R3, Equal.sym(List<&1, T.Member>, R3, R, e3)), P2.XAL(R3)),
+                                Equal.trans(Bool, Nat.is_lt(0n, Pk.lenn(T.xarchive(R))), Nat.is_lt(0n, Pk.lenn(T.xarchive(R3))), True{}, Equal.cong(List<&1, T.NMember>, Bool, z => Nat.is_lt(0n, Pk.lenn(T.xarchive(z))), R, R3, Equal.sym(List<&1, T.NMember>, R3, R, e3)), P2.XAL(R3)),
                                 qw, hqw, H, hH, hp, hS, hB, hX, ht, hd, h2, h3, hF)
 
-def HDN.m(@WP, @RP, +hr: {(U32.is_lt(32768, n) && U32.is_le(t, (n - 32768 : U32))) == False{} : Bool}, R: List<&1, T.Member>, @HF, w6: P1.wmd(False{}, n, U32.to_nat(n), Pk.lenn(@Y)),
+def HDN.m(@WP, @RP, +hr: {(U32.is_lt(32768, n) && U32.is_le(t, (n - 32768 : U32))) == False{} : Bool}, R: List<&1, T.NMember>, @HF, w6: P1.wmd(False{}, n, U32.to_nat(n), Pk.lenn(@Y)),
     wq: Sigma<&1, &1, Nat, q => {P1.q4(q) == U32.to_nat(Tar.wcap()) : Nat}>)
     -> P3.PAD(Tar.refill(p, o, Tar.WHead{t}, t, @A, @CF, True{}, v), P1.bud(p, o), files, X, W):
   match w6:

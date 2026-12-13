@@ -107,7 +107,7 @@ def TKQ(d: Bool, +size: U64.U64, +t: U32, +n: U32, +k: U32, +ed: {U32.is_lt(t, n
 
 # CUT.k
 emit(f"""# the put answered: the member's file is the data's first k bytes
-def CUT.k({BASE}, +name: String, +size: U64.U64, +t: U32, +pad: U32, +k: U32, +D: List<&2, U32>, R: List<&1, T.Member>, +Z: List<&2, U32>,
+def CUT.k({BASE}, +name: String, +size: U64.U64, +t: U32, +pad: U32, +k: U32, +D: List<&2, U32>, R: List<&1, T.NMember>, +Z: List<&2, U32>,
     +hZ: {{Z == BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R)) : List<&2, U32>}},
     +h1: {{List.drop(&2, U32, {Y}, U32.to_nat(t)) == BL.app(D, Z) : List<&2, U32>}},
     +hP: {{Nat.is_lt(U32.to_nat(pad), 512n) == True{{}} : Bool}}, +h2: {{Pk.lenn(D) == U64.to_nat(size) : Nat}},
@@ -139,10 +139,10 @@ ER = f"+er: {{Tar.rb_go(U32.to_nat(k), Tar.Rb{{{A}, []}}, t) == Tar.Rb{{{A}, Lk.
 GOAL = f"P1.pgi(Tar.Go{{Tar.QPut{{name, {A}, t, k}}, Tar.SOArr{{{WD}, {CF}, p, o, True{{}}, v}}}}, files, X, W)"
 
 emit(f"""# R copied (it is linear)
-def CUT.r({BASE}, {KP}, -R: List<&1, T.Member>, {FP}, {ABC}, {ER}, r: P6.RDP(R))
+def CUT.r({BASE}, {KP}, -R: List<&1, T.NMember>, {FP}, {ABC}, {ER}, r: P6.RDP(R))
     -> {GOAL}:""")
 body = [
-  "-M = List<&1, T.Member>",
+  "-M = List<&1, T.NMember>",
   "-Ls = List<&2, U32>",
   "-Fs = List<&2, Tar.Wf>",
   "+hZ = Equal.cong(M, Ls, z => BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(z)), R3, R2, Equal.trans(M, R3, R, R2, e3, Equal.sym(M, R2, R, e2)))",
@@ -156,7 +156,7 @@ L.extend(destr("r", ["R2", "R3", "R4", "+e2", "+e3", "+e4"], body, 2))
 emit("")
 
 emit(f"""# the put (let-free: a bound over 2^20 among the params)
-def CUT.a({BASE}, +hnb: {{Nat.is_lt(U32.to_nat(n), Lk.Bd(18n)) == True{{}} : Bool}}, {KP}, R: List<&1, T.Member>, {FP}, tk: P7.TKP(size, t, n, k))
+def CUT.a({BASE}, +hnb: {{Nat.is_lt(U32.to_nat(n), Lk.Bd(18n)) == True{{}} : Bool}}, {KP}, R: List<&1, T.NMember>, {FP}, tk: P7.TKP(size, t, n, k))
     -> {GOAL}:""")
 body = [f"CUT.r({BA}, name, size, t, pad, k, D, R, h1, hP, h2, h3, h4, H, hH, q, hq, hF, ha, hb, hc, P7.RBQ(tr, hp, t, k, P7.BND(U32.to_nat(n), Nat.add(U32.to_nat(t), U32.to_nat(k)), hb, hnb)), P6.RDUP(R))"]
 L.extend(destr("tk", ["+ha", "+hb", "+hc"], body, 2))
@@ -166,7 +166,7 @@ T0 = "(off + 512 : U32)"
 PD = "Ustar.padding(size)"
 KK = f"U64.clamp(size, Tar.room_at({T0}, n))"
 emit(f"""# core's cut of a member's put at off: t = off + 512, k what the window holds
-def CUT({BASE}, +hn: {{U32.is_le(n, Tar.wcap()) == True{{}} : Bool}}, +name: String, +off: U32, +size: U64.U64, +D: List<&2, U32>, R: List<&1, T.Member>,
+def CUT({BASE}, +hn: {{U32.is_le(n, Tar.wcap()) == True{{}} : Bool}}, +name: String, +off: U32, +size: U64.U64, +D: List<&2, U32>, R: List<&1, T.NMember>,
     +h1: {{List.drop(&2, U32, {Y}, U32.to_nat({T0})) == BL.app(D, BL.app(BL.zeros(U32.to_nat({PD})), T.xarchive(R))) : List<&2, U32>}}, +h2: {{Pk.lenn(D) == U64.to_nat(size) : Nat}},
     +h3: {{W1.wcat(List.reverse(&2, Tar.Wf, files), Con{{Tar.Wf{{name, D}}, W1.wfs(R)}}) == W : List<&2, Tar.Wf>}}, +h4: {{P1.mok(R) == True{{}} : Bool}},
     +H: Nat, +hH: {{P1.mn(R) == H : Nat}}, +q: Nat, +hq: {{P1.q4(q) == Nat.add(Nat.add(U32.to_nat({T0}), Pk.lenn(D)), U32.to_nat({PD})) : Nat}},

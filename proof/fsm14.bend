@@ -1,0 +1,106 @@
+# Frames for the simulation: the first L nodes (ntake) survive a change
+# at an index >= L and an append (NT_SET, NT_APP, NT_MK, NT_ADD), and
+# give back every node below L (NTG); ksort keeps a directory's names
+# distinct (KSORT_KD), so the walk meets each name of a directory once.
+import Base
+import ../fs.bend as Fs
+import ../fsm.bend as M
+import ./fsm1.bend as F1
+import ./fsm11.bend as F11
+import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/proof-kit/nat.bend as Nt
+
+# The first L nodes
+# -----------------
+
+def ntake(L: Nat, xs: List<&2, Fs.Node>) -> List<&2, Fs.Node>:
+  match L, xs:
+    case 0n, xs:
+      []
+    case 1n+p, Nil{}:
+      []
+    case 1n+p, Con{h, t}:
+      h <> ntake(p, t)
+
+def NTK(L: Nat, xs: List<&2, Fs.Node>, i: Nat, +h: {Nat.is_lt(i, L) == True{} : Bool}) -> {M.nget(ntake(L, xs), i) == M.nget(xs, i) : Fs.Node}:
+  match L, xs, i:
+    case 0n, xs, i:
+      Nt.clash.lt0({M.nget(ntake(0n, xs), i) == M.nget(xs, i) : Fs.Node}, i, h)
+    case 1n+p, Nil{}, i:
+      {==}
+    case 1n+p, Con{x, t}, 0n:
+      {==}
+    case 1n+p, Con{x, t}, 1n+q:
+      NTK(p, t, q, h)
+
+# NTG: lists with the same first L nodes have the same node below L
+def NTG(+a: List<&2, Fs.Node>, +b: List<&2, Fs.Node>, +i: Nat, +L: Nat, +e: {ntake(L, a) == ntake(L, b) : List<&2, Fs.Node>}, +h: {Nat.is_lt(i, L) == True{} : Bool}) -> {M.nget(a, i) == M.nget(b, i) : Fs.Node}:
+  Equal.trans(Fs.Node, M.nget(a, i), M.nget(ntake(L, a), i), M.nget(b, i), Equal.sym(Fs.Node, M.nget(ntake(L, a), i), M.nget(a, i), NTK(L, a, i, h)),
+    Equal.trans(Fs.Node, M.nget(ntake(L, a), i), M.nget(ntake(L, b), i), M.nget(b, i), Equal.cong(List<&2, Fs.Node>, Fs.Node, z => M.nget(z, i), ntake(L, a), ntake(L, b), e), NTK(L, b, i, h)))
+
+def NT_SET(L: Nat, xs: List<&2, Fs.Node>, d: Nat, +x: Fs.Node, +h: {Nat.is_lt(d, L) == False{} : Bool}) -> {ntake(L, M.nset(xs, d, x)) == ntake(L, xs) : List<&2, Fs.Node>}:
+  match L, xs, d:
+    case 0n, xs, d:
+      {==}
+    case 1n+p, Nil{}, d:
+      {==}
+    case 1n+p, Con{y, t}, 0n:
+      Arr.C1.Bool.clash.tf({ntake(1n+p, M.nset(Con{y, t}, 0n, x)) == ntake(1n+p, Con{y, t}) : List<&2, Fs.Node>}, h)
+    case 1n+p, Con{+y, t}, 1n+q:
+      Equal.cong(List<&2, Fs.Node>, List<&2, Fs.Node>, z => y <> z, ntake(p, M.nset(t, q, x)), ntake(p, t), NT_SET(p, t, q, x, h))
+
+def NT_APP(L: Nat, xs: List<&2, Fs.Node>, +ys: List<&2, Fs.Node>, +h: {Nat.is_lt(M.nlen(xs), L) == False{} : Bool}) -> {ntake(L, M.napp(xs, ys)) == ntake(L, xs) : List<&2, Fs.Node>}:
+  match L, xs:
+    case 0n, xs:
+      {==}
+    case 1n+p, Nil{}:
+      Arr.C1.Bool.clash.tf({ntake(1n+p, M.napp(Nil{}, ys)) == ntake(1n+p, Nil{}) : List<&2, Fs.Node>}, h)
+    case 1n+p, Con{+y, t}:
+      Equal.cong(List<&2, Fs.Node>, List<&2, Fs.Node>, z => y <> z, ntake(p, M.napp(t, ys)), ntake(p, t), NT_APP(p, t, ys, h))
+
+# Distinct names stay distinct when sorted
+# ----------------------------------------
+
+def SEQ_SYM.c(c: Bool, +a: String, +b: String, +hc: {String.eq(b, a) == c : Bool}, +h: {String.eq(a, b) == False{} : Bool}) -> {c == False{} : Bool}:
+  match c:
+    case True{}:
+      +e = F1.seqs(b, a, hc)
+      Equal.trans(Bool, True{}, String.eq(a, b), False{},
+        Equal.trans(Bool, True{}, String.eq(a, a), String.eq(a, b), Equal.sym(Bool, String.eq(a, a), True{}, F1.seq(a)),
+          Equal.cong(String, Bool, z => String.eq(a, z), a, b, Equal.sym(String, b, a, e))), h)
+    case False{}:
+      {==}
+
+def SEQ_SYM(+a: String, +b: String, +h: {String.eq(a, b) == False{} : Bool}) -> {String.eq(b, a) == False{} : Bool}:
+  SEQ_SYM.c(String.eq(b, a), a, b, {==}, h)
+
+def NOTF(+b: Bool, +h: {b == False{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
+  Equal.cong(Bool, Bool, x => Bool.not(x), b, False{}, h)
+
+def KFR.c(c: Bool, +m: String, +i: Nat, +ma: String, +ia: Nat, +r: List<&2, Fs.Kid>, +n: String, +hk: {String.eq(m, n) == False{} : Bool},
+    +h: {M.kfresh(Fs.Kid{ma, ia} <> r, n) == True{} : Bool},
+    ih: @+e: {M.kfresh(r, n) == True{} : Bool} -> {M.kfresh(M.kins(Fs.Kid{m, i}, r), n) == True{} : Bool})
+    -> {M.kfresh(Bool.pick(List<&2, Fs.Kid>, c, Fs.Kid{m, i} <> (Fs.Kid{ma, ia} <> r), Fs.Kid{ma, ia} <> M.kins(Fs.Kid{m, i}, r)), n) == True{} : Bool}:
+  match c:
+    case True{}:
+      F11.ANDT(Bool.not(String.eq(m, n)), M.kfresh(Fs.Kid{ma, ia} <> r, n), NOTF(String.eq(m, n), hk), h)
+    case False{}:
+      F11.ANDT(Bool.not(String.eq(ma, n)), M.kfresh(M.kins(Fs.Kid{m, i}, r), n),
+        F1.andl(Bool.not(String.eq(ma, n)), M.kfresh(r, n), h), ih(F1.andr(Bool.not(String.eq(ma, n)), M.kfresh(r, n), h)))
+
+def KFR_KINS(k: Fs.Kid, xs: List<&2, Fs.Kid>, +n: String, +hk: {String.eq(M.kname(k), n) == False{} : Bool}, +h: {M.kfresh(xs, n) == True{} : Bool}) -> {M.kfresh(M.kins(k, xs), n) == True{} : Bool}:
+  match k:
+    case Fs.Kid{+m, +i}:
+      match xs:
+        case Nil{}:
+          F11.ANDT(Bool.not(String.eq(m, n)), True{}, NOTF(String.eq(m, n), hk), {==})
+        case Con{Fs.Kid{+ma, +ia}, +r}:
+          KFR.c(M.sle(m, ma), m, i, ma, ia, r, n, hk, h, +e => KFR_KINS(Fs.Kid{m, i}, r, n, hk, e))
+
+def KFR_KSORT(xs: List<&2, Fs.Kid>, +n: String, +h: {M.kfresh(xs, n) == True{} : Bool}) -> {M.kfresh(M.ksort(xs), n) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{Fs.Kid{+m, +i}, +t}:
+      +hm = F1.nott(String.eq(m, n), F1.andl(Bool.not(String.eq(m, n)), M.kfresh(t, n), h))
+      KFR_KINS(Fs.Kid{m, i}, M.ksort(t), n, hm, KFR_KSORT(t, n, F1.andr(Bool.not(String.eq(m, n)), M.kfresh(t, n), h)))

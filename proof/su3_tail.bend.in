@@ -1,0 +1,206 @@
+def XND(x: Tar.Xs, +hx: {S1.xok(x) == True{} : Bool}) -> {S1.xok(Tar.xs_no_defer(x)) == True{} : Bool}:
+  match x:
+    case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      hx
+
+def DIE(+line: String) -> S2.GP(Tar.die(line)):
+  (Tar.die(line), ({==}, ({==}, {==})))
+
+def XEND(ok: Bool, bad: Bool, +line: String) -> S2.GP(Tar.x_end(ok, bad, line)):
+  match ok, bad:
+    case True{}, False{}:
+      (Tar.x_end(True{}, False{}, line), ({==}, ({==}, {==})))
+    case True{}, True{}:
+      (Tar.x_end(True{}, True{}, line), ({==}, ({==}, {==})))
+    case False{}, b:
+      (Tar.x_end(False{}, b, line), ({==}, ({==}, {==})))
+
+def XQ.b(-q: Tar.Req, xo: Tar.Xo, +mc: Tar.Mc, +x: Tar.Xs, k: Tar.Cx, c: QSP(q, S1.xok(x))) -> S2.GP(Tar.x_q(Tar.FxQ{q, xo, mc, x}, k)):
+  match c:
+    case (y, p):
+      match p:
+        case (e, h):
+          match h:
+            case (hq, hx):
+              %Equal.sym(Tar.Req, q, y, e) : S2.GP(Tar.x_q(Tar.FxQ{_, xo, mc, x}, k))
+              (Tar.Go{y, Tar.SX{mc, xo, x, k}}, ({==}, (hq, hx)))
+
+# a member's request: its state SX holds its Xs
+def XQ(r: Tar.Fx, k: Tar.Cx, +h: {S1.fok(r) == True{} : Bool}) -> S2.GP(Tar.x_q(r, k)):
+  match r:
+    case Tar.FxQ{q, xo, +mc, +x}:
+      XQ.b(q, xo, mc, x, k, QS(q, S1.xok(x), h))
+    case Tar.FxSkip{x}:
+      DIE("tar: internal: a request expected")
+    case Tar.FxData{x, fd, m}:
+      DIE("tar: internal: a request expected")
+
+# the deferred directories' metadata, then the end
+def XFN(rest: List<&2, Tar.Dm>, +x: Tar.Xs, +line: String, f: Nat, +o: U64.U64, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_fin_next(rest, x, line, f, o)):
+  match rest:
+    case Nil{}:
+      XEND(String.eq(line, ""), Tar.xs_is_bad(x), line)
+    case Con{d, t}:
+      match d:
+        case Tar.Dm{+cs, +m, +dev, +ino}:
+          +mc = Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), 0, True{}, Tar.mh_path(m), Tar.xs_stk(x), dev, ino)
+          XQ(Tar.x_go(mc, x), Tar.CxFin{t, 0, line, f, o}, OI(Tar.xs_root(x), S1.fok(Tar.x_go(mc, x)), S1.XGO(mc, x), hx))
+
+def XFIN(+x: Tar.Xs, +line: String, f: Nat, +o: U64.U64, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_fin(x, line, f, o)):
+  XFN(Tar.xs_take_defer(x), Tar.xs_no_defer(x), line, f, o, XND(x, hx))
+
+def XSTOP(w: Tar.Want, +x: Tar.Xs, +line: String, f: Nat, +o: U64.U64, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_stop(w, x, line, f, o)):
+  match w:
+    case Tar.WData{fd, m, left, t, pad}:
+      (Tar.x_stop(Tar.WData{fd, m, left, t, pad}, x, line, f, o), ({==}, ({==}, hx)))
+    case Tar.WHead{t}:
+      XFIN(x, line, f, o, hx)
+    case Tar.WSkip{left, t, pad}:
+      XFIN(x, line, f, o, hx)
+    case Tar.WEnd{}:
+      XFIN(x, line, f, o, hx)
+    case Tar.WMeta{m, t}:
+      XFIN(x, line, f, o, hx)
+
+def PKW(z: Bool, +o: U64.U64, w: Tar.Want, a: Array<U32>, src: Tar.Src, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.park_win(z, o, w, a, src, x, v)):
+  match z:
+    case True{}:
+      DIE("tar: step limit")
+    case False{}:
+      (Tar.park_win(False{}, o, w, a, src, x, v), ({==}, ({==}, hx)))
+
+def PKR(z: Bool, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.park_rd(z, o, w, q, path, x, v)):
+  match z:
+    case True{}:
+      DIE("tar: step limit")
+    case False{}:
+      (Tar.park_rd(False{}, o, w, q, path, x, v), ({==}, ({==}, hx)))
+
+# The walk
+# --------
+
+# a walk's next act: a fine Go, or more of the window or the gzip stream
+def ak(act: Tar.Act) -> Type:
+  match act:
+    case Tar.AcGo{g}:
+      S2.gk(g)
+    case Tar.AcWin{w, a, src}:
+      {True{} == True{} : Bool}
+    case Tar.AcRd{w, q, path}:
+      {True{} == True{} : Bool}
+
+def AP(act: Tar.Act) -> Type:
+  Sigma<&1, &1, Tar.Act, y => Sigma<&1, &1, {act == y : Tar.Act}, _ => ak(y)>>
+
+def AGO(-g0: Tar.Go, c: S2.GP(g0)) -> AP(Tar.AcGo{g0}):
+  match c:
+    case (g, p):
+      match p:
+        case (e, h):
+          %Equal.sym(Tar.Go, g0, g, e) : AP(Tar.AcGo{_})
+          (Tar.AcGo{g}, ({==}, h))
+
+def XSA(x: Tar.Xs, +t: U32, +hx: {S1.xok(x) == True{} : Bool}) -> {S1.xok(Tar.xs_set_at(x, t)) == True{} : Bool}:
+  match x:
+    case Tar.Xs{on, stk, defer, root, bad, slash, at, kv, cu, cg, uw, gw, gk}:
+      hx
+
+def XSK(x: Tar.Xs, +kv: List<&2, Tar.Kv>, +hx: {S1.xok(x) == True{} : Bool}) -> {S1.xok(Tar.xs_set_kv(x, kv)) == True{} : Bool}:
+  match x:
+    case Tar.Xs{on, stk, defer, root, bad, slash, at, kv0, cu, cg, uw, gw, gk}:
+      hx
+
+def GZF(seq: Bool, w: Tar.Want, a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +path: String, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.gz_fill(seq, w, a, off, start, k, s, path, f, o, x, v)):
+  match seq:
+    case True{}:
+      (Tar.gz_fill(True{}, w, a, off, start, k, s, path, f, o, x, v), ({==}, ({==}, hx)))
+    case False{}:
+      (Tar.gz_fill(False{}, w, a, off, start, k, s, path, f, o, x, v), ({==}, ({==}, hx)))
+
+def RDS(f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.rd_step(f, o, w, q, path, x, v)):
+  match q:
+    case Rr.GWin{a, n, eof, s}:
+      (Tar.rd_step(f, o, w, Rr.GWin{a, n, eof, s}, path, x, v), ({==}, {==}))
+    case Rr.GFill{a, +off, +start, +k, s}:
+      GZF(String.eq(path, "/dev/stdin"), w, a, off, start, k, s, path, f, o, x, v, hx)
+    case Rr.GYield{s}:
+      (Tar.rd_step(f, o, w, Rr.GYield{s}, path, x, v), ({==}, ({==}, hx)))
+    case Rr.GBad{st}:
+      AGO(Tar.x_stop(w, x, Tar.gz_msg(st), f, o), XSTOP(w, x, Tar.gz_msg(st), f, o, hx))
+
+def REFILL(f: Nat, +o: U64.U64, w: Tar.Want, +s: U32, a: Array<U32>, src: Tar.Src, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.refill(f, o, w, s, a, src, x, v)):
+  match src:
+    case Tar.CFile{n, base, size, path}:
+      (Tar.refill(f, o, w, s, a, Tar.CFile{n, base, size, path}, x, v), ({==}, ({==}, hx)))
+    case Tar.CIn{n, base, eof, path}:
+      (Tar.refill(f, o, w, s, a, Tar.CIn{n, base, eof, path}, x, v), ({==}, ({==}, hx)))
+    case Tar.CGz{gs, n, eof, path}:
+      (Tar.refill(f, o, w, s, a, Tar.CGz{gs, n, eof, path}, x, v), ({==}, {==}))
+
+def SKG(done: Bool, none: Bool, eof: Bool, +left: U64.U64, +take: U32, +t: U32, +pad: U32, a: Array<U32>, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.sk_go(done, none, eof, left, take, t, pad, a, src, f, o, x, v)):
+  match done, none, eof:
+    case True{}, k1, k2:
+      (Tar.sk_go(True{}, k1, k2, left, take, t, pad, a, src, f, o, x, v), ({==}, {==}))
+    case False{}, False{}, k2:
+      (Tar.sk_go(False{}, False{}, k2, left, take, t, pad, a, src, f, o, x, v), ({==}, {==}))
+    case False{}, True{}, True{}:
+      AGO(Tar.x_fin(x, "tar: unexpected end of archive", f, o), XFIN(x, "tar: unexpected end of archive", f, o, hx))
+    case False{}, True{}, False{}:
+      REFILL(f, o, Tar.WSkip{left, t, pad}, t, a, src, x, v, hx)
+
+def ENDS(a: Array<U32>, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.end_src(a, src, f, o, x, v)):
+  match src:
+    case Tar.CGz{s, +n, eof, path}:
+      REFILL(f, o, Tar.WEnd{}, n, a, Tar.CGz{s, n, eof, path}, x, v, hx)
+    case Tar.CFile{n, base, size, path}:
+      AGO(Tar.x_fin(x, "", f, o), XFIN(x, "", f, o, hx))
+    case Tar.CIn{n, base, eof, path}:
+      AGO(Tar.x_fin(x, "", f, o), XFIN(x, "", f, o, hx))
+
+def ENDG(eof: Bool, a: Array<U32>, src: Tar.Src, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.end_go(eof, a, src, f, o, x, v)):
+  match eof:
+    case True{}:
+      AGO(Tar.x_fin(x, "", f, o), XFIN(x, "", f, o, hx))
+    case False{}:
+      ENDS(a, src, f, o, x, v, hx)
+
+def MXS(r: Tar.Ms & U32, src: Tar.Src) -> AP(Tar.mx_scanned(r, src)):
+  match r:
+    case (s, t):
+      match s:
+        case Tar.Ms{m, a, go}:
+          (Tar.mx_scanned((Tar.Ms{m, a, go}, t), src), ({==}, {==}))
+
+def MTT(md: Tar.Md, +m: Tar.Mx, a: Array<U32>, src: Tar.Src, +t: U32, +room: U32) -> AP(Tar.mt_take(md, m, a, src, t, room)):
+  match md:
+    case Tar.MHead{}:
+      MXS(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, a, True{}}, t), src)
+    case Tar.MSkip{}:
+      (Tar.mt_take(Tar.MSkip{}, m, a, src, t, room), ({==}, {==}))
+    case Tar.MLen{}:
+      MXS(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, a, True{}}, t), src)
+    case Tar.MKey{}:
+      MXS(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, a, True{}}, t), src)
+    case Tar.MPath{}:
+      MXS(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, a, True{}}, t), src)
+    case Tar.MSize{}:
+      MXS(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, a, True{}}, t), src)
+    case Tar.MVal{}:
+      (Tar.mt_take(Tar.MVal{}, m, a, src, t, room), ({==}, {==}))
+    case Tar.MName{}:
+      MXS(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, a, True{}}, t), src)
+    case Tar.MKeep{}:
+      MXS(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, a, True{}}, t), src)
+    case Tar.MLink{}:
+      MXS(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, a, True{}}, t), src)
+
+def MTD(done: Bool, none: Bool, eof: Bool, +m: Tar.Mx, a: Array<U32>, src: Tar.Src, +t: U32, +room: U32, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.mt_data(done, none, eof, m, a, src, t, room, f, o, x, v)):
+  match done, none, eof, m:
+    case True{}, k1, k2, Tar.Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}:
+      (Tar.mt_data(True{}, k1, k2, Tar.Mx{md, left, pad, rl, dg, key, path, pl, hp, size, hs, err, kv}, a, src, t, room, f, o, x, v), ({==}, {==}))
+    case False{}, False{}, k2, +r:
+      MTT(Tar.mx_md_of(r), r, a, src, t, room)
+    case False{}, True{}, True{}, r:
+      AGO(Tar.x_fin(x, "tar: unexpected end of archive", f, o), XFIN(x, "tar: unexpected end of archive", f, o, hx))
+    case False{}, True{}, False{}, +r:
+      REFILL(f, o, Tar.WMeta{r, t}, t, a, src, x, v, hx)

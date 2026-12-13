@@ -1,0 +1,74 @@
+
+# The streamed path (bridge-pax), a hypothesis until it lands
+# ------------------------------------------------------------
+
+def SPH(+h: Hd.Mh, +Q: List<&2, U32>, +pc: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+  @+f: Nat -> @+o: U64.U64 -> @+T: Arr.D.BT -> @+t: U32 -> @+n: U32 -> @+base: U64.U64 -> @+x: Tar.Xs ->
+  @+ps: M.Ps -> @+tr: List<&2, Ft.Ev> -> @+ms: List<&2, Fs.Mut> -> @+log: List<&2, Fs.Xe> ->
+  @j: RL48.SJ(T, t, n, base, False{}, inp, BL.app(BL.str_bytes(Hd.head(h)), Q)) ->
+  @+rd: {RL48.hroom(t, n) == True{} : Bool} ->
+  @+q: Nat -> @+eq: {U32.to_nat(t) == RL41.dd(q) : Nat} ->
+  @+na: {U32.is_eq(n, Tar.wcap()) == True{} : Bool} ->
+  @+nf: {Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h))))) == True{} : Bool} ->
+  @+hon: {Tar.xs_on(x) == True{} : Bool} -> @+hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>} ->
+  @+hf: {Nat.is_lt(pc, RL29.lw(1n+f, o)) == True{} : Bool} ->
+  RL51.HX(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, h, Q, pc)
+
+# The head read's end from a look at any fuel
+# --------------------------------------------
+
+def HL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +h: Hd.Mh, +Q: List<&2, U32>, +c: Nat) -> Type:
+  Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 => Sigma<&1, &1, Arr.D.BT, T2 => Sigma<&1, &1, U32, n2 =>
+  Sigma<&1, &1, U64.U64, base2 => Sigma<&1, &1, Bool, eof2 => Sigma<&1, &1, U32, off => Sigma<&1, &1, U32, g => Sigma<&1, &1, List<&2, Tar.Kv>, kv =>
+  Sigma<&1, &1, {Tar.m_steps(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}}, x, False{}), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log})) == Tar.m_turn(RL51.XQE(h, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, f2, o2, x, False{}, off, n2, g, kv), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}) : Tar.Mt}, e =>
+  Sigma<&1, &1, RL45.WJ(T2, (off + 512 : U32), n2, base2, eof2, inp, Q), w =>
+  Sigma<&1, &1, {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool}, ho =>
+  Sigma<&1, &1, {Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{} : Bool}, na2 =>
+  Sigma<&1, &1, Sigma<&1, &1, Nat, q => {U64.to_nat(base2) == RL41.dd(q) : Nat}>, hq =>
+  Sigma<&1, &1, Sigma<&1, &1, Nat, qo => {U32.to_nat(off) == RL41.dd(qo) : Nat}>, hqo =>
+  {Nat.is_lt(RL29.lw(f, o), 1n+Nat.add(c, RL29.lw(f2, o2))) == True{} : Bool}>>>>>>>>>>>>>>>>
+
+# c + R < L <= c + L2 gives R < L2 (rl53 SND)
+def SND(+c: Nat, +R: Nat, +L: Nat, +L2: Nat, +h: {Nat.is_lt(Nat.add(c, R), L) == True{} : Bool}, +d: {Nat.is_lt(L, 1n+Nat.add(c, L2)) == True{} : Bool}) -> {Nat.is_lt(R, L2) == True{} : Bool}:
+  Nt.lt.addl.inv(c, R, L2, Nt.lt.le(L, Nat.add(c, R), Nat.add(c, L2), h, d))
+
+# the four costs chained
+def COST(+A: Nat, +B: Nat, +B2: Nat, +Cc: Nat, +pc: Nat, +Dd: Nat,
+    +d1: {Nat.is_lt(A, 2n+(1n+B)) == True{} : Bool}, +d2: {Nat.is_lt(B, 1n+B2) == True{} : Bool},
+    +d3: {Nat.is_lt(B2, 2n+Cc) == True{} : Bool}, +d4: {Nat.is_lt(Cc, 1n+Nat.add(1n+pc, Dd)) == True{} : Bool})
+    -> {Nat.is_lt(A, 1n+Nat.add(4n+pc, Dd)) == True{} : Bool}:
+  Nt.le.trans(A, 3n+Cc, Nat.add(4n+pc, Dd), Nt.le.trans(A, 2n+B2, 3n+Cc, Nt.le.trans(A, 2n+B, 2n+B2, d1, d2), d3), d4)
+
+# the split on the fit
+def SPLF(b: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +x: Tar.Xs, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +h: Hd.Mh, +Q: List<&2, U32>, +pc: Nat,
+    +hb: {Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h))))) == b : Bool},
+    j: RL48.SJ(T, t, n, base, False{}, inp, BL.app(BL.str_bytes(Hd.head(h)), Q)), +rd: {RL48.hroom(t, n) == True{} : Bool},
+    +q: Nat, +eq: {U32.to_nat(t) == RL41.dd(q) : Nat}, +na: {U32.is_eq(n, Tar.wcap()) == True{} : Bool},
+    +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} : Bool}, +mok: {RX0.mok(h) == True{} : Bool}, +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hl: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool}, +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool},
+    +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
+    sp: SPH(h, Q, pc, inp, out, th), +hf: {Nat.is_lt(pc, RL29.lw(1n+f, o)) == True{} : Bool})
+    -> RL51.HX(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, h, Q, 1n+pc):
+  match b:
+    case True{}:
+      RL51.HXW(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, h, Q, pc, 1n+pc, Nt.lt.succ(pc, 1n+pc, Nt.lt.self(pc)),
+        sp(f, o, T, t, n, base, x, ps, tr, ms, log, j, rd, q, eq, na, hb, hon, hg, hf))
+    case False{}:
+      RL51.HXW(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, h, Q, 1n, 1n+pc, {==},
+        RL52.DIRECT(f, o, T, t, n, base, False{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, BL.app(BL.str_bytes(Hd.head(h)), Q), Q, j, rd, h, {==}, q, eq, N, eN, ok, mok, hm, hl, kb, hon, hg, U, eU, hb, na))
+
+def SPL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof: Bool, +x: Tar.Xs, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +h: Hd.Mh, +Q: List<&2, U32>, +pc: Nat,
+    j: RL48.SJ(T, t, n, base, eof, inp, BL.app(BL.str_bytes(Hd.head(h)), Q)), r: RL48.RDYH(eof, t, n),
+    +q: Nat, +eq: {U32.to_nat(t) == RL41.dd(q) : Nat}, +na: {Bool.or(eof, U32.is_eq(n, Tar.wcap())) == True{} : Bool},
+    +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>},
+    +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} : Bool}, +mok: {RX0.mok(h) == True{} : Bool}, +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hl: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool}, +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool},
+    +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
+    sp: SPH(h, Q, pc, inp, out, th), +hf: {Nat.is_lt(pc, RL29.lw(1n+f, o)) == True{} : Bool})
+    -> RL51.HX(f, o, T, t, n, base, eof, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, h, Q, 1n+pc):
+  match eof:
+    case True{}:
+      RL51.HXW(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, h, Q, 1n, 1n+pc, {==},
+        RL52.DIRECT(f, o, T, t, n, base, True{}, "/dev/stdin", x, False{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log, BL.app(BL.str_bytes(Hd.head(h)), Q), Q, j, r, h, {==}, q, eq, N, eN, ok, mok, hm, hl, kb, hon, hg, U, eU, Unit{}, {==}))
+    case False{}:
+      SPLF(Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h))))), f, o, T, t, n, base, x, ps, inp, out, th, tr, ms, log, h, Q, pc, {==},
+        j, r, q, eq, na, hon, hg, N, eN, ok, mok, hm, hl, kb, U, eU, sp, hf)

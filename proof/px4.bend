@@ -153,7 +153,7 @@ def QT(+Q: Nat, +Q2: Nat, -G: Type, r: Sigma<&1, &1, Nat, q => {P1.q4(q) == Q : 
 # a data want at t = 1 + T1 (= 4 qn, inside Y) refilled: the next window
 # holds the data's rest at 0, the budget one look lower
 def RFD(+X: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +S: U64.U64, +B: U64.U64, +n: U32, +t: U32, +T1: Nat, +p: Nat, +o: U64.U64, +v: Bool, +tr: Arr.D.BT, +name: String, +left: U64.U64, +pad: U32,
-    +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.Member>, +F0: List<&2, Tar.Wf>, +qw: Nat, +qn: Nat, +q: Nat, +H: Nat, +hH: {P1.mn(R) == H : Nat},
+    +Dp: List<&2, U32>, +Dr: List<&2, U32>, R: List<&1, T.NMember>, +F0: List<&2, Tar.Wf>, +qw: Nat, +qn: Nat, +q: Nat, +H: Nat, +hH: {P1.mn(R) == H : Nat},
     +hqw: {P1.q4(qw) == U32.to_nat(Tar.wcap()) : Nat}, +hp: {Arr.AR.perf(18n, tr) == True{} : Bool}, +hS: {U64.to_nat(S) == Pk.lenn(X) : Nat},
     +hB: {Nat.is_lt(Pk.lenn(X), U64.to_nat(B)) == False{} : Bool}, +hX: {BL.bytes_ok(X) == True{} : Bool}, +ht: {U32.to_nat(t) == 1n+T1 : Nat},
     +hT: {Nat.is_lt(1n+T1, Pk.lenn(List.drop(&2, U32, X, U64.to_nat(B)))) == True{} : Bool},

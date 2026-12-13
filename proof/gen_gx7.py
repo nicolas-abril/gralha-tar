@@ -199,14 +199,14 @@ MF = ('+h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), Con{Tar.Wf{name, data}, W1
       '    +hc: {T.nchars_ok(name) == True{} : Bool}, +hname: {Tar.name_ok(name) == True{} : Bool}, +hb: {Nat.is_lt(String.length(name), 4097n) == True{} : Bool}, +hmok: {P1.mok(Rt) == True{} : Bool},\n'
       '    +H: Nat, +hH: {1n+P1.mn(Rt) == H : Nat}, +q: Nat, +h4: {P1.q4(q) == U32.to_nat(t) : Nat}, ' + HF)
 GOALK = f'ghpk({A}, t, n, name, data, sd, eof, p, o, files, out, z, W)'
-emit(f'''def GHMM.k({KP}Rt: List<&1, T.Member>, +xr: List<&2, U32>, +exr: {{xr == T.xarchive(Rt) : List<&2, U32>}},
+emit(f'''def GHMM.k({KP}Rt: List<&1, T.NMember>, +xr: List<&2, U32>, +exr: {{xr == T.xarchive(Rt) : List<&2, U32>}},
     +hd: {{List.drop(&2, U32, {Y}, U32.to_nat(t)) == BL.app(T.xmember_bytes(name, data), xr) : List<&2, U32>}},
     {MF})
     -> {GOALK}:''')
 L.extend(hmm)
 emit(f'''
 # its facts, with Rt copied (it is linear)
-def GHMM.r({KP}-Rt: List<&1, T.Member>,
+def GHMM.r({KP}-Rt: List<&1, T.NMember>,
     +hd: {{List.drop(&2, U32, {Y}, U32.to_nat(t)) == BL.app(T.xmember_bytes(name, data), T.xarchive(Rt)) : List<&2, U32>}},
     {MF}, r: P6.RDP(Rt))
     -> {GOALK}:
@@ -221,22 +221,22 @@ def GHMM.r({KP}-Rt: List<&1, T.Member>,
                   match r3:
                     case (+e3, +e4):
                       GHMM.k(out, z, W, files, n, sd, eof, p, o, b, G, tr, gw, hu, hl, hnb, hYS, e, t, wf, name, data, R2, T.xarchive(R3),
-                        Equal.cong(List<&1, T.Member>, List<&2, U32>, x => T.xarchive(x), R3, R2, Equal.trans(List<&1, T.Member>, R3, Rt, R2, e3, Equal.sym(List<&1, T.Member>, R2, Rt, e2))),
+                        Equal.cong(List<&1, T.NMember>, List<&2, U32>, x => T.xarchive(x), R3, R2, Equal.trans(List<&1, T.NMember>, R3, Rt, R2, e3, Equal.sym(List<&1, T.NMember>, R2, Rt, e2))),
                         Equal.trans(List<&2, U32>, List.drop(&2, U32, {Y}, U32.to_nat(t)), BL.app(T.xmember_bytes(name, data), T.xarchive(Rt)), BL.app(T.xmember_bytes(name, data), T.xarchive(R3)), hd,
-                          Equal.cong(List<&1, T.Member>, List<&2, U32>, x => BL.app(T.xmember_bytes(name, data), T.xarchive(x)), Rt, R3, Equal.sym(List<&1, T.Member>, R3, Rt, e3))),
+                          Equal.cong(List<&1, T.NMember>, List<&2, U32>, x => BL.app(T.xmember_bytes(name, data), T.xarchive(x)), Rt, R3, Equal.sym(List<&1, T.NMember>, R3, Rt, e3))),
                         Equal.trans(List<&2, Tar.Wf>, W1.wcat(List.reverse(&2, Tar.Wf, files), Con{{Tar.Wf{{name, data}}, W1.wfs(R2)}}), W1.wcat(List.reverse(&2, Tar.Wf, files), Con{{Tar.Wf{{name, data}}, W1.wfs(Rt)}}), W,
-                          Equal.cong(List<&1, T.Member>, List<&2, Tar.Wf>, x => W1.wcat(List.reverse(&2, Tar.Wf, files), Con{{Tar.Wf{{name, data}}, W1.wfs(x)}}), R2, Rt, e2), h2),
-                        hc, hname, hb, Equal.trans(Bool, P1.mok(R2), P1.mok(Rt), True{{}}, Equal.cong(List<&1, T.Member>, Bool, x => P1.mok(x), R2, Rt, e2), hmok),
-                        H, Equal.trans(Nat, 1n+P1.mn(R2), 1n+P1.mn(Rt), H, Equal.cong(List<&1, T.Member>, Nat, x => 1n+P1.mn(x), R2, Rt, e2), hH), q, h4, hF)
+                          Equal.cong(List<&1, T.NMember>, List<&2, Tar.Wf>, x => W1.wcat(List.reverse(&2, Tar.Wf, files), Con{{Tar.Wf{{name, data}}, W1.wfs(x)}}), R2, Rt, e2), h2),
+                        hc, hname, hb, Equal.trans(Bool, P1.mok(R2), P1.mok(Rt), True{{}}, Equal.cong(List<&1, T.NMember>, Bool, x => P1.mok(x), R2, Rt, e2), hmok),
+                        H, Equal.trans(Nat, 1n+P1.mn(R2), 1n+P1.mn(Rt), H, Equal.cong(List<&1, T.NMember>, Nat, x => 1n+P1.mn(x), R2, Rt, e2), hH), q, h4, hF)
 
 # the head read, its put pending: |Y| < 2^64 and the request (yb)
 def GHMM(+out: List<&2, U32>, +z: List<&2, U32>, +W: List<&2, Tar.Wf>, +files: List<&2, Tar.Wf>, +n: U32, +sd: GM.GsD, +eof: Bool, +p: Nat, +o: U64.U64, +b: U64.U64, +G: Nat, +tr: Arr.D.BT,
     {HU}, {HB0}, {HN0}, {HL},
     yb: Sigma<&1, &1, {{Nat.is_lt(Pk.lenn({Y}), {UPB}) == True{{}} : Bool}}, h => GQ.gnxq(eof, tr, n, GM.up(sd), b, out, z, G)>,
-    e: Bool, +t: U32, wf: P10.wfit(e, n, t, {Y}), +name: String, +data: List<&2, U32>, Rt: List<&1, T.Member>,
-    +hd: {{List.drop(&2, U32, {Y}, U32.to_nat(t)) == T.xarchive(Con{{T.Member{{name, data}}, Rt}}) : List<&2, U32>}},
-    +h2: {{W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(Con{{T.Member{{name, data}}, Rt}})) == W : List<&2, Tar.Wf>}},
-    +h3: {{P1.mok(Con{{T.Member{{name, data}}, Rt}}) == True{{}} : Bool}}, +H: Nat, +hH: {{P1.mn(Con{{T.Member{{name, data}}, Rt}}) == H : Nat}}, +q: Nat, +h4: {{P1.q4(q) == U32.to_nat(t) : Nat}}, {HF})
+    e: Bool, +t: U32, wf: P10.wfit(e, n, t, {Y}), +name: String, +data: List<&2, U32>, Rt: List<&1, T.NMember>,
+    +hd: {{List.drop(&2, U32, {Y}, U32.to_nat(t)) == T.xarchive(Con{{T.NMember{{name, data}}, Rt}}) : List<&2, U32>}},
+    +h2: {{W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(Con{{T.NMember{{name, data}}, Rt}})) == W : List<&2, Tar.Wf>}},
+    +h3: {{P1.mok(Con{{T.NMember{{name, data}}, Rt}}) == True{{}} : Bool}}, +H: Nat, +hH: {{P1.mn(Con{{T.NMember{{name, data}}, Rt}}) == H : Nat}}, +q: Nat, +h4: {{P1.q4(q) == U32.to_nat(t) : Nat}}, {HF})
     -> {GOALK}:
   match yb:
     case (+hYS, gn):
@@ -340,14 +340,14 @@ HK = ("+t: U32, +hd: {List.drop(&2, U32, " + Y + ", U32.to_nat(t)) == T.xarchive
 
 def hd_case(fn, goal, e, gnp, wfarg, gnarg, yb, post=""):
     c = cg(e)
-    emit(f"""def {fn}(R: List<&1, T.Member>, {GWP(e)}, {gnp},
+    emit(f"""def {fn}(R: List<&1, T.NMember>, {GWP(e)}, {gnp},
     {HK}{post})
     -> {PAD(goal('Ustar.header_at_x(' + A + ', t, n)', c))}:
   match R:
     case Nil{{}}:
       %Equal.sym(Ustar.Hdr, Ustar.header_at_x({A}, t, n), Ustar.Hdr{{{A}, SNil{{}}, U64.zero(), 0, t, True{{}}}}, GENDH({e}, tr, n, out, b, hl, hu, t, {wfarg}, hd, q, h4)) : {PAD(goal('_', c))}
       GHEND({GWA(e)}, {gnarg}, t, H, HRV(files, W, h2), hF)
-    case Con{{T.Member{{+name, +data}}, Rt}}:
+    case Con{{T.NMember{{+name, +data}}, Rt}}:
       {fn}.m(out, z, W, files, n, sd, p, o, v, tr, t, name, data, GHMM(out, z, W, files, n, sd, {e}, p, o, b, G, tr, hu, hb0, hn0, hl, {yb}, {e}, t, {wfarg}, name, data, Rt, hd, h2, h3, H, hH, q, h4, hF))
 """)
 
@@ -360,7 +360,7 @@ hd_case('GHDF', FITG, 'False{}', GN('False{}'), 'hr', 'gn', 'YF(tr, n, GM.up(sd)
 
 REF = f'Tar.refill(p, o, Tar.WHead{{t}}, t, {A}, {cg("False{}")}, True{{}}, v)'
 emit(f"""# else the window refilled from t
-def GHDN(R: List<&1, T.Member>, {GWP('False{}')}, {GN('False{}')},
+def GHDN(R: List<&1, T.NMember>, {GWP('False{}')}, {GN('False{}')},
     {HK}, +hr: {{(U32.is_lt(32768, n) && U32.is_le(t, (n - 32768 : U32))) == False{{}} : Bool}})
     -> {PAD(REF)}:
   GX4.GHRF(t, {A}, GM.up(sd), n, "in", p, o, v, files, out, z, W, b, G, H, {{==}}, tr, {{==}}, hb0, hn0, gn, (R, (hd, (h2, (h3, (hH, (q, h4)))))), hr, GX6.GPH(0n, 2n, G, H, {BU}, {{==}}, hF), (sd, {{==}}))

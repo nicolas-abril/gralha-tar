@@ -17,10 +17,10 @@ import ./px6.bend as P6
 import ./gx1.bend as GX1
 
 # a head want from R2 = R
-def GMKH(+t: U32, +files: List<&2, Tar.Wf>, +Y: List<&2, U32>, +W: List<&2, Tar.Wf>, R2: List<&1, T.Member>, -R: List<&1, T.Member>, +e: {R2 == R : List<&1, T.Member>},
+def GMKH(+t: U32, +files: List<&2, Tar.Wf>, +Y: List<&2, U32>, +W: List<&2, Tar.Wf>, R2: List<&1, T.NMember>, -R: List<&1, T.NMember>, +e: {R2 == R : List<&1, T.NMember>},
     +hd: {List.drop(&2, U32, Y, U32.to_nat(t)) == T.xarchive(R) : List<&2, U32>}, +h2: {W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(R)) == W : List<&2, Tar.Wf>}, +h3: {P1.mok(R) == True{} : Bool},
     +H: Nat, +hH: {P1.mn(R) == H : Nat}, +q: Nat, +hq: {P1.q4(q) == U32.to_nat(t) : Nat}) -> GX1.gwant(Tar.WHead{t}, files, Y, H, W):
-  -M = List<&1, T.Member>
+  -M = List<&1, T.NMember>
   (R2, (Equal.trans(List<&2, U32>, List.drop(&2, U32, Y, U32.to_nat(t)), T.xarchive(R), T.xarchive(R2), hd, Equal.cong(M, List<&2, U32>, z => T.xarchive(z), R, R2, Equal.sym(M, R2, R, e))),
     (Equal.trans(List<&2, Tar.Wf>, W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(R2)), W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(R)), W, Equal.cong(M, List<&2, Tar.Wf>, z => W1.wcat(List.reverse(&2, Tar.Wf, files), W1.wfs(z)), R2, R, e), h2),
     (Equal.trans(Bool, P1.mok(R2), P1.mok(R), True{}, Equal.cong(M, Bool, z => P1.mok(z), R2, R, e), h3),
@@ -40,7 +40,7 @@ def TPC(+t: U32, +c: U32, +pad: U32, +Dr: List<&2, U32>, +left: U64.U64, +h2: {P
   P6.TPN(t, c, pad, Dr, left, h2, hl, h2n, hc, hP)
 
 def GDDN.k(-a: Array<U32>, s: Rr.Gs, +n: U32, eof: Bool, +path: String, +out: List<&2, U32>, +z: List<&2, U32>, +b: U64.U64, +G: Nat, gw: GX1.gwin(a, s, n, eof, path, out, z, b, G), +files: List<&2, Tar.Wf>, +W: List<&2, Tar.Wf>, +F: Nat,
-    +name: String, +left: U64.U64, +t: U32, +pad: U32, +Dp: List<&2, U32>, +Dr: List<&2, U32>, -R: List<&1, T.Member>, +F0: List<&2, Tar.Wf>,
+    +name: String, +left: U64.U64, +t: U32, +pad: U32, +Dp: List<&2, U32>, +Dr: List<&2, U32>, -R: List<&1, T.NMember>, +F0: List<&2, Tar.Wf>,
     +h0: {files == Con{Tar.Wf{name, Dp}, F0} : List<&2, Tar.Wf>}, +h1: {List.drop(&2, U32, List.drop(&2, U32, out, U64.to_nat(b)), U32.to_nat(t)) == BL.app(Dr, BL.app(BL.zeros(U32.to_nat(pad)), T.xarchive(R))) : List<&2, U32>},
     +h2: {Pk.lenn(Dr) == U64.to_nat(left) : Nat}, +h3: {W1.wcat(List.reverse(&2, Tar.Wf, F0), Con{Tar.Wf{name, BL.app(Dp, Dr)}, W1.wfs(R)}) == W : List<&2, Tar.Wf>}, +h4: {P1.mok(R) == True{} : Bool},
     +H: Nat, +hH: {P1.mn(R) == H : Nat}, +h5: {U32.to_nat((t + pad : U32)) == Nat.add(Nat.add(U32.to_nat(t), Pk.lenn(Dr)), U32.to_nat(pad)) : Nat}, +q: Nat, +hq: {P1.q4(q) == Nat.add(Nat.add(U32.to_nat(t), Pk.lenn(Dr)), U32.to_nat(pad)) : Nat},
@@ -56,7 +56,7 @@ def GDDN.k(-a: Array<U32>, s: Rr.Gs, +n: U32, eof: Bool, +path: String, +out: Li
                 case (+e2, r4):
                   match r4:
                     case (+e3, +e4):
-                      -M = List<&1, T.Member>
+                      -M = List<&1, T.NMember>
                       -L = List<&2, U32>
                       -Fs = List<&2, Tar.Wf>
                       +Y = List.drop(&2, U32, out, U64.to_nat(b))

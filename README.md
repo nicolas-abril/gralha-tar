@@ -227,29 +227,23 @@ first failure, its output so far left behind.
   comes back on the standard input:
   `{Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}`.
 
-gralha-crc32 and gralha-gzip-frame are reached only through their laws
-(their `LAWS.bend`, filled by their `PROOF.bend`): crc32's `fast`,
-`segment` and `append` give tar cz's CRC across its batches
-(`proof/crcb.bend`) and `keeps` the array it hands back (`gzb.bend`); gzip-frame's `member` gives
-the gzip stream tar cz writes (`gzl6.bend`), and `gzip`, `verified_at`,
-`rejected` and `size` the reading side (`tgz.bend`, `gx.bend`,
-`xb.bend`). gralha-deflate is reached only through its laws too:
-`compress_depth` (compress reads only the packed bytes, at any depth with
-room: `gzm.bend`), `compress_parts` (a batch of at most 60 chunks gives
-fewer than 64 parts: `pg5.bend`) and `stream_cons` (the stream's bytes,
-batch by batch: `gzl4.bend`). gralha-ustar is reached only through its
-laws as well: `read_header`, `read_pax` and `read_end` (header_at_x and
-header_at read each member's header and the trailer back from the packed
-archive: `wkx.bend`, `wk1.bend`), `head_len`, `record_len`, `padding` and
-`padded` (a member's head and padding sizes: `wkx.bend`, `xm.bend`),
-`head_bytes` (the head is bytes: `pd4.bend`, `xm.bend`), `head_magic`
-(the archive does not start with gzip's magic: `xm.bend`), and `archive`
-and `archive_bytes` (the model's tgz round trip: `tgz.bend`). No proof
-here imports a library's `proof/` files. Generic Nat/list lemmas come from
-gralha-proof-kit (a lemma library by design); `proof/md.bend` is the
-members as Data, for the walk's inductions.
-`proof/tgz.bend` also proves the model's tgz round trip from
-gralha-gzip-frame's law `gzip`.
+The libraries are reached mostly through their laws (their `LAWS.bend`,
+filled by their `PROOF.bend`): gralha-crc32's `segment_any` and `append`
+give tar cz's CRC across its batches (`proof/cg2.bend`, `cg9b.bend`);
+gralha-gzip-frame's `member` and `conforms_u64` give the gzip stream tar
+cz writes and that it is a gzip of the archive (`cg1.bend`), `size_any`
+its U64 size bound (`cg9b1.bend`), and `gzip` the model's tgz round trip
+(`tgz.bend`); gralha-deflate's `compress_depth` (compress reads only the
+packed bytes, at any depth with room: `cg2.bend`) and `stream_cons` (the
+stream's bytes, batch by batch: `cg1.bend`); gralha-ustar's `read_head`,
+`read_end_at` and `head_len` (tar x reads each member's header and the
+trailer back from its window: `rl49.bend`), and `archive` and
+`archive_bytes` (the tarball side of the tgz round trip: `tgz.bend`);
+gralha-u64's `is_zero` (`cr29.bend`). Where no law fits, proofs import
+the libraries' lemma files directly (files in gralha-ustar's,
+gralha-gzip-frame's and gralha-deflate's `proof/`).
+Generic Nat/list lemmas come from gralha-proof-kit (a lemma library by
+design).
 
 Check:
 

@@ -3,10 +3,11 @@
 # proof/tgz.bend is the model's tgz round trip from gralha-gzip-frame's
 # gzip law; it is checked here too.
 #
-# Phase 2 restated every law over fs.bend's World (LAWS.bend). The phase-1
-# proofs (law, sf, xb/gb*, dd, clil/bs*, px*, gx*, ...: over the old List<Wf>
-# world and the old runners Wt/Xt) are kept in proof/ for reuse but no longer
-# check; every law is proved again below over the new world.
+# Phase 2 restated every law over fs.bend's World (LAWS.bend) and proved
+# each again below over the new world. The phase-1 proofs that no longer
+# checked (over the old List<Wf> world and the old runners Wt/Xt) were
+# removed from proof/; what is left there is in this file's import closure
+# or regenerates a file in it.
 import Base
 import ./LAWS.bend as Laws
 import ./proof/bh.bend as Bh

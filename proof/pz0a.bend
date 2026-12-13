@@ -15,13 +15,13 @@
 #   PZ1.REFW(+Kf, +f, +o, -w, +s, +T, +n, -gs, +b, +c, <ctx>, +gzv, +hz, +hn, +hF,
 #     g: GQ<kb, z, D, GWin{toArr T, n, False, gs}, b, c>, +hv: {U32.is_eq(Rr.drop_for(n, s), 0) == False},
 #     +hk: {RL28.kz(f, o) == False}, +hK: {Bm < 1n+(Kf + c)}, +hL: {1n+Kf < lw(f, o)},
-#     +e0: @+f1: Nat -> @+o1: U64.U64 -> {pl_go(1n+f1, o1, AcWin{w, toArr T, CGz{gs, n, False, ip}}, x, v)
+#     e0: @+f1: Nat -> @+o1: U64.U64 -> {pl_go(1n+f1, o1, AcWin{w, toArr T, CGz{gs, n, False, ip}}, x, v)
 #            == pl_go(f1, o1, refill(f1, o1, w, s, toArr T, CGz{gs, n, False, ip}, x, v), x, v) : Tar.Go})
 #     : RWT(f, o, w, s, T, n, gs, b, c, <ctx>)
 #   PZ1.MSTEPZ(+Kf, +f, +o, +t, +T, +n, -gs, +b, +c, <fields>, <ctx>, +gzv, +hz, +hn, +hF, g (as REFW),
 #     +hl: {U32.is_lt(65539, n) == True}, +hr: {RL48.hroom(t, n) == False}, +hk, +hK, +hL)
 #     : RWT(f, o, WMeta{RP1.mhd(<fields>), t}, t, T, n, gs, b, c, <ctx>)
-#   PZ1.MHEADZ(+f, +o, +t, +T, +n, eof: Bool, gs: Rr.Gs, +b, +c, <fields>, <ctx>, +gzv, +hz, +hn, +hF, +hI,
+#   PZ1.MHEADZ(+f, +o, +t, +T, +n, +eof: Bool, gs: Rr.Gs, +b, +c, <fields>, <ctx>, +gzv, +hz, +hn, +hF, +hI,
 #     g: GQ<kb, z, D, GWin{toArr T, n, eof, gs}, b, c>, +qb, +eb: {to_nat b == dd qb}, +qt, +et: {to_nat t == dd qt},
 #     +hP: {(Bm + Bm) + (1n+Bm) < (c + c) + lw(f, o)}) : HZTM(f, o, t, T, n, eof, gs, b, c, <fields>, <ctx>)
 #   PZ1.MRDZ(e: Bool, +f, +o, <fields>, +T, +t, +n, -gs, +ip, +x, +v, rd: RL48.RDYH(e, t, n), +hf: {RP1.fitx(t, n) == True})
@@ -55,10 +55,10 @@ def RWT(+f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, +n: U32, -gs:
   {Nat.is_lt(c, c2) == True{} : Bool}>>>>>>>>>>>
 
 # Exported: the WMeta look made ready
-def HZTM(+f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +hs: Bool, +kv: List<&2, Tar.Kv>, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+def HZTM(+f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +mhs: Bool, +kv: List<&2, Tar.Kv>, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 => Sigma<&1, &1, Arr.D.BT, T2 => Sigma<&1, &1, U32, t2 => Sigma<&1, &1, U32, n2 =>
   Sigma<&1, &1, Bool, e2 => Sigma<&1, &1, Rr.Gs, gs2 => Sigma<&1, &1, U64.U64, b2 => Sigma<&1, &1, Nat, c2 =>
-  Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WMeta{RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WMeta{RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), t2}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, e2, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log})), _ =>
+  Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WMeta{RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, mhs, kv), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WMeta{RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, mhs, kv), t2}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, e2, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log})), _ =>
   Sigma<&1, &1, XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T2), n2, e2, gs2}, b2, c2>, _ =>
   Sigma<&1, &1, RL48.RDYH(e2, t2, n2), _ =>
   Sigma<&1, &1, {Nat.add(U64.to_nat(b2), U32.to_nat(t2)) == Nat.add(U64.to_nat(b), U32.to_nat(t)) : Nat}, _ =>

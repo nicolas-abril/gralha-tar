@@ -23,8 +23,8 @@ PRE4 = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == Tru
 PRA4 = "gzv, hz, hn, hF"
 PRE5 = PRE4 + ", +hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}"
 PRA5 = PRA4 + ", hI"
-MF = "+left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +hs: Bool, +kv: List<&2, Tar.Kv>"
-MFA = "left, pad, rl, dg, key, path, pl, mhp, size, hs, kv"
+MF = "+left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +mhs: Bool, +kv: List<&2, Tar.Kv>"
+MFA = "left, pad, rl, dg, key, path, pl, mhp, size, mhs, kv"
 MM = "RP1.mhd(%s)" % MFA
 AA = "Nat.add(Nat.add(%s, %s), 1n+%s)" % (BM, BM, BM)
 
@@ -94,13 +94,13 @@ if len(sys.argv) > 1 and sys.argv[1] == "0a":
 #   PZ1.REFW(+Kf, +f, +o, -w, +s, +T, +n, -gs, +b, +c, <ctx>, +gzv, +hz, +hn, +hF,
 #     g: GQ<kb, z, D, GWin{toArr T, n, False, gs}, b, c>, +hv: {U32.is_eq(Rr.drop_for(n, s), 0) == False},
 #     +hk: {RL28.kz(f, o) == False}, +hK: {Bm < 1n+(Kf + c)}, +hL: {1n+Kf < lw(f, o)},
-#     +e0: @+f1: Nat -> @+o1: U64.U64 -> {pl_go(1n+f1, o1, AcWin{w, toArr T, CGz{gs, n, False, ip}}, x, v)
+#     e0: @+f1: Nat -> @+o1: U64.U64 -> {pl_go(1n+f1, o1, AcWin{w, toArr T, CGz{gs, n, False, ip}}, x, v)
 #            == pl_go(f1, o1, refill(f1, o1, w, s, toArr T, CGz{gs, n, False, ip}, x, v), x, v) : Tar.Go})
 #     : RWT(f, o, w, s, T, n, gs, b, c, <ctx>)
 #   PZ1.MSTEPZ(+Kf, +f, +o, +t, +T, +n, -gs, +b, +c, <fields>, <ctx>, +gzv, +hz, +hn, +hF, g (as REFW),
 #     +hl: {U32.is_lt(65539, n) == True}, +hr: {RL48.hroom(t, n) == False}, +hk, +hK, +hL)
 #     : RWT(f, o, WMeta{RP1.mhd(<fields>), t}, t, T, n, gs, b, c, <ctx>)
-#   PZ1.MHEADZ(+f, +o, +t, +T, +n, eof: Bool, gs: Rr.Gs, +b, +c, <fields>, <ctx>, +gzv, +hz, +hn, +hF, +hI,
+#   PZ1.MHEADZ(+f, +o, +t, +T, +n, +eof: Bool, gs: Rr.Gs, +b, +c, <fields>, <ctx>, +gzv, +hz, +hn, +hF, +hI,
 #     g: GQ<kb, z, D, GWin{toArr T, n, eof, gs}, b, c>, +qb, +eb: {to_nat b == dd qb}, +qt, +et: {to_nat t == dd qt},
 #     +hP: {(Bm + Bm) + (1n+Bm) < (c + c) + lw(f, o)}) : HZTM(f, o, t, T, n, eof, gs, b, c, <fields>, <ctx>)
 #   PZ1.MRDZ(e: Bool, +f, +o, <fields>, +T, +t, +n, -gs, +ip, +x, +v, rd: RL48.RDYH(e, t, n), +hf: {RP1.fitx(t, n) == True})
@@ -219,6 +219,10 @@ def MVV(+c: Nat, +n: U32, +s: U32, +hv: {U32.is_eq(%(DRS)s, 0) == False{} : Bool
     Equal.cong(Bool, Nat, y => Nat.add(c, Sc.moved(y)), U32.is_eq(%(DRS)s, 0), False{}, hv),
     Equal.trans(Nat, Nat.add(c, 1n), 1n+Nat.add(c, 0n), 1n+c, Arr.C4.Nat.add_succ(c, 0n), Equal.cong(Nat, Nat, y => 1n+y, Nat.add(c, 0n), c, Arr.C4.Nat.add_zero(c))))
 
+# xg4 SEY with a linear equation
+def SEYL(+C: Nat, -X: Tar.Mt, -Y1: Tar.Mt, -Y2: Tar.Mt, e: {Y1 == Y2 : Tar.Mt}, s: XG4.SE(C, X, Y1)) -> XG4.SE(C, X, Y2):
+  +K => Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C, K), X), Tar.m_steps(K, Y1), Tar.m_steps(K, Y2), s(K), Equal.cong(Tar.Mt, Tar.Mt, y => Tar.m_steps(K, y), Y1, Y2, e))
+
 def REFW.r(+Kf: Nat, +f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, %(CTX0)s, %(PRE4)s,
     +hv: {U32.is_eq(%(DRS)s, 0) == False{} : Bool},
     +C1: Nat, +f1: Nat, +o1: U64.U64, e1: XG4.SE(C1, %(L0W)s, %(LR1)s), +bd: {Nat.is_lt(RL29.lw(f, o), 1n+RL29.lw(1n+f1, o1)) == True{} : Bool},
@@ -259,7 +263,7 @@ def REFW.r(+Kf: Nat, +f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, 
 def REFW.b(+Kf: Nat, +f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, %(CTX0)s, %(PRE4)s,
     +hv: {U32.is_eq(%(DRS)s, 0) == False{} : Bool},
     +hK: {Nat.is_lt(%(BM)s, 1n+Nat.add(Kf, c)) == True{} : Bool}, +hL: {Nat.is_lt(1n+Kf, RL29.lw(f, o)) == True{} : Bool},
-    +e0: %(E0T)s, g1: %(GQ0)s,
+    e0: %(E0T)s, g1: %(GQ0)s,
     rq: XG10.RDYW.t(f, o, w, Arr.AR.toArr(T), %(SRC)s, x, v, os, ps, inp, mo, th, tr, ms, log)) -> PZ0A.RWT(%(RWA)s):
   match rq:
     case (+C1, q1):
@@ -270,8 +274,7 @@ def REFW.b(+Kf: Nat, +f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, 
               match q3:
                 case (e1, +bd):
                   +hL1 = Nt.LTLE(1n+Kf, RL29.lw(f, o), RL29.lw(1n+f1, o1), hL, bd)
-                  +eM = Equal.cong(Tar.Go, Tar.Mt, gg => Tar.m_turn(gg, %(MW)s), %(GE0)s, %(GE1)s, e0(f1, o1))
-                  eA = XG4.SEY(C1, %(L0W)s, %(L1W)s, %(LR1)s, eM, e1)
+                  eA = SEYL(C1, %(L0W)s, %(L1W)s, %(LR1)s, Equal.cong(Tar.Go, Tar.Mt, gg => Tar.m_turn(gg, %(MW)s), %(GE0)s, %(GE1)s, e0(f1, o1)), e1)
                   REFW.r(Kf, f, o, w, s, T, n, gs, b, c, %(CTA0)s, %(PRA4)s, hv, C1, f1, o1, eA, bd,
                     XG6.REF(Kf, f1, o1, w, s, T, n, gs, b, c, %(CTA0)s, %(PRA4)s, g1, hK, hL1))
 
@@ -281,7 +284,7 @@ def REFW.b(+Kf: Nat, +f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, 
 def REFW(+Kf: Nat, +f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, %(CTX0)s, %(PRE4)s,
     g: %(GQ0)s, +hv: {U32.is_eq(%(DRS)s, 0) == False{} : Bool}, +hk: {RL28.kz(f, o) == False{} : Bool},
     +hK: {Nat.is_lt(%(BM)s, 1n+Nat.add(Kf, c)) == True{} : Bool}, +hL: {Nat.is_lt(1n+Kf, RL29.lw(f, o)) == True{} : Bool},
-    +e0: %(E0T)s) -> PZ0A.RWT(%(RWA)s):
+    e0: %(E0T)s) -> PZ0A.RWT(%(RWA)s):
   REFW.b(Kf, f, o, w, s, T, n, gs, b, c, %(CTA0)s, %(PRA4)s, hv, hK, hL, e0, g, XG10.RDYW(f, o, w, Arr.AR.toArr(T), %(SRC)s, x, v, os, ps, inp, mo, th, tr, ms, log, hk))
 
 # The MHead look with no room refills
@@ -320,7 +323,7 @@ def MSTEPZ(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: 
 out += body
 out += '''
 # Exported: the MHead look at WMeta{mhd, t} made ready (N := Bm)
-def MHEADZ(+f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, eof: Bool, gs: Rr.Gs, +b: U64.U64, +c: Nat, %(MF)s, %(CTX0)s, %(PRE5)s,
+def MHEADZ(+f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, +eof: Bool, gs: Rr.Gs, +b: U64.U64, +c: Nat, %(MF)s, %(CTX0)s, %(PRE5)s,
     g: %(GQE)s, +qb: Nat, +eb: {U64.to_nat(b) == RL41.dd(qb) : Nat}, +qt: Nat, +et: {U32.to_nat(t) == RL41.dd(qt) : Nat},
     +hP: {Nat.is_lt(%(AA)s, Nat.add(Nat.add(c, c), RL29.lw(f, o))) == True{} : Bool}) -> PZ0A.HZTM(f, o, t, T, n, eof, gs, b, c, %(MFA)s, %(CTA0)s):
   HEADZL(%(BM)s, f, o, t, T, n, eof, gs, b, c, %(MFA)s, %(CTA0)s, %(PRA5)s, Nt.le.addr(%(BM)s, c), hP,

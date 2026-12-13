@@ -110,7 +110,7 @@ def EE(-w: Sc.Sv, -u: Sc.Sv, -v: Sc.Sv, +ew: {w == v : Sc.Sv}, +eu: {u == v : Sc
 # Exported: a state with J (run mode KOk) shows out's bytes from its base
 # b, and its moves c are below |z| + |out| + 2
 def FQS(+z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out>, v: Sc.Sv, +b: U64.U64, +c: Nat, +j: Gq2.J(R4.KOk{}, z, out, Rr.out_lim(), v, b, c))
-    -> {Bool.and(Sc.shows(out, v, b), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))) == True{} : Bool}:
+    -> {Bool.and(Sc.shows(out, v, b, Rr.out_lim()), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))) == True{} : Bool}:
   match j:
     case (+d, q0):
       match q0:
@@ -124,7 +124,7 @@ def FQS(+z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out>, v: Sc.Sv,
                       Gq8.SHJ(v, z, out, d, cin, Rr.out_lim(), S.p2(15n), {==}, h28, {==}, Gzw.GZB(1n+Pk.lenn(z), z, out, Nt.lt.self(Pk.lenn(z)), gzv), b, c, js)
 
 # a state that shows anything (and X) is not damage
-def SB(v: Sc.Sv, +out: List<&2, U32>, +b: U64.U64, -X: Bool, +h: {Bool.and(Sc.shows(out, v, b), X) == True{} : Bool}) -> {GZR1.isbad(Sc.status(v)) == False{} : Bool}:
+def SB(v: Sc.Sv, +out: List<&2, U32>, +b: U64.U64, -X: Bool, +h: {Bool.and(Sc.shows(out, v, b, Rr.out_lim()), X) == True{} : Bool}) -> {GZR1.isbad(Sc.status(v)) == False{} : Bool}:
   match v:
     case Sc.Sv{r, g}:
       match r:
@@ -151,7 +151,7 @@ def SB(v: Sc.Sv, +out: List<&2, U32>, +b: U64.U64, -X: Bool, +h: {Bool.and(Sc.sh
 def NBJ(+z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out>, -v: Sc.Sv, w1: Sc.Sv, w2: Sc.Sv, +e1: {w1 == v : Sc.Sv}, +e2: {w2 == v : Sc.Sv}, +b: U64.U64, +c: Nat, +j: Gq2.J(R4.KOk{}, z, out, Rr.out_lim(), v, b, c))
     -> {GZR1.isbad(Sc.status(v)) == False{} : Bool}:
   +h1 = FQS(z, out, gzv, w1, b, c, JT(v, w1, Equal.sym(Sc.Sv, w1, v, e1), z, out, b, c, j))
-  +h3 = Equal.trans(Bool, Bool.and(Sc.shows(out, w2, b), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), Bool.and(Sc.shows(out, w1, b), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), True{}, Equal.cong(Sc.Sv, Bool, y => Bool.and(Sc.shows(out, y, b), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), w2, w1, EE(w2, w1, v, e2, e1)), h1)
+  +h3 = Equal.trans(Bool, Bool.and(Sc.shows(out, w2, b, Rr.out_lim()), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), Bool.and(Sc.shows(out, w1, b, Rr.out_lim()), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), True{}, Equal.cong(Sc.Sv, Bool, y => Bool.and(Sc.shows(out, y, b, Rr.out_lim()), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), w2, w1, EE(w2, w1, v, e2, e1)), h1)
   Equal.trans(Bool, GZR1.isbad(Sc.status(v)), GZR1.isbad(Sc.status(w2)), False{}, Equal.cong(Sc.Sv, Bool, y => GZR1.isbad(Sc.status(y)), v, w2, Equal.sym(Sc.Sv, w2, v, e2)), SB(w2, out, b, Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n)), h3))
 
 # a window handed back: the next request, or the state was done

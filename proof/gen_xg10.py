@@ -106,7 +106,7 @@ def HL2(-q: Rr.Gq, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +ip: String, +
     Equal.trans(Tar.Src & Bool, hsf(q, n, eof, ip), hsg(q, n, eof, ip), (Tar.CGz{gs, n, eof, ip}, False{}), ee, Equal.cong(Rr.Gq, Tar.Src & Bool, y => hsg(y, n, eof, ip), q, %(GWE)s, hh)))
 
 def HLDV(+D: List<&2, U32>, v: Sc.Sv, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +ip: String,
-    +hh: {GZR1.ga(v) == %(GWE)s : Rr.Gq}, +sh: {Sc.shows(D, v, b) == True{} : Bool}) -> %(GOALH)s:
+    +hh: {GZR1.ga(v) == %(GWE)s : Rr.Gq}, +sh: {Sc.shows(D, v, b, Rr.out_lim()) == True{} : Bool}) -> %(GOALH)s:
   match v:
     case Sc.Sv{r, +g}:
       match r:
@@ -126,7 +126,7 @@ for st in VS:
     else:
         out += "                      Arr.C1.Bool.clash.ft(%s, sh)\n" % GOALH
 
-SH = lambda y: "Bool.and(Sc.shows(out, %s, b), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n)))" % y
+SH = lambda y: "Bool.and(Sc.shows(out, %s, b, Rr.out_lim()), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n)))" % y
 MB = "Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))"
 out += '''
 def GQH.c(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out>, -v: Sc.Sv, cp: XF18.C6<v>, +b: U64.U64, +c: Nat, +j: Gq2.J(R4.KOk{}, z, out, Rr.out_lim(), v, b, c), -q: Rr.Gq, +e: {q == GZR1.ga(v) : Rr.Gq}, hs: XG3.szk(k, v, z),
@@ -136,8 +136,8 @@ def GQH.c(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out
     case XF18.C6{w1, w2, w3, w4, w5, w6, +e1, +e2, +e3, +e4, +e5, +e6}:
       +h1 = XF18.FQS(z, out, gzv, w1, b, c, XF18.JT(v, w1, Equal.sym(Sc.Sv, w1, v, e1), z, out, b, c, j))
       +h4 = Equal.trans(Bool, %(SH4)s, %(SH1)s, True{}, Equal.cong(Sc.Sv, Bool, y => %(SHY)s, w4, w1, XF18.EE(w4, w1, v, e4, e1)), h1)
-      +sh1 = Arr.BP.and.l(Sc.shows(out, w4, b), %(MB)s, h4)
-      +sh2 = Equal.trans(Bool, Sc.shows(out, w2, b), Sc.shows(out, w4, b), True{}, Equal.cong(Sc.Sv, Bool, y => Sc.shows(out, y, b), w2, w4, XF18.EE(w2, w4, v, e2, e4)), sh1)
+      +sh1 = Arr.BP.and.l(Sc.shows(out, w4, b, Rr.out_lim()), %(MB)s, h4)
+      +sh2 = Equal.trans(Bool, Sc.shows(out, w2, b, Rr.out_lim()), Sc.shows(out, w4, b, Rr.out_lim()), True{}, Equal.cong(Sc.Sv, Bool, y => Sc.shows(out, y, b, Rr.out_lim()), w2, w4, XF18.EE(w2, w4, v, e2, e4)), sh1)
       +hh2 = Equal.trans(Rr.Gq, GZR1.ga(w2), GZR1.ga(v), %(GWE)s, Equal.cong(Sc.Sv, Rr.Gq, y => GZR1.ga(y), w2, v, e2), Equal.trans(Rr.Gq, GZR1.ga(v), q, %(GWE)s, Equal.sym(Rr.Gq, q, GZR1.ga(v), e), h))
       +e3s = Equal.sym(Sc.Sv, w3, v, e3)
       (HLDV(out, w2, T, n, eof, gs, b, ip, hh2, sh2), XG3.GQ{w3, XF18.JT(v, w3, e3s, z, out, b, c, j), XF18.QT(q, v, w3, e, e3s), XG3.SKT(k, z, v, w3, e3s, hs)})

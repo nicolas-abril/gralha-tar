@@ -280,7 +280,7 @@ def NEWW(e: Bool, +D: List<&2, U32>, +T2: Arr.D.BT, +n2: U32, +b2: U64.U64, +t2:
     case True{}:
       NEWW.f(Nat.is_lt(U32.to_nat(t2), U32.to_nat(n2)), D, T2, n2, b2, t2, R2, rest, {==}, hW, he, hS, hp)
     case False{}:
-      Arr.BP.lt.trans(U32.to_nat(t2), U32.to_nat(65539), U32.to_nat(n2), Nt.lt.le(4n+U32.to_nat(32768), U32.to_nat(t2), U32.to_nat(65539), ht, K65()), Nt.u.lt(65539, n2, hnf))
+      Arr.BP.lt.trans(U32.to_nat(t2), U32.to_nat(65539), U32.to_nat(n2), Nt.lt.le(4n+U32.to_nat(32768), U32.to_nat(t2), U32.to_nat(65539), ht, K65()), Nt.u.lt(65539, n2, XG1.NFL65(n2, hnf)))
 
 # The loop's result and one round's
 # ---------------------------------

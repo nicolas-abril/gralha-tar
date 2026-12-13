@@ -7,8 +7,8 @@
 #   wf(D, T, n, eof, b): the window holds D from b on: LA(T, n, 0) ++
 #     bin(D, b, n) == drop(D, b) (bin: what is not shown yet), b + n <= |D|,
 #     at eof nothing past it (rl45 eofok), and not at eof the window is full
-#     (65539 < n: RFull).
-#   WINS: ga(v) == GWin{toArr T, n, eof, gs} and shows(D, v, b) give wf
+#     (out_lim() - 258 < n: RFull; NFL65 gives 65539 < n from it).
+#   WINS: ga(v) == GWin{toArr T, n, eof, gs} and shows(D, v, b, out_lim()) give wf
 #     (RFull: eof False; RDone: eof True, b + n == |D|; held damage, RGo,
 #     RIn: shows is False or ga is no window).
 #   GSJ: wf, with the window perfect (18) and n <= wcap (WSZ, the library
@@ -167,7 +167,15 @@ def nfl(e: Bool, +n: U32) -> Type:
     case True{}:
       Unit
     case False{}:
-      {U32.is_lt(65539, n) == True{} : Bool}
+      {U32.is_lt((Rr.out_lim() - 258 : U32), n) == True{} : Bool}
+
+# a window not at the end holds more than 65539 bytes (U32 words compared:
+# 65539 < out_lim() - 258, no Nat literal expanded)
+def NFL65(+n: U32, +h: {U32.is_lt((Rr.out_lim() - 258 : U32), n) == True{} : Bool}) -> {U32.is_lt(65539, n) == True{} : Bool}:
+  +X = (Rr.out_lim() - 258 : U32)
+  +h1 = Nt.u.lt(65539, X, {==})
+  +h2 = Nt.u.lt(X, n, h)
+  Equal.trans(Bool, U32.is_lt(65539, n), Nat.is_lt(U32.to_nat(65539), U32.to_nat(n)), True{}, Arr.AR.u32.lt(65539, n), Arr.BP.lt.trans(U32.to_nat(65539), U32.to_nat(X), U32.to_nat(n), h1, h2))
 
 def wf(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +eof: Bool, +b: U64.U64) -> Type:
   Sigma<&1, &1, {List.append(&2, U32, SK1.LA(T, U32.to_nat(n), 0n), RL43.bin(D, b, n)) == List.drop(&2, U32, D, U64.to_nat(b)) : List<&2, U32>}, hW =>
@@ -202,7 +210,7 @@ def WJN(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +b: U64.U64, +hw: {Dr.win_ok(D
       Equal.trans(L, List.append(&2, U32, List.take(&2, U32, Y, N), List.drop(&2, U32, Y, N)), List.append(&2, U32, List.take(&2, U32, Y, N), List.drop(&2, U32, Y, List.length(&2, U32, List.take(&2, U32, Y, N)))), Y, e3, RL43.TDL(Y, N))))
 
 # a full window: b + n <= |D| (n > 0)
-def WBF(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +b: U64.U64, +hw: {Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}) == True{} : Bool}, +hl: {U32.is_lt(65539, n) == True{} : Bool})
+def WBF(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +b: U64.U64, +hw: {Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}) == True{} : Bool}, +hl: {U32.is_lt((Rr.out_lim() - 258 : U32), n) == True{} : Bool})
     -> {Nat.is_lt(Nat.add(U64.to_nat(b), U32.to_nat(n)), 1n+List.length(&2, U32, D)) == True{} : Bool}:
   -L = List<&2, U32>
   +B = U64.to_nat(b)
@@ -211,12 +219,13 @@ def WBF(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +b: U64.U64, +hw: {Dr.win_ok(D
   +LA = SK1.LA(T, N, 0n)
   +eT = WT(D, T, n, b, hw)
   +eK = Equal.trans(Nat, List.length(&2, U32, List.take(&2, U32, Y, N)), List.length(&2, U32, LA), N, Equal.cong(L, Nat, z => List.length(&2, U32, z), List.take(&2, U32, Y, N), LA, Equal.sym(L, LA, List.take(&2, U32, Y, N), eT)), RL42.LA_LEN(T, N, 0n))
-  +h65 = Equal.trans(Bool, Nat.is_lt(U32.to_nat(65539), N), U32.is_lt(65539, n), True{}, RL38.LTU(65539, n), hl)
-  +hp = Nt.lelt(0n, U32.to_nat(65539), N, {==}, h65)
+  +X = (Rr.out_lim() - 258 : U32)
+  +h65 = Equal.trans(Bool, Nat.is_lt(U32.to_nat(X), N), U32.is_lt(X, n), True{}, RL38.LTU(X, n), hl)
+  +hp = Nt.lelt(0n, U32.to_nat(X), N, {==}, h65)
   +hp2 = Equal.trans(Bool, Nat.is_lt(0n, List.length(&2, U32, List.take(&2, U32, Y, N))), Nat.is_lt(0n, N), True{}, Equal.cong(Nat, Bool, k => Nat.is_lt(0n, k), List.length(&2, U32, List.take(&2, U32, Y, N)), N, eK), hp)
   Nt.lt.rw(Nat.add(B, N), Nat.add(B, List.length(&2, U32, List.take(&2, U32, Y, N))), 1n+List.length(&2, U32, D), Equal.cong(Nat, Nat, k => Nat.add(B, k), N, List.length(&2, U32, List.take(&2, U32, Y, N)), Equal.sym(Nat, List.length(&2, U32, List.take(&2, U32, Y, N)), N, eK)), BTKP(D, B, N, hp2))
 
-def WFULL(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +b: U64.U64, +hw: {Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}) == True{} : Bool}, +hl: {U32.is_lt(65539, n) == True{} : Bool}) -> wf(D, T, n, False{}, b):
+def WFULL(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +b: U64.U64, +hw: {Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}) == True{} : Bool}, +hl: {U32.is_lt((Rr.out_lim() - 258 : U32), n) == True{} : Bool}) -> wf(D, T, n, False{}, b):
   (WJN(D, T, n, b, hw), (WBF(D, T, n, b, hw, hl), (Unit{}, hl)))
 
 def WDONE(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +b: U64.U64, +hw: {Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}) == True{} : Bool},
@@ -229,7 +238,7 @@ def WDONE(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +b: U64.U64, +hw: {Dr.win_ok
 
 # shows at RFull / RDone, for a window array a of p bytes
 def fsf(+D: List<&2, U32>, +b: U64.U64, a: Array<U32>, +p: U32) -> Bool:
-  Bool.and(Dr.win_ok(D, Dr.Wv{b, Sc.gb_list(Dr.get_bytes(U32.to_nat(p), Dr.Gb{a, []}, 0))}), U32.is_lt(65539, p))
+  Bool.and(Dr.win_ok(D, Dr.Wv{b, Sc.gb_list(Dr.get_bytes(U32.to_nat(p), Dr.Gb{a, []}, 0))}), U32.is_lt((Rr.out_lim() - 258 : U32), p))
 
 def fsd(+D: List<&2, U32>, +b: U64.U64, a: Array<U32>, +p: U32) -> Bool:
   +bs = Sc.gb_list(Dr.get_bytes(U32.to_nat(p), Dr.Gb{a, []}, 0))
@@ -238,9 +247,9 @@ def fsd(+D: List<&2, U32>, +b: U64.U64, a: Array<U32>, +p: U32) -> Bool:
 def SF(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +b: U64.U64, -a: Array<U32>, +p: U32, +ea: {a == Arr.AR.toArr(T) : Array<U32>}, +ep: {p == n : U32}, +sh: {fsf(D, b, a, p) == True{} : Bool}) -> wf(D, T, n, False{}, b):
   +e1 = Equal.trans(Bool, fsf(D, b, Arr.AR.toArr(T), n), fsf(D, b, a, n), True{}, Equal.cong(Array<U32>, Bool, x => fsf(D, b, x, n), Arr.AR.toArr(T), a, Equal.sym(Array<U32>, a, Arr.AR.toArr(T), ea)),
     Equal.trans(Bool, fsf(D, b, a, n), fsf(D, b, a, p), True{}, Equal.cong(U32, Bool, x => fsf(D, b, a, x), n, p, Equal.sym(U32, p, n, ep)), sh))
-  +e2 = Equal.trans(Bool, Bool.and(Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}), U32.is_lt(65539, n)), fsf(D, b, Arr.AR.toArr(T), n), True{},
-    Equal.cong(List<&2, U32>, Bool, x => Bool.and(Dr.win_ok(D, Dr.Wv{b, x}), U32.is_lt(65539, n)), wbs(T, n), Sc.gb_list(Dr.get_bytes(U32.to_nat(n), Dr.Gb{Arr.AR.toArr(T), []}, 0)), Equal.sym(List<&2, U32>, Sc.gb_list(Dr.get_bytes(U32.to_nat(n), Dr.Gb{Arr.AR.toArr(T), []}, 0)), wbs(T, n), GBW(T, n))), e1)
-  WFULL(D, T, n, b, Arr.BP.and.l(Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}), U32.is_lt(65539, n), e2), Arr.BP.and.r(Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}), U32.is_lt(65539, n), e2))
+  +e2 = Equal.trans(Bool, Bool.and(Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}), U32.is_lt((Rr.out_lim() - 258 : U32), n)), fsf(D, b, Arr.AR.toArr(T), n), True{},
+    Equal.cong(List<&2, U32>, Bool, x => Bool.and(Dr.win_ok(D, Dr.Wv{b, x}), U32.is_lt((Rr.out_lim() - 258 : U32), n)), wbs(T, n), Sc.gb_list(Dr.get_bytes(U32.to_nat(n), Dr.Gb{Arr.AR.toArr(T), []}, 0)), Equal.sym(List<&2, U32>, Sc.gb_list(Dr.get_bytes(U32.to_nat(n), Dr.Gb{Arr.AR.toArr(T), []}, 0)), wbs(T, n), GBW(T, n))), e1)
+  WFULL(D, T, n, b, Arr.BP.and.l(Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}), U32.is_lt((Rr.out_lim() - 258 : U32), n), e2), Arr.BP.and.r(Dr.win_ok(D, Dr.Wv{b, wbs(T, n)}), U32.is_lt((Rr.out_lim() - 258 : U32), n), e2))
 
 def SD(+D: List<&2, U32>, +T: Arr.D.BT, +n: U32, +b: U64.U64, -a: Array<U32>, +p: U32, +ea: {a == Arr.AR.toArr(T) : Array<U32>}, +ep: {p == n : U32}, +sh: {fsd(D, b, a, p) == True{} : Bool}) -> wf(D, T, n, True{}, b):
   +e1 = Equal.trans(Bool, fsd(D, b, Arr.AR.toArr(T), n), fsd(D, b, a, n), True{}, Equal.cong(Array<U32>, Bool, x => fsd(D, b, x, n), Arr.AR.toArr(T), a, Equal.sym(Array<U32>, a, Arr.AR.toArr(T), ea)),
@@ -276,7 +285,7 @@ def gwe(q: Rr.Gq) -> Bool:
 # ---------------------
 
 def WINS(+D: List<&2, U32>, v: Sc.Sv, +T: Arr.D.BT, +n: U32, eof: Bool, -gs: Rr.Gs, +b: U64.U64,
-    +hh: {R1.ga(v) == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}, +sh: {Sc.shows(D, v, b) == True{} : Bool}) -> wf(D, T, n, eof, b):
+    +hh: {R1.ga(v) == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}, +sh: {Sc.shows(D, v, b, Rr.out_lim()) == True{} : Bool}) -> wf(D, T, n, eof, b):
   match v:
     case Sc.Sv{r, +g}:
       match r:

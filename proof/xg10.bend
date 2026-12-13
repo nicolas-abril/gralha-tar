@@ -71,7 +71,7 @@ def HL2(-q: Rr.Gq, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +ip: String, +
     Equal.trans(Tar.Src & Bool, hsf(q, n, eof, ip), hsg(q, n, eof, ip), (Tar.CGz{gs, n, eof, ip}, False{}), ee, Equal.cong(Rr.Gq, Tar.Src & Bool, y => hsg(y, n, eof, ip), q, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, hh)))
 
 def HLDV(+D: List<&2, U32>, v: Sc.Sv, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +ip: String,
-    +hh: {GZR1.ga(v) == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}, +sh: {Sc.shows(D, v, b) == True{} : Bool}) -> {Tar.src_held(Tar.CGz{gs, n, eof, ip}) == (Tar.CGz{gs, n, eof, ip}, False{}) : Tar.Src & Bool}:
+    +hh: {GZR1.ga(v) == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}, +sh: {Sc.shows(D, v, b, Rr.out_lim()) == True{} : Bool}) -> {Tar.src_held(Tar.CGz{gs, n, eof, ip}) == (Tar.CGz{gs, n, eof, ip}, False{}) : Tar.Src & Bool}:
   match v:
     case Sc.Sv{r, +g}:
       match r:
@@ -102,9 +102,9 @@ def GQH.c(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out
   match cp:
     case XF18.C6{w1, w2, w3, w4, w5, w6, +e1, +e2, +e3, +e4, +e5, +e6}:
       +h1 = XF18.FQS(z, out, gzv, w1, b, c, XF18.JT(v, w1, Equal.sym(Sc.Sv, w1, v, e1), z, out, b, c, j))
-      +h4 = Equal.trans(Bool, Bool.and(Sc.shows(out, w4, b), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), Bool.and(Sc.shows(out, w1, b), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), True{}, Equal.cong(Sc.Sv, Bool, y => Bool.and(Sc.shows(out, y, b), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), w4, w1, XF18.EE(w4, w1, v, e4, e1)), h1)
-      +sh1 = Arr.BP.and.l(Sc.shows(out, w4, b), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n)), h4)
-      +sh2 = Equal.trans(Bool, Sc.shows(out, w2, b), Sc.shows(out, w4, b), True{}, Equal.cong(Sc.Sv, Bool, y => Sc.shows(out, y, b), w2, w4, XF18.EE(w2, w4, v, e2, e4)), sh1)
+      +h4 = Equal.trans(Bool, Bool.and(Sc.shows(out, w4, b, Rr.out_lim()), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), Bool.and(Sc.shows(out, w1, b, Rr.out_lim()), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), True{}, Equal.cong(Sc.Sv, Bool, y => Bool.and(Sc.shows(out, y, b, Rr.out_lim()), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))), w4, w1, XF18.EE(w4, w1, v, e4, e1)), h1)
+      +sh1 = Arr.BP.and.l(Sc.shows(out, w4, b, Rr.out_lim()), Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n)), h4)
+      +sh2 = Equal.trans(Bool, Sc.shows(out, w2, b, Rr.out_lim()), Sc.shows(out, w4, b, Rr.out_lim()), True{}, Equal.cong(Sc.Sv, Bool, y => Sc.shows(out, y, b, Rr.out_lim()), w2, w4, XF18.EE(w2, w4, v, e2, e4)), sh1)
       +hh2 = Equal.trans(Rr.Gq, GZR1.ga(w2), GZR1.ga(v), Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, Equal.cong(Sc.Sv, Rr.Gq, y => GZR1.ga(y), w2, v, e2), Equal.trans(Rr.Gq, GZR1.ga(v), q, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, Equal.sym(Rr.Gq, q, GZR1.ga(v), e), h))
       +e3s = Equal.sym(Sc.Sv, w3, v, e3)
       (HLDV(out, w2, T, n, eof, gs, b, ip, hh2, sh2), XG3.GQ{w3, XF18.JT(v, w3, e3s, z, out, b, c, j), XF18.QT(q, v, w3, e, e3s), XG3.SKT(k, z, v, w3, e3s, hs)})

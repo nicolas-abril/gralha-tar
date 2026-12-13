@@ -154,7 +154,7 @@ def TAL(+n: U32, +t: U32, +qt: Nat, +et: {U32.to_nat(t) == RL41.dd(qt) : Nat}) -
 
 # a window not at the end holds more than 65539 bytes
 def NFL(+n: U32, h: XG1.nfl(False{}, n)) -> {U32.is_lt(65539, n) == True{} : Bool}:
-  h
+  XG1.NFL65(n, h)
 
 # Exported: a ready header look reached
 def HZT(+f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, %(CTX)s) -> Type:

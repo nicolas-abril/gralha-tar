@@ -204,11 +204,11 @@ P("""def GQS.c(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z
   match cp:
     case XF18.C6{w1, w2, w3, w4, w5, w6, +e1, +e2, +e3, +e4, +e5, +e6}:
       +h1 = XF18.FQS(z, out, gzv, w1, b, c, XF18.JT(v, w1, Equal.sym(Sc.Sv, w1, v, e1), z, out, b, c, j))
-      +h4 = Equal.trans(Bool, Bool.and(Sc.shows(out, w4, b), Nat.is_lt(c, %(BM)s)), Bool.and(Sc.shows(out, w1, b), Nat.is_lt(c, %(BM)s)), True{}, Equal.cong(Sc.Sv, Bool, y => Bool.and(Sc.shows(out, y, b), Nat.is_lt(c, %(BM)s)), w4, w1, %(EE)s(w4, w1, v, e4, e1)), h1)
-      +h5 = Equal.trans(Bool, Bool.and(Sc.shows(out, w5, b), Nat.is_lt(c, %(BM)s)), Bool.and(Sc.shows(out, w1, b), Nat.is_lt(c, %(BM)s)), True{}, Equal.cong(Sc.Sv, Bool, y => Bool.and(Sc.shows(out, y, b), Nat.is_lt(c, %(BM)s)), w5, w1, %(EE)s(w5, w1, v, e5, e1)), h1)
-      +sh1 = Arr.BP.and.l(Sc.shows(out, w4, b), Nat.is_lt(c, %(BM)s), h4)
-      +hm = Arr.BP.and.r(Sc.shows(out, w5, b), Nat.is_lt(c, %(BM)s), h5)
-      +sh2 = Equal.trans(Bool, Sc.shows(out, w2, b), Sc.shows(out, w4, b), True{}, Equal.cong(Sc.Sv, Bool, y => Sc.shows(out, y, b), w2, w4, %(EE)s(w2, w4, v, e2, e4)), sh1)
+      +h4 = Equal.trans(Bool, Bool.and(Sc.shows(out, w4, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s)), Bool.and(Sc.shows(out, w1, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s)), True{}, Equal.cong(Sc.Sv, Bool, y => Bool.and(Sc.shows(out, y, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s)), w4, w1, %(EE)s(w4, w1, v, e4, e1)), h1)
+      +h5 = Equal.trans(Bool, Bool.and(Sc.shows(out, w5, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s)), Bool.and(Sc.shows(out, w1, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s)), True{}, Equal.cong(Sc.Sv, Bool, y => Bool.and(Sc.shows(out, y, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s)), w5, w1, %(EE)s(w5, w1, v, e5, e1)), h1)
+      +sh1 = Arr.BP.and.l(Sc.shows(out, w4, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s), h4)
+      +hm = Arr.BP.and.r(Sc.shows(out, w5, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s), h5)
+      +sh2 = Equal.trans(Bool, Sc.shows(out, w2, b, Rr.out_lim()), Sc.shows(out, w4, b, Rr.out_lim()), True{}, Equal.cong(Sc.Sv, Bool, y => Sc.shows(out, y, b, Rr.out_lim()), w2, w4, %(EE)s(w2, w4, v, e2, e4)), sh1)
       +hh2 = Equal.trans(Rr.Gq, GZR1.ga(w2), GZR1.ga(v), %(GWE)s, Equal.cong(Sc.Sv, Rr.Gq, y => GZR1.ga(y), w2, v, e2), Equal.trans(Rr.Gq, GZR1.ga(v), q, %(GWE)s, Equal.sym(Rr.Gq, q, GZR1.ga(v), e), h))
       +e3s = Equal.sym(Sc.Sv, w3, v, e3)
       (XG1.WINS(out, w2, T, n, eof, gs, b, hh2, sh2), (hm, GQ{w3, XF18.JT(v, w3, e3s, z, out, b, c, j), XF18.QT(q, v, w3, e, e3s), SKT(k, z, v, w3, e3s, hs)}))
@@ -250,8 +250,8 @@ def GQM.c(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out
     case XF18.C6{w1, w2, w3, w4, w5, w6, +e1, +e2, +e3, +e4, +e5, +e6}:
       +h1 = XF18.FQS(z, out, gzv, w1, b, c, XF18.JT(v, w1, Equal.sym(Sc.Sv, w1, v, e1), z, out, b, c, j))
       +e3s = Equal.sym(Sc.Sv, w3, v, e3)
-      +h4 = Equal.trans(Bool, Bool.and(Sc.shows(out, w4, b), Nat.is_lt(c, %(BM)s)), Bool.and(Sc.shows(out, w1, b), Nat.is_lt(c, %(BM)s)), True{}, Equal.cong(Sc.Sv, Bool, y => Bool.and(Sc.shows(out, y, b), Nat.is_lt(c, %(BM)s)), w4, w1, XF18.EE(w4, w1, v, e4, e1)), h1)
-      (Arr.BP.and.r(Sc.shows(out, w4, b), Nat.is_lt(c, %(BM)s), h4), GQ{w3, XF18.JT(v, w3, e3s, z, out, b, c, j), XF18.QT(q, v, w3, e, e3s), SKT(k, z, v, w3, e3s, hs)})
+      +h4 = Equal.trans(Bool, Bool.and(Sc.shows(out, w4, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s)), Bool.and(Sc.shows(out, w1, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s)), True{}, Equal.cong(Sc.Sv, Bool, y => Bool.and(Sc.shows(out, y, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s)), w4, w1, XF18.EE(w4, w1, v, e4, e1)), h1)
+      (Arr.BP.and.r(Sc.shows(out, w4, b, Rr.out_lim()), Nat.is_lt(c, %(BM)s), h4), GQ{w3, XF18.JT(v, w3, e3s, z, out, b, c, j), XF18.QT(q, v, w3, e, e3s), SKT(k, z, v, w3, e3s, hs)})
 
 # Exported: the moves bound at any request, and the invariant back
 def GQM(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out>, -q: Rr.Gq, +b: U64.U64, +c: Nat, g: GQ<k, z, out, q, b, c>)

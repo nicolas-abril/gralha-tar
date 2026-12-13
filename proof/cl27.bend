@@ -8,7 +8,8 @@
 #         archive XB: tar c's stdout output (alive), or (plain) any CEN
 #         member stream (bridge-entries' ce18 CEN: plain(ms, Z), Z >= 1024)
 #   PLS   LS_PLAIN (bridge-list): tar t of plain(ms, Z) lists rdall(ms)
-#   PTQA  CT.TQA_ALL (bridge-clitgt): the stdout run's target facts, n steps
+#   PTQA  CT.TQA_ALL (bridge-clitgt): the stdout run's target facts, n steps;
+#         takes the law's hL (fewer than 2^64 nodes) after sm (CT7.PTQAL)
 #   PTAIL bridge-cli's own next step (FTAIL), plain only: the file run's
 #         end when cl25 FRUN reaches the tail pair (case (B)); gzip'd, the
 #         runs stay related to the end (cl28 LOCKZ), no tail case
@@ -99,6 +100,7 @@ def PTQA() -> Type:
   @+n: Nat -> @+gz: Bool -> @+ns: List<&2, Fs.Node> -> @+wr: Nat -> @+wc: Nat -> @+us: List<&2, Fs.Acct> -> @+gs: List<&2, Fs.Acct> -> @+eu: U32 -> @+eg: U32 -> @+um: U32 -> @+nw: U64.U64 -> @+roots: List<&2, String> -> @+level: U32 -> @+threads: U32 -> @+F: String ->
   @+ok: {Wo.rt_ok(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots) == True{} : Bool} ->
   @+sm: {SM.xsmall_b(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool} ->
+  @+hL: {Nat.is_lt(M.nlen(Fs.nodes(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw})), U64.up(64n, 1n)) == True{} : Bool} ->
   @+fo: {Wo.arch_ok(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, F) == True{} : Bool} ->
   @+hd0: {String.eq(F, "-") == False{} : Bool} ->
   C23.TQA(n, gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, F)
@@ -451,6 +453,7 @@ def FFIN(+z: Bool, +k: Nat, +xv: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Na
 def FILE(+z: Bool, +k: Nat, +xv: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +th: U32, +f: String,
     +ok: {Wo.rt_ok(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots) == True{} : Bool}, +fo: {Wo.arch_ok(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f) == True{} : Bool},
     +sm: {SM.xsmall_b(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
+    +hL: {Nat.is_lt(M.nlen(Fs.nodes(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw})), U64.up(64n, 1n)) == True{} : Bool},
     +alive: {Tar.cli_create_died(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Wo.c_args(z, False{}, k, f, roots), th) == False{} : Bool},
     +hd0: {String.eq(f, "-") == False{} : Bool},
     pen: PEN(), pxf: PXF(), pls: PLS(), ptqa: PTQA(), ptail: PTAIL()) -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Wo.c_args(z, False{}, k, f, roots), th)), roots), Tar.cli_out(Tar.cli_create(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Wo.c_args(z, False{}, k, f, roots), th)), Wo.x_args(z, xv, f)), roots) == Wo.expect(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots) : List<&2, Fs.Ent>}:
@@ -460,18 +463,19 @@ def FILE(+z: Bool, +k: Nat, +xv: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Na
   +hr = C4U.HR(roots, HU(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f, fo))
   FFIN(z, k, xv, ns, wr, wc, us, gs, eu, eg, um, nw, roots, th, f, ok, fo, hd0, sm,
     FCASE(Tar.depth(), ns, wr, wc, us, gs, eu, eg, um, nw, roots, z, k, f, th, HDC(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, ok), NOK(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, ok), HCF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f, hd0, fo), HFF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f, hd0, fo), hd0, HO(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f, fo), HFL(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, f, fo), hr, hs, al,
-    ptqa(C2.pw(Tar.depth()), z, ns, wr, wc, us, gs, eu, eg, um, nw, roots, Wo.lvl(k), th, f, ok, sm, fo, hd0), ptail(Tar.depth(), ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, f, th, ok, sm, fo, hd0)),
+    ptqa(C2.pw(Tar.depth()), z, ns, wr, wc, us, gs, eu, eg, um, nw, roots, Wo.lvl(k), th, f, ok, sm, hL, fo, hd0), ptail(Tar.depth(), ns, wr, wc, us, gs, eu, eg, um, nw, roots, k, f, th, ok, sm, fo, hd0)),
     pen, pls, pxf)
 
 def FILEW(+z: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
+    +hL: {Nat.is_lt(M.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{} : Bool},
     +alive: {Tar.cli_create_died(w, Wo.c_args(z, False{}, k, f, roots), th) == False{} : Bool},
     +hd0: {String.eq(f, "-") == False{} : Bool},
     pen: PEN(), pxf: PXF(), pls: PLS(), ptqa: PTQA(), ptail: PTAIL()) -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, False{}, k, f, roots), th)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, False{}, k, f, roots), th)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
   match w:
     case Fs.World{+ns, +wr, +wc, +us, +gs, +eu, +eg, +um, +nw}:
-      FILE(z, k, xv, ns, wr, wc, us, gs, eu, eg, um, nw, roots, th, f, ok, fo, sm, alive, hd0, pen, pxf, pls, ptqa, ptail)
+      FILE(z, k, xv, ns, wr, wc, us, gs, eu, eg, um, nw, roots, th, f, ok, fo, sm, hL, alive, hd0, pen, pxf, pls, ptqa, ptail)
 
 # "-": tar c's standard output on tar x's standard input
 # ----------------------------------------------------
@@ -508,34 +512,37 @@ def TCS(c: Bool, +z: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, St
     +ec: {String.eq(f, "-") == c : Bool},
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
+    +hL: {Nat.is_lt(M.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{} : Bool},
     +alive: {Tar.cli_create_died(w, Wo.c_args(z, False{}, k, f, roots), th) == False{} : Bool},
     pen: PEN(), pxs: PXS(), pxf: PXF(), pls: PLS(), ptqa: PTQA(), ptail: PTAIL()) -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, False{}, k, f, roots), th)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, False{}, k, f, roots), th)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
   match c:
     case True{}:
       DASHF(z, k, xv, w, roots, th, f, Equal.sym(String, f, "-", F1.seqs(f, "-", ec)), ok, HU(w, roots, f, fo), sm, alive, pen, pxs)
     case False{}:
-      FILEW(z, k, xv, w, roots, th, f, ok, fo, sm, alive, ec, pen, pxf, pls, ptqa, ptail)
+      FILEW(z, k, xv, w, roots, th, f, ok, fo, sm, hL, alive, ec, pen, pxf, pls, ptqa, ptail)
 
 # tar c not verbose
 def TC0(+z: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
+    +hL: {Nat.is_lt(M.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{} : Bool},
     +alive: {Tar.cli_create_died(w, Wo.c_args(z, False{}, k, f, roots), th) == False{} : Bool},
     pen: PEN(), pxs: PXS(), pxf: PXF(), pls: PLS(), ptqa: PTQA(), ptail: PTAIL()) -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, False{}, k, f, roots), th)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, False{}, k, f, roots), th)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
-  TCS(String.eq(f, "-"), z, k, xv, w, roots, th, f, {==}, ok, fo, sm, alive, pen, pxs, pxf, pls, ptqa, ptail)
+  TCS(String.eq(f, "-"), z, k, xv, w, roots, th, f, {==}, ok, fo, sm, hL, alive, pen, pxs, pxf, pls, ptqa, ptail)
 
 # Laws.tar_cli, given the parameters
 def TCLI(+z: Bool, cv: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
+    +hL: {Nat.is_lt(M.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{} : Bool},
     +alive: {Tar.cli_create_died(w, Wo.c_args(z, cv, k, f, roots), th) == False{} : Bool},
     pen: PEN(), pxs: PXS(), pxf: PXF(), pls: PLS(), ptqa: PTQA(), ptail: PTAIL()) -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), th)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), th)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
   match cv:
     case False{}:
-      TC0(z, k, xv, w, roots, th, f, ok, fo, sm, alive, pen, pxs, pxf, pls, ptqa, ptail)
+      TC0(z, k, xv, w, roots, th, f, ok, fo, sm, hL, alive, pen, pxs, pxf, pls, ptqa, ptail)
     case True{}:
       +e = C7T.VC(w, roots, z, k, f, th, alive)
       +a0 = Equal.trans(Bool, Tar.cr_died(Tar.cli_create(w, Wo.c_args(z, False{}, k, f, roots), th)), Tar.cr_died(Tar.cli_create(w, Wo.c_args(z, True{}, k, f, roots), th)), False{}, Equal.cong(Tar.Cr, Bool, c => Tar.cr_died(c), Tar.cli_create(w, Wo.c_args(z, False{}, k, f, roots), th), Tar.cli_create(w, Wo.c_args(z, True{}, k, f, roots), th), e), alive)
       %e : {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(_), roots), Tar.cli_out(_), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}
-      TC0(z, k, xv, w, roots, th, f, ok, fo, sm, a0, pen, pxs, pxf, pls, ptqa, ptail)
+      TC0(z, k, xv, w, roots, th, f, ok, fo, sm, hL, a0, pen, pxs, pxf, pls, ptqa, ptail)
 

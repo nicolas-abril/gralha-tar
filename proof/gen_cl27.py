@@ -63,7 +63,8 @@ P("""# bridge-cli 10: law tar_cli assembled (TCLI). Every result that has not
 #         archive XB: tar c's stdout output (alive), or (plain) any CEN
 #         member stream (bridge-entries' ce18 CEN: plain(ms, Z), Z >= 1024)
 #   PLS   LS_PLAIN (bridge-list): tar t of plain(ms, Z) lists rdall(ms)
-#   PTQA  CT.TQA_ALL (bridge-clitgt): the stdout run's target facts, n steps
+#   PTQA  CT.TQA_ALL (bridge-clitgt): the stdout run's target facts, n steps;
+#         takes the law's hL (fewer than 2^64 nodes) after sm (CT7.PTQAL)
 #   PTAIL bridge-cli's own next step (FTAIL), plain only: the file run's
 #         end when cl25 FRUN reaches the tail pair (case (B)); gzip'd, the
 #         runs stay related to the end (cl28 LOCKZ), no tail case
@@ -158,6 +159,7 @@ def PTQA() -> Type:
   @+n: Nat -> @+gz: Bool -> {WFP} @+roots: List<&2, String> -> @+level: U32 -> @+threads: U32 -> @+F: String ->
   @+ok: {{Wo.rt_ok({W}, roots) == True{{}} : Bool}} ->
   @+sm: {{SM.xsmall_b({W}, roots, {UP}) == True{{}} : Bool}} ->
+  @+hL: {{Nat.is_lt(M.nlen(Fs.nodes({W})), U64.up(64n, 1n)) == True{{}} : Bool}} ->
   @+fo: {{Wo.arch_ok({W}, roots, F) == True{{}} : Bool}} ->
   @+hd0: {{String.eq(F, "-") == False{{}} : Bool}} ->
   C23.TQA(n, gz, {WF}, roots, level, threads, F)
@@ -437,6 +439,7 @@ def FFIN(+z: Bool, +k: Nat, +xv: Bool, {WFT}, +roots: List<&2, String>, +th: U32
 def FILE(+z: Bool, +k: Nat, +xv: Bool, {WFT}, +roots: List<&2, String>, +th: U32, +f: String,
     +ok: {{Wo.rt_ok({WW}, roots) == True{{}} : Bool}}, +fo: {{Wo.arch_ok({WW}, roots, f) == True{{}} : Bool}},
     +sm: {{SM.xsmall_b({WW}, roots, {UP}) == True{{}} : Bool}},
+    +hL: {{Nat.is_lt(M.nlen(Fs.nodes({WW})), U64.up(64n, 1n)) == True{{}} : Bool}},
     +alive: {{Tar.cli_create_died({WW}, Wo.c_args(z, False{{}}, k, f, roots), th) == False{{}} : Bool}},
     +hd0: {{String.eq(f, "-") == False{{}} : Bool}},
     pen: PEN(), pxf: PXF(), pls: PLS(), ptqa: PTQA(), ptail: PTAIL()) -> {GOAL(WW, 'False{}', 'xv')}:
@@ -446,18 +449,19 @@ def FILE(+z: Bool, +k: Nat, +xv: Bool, {WFT}, +roots: List<&2, String>, +th: U32
   +hr = C4U.HR(roots, HU({WW}, roots, f, fo))
   FFIN(z, k, xv, {WF}, roots, th, f, ok, fo, hd0, sm,
     FCASE(Tar.depth(), {A}, HDC({WW}, roots, ok), NOK({WW}, roots, ok), HCF({WW}, roots, f, hd0, fo), HFF({WW}, roots, f, hd0, fo), hd0, HO({WW}, roots, f, fo), HFL({WW}, roots, f, fo), hr, hs, al,
-    ptqa(C2.pw(Tar.depth()), z, {WF}, roots, Wo.lvl(k), th, f, ok, sm, fo, hd0), ptail(Tar.depth(), {WF}, roots, k, f, th, ok, sm, fo, hd0)),
+    ptqa(C2.pw(Tar.depth()), z, {WF}, roots, Wo.lvl(k), th, f, ok, sm, hL, fo, hd0), ptail(Tar.depth(), {WF}, roots, k, f, th, ok, sm, fo, hd0)),
     pen, pls, pxf)
 
 def FILEW(+z: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,
     +ok: {{Wo.rt_ok(w, roots) == True{{}} : Bool}}, +fo: {{Wo.arch_ok(w, roots, f) == True{{}} : Bool}},
     +sm: {{SM.xsmall_b(w, roots, {UP}) == True{{}} : Bool}},
+    +hL: {{Nat.is_lt(M.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{{}} : Bool}},
     +alive: {{Tar.cli_create_died(w, Wo.c_args(z, False{{}}, k, f, roots), th) == False{{}} : Bool}},
     +hd0: {{String.eq(f, "-") == False{{}} : Bool}},
     pen: PEN(), pxf: PXF(), pls: PLS(), ptqa: PTQA(), ptail: PTAIL()) -> {GOAL('w', 'False{}', 'xv')}:
   match w:
     case Fs.World{{+ns, +wr, +wc, +us, +gs, +eu, +eg, +um, +nw}}:
-      FILE(z, k, xv, {WF}, roots, th, f, ok, fo, sm, alive, hd0, pen, pxf, pls, ptqa, ptail)
+      FILE(z, k, xv, {WF}, roots, th, f, ok, fo, sm, hL, alive, hd0, pen, pxf, pls, ptqa, ptail)
 """)
 
 # ---------------------------------------------------------------- "-"
@@ -500,36 +504,39 @@ def TCS(c: Bool, +z: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, St
     +ec: {{String.eq(f, "-") == c : Bool}},
     +ok: {{Wo.rt_ok(w, roots) == True{{}} : Bool}}, +fo: {{Wo.arch_ok(w, roots, f) == True{{}} : Bool}},
     +sm: {{SM.xsmall_b(w, roots, {UP}) == True{{}} : Bool}},
+    +hL: {{Nat.is_lt(M.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{{}} : Bool}},
     +alive: {{Tar.cli_create_died(w, Wo.c_args(z, False{{}}, k, f, roots), th) == False{{}} : Bool}},
     pen: PEN(), pxs: PXS(), pxf: PXF(), pls: PLS(), ptqa: PTQA(), ptail: PTAIL()) -> {GOAL('w', 'False{}', 'xv')}:
   match c:
     case True{{}}:
       DASHF(z, k, xv, w, roots, th, f, Equal.sym(String, f, "-", F1.seqs(f, "-", ec)), ok, HU(w, roots, f, fo), sm, alive, pen, pxs)
     case False{{}}:
-      FILEW(z, k, xv, w, roots, th, f, ok, fo, sm, alive, ec, pen, pxf, pls, ptqa, ptail)
+      FILEW(z, k, xv, w, roots, th, f, ok, fo, sm, hL, alive, ec, pen, pxf, pls, ptqa, ptail)
 
 # tar c not verbose
 def TC0(+z: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,
     +ok: {{Wo.rt_ok(w, roots) == True{{}} : Bool}}, +fo: {{Wo.arch_ok(w, roots, f) == True{{}} : Bool}},
     +sm: {{SM.xsmall_b(w, roots, {UP}) == True{{}} : Bool}},
+    +hL: {{Nat.is_lt(M.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{{}} : Bool}},
     +alive: {{Tar.cli_create_died(w, Wo.c_args(z, False{{}}, k, f, roots), th) == False{{}} : Bool}},
     pen: PEN(), pxs: PXS(), pxf: PXF(), pls: PLS(), ptqa: PTQA(), ptail: PTAIL()) -> {GOAL('w', 'False{}', 'xv')}:
-  TCS(String.eq(f, "-"), z, k, xv, w, roots, th, f, {{==}}, ok, fo, sm, alive, pen, pxs, pxf, pls, ptqa, ptail)
+  TCS(String.eq(f, "-"), z, k, xv, w, roots, th, f, {{==}}, ok, fo, sm, hL, alive, pen, pxs, pxf, pls, ptqa, ptail)
 
 # Laws.tar_cli, given the parameters
 def TCLI(+z: Bool, cv: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,
     +ok: {{Wo.rt_ok(w, roots) == True{{}} : Bool}}, +fo: {{Wo.arch_ok(w, roots, f) == True{{}} : Bool}},
     +sm: {{SM.xsmall_b(w, roots, {UP}) == True{{}} : Bool}},
+    +hL: {{Nat.is_lt(M.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{{}} : Bool}},
     +alive: {{Tar.cli_create_died(w, Wo.c_args(z, cv, k, f, roots), th) == False{{}} : Bool}},
     pen: PEN(), pxs: PXS(), pxf: PXF(), pls: PLS(), ptqa: PTQA(), ptail: PTAIL()) -> {GOAL('w', 'cv', 'xv')}:
   match cv:
     case False{{}}:
-      TC0(z, k, xv, w, roots, th, f, ok, fo, sm, alive, pen, pxs, pxf, pls, ptqa, ptail)
+      TC0(z, k, xv, w, roots, th, f, ok, fo, sm, hL, alive, pen, pxs, pxf, pls, ptqa, ptail)
     case True{{}}:
       +e = C7T.VC(w, roots, z, k, f, th, alive)
       +a0 = Equal.trans(Bool, Tar.cr_died({CC('w', 'False{}')}), Tar.cr_died({CC('w', 'True{}')}), False{{}}, Equal.cong(Tar.Cr, Bool, c => Tar.cr_died(c), {CC('w', 'False{}')}, {CC('w', 'True{}')}, e), alive)
       %e : {{Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(_), roots), Tar.cli_out(_), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}}
-      TC0(z, k, xv, w, roots, th, f, ok, fo, sm, a0, pen, pxs, pxf, pls, ptqa, ptail)
+      TC0(z, k, xv, w, roots, th, f, ok, fo, sm, hL, a0, pen, pxs, pxf, pls, ptqa, ptail)
 """)
 
 print("\n".join(out))

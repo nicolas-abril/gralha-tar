@@ -13,6 +13,7 @@ import ../core.bend as Tar
 import ../fs.bend as Fs
 import ../world.bend as Wo
 import ../small.bend as SM
+import ../fsm.bend as Fm
 import ./cl27.bend as CL27
 import ./cl33.bend as CL33
 import ./ce24.bend as CE24
@@ -47,6 +48,20 @@ def PXFW(cgz: CE24.CGZ(), pxz: XG35.PXZA(), pxf: XF49.PXAF()) -> CL27.PXF():
     w => roots => f => B => ok => fo => hd0 => hdk => RL68.FX0(w, roots, f, B, ok, fo, hd0, hdk),
     B => RL69.HMW(B), XRFPW(), XRFZW(pxf), WR1.LGZW(pxz))
 
+# Laws.tar_cli in direct-call style: the law's binders are parameters (hl 1:
+# with hL, a law-typed Pi RETURN type compared against another overflows the
+# stock checker's stack, so wirings and PROOF.bend call TCLID, not TCLIW)
+def TCLID(cgz: CE24.CGZ(), cgz2: CE24.CGZ(), cgz3: CE24.CGZ(), pxz: XG35.PXZA(), pxz2: XG35.PXZA(), pxz3: XG35.PXZA(),
+    pxa: XG52.PXA(), pxf: XF49.PXAF(), ptqa: CL27.PTQA(),
+    +z: Bool, cv: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +threads: U32, +f: String,
+    +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
+    +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
+    +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
+    +hL: {Nat.is_lt(Fm.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{} : Bool},
+    +alive: {Tar.cli_create_died(w, Wo.c_args(z, cv, k, f, roots), threads) == False{} : Bool}) -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
+  CL33.TCLIZ(z, cv, k, xv, w, roots, threads, f, ok, fo, sm, hL, alive,
+    WR1.PENW(cgz, pxz), WR2.PXSW(cgz2, pxz2, pxa), PXFW(cgz3, pxz3, pxf), L28.LS_PLAIN(), ptqa, CE32.PZSX())
+
 # Laws.tar_cli, exactly LAWS.bend's statement
 # (a Pi-typed parameter is linear: cgz and pxz are taken once per use, the
 #  same lemma passed three times once they close)
@@ -56,8 +71,8 @@ def TCLIW(cgz: CE24.CGZ(), cgz2: CE24.CGZ(), cgz3: CE24.CGZ(), pxz: XG35.PXZA(),
   @+ok: {Wo.rt_ok(w, roots) == True{} : Bool} ->
   @+fo: {Wo.arch_ok(w, roots, f) == True{} : Bool} ->
   @+sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool} ->
+  @+hL: {Nat.is_lt(Fm.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{} : Bool} ->
   @+alive: {Tar.cli_create_died(w, Wo.c_args(z, cv, k, f, roots), threads) == False{} : Bool} ->
   {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
-  z => cv => k => xv => w => roots => threads => f => ok => fo => sm => alive =>
-    CL33.TCLIZ(z, cv, k, xv, w, roots, threads, f, ok, fo, sm, alive,
-      WR1.PENW(cgz, pxz), WR2.PXSW(cgz2, pxz2, pxa), PXFW(cgz3, pxz3, pxf), L28.LS_PLAIN(), ptqa, CE32.PZSX())
+  z => cv => k => xv => w => roots => threads => f => ok => fo => sm => hL => alive =>
+    TCLID(cgz, cgz2, cgz3, pxz, pxz2, pxz3, pxa, pxf, ptqa, z, cv, k, xv, w, roots, threads, f, ok, fo, sm, hL, alive)

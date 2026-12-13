@@ -12,6 +12,7 @@ import ./core.bend as Tar
 import ./fs.bend as Fs
 import ./world.bend as Wo
 import ./small.bend as M
+import ./fsm.bend as Fm
 import ../bend2-libs/gzip-frame/SPEC.bend as G
 import ../bend2-libs/deflate/SPEC.bend as Sp
 import ../bend2-libs/byte-words/lists.bend as BL
@@ -162,7 +163,8 @@ law tar_bad_header:
 # roots removed, gives the roots back. F is a fresh single component of
 # the current directory, or "-": the archive then goes to the standard
 # output and comes back on the standard input (Tar.cli_out: tar c's
-# standard output; the world's /dev/stdin is that stream).
+# standard output; the world's /dev/stdin is that stream). F takes a new
+# inode, so the world has fewer than 2^64 nodes (hL).
 law tar_cli:
   for z: Bool
   for cv: Bool
@@ -175,5 +177,6 @@ law tar_cli:
   for ok: {Wo.rt_ok(w, roots) == True{} : Bool}
   for fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}
   for sm: {M.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool}
+  for hL: {Nat.is_lt(Fm.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{} : Bool}
   for alive: {Tar.cli_create_died(w, Wo.c_args(z, cv, k, f, roots), threads) == False{} : Bool}
   {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}

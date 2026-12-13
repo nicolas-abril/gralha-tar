@@ -11,6 +11,7 @@ import ../core.bend as Tar
 import ../fs.bend as Fs
 import ../world.bend as Wo
 import ../small.bend as SM
+import ../fsm.bend as Fm
 import ./cl27.bend as CL27
 import ./xf49.bend as XF49
 import ./xg35.bend as XG35
@@ -47,7 +48,8 @@ def TCLIC(pxz: XG35.PXZA(), pxz2: XG35.PXZA(), pxz3: XG35.PXZA(), pxa: XG52.PXA(
   @+ok: {Wo.rt_ok(w, roots) == True{} : Bool} ->
   @+fo: {Wo.arch_ok(w, roots, f) == True{} : Bool} ->
   @+sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool} ->
+  @+hL: {Nat.is_lt(Fm.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{} : Bool} ->
   @+alive: {Tar.cli_create_died(w, Wo.c_args(z, cv, k, f, roots), threads) == False{} : Bool} ->
   {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
-  z => cv => k => xv => w => roots => threads => f => ok => fo => sm => alive =>
-    WR3.TCLIW(CG9C1.CE_GZ(), CG9C1.CE_GZ(), CG9C1.CE_GZ(), pxz, pxz2, pxz3, pxa, pxf, ptqa)(z, cv, k, xv, w, roots, threads, f, ok, fo, sm, alive)
+  z => cv => k => xv => w => roots => threads => f => ok => fo => sm => hL => alive =>
+    WR3.TCLID(CG9C1.CE_GZ(), CG9C1.CE_GZ(), CG9C1.CE_GZ(), pxz, pxz2, pxz3, pxa, pxf, ptqa, z, cv, k, xv, w, roots, threads, f, ok, fo, sm, hL, alive)

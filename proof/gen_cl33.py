@@ -474,10 +474,11 @@ def FTAIL(pzs: CL31.PZST()) -> CL27.PTAIL():
 def TCLIZ(+z: Bool, cv: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
+    +hL: {Nat.is_lt(M.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{} : Bool},
     +alive: {Tar.cli_create_died(w, Wo.c_args(z, cv, k, f, roots), th) == False{} : Bool},
     pen: CL27.PEN(), pxs: CL27.PXS(), pxf: CL27.PXF(), pls: CL27.PLS(), ptqa: CL27.PTQA(), pzs: CL31.PZST())
     -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), th)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), th)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
-  CL27.TCLI(z, cv, k, xv, w, roots, th, f, ok, fo, sm, alive, pen, pxs, pxf, pls, ptqa, FTAIL(pzs))
+  CL27.TCLI(z, cv, k, xv, w, roots, th, f, ok, fo, sm, hL, alive, pen, pxs, pxf, pls, ptqa, FTAIL(pzs))
 ''')
 
 import sys

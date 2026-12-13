@@ -146,56 +146,84 @@ compares the archives byte for byte (the inputs fit one task), lists, extracts a
   bytes appended to the output), `QSay`/`QPrint` (a line to stderr/stdout),
   `QDie`, `QDone`. Answers (`Ans`): `AGo`, `AArgs`, `AEnv`, `ANum`, `AData`,
   `AArr` (the array handed back).
-- `run_create(world, names, gz, level, threads)`: the same step against a
-  pure world (a list of `Wf{name, bytes}`), answering the archive's bytes.
-- `run_extract(bytes, gz)`: tar x of an archive's bytes, answering the files
-  it writes, in order. `cli_create` and `cli_extract` run from a command
+- `run_create(w, roots, gz, level, threads)`: the same step against a
+  model filesystem (`fs.bend`'s `World`: inodes with metadata, directories,
+  symlinks, hard links, FIFOs, devices, users and groups; `fsm.bend` gives
+  the *at() calls' meaning over it), answering tar c's standard output.
+  `create_died` says whether it died; `create_stream` is the same run with
+  tar c's limits off.
+- `run_extract(bytes, gz, w)`: tar x of an archive's bytes on the standard
+  input into the world `w`, answering the world it leaves; `extract_died`,
+  `extract_done`, `extract_muts` (the names it changed), `x_trace` and
+  `x_trace_w` (its requests and their answers) and `run_list` (tar t)
+  look at the same run. `cli_create` and `cli_extract` run from a command
   line instead.
 
-`world.bend` holds the pure world's checks the laws speak of (`create_ok`,
-`gz_bad`, `safe_all`, the command lines `c_args` and `x_args`).
+`world.bend` holds the model's views and checks the laws speak of (`view`,
+`entries`, `expect`, `clear`, `fs_ok`, `rt_ok`, `create_ok`, `all_inside`,
+`trace_ok`, `unpriv`, the command lines `c_args` and `x_args`).
 
 ## Laws
 
-`LAWS.bend` states the tool's laws in full; `PROOF.bend` proves them from
-the files in `proof/`, over the real `core.bend` (not a model), with
-gralha-ustar's archive model (`T`) as the specification of the bytes.
-tar c checks the world before writing anything (`Wo.create_ok`: each name
-safe, relative, not empty, no `..`, at most 4096 bytes and named once; each
-archive, members and its two zero blocks, at most 2^62 bytes); the one remaining
-condition is that the world's files are byte strings (`T.xmembers_ok`).
+`LAWS.bend` states the tool's twelve laws in full; `PROOF.bend` proves all
+of them from the files in `proof/`, over the real `core.bend` (not a
+model of it) running against the model filesystem, with gralha-ustar's
+archive model and header reader as the specification of the bytes. Most
+laws carry a size premise (`M.small_b`/`M.xsmall_b`: the world's counts
+below the machine words' bounds) and, for tar c, that the roots are good
+(`Wo.rt_ok`: a well-formed world, distinct single-component names that
+exist in the current directory). tar c checks as it goes
+(`Wo.create_ok`: every root exists; paths, link targets and owner names
+at most 65536 bytes; the archive at most 2^62 bytes) and dies at the
+first failure, its output so far left behind.
 
-- `tar_real`: tar c (cf, or czf at any level and thread count) that did not
-  die, then tar x, gives the world back:
-  `{Tar.run_extract(Tar.run_create(world, Wo.names(world), gz, level, threads), gz) == world : List<&2, Tar.Wf>}`
-  given `T.xmembers_ok(Wo.members(world))` and
-  `Tar.create_died(world, Wo.names(world), gz, level, threads) == False{}`.
-- `tar_dies`: tar c dies exactly when the check fails:
-  `{Tar.create_died(world, Wo.names(world), gz, level, threads) == Bool.not(Wo.create_ok(world)) : Bool}`.
-- `tar_check`: when the check fails it dies, for any world:
-  `{Tar.create_died(world, Wo.names(world), gz, level, threads) == True{} : Bool}` given `Wo.create_ok(world) == False{}`.
-- `tar_dead_empty`: a tar c that died wrote nothing:
-  `{Tar.run_create(world, names, gz, level, threads) == [] : List<&2, U32>}`.
-- `tar_total`: tar x of any bytes stops within its 2^32 requests:
-  `{Tar.extract_done(bytes, gz) == True{} : Bool}`.
-- `tar_safe`: every file tar x writes has a safe relative name:
-  `{Wo.safe_all(Tar.run_extract(bytes, gz)) == True{} : Bool}`.
+- `tar_real`: tar c (cf, or czf at any level and thread count) of roots
+  that did not die, then tar x into the world with the roots removed,
+  gives the roots' trees back as `Wo.expect` sees them (as non-root: owned
+  by the runner, devices dropped):
+  `{Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}`.
+- `tar_entries`: tar t lists the entries tar c saw, with their owner names:
+  `{Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz) == Wo.entries(w, roots) : List<&2, Fs.Xe>}`.
+- `tar_dies`: on a well-formed world whose walks end, tar c dies exactly
+  when the check fails:
+  `{Tar.create_died(w, roots, gz, level, threads) == Bool.not(Wo.create_ok(w, roots)) : Bool}`.
+- `tar_check`: the same world, the check failed: tar c dies
+  (`{Tar.create_died(w, roots, gz, level, threads) == True{} : Bool}`).
+- `tar_dead_prefix`: for any world and names, a tar c that died left a
+  prefix of the stream it was writing (the same run with the checks off):
+  `{Wo.is_prefix(Tar.run_create(w, roots, gz, level, threads), Tar.create_stream(w, roots, gz, level, threads)) == True{} : Bool}`.
+- `tar_total`: tar x of any bytes, plain or gzip'd, into any world stops
+  within its requests' bound: `{Tar.extract_done(bytes, gz, w) == True{} : Bool}`.
+- `tar_safe`: every change tar x makes, in any world, is inside the current
+  directory and never through a symlink:
+  `{Wo.all_inside(Tar.extract_muts(bytes, gz, w)) == True{} : Bool}`.
+- `tar_safe_any`: whatever the filesystem answers (races, any system),
+  every request tar x makes is relative to the current directory or to a
+  descriptor from an `O_DIRECTORY|O_NOFOLLOW` open of a safe component,
+  opens never follow a symlink, `linkat` never follows, and writes go only
+  to descriptors of `O_CREAT|O_EXCL` opens:
+  `{Wo.trace_ok(Tar.x_trace(bytes, gz, answers)) == True{} : Bool}`.
+- `tar_unprivileged`: run as non-root, tar x makes no device and changes no
+  owner: `{Wo.unpriv(Tar.x_trace_w(bytes, gz, w)) == True{} : Bool}`.
 - `tar_gz_bad`: gzip'd input that gralha-gzip-frame's SPEC calls damaged
-  (`G.Damaged`: a member whose CRC-32 or ISIZE disagrees with its data, or
-  bytes that cannot begin a member, or a member whose CM is not 8 or whose
-  FLG sets a reserved bit, or one with FHCRC set whose header CRC16 is not
-  its header's) makes tar x die, reporting it with exit
-  1: `{Tar.extract_died(bytes, gz) == True{} : Bool}` given
-  `G.Damaged<bytes, out>` (bytes and out at most 1 GiB, bytes are bytes)
-  and `Wo.gz_in(bytes, gz) == True{}`. Files written before the damage was
-  read may remain.
-- `tar_bad_header`: a member whose header checksum fails (read as kind
-  `Ustar.bad_kind()`) stops the walk there with the files written before it:
-  `{Tar.xt_go(fuel, Tar.xt_turn(Tar.walk_next(1n+f, Ustar.Hdr{a, name, size, Ustar.bad_kind(), off, False{}}, n, extract, verbose), files)) == List.reverse(&2, Tar.Wf, files) : List<&2, Tar.Wf>}`.
-- `tar_cli`: from the command line, `tar -c[z][v][0-9]f F names` then
-  `tar -x[z][v]f F` on that world gives the world back:
-  `{Tar.cli_extract(Tar.cli_create(world, Wo.c_args(z, cv, k, f, Wo.names(world)), threads), Wo.x_args(z, xv, f)) == world : List<&2, Tar.Wf>}`
-  (F a file of its own, not `-` or `/dev/stdout`; tar_real's conditions).
+  (`G.Damaged`: a member whose CRC-32 or ISIZE disagrees with its data,
+  bytes that cannot begin a member, a CM that is not 8, a reserved FLG
+  bit, an FHCRC header CRC16 that is not its header's; a truncated or
+  malformed stream) makes tar x die, in any world:
+  `{Tar.extract_died(bytes, gz, w) == True{} : Bool}` (bytes and out
+  shorter than 2^64, bytes are bytes, `Wo.gz_in(bytes, gz)`). Changes made
+  before the damage was read may remain.
+- `tar_bad_header`: a header whose checksum fails (read as kind
+  `Ustar.bad_kind()`) stops the walk there: nothing more is listed or
+  made, the log of entries so far is all:
+  `{Tar.xt_go(fuel, Tar.xt_turn(Tar.walk_next(1n+f, Ustar.Hdr{a, name, size, Ustar.bad_kind(), off, False{}}, n, extract, verbose), files)) == List.reverse(&2, Fs.Xe, files) : List<&2, Fs.Xe>}`.
+- `tar_cli`: from the command line, `tar -c[z][v][1-9]f F roots` then
+  `tar -x[z][v]f F` into the world tar c left with the roots removed gives
+  the roots back as `tar_real` does. F is a fresh single component of the
+  current directory (it takes a new inode, so the world has fewer than
+  2^64 nodes), or `-`: the archive then goes to the standard output and
+  comes back on the standard input:
+  `{Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}`.
 
 gralha-crc32 and gralha-gzip-frame are reached only through their laws
 (their `LAWS.bend`, filled by their `PROOF.bend`): crc32's `fast`,
@@ -242,7 +270,13 @@ GNU `L`/`K`, `g` before `x`, negative fractional mtimes, `-tv` of devices,
 special modes and numeric owners), `tests/hostile.sh TAR` (path safety),
 `tests/hdrcharset.sh`, `tests/units.bend` (`bend tests/units.bend`: root owner lookups, the
 gzip-magic pax name), `tests/big.sh TAR SCRATCH` (files past 4 and 8
-GiB), and `tests/compare.sh TAR_BINARY`, which archives a
-three-file world (two gzip batches at one worker) with the binary and with
-`run_create` (`tests/check.bend`), compares the archives byte for byte, and
-checks that `run_extract` gives the world back.
+GiB), `tests/model.sh TAR` (the model runs against the binary on a real
+tree), `tests/compare.sh TAR_BINARY`, which archives a three-file world
+(two gzip batches at one worker) with the binary and with `run_create` on
+the same files as a model world (`tests/check.bend`), compares the
+archives byte for byte, and checks tar_real's round trip on both, and,
+compiled with `bend -o` and printing lists of 1s, `tests/threads.bend` and
+`tests/threads_gz.bend` (2^30 workers: round trips and the same archive as
+15 workers; a batch never passes its limit) and `tests/names.bend` and
+`tests/names_magic.bend` (empty, high-byte, gzip-magic, long and too-long
+names).

@@ -1,10 +1,9 @@
-# The tar tool's laws (phase 2 statements, unproved: PROOF.bend does not
-# check until they are proved). The real tool (core.bend) runs against a
+# The tar tool's laws (phase 2: all twelve proved by PROOF.bend). The
+# real tool (core.bend) runs against a
 # pure filesystem (fs.bend's World: inodes with metadata, directories,
 # symlinks, hard links, FIFOs, devices; world.bend's views of it), over gralha-ustar's
 # archive model (T.xmembers_ok) and header reader. PROOF.bend proves each
-# with a def of the same name; `bend PROOF.bend` prints ALL PROOFS CHECK
-# once all of them hold.
+# with a def of the same name; `bend PROOF.bend` prints ALL PROOFS CHECK.
 import Base
 import ../bend2-libs/ustar/tar.bend as T
 import ../bend2-libs/ustar/ustar.bend as Ustar

@@ -36,13 +36,15 @@ the `TAR_ARGS` environment variable instead:
 
 Flags: `c` create, `x` extract, `t` list, `f FILE` (`-` for stdin/stdout),
 `z` gzip, `v` verbose, `0`-`9` the gzip level (6 by default). Bytes ride
-packed word arrays through `byte-words/io.bend`'s foreign effects. There is
-no mkdir or readdir, so an archive holds the files named on the command
-line and directory entries are skipped (nor are parent directories made
-on extract). A name over 100 bytes, or a first name starting with gzip's
-magic, goes in a pax extended header (one `path=` record), as bsdtar
-writes; names are at most 4096 bytes. A file of 8 GiB or more gets a pax
-`size=` record, as bsdtar writes.
+packed word arrays through `byte-words/io.bend`'s foreign effects. tar c
+walks each named root, streaming one directory at a time, and archives
+regular files, directories, symlinks, hard links and FIFOs with their
+metadata, in bsdtar's header style; tar x restores them (`tests/meta.sh`
+round-trips such a tree against bsdtar and GNU tar). A name over 100
+bytes, or a first name starting with gzip's magic, goes in a pax extended
+header (one `path=` record), as bsdtar writes; names are at most 65536
+bytes. A file of 8 GiB or more gets a pax `size=` record, as bsdtar
+writes.
 
 tar x and tar t read pax extended headers (`x`) and GNU long-name and
 long-link entries (`L`, `K`) of any size, streaming them through the

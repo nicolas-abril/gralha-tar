@@ -6,9 +6,7 @@
 # Phase 2 restated every law over fs.bend's World (LAWS.bend). The phase-1
 # proofs (law, sf, xb/gb*, dd, clil/bs*, px*, gx*, ...: over the old List<Wf>
 # world and the old runners Wt/Xt) are kept in proof/ for reuse but no longer
-# check; the laws they proved are still to be proved here: tar_real,
-# tar_entries, tar_cli (tar_dead_prefix is proved: proof/cr3.bend
-# DEADP, wired below).
+# check; every law is proved again below over the new world.
 import Base
 import ./LAWS.bend as Laws
 import ./proof/bh.bend as Bh
@@ -21,6 +19,12 @@ import ./proof/cr20.bend as Cr20
 import ./proof/cr38.bend as Cr38
 import ./proof/tm3.bend as Tm
 import ./proof/gzr8.bend as Gzb
+import ./proof/wr1.bend as WR1
+import ./proof/wr2.bend as WR2
+import ./proof/wr3.bend as WR3
+import ./proof/cg9c1.bend as CG9C1
+import ./proof/pz8x.bend as PZ8X
+import ./proof/hl1.bend as HL1
 
 # A header whose checksum fails stops the walk there: proof/bh.bend. The
 # walk goes to the deferred directories' pass (x_fin), whose every move is
@@ -108,3 +112,22 @@ def Laws.tar_total(bytes, gz, w):
 # TOTAL), stops dead (FIN, LAW).
 def Laws.tar_gz_bad(bytes, gz, out, v, isb, hz, ho, gin, w):
   Gzb.LAW(bytes, gz, out, v, isb, hz, ho, gin, w)
+
+# tar t lists the entries tar c saw: proof/wr1.bend (TENTW) over the
+# create run's entry log (cl27's PEN, ce24's TAR_ENTRIES) with the gzip
+# frame's encoder (cg9c1's CE_GZ) and its plain walk (pz8x's PXZL0).
+def Laws.tar_entries(w, roots, gz, level, threads, ok, alive, sm):
+  WR1.TENTW(CG9C1.CE_GZ(), PZ8X.PXZL0())(w, roots, gz, level, threads, ok, alive, sm)
+
+# tar c then tar x gives the roots back: proof/wr2.bend (TREALW, rl67's
+# TREAL) from the entry log (wr1's PENW) and tar x's replay of the stream
+# (wr2's PXSW: the gzip reader over CE_GZ, pz8x's PXZL0 and PXAL0).
+def Laws.tar_real(w, roots, gz, level, threads, ok, alive, sm):
+  WR2.TREALW(CG9C1.CE_GZ(), CG9C1.CE_GZ(), PZ8X.PXZL0(), PZ8X.PXZL0(), PZ8X.PXAL0())(w, roots, gz, level, threads, ok, alive, sm)
+
+# The command line: proof/wr3.bend (TCLID, cl33's TCLIZ) from the entry
+# log, tar x's replay over the stream and over the archive file (wr3's
+# PXFW, pz8x's PXFL0), and the archive file's fresh inode (hl1's PTQA_MK).
+# Direct-call form: the applied-lambda form overflows the checker here.
+def Laws.tar_cli(z, cv, k, xv, w, roots, threads, f, ok, fo, sm, hL, alive):
+  WR3.TCLID(CG9C1.CE_GZ(), CG9C1.CE_GZ(), CG9C1.CE_GZ(), PZ8X.PXZL0(), PZ8X.PXZL0(), PZ8X.PXZL0(), PZ8X.PXAL0(), PZ8X.PXFL0(), HL1.PTQA_MK(), z, cv, k, xv, w, roots, threads, f, ok, fo, sm, hL, alive)

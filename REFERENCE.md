@@ -336,11 +336,19 @@ core without loading the complete proof tree.
     # If Bend 2.0.40 overflows its stack on macOS, use a subshell
     (ulimit -s 65520 && BUN_JSC_maxPerThreadStackUsage=33554432 make proofs)
 
-On BendHub the tool is `gralha-tar-tool`, published from `PACKAGE.bend` (the
-proofs plus the IO driver `tar.bend`) by bend2-libs'
-`tools/publish-proved.sh`, which rewrites the `../bend2-libs/<dir>/`
-imports into the gralha packages; `import gralha-tar-tool@0.2.0.0/core.bend as
-Tar` gives the pure core. Its proofs need a Bend whose Base has
+BendHub release 0.3.0.0 splits the sources across three packages to
+fit the 16 MiB limit per package. The [build example](README.md#install)
+only needs the first one and its runtime dependencies.
+
+- `gralha-tar-tool` contains the driver, core and filesystem model.
+- `gralha-tar-lemmas` contains the lemmas imported by `proof/wr1.bend`.
+- `gralha-tar-proofs` contains the remaining proofs and all twelve laws.
+
+Use `import gralha-tar-tool@0.3.0.0/core.bend as Tar` for the pure core
+or `import gralha-tar-proofs@0.3.0.0/PROOF.bend as Proof` for the proofs.
+The libraries’ `tools/publish-proved.sh` pins the same core for both.
+
+The proofs need a Bend whose Base has
 `Nat.mod.go` (bendlang/bend#2173, 2026-11-18; `bend update`).
 
 ## Additional tests

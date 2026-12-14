@@ -25,6 +25,26 @@ git clone https://github.com/nicolas-abril/bend2-libs.git ../bend2-libs
 bend tar.bend -o "$HOME/.local/bin/gralha-tar"
 ```
 
+<details>
+<summary>Build from BendHub without cloning either repository</summary>
+
+With Bend and a C compiler installed, run these commands in an empty directory.
+
+```sh
+cat > gralha.bend <<'BEND'
+import Base
+import gralha-tar-tool@0.3.0.0/tar.bend as Tar
+
+def main() -> IO(Unit):
+  Tar.main()
+BEND
+bend gralha.bend -o gralha-tar
+./gralha-tar -cf example.tar gralha.bend
+./gralha-tar -tf example.tar
+```
+
+</details>
+
 **C** · Build [tar.c](tar.c) alone. You can skip the Bend steps.
 
 ```sh

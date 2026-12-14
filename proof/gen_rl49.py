@@ -536,14 +536,32 @@ def HLIVE({LVP}, eof: Bool, rd: RL48.RDYH(eof, t, n), {HMP}, +hd: {{{HAT} == {HM
       Equal.trans(Tar.Go, {LOOKG('1n+f', 'False{}')}, {FIT(HM)}, {WALK.replace(SRC, SRCe('False{}'))}, LV_R(f, o, T, t, n, base, ip, x, v, rd, {HM}, hd),
         Equal.trans(Tar.Go, {FIT(HM)}, {LIVE(HM, 'False{}')}, {WALK.replace(SRC, SRCe('False{}'))}, FITS(f, o, T, t, n, base, ip, x, v, nm, sz, kd, off, hfit), Equal.trans(Tar.Go, {LIVE(HM, 'False{}')}, {WALKP.replace(SRC, SRCe('False{}'))}, {WALK.replace(SRC, SRCe('False{}'))}, WALK(f, o, T, t, n, base, ip, x, v, False{{}}, nm, sz, kd, off, hm, hl), PLG(f, o, {WALK.replace(SRC, SRCe('False{}'))}, x, v))))
 
+# A complete zero block cannot be mistaken for a truncated header.
+def FULL_END(+t: U32, +n: U32, +hf: {{Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.zeros(512n)))) == False{{}} : Bool}}, +hN: {{Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{{}} : Bool}}) -> {{U32.is_lt(n, (t + 512 : U32)) == False{{}} : Bool}}:
+  +hXN = Nt.nlt.le(Nat.add(U32.to_nat(t), U32.to_nat(512)), U32.to_nat(n), hf)
+  +hXW = Nt.le.trans(Nat.add(U32.to_nat(t), U32.to_nat(512)), U32.to_nat(n), U32.to_nat(Tar.wcap()), hXN, hN)
+  +e = Arr.BP.U.add(t, 512, Nt.le.lt(Nat.add(U32.to_nat(t), U32.to_nat(512)), U32.to_nat(Tar.wcap()), Arr.C4.Nat.up(32n, 1n), hXW, Nt.u.val(Tar.wcap())))
+  Equal.trans(Bool, U32.is_lt(n, (t + 512 : U32)), Nat.is_lt(U32.to_nat(n), U32.to_nat((t + 512 : U32))), False{{}}, Arr.AR.u32.lt(n, (t + 512 : U32)), Equal.trans(Bool, Nat.is_lt(U32.to_nat(n), U32.to_nat((t + 512 : U32))), Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), U32.to_nat(512))), False{{}}, Equal.cong(Nat, Bool, z => Nat.is_lt(U32.to_nat(n), z), U32.to_nat((t + 512 : U32)), Nat.add(U32.to_nat(t), U32.to_nat(512)), e), hf))
+
+def END_OK(b: Bool, +c: Bool, h: {{c == False{{}} : Bool}}) -> {{(b && c) == False{{}} : Bool}}:
+  match b:
+    case True{{}}:
+      h
+    case False{{}}:
+      {{==}}
+
+def END_GO(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -src: Tar.Src, +x: Tar.Xs, +v: Bool, +full: {{U32.is_lt(n, (t + 512 : U32)) == False{{}} : Bool}})
+    -> {{Tar.pl_go(f, o, Tar.hd_live({HDR_E}, n, src, f, o, {XS}, v), x, v) == Tar.pl_go(f, o, Tar.AcWin{{Tar.WEnd{{}}, {A_}, src}}, x, v) : Tar.Go}}:
+  Equal.cong(Bool, Tar.Go, b => Tar.pl_go(f, o, Tar.hd_end(b, {A_}, src, f, o, {XS}), x, v), (U32.is_ne(t, n) && U32.is_lt(n, (t + 512 : U32))), False{{}}, END_OK(U32.is_ne(t, n), U32.is_lt(n, (t + 512 : U32)), full))
+
 # the zero block at a ready look: the look at WEnd
-def HENDL({LVP}, eof: Bool, rd: RL48.RDYH(eof, t, n), +hd: {{{HAT} == {HDR_E} : Ustar.Hdr}})
+def HENDL({LVP}, eof: Bool, rd: RL48.RDYH(eof, t, n), +full: {{U32.is_lt(n, (t + 512 : U32)) == False{{}} : Bool}}, +hd: {{{HAT} == {HDR_E} : Ustar.Hdr}})
     -> {{{LOOKG('1n+f', 'eof')} == Tar.pl_go(f, o, Tar.AcWin{{Tar.WEnd{{}}, {A_}, {SRC}}}, x, v) : Tar.Go}}:
   match eof:
     case True{{}}:
-      LV_E(f, o, T, t, n, base, ip, x, v, {HDR_E}, hd)
+      Equal.trans(Tar.Go, {LOOKG('1n+f', 'True{}')}, {LIVE(HDR_E, 'True{}')}, Tar.pl_go(f, o, Tar.AcWin{{Tar.WEnd{{}}, {A_}, {SRCe('True{}')}}}, x, v), LV_E(f, o, T, t, n, base, ip, x, v, {HDR_E}, hd), END_GO(f, o, T, t, n, {SRCe('True{}')}, x, v, full))
     case False{{}}:
-      LV_R(f, o, T, t, n, base, ip, x, v, rd, {HDR_E}, hd)
+      Equal.trans(Tar.Go, {LOOKG('1n+f', 'False{}')}, {LIVE(HDR_E, 'False{}')}, Tar.pl_go(f, o, Tar.AcWin{{Tar.WEnd{{}}, {A_}, {SRCe('False{}')}}}, x, v), LV_R(f, o, T, t, n, base, ip, x, v, rd, {HDR_E}, hd), END_GO(f, o, T, t, n, {SRCe('False{}')}, x, v, full))
 """)
 
 # ---------------- SJ level
@@ -587,12 +605,12 @@ def HENDM({SJP}, +Q: {LU}, j: {SJT}, rd: RL48.RDYH(eof, t, n), +hS: {{S == {BAPP
     case True{{}}:
 """ + SJM([
     f"+hf = FIT_EOF(T, t, n, {BINI}, S, {HZ}, Q, hJ, he, hS, {{==}})",
-    f"HENDL(f, o, T, t, n, base, ip, x, v, True{{}}, Unit{{}}, HEND(T, t, n, {BINI}, S, Q, hJ, hS, hf, hN, q, eq))"], "      ") + """
+    f"HENDL(f, o, T, t, n, base, ip, x, v, True{{}}, Unit{{}}, FULL_END(t, n, hf, hN), HEND(T, t, n, {BINI}, S, Q, hJ, hS, hf, hN, q, eq))"], "      ") + """
     case False{{}}:
 """.replace("{{", "{").replace("}}", "}") + SJM([
     "+hr : {RL48.hroom(t, n) == True{} : Bool} = rd",
     f"+hf = FITLE({Tn}, {Nn}, {KZ}, {C32}, FIT_ROOM(t, n, hr), {{==}})",
-    f"HENDL(f, o, T, t, n, base, ip, x, v, False{{}}, hr, HEND(T, t, n, {BINI}, S, Q, hJ, hS, hf, hN, q, eq))"], "      ") + "\n")
+    f"HENDL(f, o, T, t, n, base, ip, x, v, False{{}}, hr, FULL_END(t, n, hf, hN), HEND(T, t, n, {BINI}, S, Q, hJ, hS, hf, hN, q, eq))"], "      ") + "\n")
 
 HL_ = "Hd.head_len(h)"
 KH = f"Pk.lenn({HH})"

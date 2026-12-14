@@ -1,0 +1,60 @@
+--- a/bend2/comp.ts
++++ b/bend2/comp.ts
+@@ -28,7 +28,10 @@
+ 
+ type Bind = { val: Val; n: number; A: HTerm };
+ 
++type WordRead = { w: string; base: string; loc: string; at: string; end: number };
++
+ type Seg = {
++  reads?: WordRead[];
+   fid: string;
+   def: Name;
+   ret: Lay;
+@@ -5600,6 +5603,11 @@
+   const lend = get && !fact("type", "Array") && !fact("own", key);
+   const got = arr_cells(sc, l, at, el, get && !lend
+     ? `blk_keep(e, $, blk_shr(${a}))` : "e.mem[$]", H);
++  if (get && bare && !arr && !lgs && el.ks.length === 1 && el.ks[0] === "w32") {
++    const reads = sc.seg.reads ??= [];
++    if (reads.length === 2) reads.shift();
++    reads.push({ w: got.ws[0], base: H, loc: l, at, end: sc.seg.lines.length });
++  }
+   const old = lend ? val_new(got.ws, el, el.ks.map(() => key)) : got;
+   if (lend) {
+     FL.unit!.lent.add(key);
+@@ -8189,6 +8197,16 @@
+         fun_of(i < 2 ? "U32.or" : "U32.shrn").lays[i ? 1 : 0]))[0];
+       return op_bare(fun.args[i]) ? w : emit_alias(sc, w, "a");
+     });
++    const [x, y] = sc.seg.reads ?? [];
++    if (fun.full && x && y && x.w === as[0] && y.w === as[1] && x.base === y.base
++      && sc.seg.als.get(x.loc) === sc.seg.als.get(y.loc)
++      && sc.seg.lines.slice(x.end).every(l => {
++        const t = l.trim();
++        return t === "{" || (/^(?:(?:Term|u32) )?_\w+ = /.test(t)
++          && !/\b(?!U32_BIN|blk_loc|blk_read)\w+\s*\(/.test(t));
++      })) {
++      return val_new([`blk_window(${x.base}, ${x.loc}, ${x.at}, ${y.at}, ${as.join(", ")})`], lay_of(ty));
++    }
+     const op = fun.full ? "u32_funnel" : "U32_FUN";
+     return val_new([`${op}(${as.join(", ")})`], lay_of(ty));
+   }
+@@ -12832,6 +12850,17 @@
+   return (u64)*blk_ptr(H, loc, i);
+ }
+ 
++INLINE u32 blk_window(DEV u64* H, u64 loc, BlkIx i, BlkIx j, u32 lo, u32 hi, u32 s) {
++#if !DEVICE && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
++  if (j == i + 1 && s <= 32 && !(s & 7)) {
++    u32 v;
++    __builtin_memcpy(&v, (const unsigned char*)blk_ptr(H, loc, i) + (s >> 3), 4);
++    return v;
++  }
++#endif
++  return u32_funnel(lo, hi, s);
++}
++
+ INLINE void blk_write(DEV u64* H, bool arr, u64 loc, BlkIx i, Term v) {
+   if (arr) {
+     H[loc + i] = v;

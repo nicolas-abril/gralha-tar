@@ -9,18 +9,66 @@
 #
 # Flags: c create, x extract, t list, f FILE (- for stdin/stdout), z gzip,
 # v verbose, 0-9 the gzip level (6 by default); bundled with or without
-# the leading dash. There is no mkdir or readdir, so an archive holds the
-# files named on the command line and directory entries are skipped.
+# the leading dash.
 #
-# All of tar is the pure step machine of core.bend: this
-# file only performs its requests, one effect each, and feeds the answers
-# back. Proofs about Tar.step (and Tar.run_create, Tar.run_extract, which
-# run it against a pure world) are about the code this binary runs.
+# The driver checks explicit roots before truncating a named output.
+# All subsequent archive operations follow the core step machine.
 import Base
 import ../bend2-libs/byte-words/io.bend as WIO
 import ./core.bend as Tar
 import ../bend2-libs/u64/u64.bend as U64
 import ../bend2-libs/posix-at/at.bend as At
+
+import ./hdr.bend as Hs
+
+# Follow the output like open(2), but inspect each input like the walker
+# (a symlink is archived as a link). Compare inode and device for aliases.
+def same_file(r: U32 & U32 & List<U32>, +dest: Tar.Sc) -> Bool:
+  (err, rest) = r
+  (v, ws) = rest
+  U32.is_eq(err, 0) && Tar.sc_self(dest, Tar.stt_of(ws))
+
+def check_more(same: Bool, run: Bool -> IO(Unit), more: (Bool -> IO(Unit)) -> IO(Unit)) -> IO(Unit):
+  match same:
+    case True{}:
+      run(True{})
+    case False{}:
+      more(run)
+
+def check_roots(rs: List<&2, String>, +dest: Tar.Sc, run: Bool -> IO(Unit)) -> IO(Unit):
+  match rs:
+    case Nil{}:
+      run(False{})
+    case Con{h, t}:
+      IO.bind(U32 & U32 & List<U32>, Unit, At.stat_raw(4294967295, h, 0), r =>
+        check_more(same_file(r, dest), run, next => check_roots(t, dest, next)))
+
+def check_dest(ok: Bool, missing: Bool, info: Tar.Stt, rs: List<&2, String>, next: Bool -> IO(Unit)) -> IO(Unit):
+  match ok, info:
+    case True{}, Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+      check_roots(rs, Tar.sc_new([], dev, ino), next)
+    case False{}, st:
+      next(Bool.not(missing))
+
+def check_stat(r: U32 & U32 & List<U32>, rs: List<&2, String>, next: Bool -> IO(Unit)) -> IO(Unit):
+  (+err, rest) = r
+  (v, ws) = rest
+  check_dest(U32.is_eq(err, 0), U32.is_eq(err, 1), Tar.stt_of(ws), rs, next)
+
+def check_output(st: Tar.St, run: Tar.St -> Bool -> IO(Unit)) -> IO(Unit):
+  match st:
+    case Tar.SCrOut{+rs, +cfg}:
+      IO.bind(U32 & U32 & List<U32>, Unit, At.stat_raw(4294967295, Hs.utf8(Tar.cfg_out(cfg)), 1), r =>
+        check_stat(r, rs, run(Tar.SCrOut{rs, cfg})))
+    case other:
+      run(other, False{})
+
+def put_checked(same: Bool, s: Tar.St, name: String, a: Array<U32>, start: U32, n: U32, k: Tar.Go -> IO(Unit)) -> IO(Unit):
+  match same:
+    case True{}:
+      k(Tar.die("tar: output archive aliases an input or cannot be checked"))
+    case False{}:
+      IO.bind(Array<U32>, Unit, WIO.write(name, a, start, n), x => k(Tar.step(s, Tar.AArr{x})))
 
 # one request q, performed, and its answer fed to the machine, whose next
 # request goes to k; a finished run (QDie, QDone) ends here
@@ -39,7 +87,7 @@ def one(q: Tar.Req, st: Tar.St, k: Tar.Go -> IO(Unit)) -> IO(Unit):
     case Tar.QFillIn{name, off, a, start, n}:
       IO.bind(Array<U32> & U32, Unit, WIO.fill_in(a, start, n), x => k(Tar.step(st, Tar.AData{x})))
     case Tar.QPut{name, a, start, n}:
-      IO.bind(Array<U32>, Unit, WIO.write(name, a, start, n), x => k(Tar.step(st, Tar.AArr{x})))
+      check_output(st, s => same => put_checked(same, s, name, a, start, n, k))
     case Tar.QAppend{name, a, start, n}:
       IO.bind(Array<U32>, Unit, WIO.append_at(name, a, start, n), x => k(Tar.step(st, Tar.AArr{x})))
     case Tar.QSay{line}:

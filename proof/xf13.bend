@@ -60,13 +60,13 @@ def HLIVEF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64,
       Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_fit(Ustar.Hdr{Arr.AR.toArr(T), nm, msz, kd, off, False{}}, t, n, Tar.CFile{n, base, sz, ip}, f, o, x, v), x, v), Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), nm, msz, kd, off, False{}}, n, Tar.xs_set_at(x, t), v), Tar.CFile{n, base, sz, ip}, f, o), LV_RF(f, o, T, t, n, base, sz, ip, x, v, he, rd, Ustar.Hdr{Arr.AR.toArr(T), nm, msz, kd, off, False{}}, hd), Equal.trans(Tar.Go, Tar.pl_go(f, o, Tar.hd_fit(Ustar.Hdr{Arr.AR.toArr(T), nm, msz, kd, off, False{}}, t, n, Tar.CFile{n, base, sz, ip}, f, o, x, v), x, v), Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), nm, msz, kd, off, False{}}, n, Tar.CFile{n, base, sz, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), nm, msz, kd, off, False{}}, n, Tar.xs_set_at(x, t), v), Tar.CFile{n, base, sz, ip}, f, o), FITSF(f, o, T, t, n, base, sz, ip, x, v, nm, msz, kd, off, hfit), Equal.trans(Tar.Go, Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), nm, msz, kd, off, False{}}, n, Tar.CFile{n, base, sz, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.pl_go(f, o, Tar.AcGo{Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), nm, msz, kd, off, False{}}, n, Tar.xs_set_at(x, t), v), Tar.CFile{n, base, sz, ip}, f, o)}, x, v), Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), nm, msz, kd, off, False{}}, n, Tar.xs_set_at(x, t), v), Tar.CFile{n, base, sz, ip}, f, o), WALKF(f, o, T, t, n, base, sz, ip, x, v, nm, msz, kd, off, hm, hl), RL49.PLG(f, o, Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), nm, msz, kd, off, False{}}, n, Tar.xs_set_at(x, t), v), Tar.CFile{n, base, sz, ip}, f, o), x, v))))
 
 # the zero block at a ready look: the look at WEnd
-def HENDLF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, e: Bool, +he: {XF4.eof(sz, base, n) == e : Bool}, rd: RL48.RDYH(e, t, n), +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}} : Ustar.Hdr})
+def HENDLF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, e: Bool, +he: {XF4.eof(sz, base, n) == e : Bool}, rd: RL48.RDYH(e, t, n), +full: {U32.is_lt(n, (t + 512 : U32)) == False{} : Bool}, +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}} : Ustar.Hdr})
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v) : Tar.Go}:
   match e:
     case True{}:
-      LV_EF(f, o, T, t, n, base, sz, ip, x, v, he, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd)
+      Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, n, Tar.CFile{n, base, sz, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), LV_EF(f, o, T, t, n, base, sz, ip, x, v, he, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd), RL49.END_GO(f, o, T, t, n, Tar.CFile{n, base, sz, ip}, x, v, full))
     case False{}:
-      LV_RF(f, o, T, t, n, base, sz, ip, x, v, he, rd, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd)
+      Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, n, Tar.CFile{n, base, sz, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), LV_RF(f, o, T, t, n, base, sz, ip, x, v, he, rd, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd), RL49.END_GO(f, o, T, t, n, Tar.CFile{n, base, sz, ip}, x, v, full))
 
 # At a ready look with SJF
 # -----------------------
@@ -97,7 +97,7 @@ def HENDMF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64,
                                         case (+qb, +eqb):
                                           +hB0 = XF3.EOF_FILE(sz, base, n, B, hSz, hbs, he)
                                           +hf = RL49.FIT_EOF(T, t, n, RL43.bin(B, base, n), S, BL.zeros(512n), Q, hJ, hB0, hS, {==})
-                                          HENDLF(f, o, T, t, n, base, sz, ip, x, v, True{}, he, Unit{}, RL49.HEND(T, t, n, RL43.bin(B, base, n), S, Q, hJ, hS, hf, hN, q, eq))
+                                          HENDLF(f, o, T, t, n, base, sz, ip, x, v, True{}, he, Unit{}, RL49.FULL_END(t, n, hf, hN), RL49.HEND(T, t, n, RL43.bin(B, base, n), S, Q, hJ, hS, hf, hN, q, eq))
     case False{}:
       match j:
         case (+hp, j1):
@@ -119,7 +119,7 @@ def HENDMF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64,
                                         case (+qb, +eqb):
                                           +hr : {RL48.hroom(t, n) == True{} : Bool} = rd
                                           +hf = RL49.FITLE(U32.to_nat(t), U32.to_nat(n), Pk.lenn(BL.zeros(512n)), U32.to_nat(32768), RL49.FIT_ROOM(t, n, hr), {==})
-                                          HENDLF(f, o, T, t, n, base, sz, ip, x, v, False{}, he, hr, RL49.HEND(T, t, n, RL43.bin(B, base, n), S, Q, hJ, hS, hf, hN, q, eq))
+                                          HENDLF(f, o, T, t, n, base, sz, ip, x, v, False{}, he, hr, RL49.FULL_END(t, n, hf, hN), RL49.HEND(T, t, n, RL43.bin(B, base, n), S, Q, hJ, hS, hf, hN, q, eq))
 
 # a member's head held whole (fq): walk_next on its header
 def MEMBF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, +B: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>, +hSz: {U64.to_nat(sz) == List.length(&2, U32, B) : Nat}, e: Bool, +he: {XF4.eof(sz, base, n) == e : Bool}, j: XF12.SJF(T, t, n, base, sz, B, S), rd: RL48.RDYH(e, t, n),

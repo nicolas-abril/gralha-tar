@@ -1,0 +1,40 @@
+--- a/deflate/deflate.bend
++++ b/deflate/deflate.bend
+@@ -1103,6 +1103,19 @@
+ type Mw is Type:
+   Mw{w: Array<U32>, a: U32, b: U32, len: U32, more: Bool}
+ 
++# Two little-endian words form a window at any byte alignment.
++def mw_join(r: Array<U32> & U32, +lo: U32, +s: U32) -> Array<U32> & U32:
++  (a, hi) = r
++  (a, (U32.shrn(lo, U32.to_nat(s)) .|. U32.shln(hi, U32.to_nat((32 - s : U32))) : U32))
++
++def mw_lo(r: Array<U32> & U32, +q: U32, +s: U32) -> Array<U32> & U32:
++  (a, lo) = r
++  mw_join(Array.get(U32, a, (q + 1 : U32)), lo, s)
++
++def mw_word(a: Array<U32>, +j: U32) -> Array<U32> & U32:
++  +q = (j >> 2n : U32)
++  mw_lo(Array.get(U32, a, q), q, ((j .&. 3) << 3n : U32))
++
+ def mw_cmp(r: Array<U32> & U32, +a: U32, +b: U32, +wa: U32, +len: U32, +maxlen: U32) -> Mw:
+   (w, wb2) = r
+   +x = U32.xor(wa, wb2)
+@@ -1112,7 +1125,7 @@
+ 
+ def mw_b(r: Array<U32> & U32, +a: U32, +b: U32, +len: U32, +maxlen: U32) -> Mw:
+   (w, wa) = r
+-  mw_cmp(Words.le32_at(w, b), a, b, wa, len, maxlen)
++  mw_cmp(mw_word(w, b), a, b, wa, len, maxlen)
+ 
+ def mw_loop(fuel: Nat, st: Mw, +maxlen: U32) -> Mw:
+   match fuel, st:
+@@ -1126,7 +1139,7 @@
+           +aa = a
+           +bb = b
+           +ll = len
+-          mw_loop(p, mw_b(Words.le32_at(w, aa), aa, bb, ll, maxlen), maxlen)
++          mw_loop(p, mw_b(mw_word(w, aa), aa, bb, ll, maxlen), maxlen)
+ 
+ def mw_fin(st: Mw) -> Array<U32> & U32:
+   match st:

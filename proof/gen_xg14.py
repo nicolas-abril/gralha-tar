@@ -40,7 +40,7 @@ for name in want:
     b = defs[name]
     b = b.replace("Tar.CIn{n, base, ", "Tar.CGz{gs, n, ")
     b = b.replace("+base: U64.U64, ", "+base: U64.U64, -gs: Rr.Gs, ", 1)
-    for h in ["FIT_EOF", "HEND", "FITLE", "FIT_ROOM"]:
+    for h in ["FIT_EOF", "HEND", "FULL_END", "END_GO", "FITLE", "FIT_ROOM"]:
         b = re.sub(r"(?<![A-Za-z0-9_.])%s\(" % h, "RL49.%s(" % h, b)
     for h in ["LV_E", "LV_R", "HENDL"]:
         b = re.sub(r"(?<![A-Za-z0-9_.])%s\(f, o, T, t, n, base, " % h, "%s(f, o, T, t, n, base, gs, " % h, b)

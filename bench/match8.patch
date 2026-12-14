@@ -1,0 +1,69 @@
+--- deflate.bend
++++ deflate.bend
+@@ -1097,6 +1097,26 @@
+-# Match extension keeps one linear input handle. The old implementation forked
+-# that handle for every candidate and joined it afterwards. On repetitive data,
+-# all workers then contended on the input array's atomic ownership metadata.
+-# The agreeing bytes of a step are the xor's trailing zero bytes (4 when it is
+-# 0: U32.ctz answers 32). Serially reading the two four-byte windows costs two more word reads per step,
+-# but leaves the shared input read-only and ownership-local to each chunk.
++# Two little-endian words form a window at any byte alignment.
++def mw_join(r: Array<U32> & U32, +lo: U32, +s: U32) -> Array<U32> & U32:
++  (a, hi) = r
++  (a, (U32.shrn(lo, U32.to_nat(s)) .|. U32.shln(hi, U32.to_nat((32 - s : U32))) : U32))
++
++def mw_lo(r: Array<U32> & U32, +q: U32, +s: U32) -> Array<U32> & U32:
++  (a, lo) = r
++  mw_join(Array.get(U32, a, (q + 1 : U32)), lo, s)
++
++def mw_word(a: Array<U32>, +j: U32) -> Array<U32> & U32:
++  +q = (j >> 2n : U32)
++  mw_lo(Array.get(U32, a, q), q, ((j .&. 3) << 3n : U32))
++
++# A step examines at most eight bytes. Stop at the first differing
++# word and count its agreeing low bytes using trailing zero bits.
++def mw_diff(r: Array<U32> & U32, +v: U32) -> Array<U32> & U32:
++  (w, u) = r
++  (w, U32.xor(v, u))
++
++def mw_second(r: Array<U32> & U32, +b: U32) -> Array<U32> & U32:
++  (w, v) = r
++  mw_diff(mw_word(w, b), v)
++
++def mw_pair(w: Array<U32>, +a: U32, +b: U32) -> Array<U32> & U32:
++  mw_second(mw_word(w, a), b)
++
+@@ -1106,10 +1126,17 @@
+-def mw_cmp(r: Array<U32> & U32, +a: U32, +b: U32, +wa: U32, +len: U32, +maxlen: U32) -> Mw:
+-  (w, wb2) = r
+-  +x = U32.xor(wa, wb2)
+-  +eq4 = U32.is_eq(x, 0)
+-  +len2 = (len + (U32.from_nat(U32.ctz(x)) >> 3n : U32) : U32)
+-  Mw{w, (a + 4 : U32), (b + 4 : U32), pick(U32.is_gt(len2, maxlen), maxlen, len2), eq4 && U32.is_lt(len2, maxlen)}
+-
+-def mw_b(r: Array<U32> & U32, +a: U32, +b: U32, +len: U32, +maxlen: U32) -> Mw:
+-  (w, wa) = r
+-  mw_cmp(Words.le32_at(w, b), a, b, wa, len, maxlen)
++def mw_finish(r: Array<U32> & U32, +a: U32, +b: U32, +len: U32, +limit: U32) -> Mw:
++  (w, x) = r
++  +d = x
++  +end = (len + (U32.from_nat(U32.ctz(d)) >> 3n) : U32)
++  Mw{w, (a + 8 : U32), (b + 8 : U32), pick(U32.is_gt(end, limit), limit, end), U32.is_eq(d, 0) && U32.is_lt(end, limit)}
++
++def mw_more(w: Array<U32>, +d: U32, +a: U32, +b: U32, +len: U32, +limit: U32, more: Bool) -> Mw:
++  match more:
++    case True{}:
++      mw_finish(mw_pair(w, (a + 4 : U32), (b + 4 : U32)), a, b, (len + 4 : U32), limit)
++    case False{}:
++      mw_finish((w, d), a, b, len, limit)
++
++def mw_step(r: Array<U32> & U32, +a: U32, +b: U32, +len: U32, +limit: U32) -> Mw:
++  (w, x) = r
++  +d = x
++  mw_more(w, d, a, b, len, limit, U32.is_eq(d, 0) && U32.is_lt((len + 4 : U32), limit))
+@@ -1129 +1156 @@
+-          mw_loop(p, mw_b(Words.le32_at(w, aa), aa, bb, ll, maxlen), maxlen)
++          mw_loop(p, mw_step(mw_pair(w, aa, bb), aa, bb, ll, maxlen), maxlen)
+@@ -1227 +1254 @@
+-      ch_len(mw_fin(mw_loop(64n, Mw{w, (i + 4 : U32), (c + 3 : U32), 4, U32.is_gt(maxlen, 4)}, maxlen)), prev, first, bl, bd, tail, c, d, i, nice, left)
++      ch_len(mw_fin(mw_loop(32n, Mw{w, (i + 4 : U32), (c + 3 : U32), 4, U32.is_gt(maxlen, 4)}, maxlen)), prev, first, bl, bd, tail, c, d, i, nice, left)

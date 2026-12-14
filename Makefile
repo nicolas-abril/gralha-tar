@@ -2,24 +2,49 @@ BEND ?= bend
 BINARY ?= tar
 TWIN ?= tar-c
 LIBS ?= ../bend2-libs
-LIB_SRC = $(wildcard $(LIBS)/byte-words/*.bend $(LIBS)/byte-words/effs/* $(LIBS)/crc32/*.bend $(LIBS)/deflate/deflate.bend $(LIBS)/gzip-frame/gzip.bend $(LIBS)/gzip-frame/reader.bend $(LIBS)/deflate/window.bend $(LIBS)/ustar/*.bend)
+LIB_SRC = $(wildcard $(LIBS)/byte-words/*.bend $(LIBS)/byte-words/effs/* $(LIBS)/crc32/*.bend $(LIBS)/deflate/deflate.bend $(LIBS)/gzip-frame/gzip.bend $(LIBS)/gzip-frame/reader.bend $(LIBS)/deflate/window.bend $(LIBS)/ustar/*.bend $(LIBS)/u64/u64.bend $(LIBS)/posix-at/at.bend $(LIBS)/posix-at/effs/*)
+
+BEND_SRC = tar.bend core.bend parcrc.bend fs.bend fsm.bend fst.bend hdr.bend $(LIB_SRC)
 
 all: $(BINARY)
+both: $(BINARY) $(TWIN)
 
-$(BINARY): tar.bend core.bend $(LIB_SRC)
+$(BINARY): $(BEND_SRC)
 	$(BEND) tar.bend -o $(BINARY)
 
 $(TWIN): tar.c
-	cc -O2 tar.c -o $(TWIN)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -O2 -pthread tar.c -o $(TWIN)
 
-check:
-	$(BEND) tar.bend
+tar-fast: $(BEND_SRC) bench/armcrc.bend bench/match8.patch
+tar-c-fast: tar.c
+tar-fast tar-c-fast: bench/fast.sh
+	BEND="$(BEND)" LIBS="$(LIBS)" sh bench/fast.sh $@
+
+twin-test: tar-c
+	python3 tests/inflate.py ./tar-c
+	for suite in meta pax headers gzhead hostile stream integrity; do bash tests/$$suite.sh ./tar-c || exit 1; done
+
+differential-test: tar tar-fast tar-c tar-c-fast
+	python3 tests/twins.py ./tar ./tar-c
+	python3 tests/twins.py ./tar-fast ./tar-c-fast
+
+sanitizer-test: tar-fast
+	@set -eu; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	$(CC) -O1 -g -pthread -fsanitize=address,undefined -fno-sanitize-recover=all \
+		-DTAR_PAR_CRC=1 tar.c -o "$$tmp/tar-c"; \
+	python3 tests/twins.py ./tar-fast "$$tmp/tar-c"; \
+	python3 tests/inflate.py "$$tmp/tar-c"
+
+encoder-test: tar tar-fast tar-c tar-c-fast
+	sh tests/encoder.sh
+
+check: $(BINARY)
+	$(BEND) core.bend --check-only
 
 proofs:
 	$(BEND) PROOF.bend
 
-# smoke compares with bsdtar (the C twin tar.c is frozen at phase 1's format
-# and is no longer compared: see README)
+# Compare metadata with bsdtar. The C twin shares the encoder tests.
 BSDTAR ?= bsdtar --no-mac-metadata --no-xattrs
 smoke: $(BINARY)
 	rm -rf smoke && mkdir smoke && printf 'hello tar\n' > smoke/a.txt && head -c 5000 /dev/urandom > smoke/b.bin
@@ -34,7 +59,7 @@ integrity: $(BINARY)
 	sh tests/integrity.sh
 
 clean:
-	$(RM) $(BINARY) $(TWIN)
+	$(RM) $(BINARY) $(TWIN) tar-fast tar-c-fast
 	rm -rf smoke
 
-.PHONY: all check proofs smoke integrity clean
+.PHONY: both twin-test differential-test sanitizer-test encoder-test all check proofs smoke integrity clean

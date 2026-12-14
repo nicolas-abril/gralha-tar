@@ -384,14 +384,32 @@ def HLIVE(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, 
       Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, False{}, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_fit(Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, t, n, Tar.CIn{n, base, False{}, ip}, f, o, x, v), x, v), Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, n, Tar.xs_set_at(x, t), v), Tar.CIn{n, base, False{}, ip}, f, o), LV_R(f, o, T, t, n, base, ip, x, v, rd, Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, hd),
         Equal.trans(Tar.Go, Tar.pl_go(f, o, Tar.hd_fit(Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, t, n, Tar.CIn{n, base, False{}, ip}, f, o, x, v), x, v), Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, n, Tar.CIn{n, base, False{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, n, Tar.xs_set_at(x, t), v), Tar.CIn{n, base, False{}, ip}, f, o), FITS(f, o, T, t, n, base, ip, x, v, nm, sz, kd, off, hfit), Equal.trans(Tar.Go, Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, n, Tar.CIn{n, base, False{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.pl_go(f, o, Tar.AcGo{Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, n, Tar.xs_set_at(x, t), v), Tar.CIn{n, base, False{}, ip}, f, o)}, x, v), Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, n, Tar.xs_set_at(x, t), v), Tar.CIn{n, base, False{}, ip}, f, o), WALK(f, o, T, t, n, base, ip, x, v, False{}, nm, sz, kd, off, hm, hl), PLG(f, o, Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, n, Tar.xs_set_at(x, t), v), Tar.CIn{n, base, False{}, ip}, f, o), x, v))))
 
+# A complete zero block cannot be mistaken for a truncated header.
+def FULL_END(+t: U32, +n: U32, +hf: {Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.zeros(512n)))) == False{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}) -> {U32.is_lt(n, (t + 512 : U32)) == False{} : Bool}:
+  +hXN = Nt.nlt.le(Nat.add(U32.to_nat(t), U32.to_nat(512)), U32.to_nat(n), hf)
+  +hXW = Nt.le.trans(Nat.add(U32.to_nat(t), U32.to_nat(512)), U32.to_nat(n), U32.to_nat(Tar.wcap()), hXN, hN)
+  +e = Arr.BP.U.add(t, 512, Nt.le.lt(Nat.add(U32.to_nat(t), U32.to_nat(512)), U32.to_nat(Tar.wcap()), Arr.C4.Nat.up(32n, 1n), hXW, Nt.u.val(Tar.wcap())))
+  Equal.trans(Bool, U32.is_lt(n, (t + 512 : U32)), Nat.is_lt(U32.to_nat(n), U32.to_nat((t + 512 : U32))), False{}, Arr.AR.u32.lt(n, (t + 512 : U32)), Equal.trans(Bool, Nat.is_lt(U32.to_nat(n), U32.to_nat((t + 512 : U32))), Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), U32.to_nat(512))), False{}, Equal.cong(Nat, Bool, z => Nat.is_lt(U32.to_nat(n), z), U32.to_nat((t + 512 : U32)), Nat.add(U32.to_nat(t), U32.to_nat(512)), e), hf))
+
+def END_OK(b: Bool, +c: Bool, h: {c == False{} : Bool}) -> {(b && c) == False{} : Bool}:
+  match b:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+def END_GO(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -src: Tar.Src, +x: Tar.Xs, +v: Bool, +full: {U32.is_lt(n, (t + 512 : U32)) == False{} : Bool})
+    -> {Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, n, src, f, o, Tar.xs_set_at(x, t), v), x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), src}, x, v) : Tar.Go}:
+  Equal.cong(Bool, Tar.Go, b => Tar.pl_go(f, o, Tar.hd_end(b, Arr.AR.toArr(T), src, f, o, Tar.xs_set_at(x, t)), x, v), (U32.is_ne(t, n) && U32.is_lt(n, (t + 512 : U32))), False{}, END_OK(U32.is_ne(t, n), U32.is_lt(n, (t + 512 : U32)), full))
+
 # the zero block at a ready look: the look at WEnd
-def HENDL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, eof: Bool, rd: RL48.RDYH(eof, t, n), +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}} : Ustar.Hdr})
+def HENDL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, eof: Bool, rd: RL48.RDYH(eof, t, n), +full: {U32.is_lt(n, (t + 512 : U32)) == False{} : Bool}, +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}} : Ustar.Hdr})
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, v) : Tar.Go}:
   match eof:
     case True{}:
-      LV_E(f, o, T, t, n, base, ip, x, v, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd)
+      Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, True{}, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, n, Tar.CIn{n, base, True{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, True{}, ip}}, x, v), LV_E(f, o, T, t, n, base, ip, x, v, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd), END_GO(f, o, T, t, n, Tar.CIn{n, base, True{}, ip}, x, v, full))
     case False{}:
-      LV_R(f, o, T, t, n, base, ip, x, v, rd, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd)
+      Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, False{}, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, n, Tar.CIn{n, base, False{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, False{}, ip}}, x, v), LV_R(f, o, T, t, n, base, ip, x, v, rd, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd), END_GO(f, o, T, t, n, Tar.CIn{n, base, False{}, ip}, x, v, full))
 
 # At a ready look with SJ
 # ----------------------
@@ -428,7 +446,7 @@ def HENDM(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, 
                       match j4:
                         case (hq, he):
                           +hf = FIT_EOF(T, t, n, RL43.bin(inp, base, n), S, BL.zeros(512n), Q, hJ, he, hS, {==})
-                          HENDL(f, o, T, t, n, base, ip, x, v, True{}, Unit{}, HEND(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, hS, hf, hN, q, eq))
+                          HENDL(f, o, T, t, n, base, ip, x, v, True{}, Unit{}, FULL_END(t, n, hf, hN), HEND(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, hS, hf, hN, q, eq))
     case False{}:
       match j:
         case (+hp, j1):
@@ -442,7 +460,7 @@ def HENDM(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, 
                         case (hq, he):
                           +hr : {RL48.hroom(t, n) == True{} : Bool} = rd
                           +hf = FITLE(U32.to_nat(t), U32.to_nat(n), Pk.lenn(BL.zeros(512n)), U32.to_nat(32768), FIT_ROOM(t, n, hr), {==})
-                          HENDL(f, o, T, t, n, base, ip, x, v, False{}, hr, HEND(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, hS, hf, hN, q, eq))
+                          HENDL(f, o, T, t, n, base, ip, x, v, False{}, hr, FULL_END(t, n, hf, hN), HEND(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, hS, hf, hN, q, eq))
 
 # a member's head at a ready look, held whole (fq): walk_next on its header
 def MEMB(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +inp: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>, j: RL48.SJ(T, t, n, base, eof, inp, S), rd: RL48.RDYH(eof, t, n), +h: Hd.Mh, +hS: {S == BL.app(BL.str_bytes(Hd.head(h)), Q) : List<&2, U32>}, fq: FITQ(eof, t, n, Pk.lenn(BL.str_bytes(Hd.head(h)))), +q: Nat, +eq: {U32.to_nat(t) == RL41.dd(q) : Nat},

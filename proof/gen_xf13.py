@@ -113,13 +113,13 @@ def HLIVEF({PW}, e: Bool, +he: {{{EOF} == e : Bool}}, rd: RL48.RDYH(e, t, n), {H
       {trans('Tar.Go', LOOK, FIT(H0), WR, f"LV_RF({AW}, he, rd, {H0}, hd)", trans('Tar.Go', FIT(H0), LIVE(H0), WR, f"FITSF({AW}, nm, msz, kd, off, hfit)", WK))}
 
 # the zero block at a ready look: the look at WEnd
-def HENDLF({PW}, e: Bool, +he: {{{EOF} == e : Bool}}, rd: RL48.RDYH(e, t, n), +hd: {{{HA} == {HE} : Ustar.Hdr}})
+def HENDLF({PW}, e: Bool, +he: {{{EOF} == e : Bool}}, rd: RL48.RDYH(e, t, n), +full: {{U32.is_lt(n, (t + 512 : U32)) == False{{}} : Bool}}, +hd: {{{HA} == {HE} : Ustar.Hdr}})
     -> {{{LOOK} == {END} : Tar.Go}}:
   match e:
     case True{{}}:
-      LV_EF({AW}, he, {HE}, hd)
+      Equal.trans(Tar.Go, {LOOK}, {LIVE(HE)}, {END}, LV_EF({AW}, he, {HE}, hd), RL49.END_GO(f, o, T, t, n, {SRC}, x, v, full))
     case False{{}}:
-      LV_RF({AW}, he, rd, {HE}, hd)
+      Equal.trans(Tar.Go, {LOOK}, {LIVE(HE)}, {END}, LV_RF({AW}, he, rd, {HE}, hd), RL49.END_GO(f, o, T, t, n, {SRC}, x, v, full))
 """)
 
 LU = "List<&2, U32>"
@@ -165,12 +165,12 @@ def HENDMF({PW}, {HPAR}, e: Bool, +he: {{{EOF} == e : Bool}}, j: {SJ}, rd: RL48.
 {NEST}
 {I}+hB0 = XF3.EOF_FILE(sz, base, n, B, hSz, hbs, he)
 {I}+hf = RL49.FIT_EOF(T, t, n, {BIN}, S, BL.zeros(512n), Q, hJ, hB0, hS, {{==}})
-{I}HENDLF({AW}, True{{}}, he, Unit{{}}, RL49.HEND(T, t, n, {BIN}, S, Q, hJ, hS, hf, hN, q, eq))
+{I}HENDLF({AW}, True{{}}, he, Unit{{}}, RL49.FULL_END(t, n, hf, hN), RL49.HEND(T, t, n, {BIN}, S, Q, hJ, hS, hf, hN, q, eq))
     case False{{}}:
 {NEST}
 {I}+hr : {{RL48.hroom(t, n) == True{{}} : Bool}} = rd
 {I}+hf = RL49.FITLE(U32.to_nat(t), U32.to_nat(n), Pk.lenn(BL.zeros(512n)), U32.to_nat(32768), RL49.FIT_ROOM(t, n, hr), {{==}})
-{I}HENDLF({AW}, False{{}}, he, hr, RL49.HEND(T, t, n, {BIN}, S, Q, hJ, hS, hf, hN, q, eq))
+{I}HENDLF({AW}, False{{}}, he, hr, RL49.FULL_END(t, n, hf, hN), RL49.HEND(T, t, n, {BIN}, S, Q, hJ, hS, hf, hN, q, eq))
 
 # a member's head held whole (fq): walk_next on its header
 def MEMBF({PW}, {HPAR}, e: Bool, +he: {{{EOF} == e : Bool}}, j: {SJ}, rd: RL48.RDYH(e, t, n),

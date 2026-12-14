@@ -128,7 +128,7 @@ end = t.offset
 t.close()
 # a second global header between members: appended by hand at the end
 raw = open('glob.tar', 'rb').read()[:end]
-raw += g2._create_pax_generic_header({'mtime': '1400000000'}, tarfile.XGLTYPE, 'utf-8')
+raw += tarfile.TarInfo._create_pax_generic_header({'mtime': '1400000000'}, tarfile.XGLTYPE, 'utf-8')
 i = tarfile.TarInfo('g/c'); i.size = 2; i.mode = 0o644; i.mtime = 1000
 raw += i.tobuf(tarfile.USTAR_FORMAT) + b'g\n'.ljust(512, b'\0') + b'\0' * 1024
 open('glob.tar', 'wb').write(raw)

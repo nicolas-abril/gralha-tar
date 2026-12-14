@@ -30,6 +30,7 @@
 # it, so a loop's decision rides in as a parameter its caller computes,
 # and a stage that would loop back instead returns a request.
 import Base
+import ./parcrc.bend as Par
 import ../bend2-libs/byte-words/words.bend as Words
 import ../bend2-libs/crc32/crc32.bend as Crc32
 import ../bend2-libs/deflate/deflate.bend as Deflate
@@ -1326,6 +1327,34 @@ def cb_gz(r: Array<U32> & U32, src: Cs, done: Bool, +dd: U32, +nn: U32, +pp: U32
   (a, crc) = r
   cb_fin(done, a, src, dd, nn, pp, sc, bx_after(bx, crc, nn))
 
+# The parallel build computes a CRC on each compression worker. Leave
+# stored streams and single chunks on the original path.
+def cb_join(b: Par.Batch, k: Ka, +nn: U32, sc: Sc, +bx: Bx) -> Go:
+  match b:
+    case Par.Batch{parts, +crc, +shift}:
+      +c = (Par.mul(shift, bx_crc(bx)) .^. crc : U32)
+      cb_first(Deflate.parts_list(parts, []), k, sc, bx_after(bx, c, nn))
+
+def cb_tree(a: Array<U32>, +dd: U32, +nn: U32, final: Bool, k: Ka, sc: Sc, +bx: Bx) -> Go:
+  +level = cfg_level(bx_cfg(bx))
+  cb_join(Par.tree(Deflate.batch_chunks(a, dd, nn, final), Deflate.cf_of(level)), k, nn, sc, bx)
+
+def cb_next(g: Gc, src: Cs, +dd: U32, +nn: U32, sc: Sc, +bx: Bx) -> Go:
+  match g:
+    case Gc{a, dw}:
+      cb_tree(a, dd, nn, False{}, KaNext{src, dw}, sc, bx)
+
+def cb_select(parallel: Bool, a: Array<U32>, src: Cs, done: Bool, +dd: U32, +nn: U32, +pp: U32, sc: Sc, +bx: Bx) -> Go:
+  match parallel:
+    case False{}:
+      cb_gz(Crc32.fast(a, dd, nn, bx_crc(bx)), src, done, dd, nn, pp, sc, bx)
+    case True{}:
+      match done:
+        case True{}:
+          cb_tree(a, dd, nn, True{}, KaTrailer{}, sc, bx)
+        case False{}:
+          cb_next(carry_copy(a, (pp - 32768 : U32), Array.new(U32, 13n, 0)), src, dd, nn, sc, bx)
+
 # a full batch out: plain, as it is; gzip'd, its payload checked and
 # compressed
 def cb_mode(gz: Bool, src: Cs, ob: Words.Sink, done: Bool, sc: Sc, +bx: Bx) -> Go:
@@ -1337,7 +1366,7 @@ def cb_mode(gz: Bool, src: Cs, ob: Words.Sink, done: Bool, sc: Sc, +bx: Bx) -> G
       +pp = pos
       +dd = bx_dict(bx)
       +nn = (pp - dd : U32)
-      cb_gz(Crc32.fast(a, dd, nn, bx_crc(bx)), src, done, dd, nn, pp, sc, bx)
+      cb_select(Par.enabled() && U32.is_gt(nn, 253952) && U32.is_ne(cfg_level(bx_cfg(bx)), 0), a, src, done, dd, nn, pp, sc, bx)
 
 # the end's zero blocks into the batch
 def cf_zero(fuel: Nat, ob: Words.Sink, +bx: Bx) -> Cf:
@@ -3826,12 +3855,21 @@ def hd_kind(meta: Bool, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32
       hd_name(U32.is_lt(65536, Ustar.slen(name, 0)), a, name, size, kind, off, n, src, f, o, x, v)
 
 # a header in the window: the archive's end, or a member walk_next decides
+# Ustar also reports end for an incomplete header. Exact EOF is
+# allowed, but a partial record or missing payload padding is an error.
+def hd_end(short: Bool, a: Array<U32>, src: Src, f: Nat, +o: U64.U64, +x: Xs) -> Act:
+  match short:
+    case True{}:
+      AcGo{x_fin(x, "tar: unexpected end of archive", f, o)}
+    case False{}:
+      AcWin{WEnd{}, a, src}
+
 def hd_live(h: Ustar.Hdr, +n: U32, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match h:
-    case Ustar.Hdr{a, name, size, kind, off, end}:
+    case Ustar.Hdr{a, name, size, kind, +off, end}:
       match end:
         case True{}:
-          AcWin{WEnd{}, a, src}
+          hd_end(U32.is_ne(off, n) && U32.is_lt(n, (off + 512 : U32)), a, src, f, o, x)
         case False{}:
           +k = kind
           hd_kind(meta_kind(k), a, name, size, k, off, n, src, f, o, x, v)
@@ -4135,12 +4173,22 @@ def ls_stream(+at: U64.U64, +path: String, +n: U64.U64) -> Go:
   +k = U64.clamp(U64.sub_sat(n, at), wcap())
   Go{QFill{path, at, Array.new(U32, 18n, 0), 0, k}, SOArr{WHead{0}, CFile{k, at, n, path}, xinner(n), n, xs_list(), False{}}}
 
+def ls_emit(short: Bool, o: U64.U64, +name: String, +size: U64.U64, +start: U64.U64, +path: String, +n: U64.U64) -> Go:
+  match short:
+    case True{}:
+      die("tar: unexpected end of archive")
+    case False{}:
+      Go{QPrint{u8text(name)}, SLNext{o, U64.add_u32(U64.add(start, size), Ustar.padding(size)), path, n}}
+
 def ls_print(long: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U64, +hoff: U32, +path: String, +n: U64.U64) -> Go:
   match long:
     case True{}:
       die("tar: a name longer than 65536 bytes")
     case False{}:
-      Go{QPrint{u8text(name)}, SLNext{o, U64.add_u32(U64.add(U64.add_u32(off, (hoff + 512 : U32)), size), Ustar.padding(size)), path, n}}
+      +start = U64.add_u32(off, (hoff + 512 : U32))
+      +left = U64.sub_sat(n, start)
+      short = U64.lt(n, start) || U64.lt(left, size) || U32.is_lt(U64.clamp(U64.sub_sat(left, size), 512), Ustar.padding(size))
+      ls_emit(short, o, name, size, start, path, n)
 
 def ls_live(end: Bool, pax: Bool, meta: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U64, +hoff: U32, +path: String, +n: U64.U64) -> Go:
   match end, pax, meta:
@@ -4171,8 +4219,15 @@ def ls_go(z: Bool, +o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +path: String, +n: 
           +pax = Bool.and(Bool.not(big), Bool.or(U32.is_eq(k, 120), U32.is_eq(k, 103)))
           ls_sum(U32.is_eq(k, Ustar.bad_kind()), end, pax, meta_kind(k), U64.sub_u32(o, 1), name, size, off, hoff, path, n)
 
+def ls_checked(short: Bool, +o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +path: String, +n: U64.U64, +big: Bool) -> Go:
+  match short:
+    case True{}:
+      die("tar: unexpected end of archive")
+    case False{}:
+      ls_go(U64.is_zero(o), o, h, off, path, n, big)
+
 def ls_next(+o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +path: String, +n: U64.U64, +big: Bool) -> Go:
-  ls_go(U64.is_zero(o), o, h, off, path, n, big)
+  ls_checked(Bool.not(U64.eq(off, n)) && U32.is_lt(U64.clamp(U64.sub_sat(n, off), 512), 512), o, h, off, path, n, big)
 
 # a header read: 512 bytes as they are, more (ls_big) pax-aware
 def ls_hdr(big: Bool, +o: U64.U64, a: Array<U32>, +off: U64.U64, +path: String, +n: U64.U64, +got: U32) -> Go:

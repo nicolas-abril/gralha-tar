@@ -2,7 +2,8 @@
 # usage: tests/integrity.sh (after make tar); needs bsdtar and python3
 fail=0
 # integrity tests: corrupted inputs make tar x / tar t exit 1; good ones still extract
-T=$(cd "$(dirname "$0")/.." && pwd)/tar
+T=${1:-"$(dirname "$0")/../tar"}
+T=$(cd "$(dirname "$T")" && pwd)/$(basename "$T")
 W=$(mktemp -d)
 mkdir -p $W/src; cd $W/src
 printf 'hello tar\n' > a.txt

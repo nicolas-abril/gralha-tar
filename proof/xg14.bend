@@ -28,13 +28,13 @@ def LV_R(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -
     Equal.cong(Bool, Tar.Go, b => Tar.pl_go(f, o, Tar.hd_go(False{}, b, Arr.AR.toArr(T), t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v), RL48.hroom(t, n), True{}, hr),
     Equal.cong(Ustar.Hdr, Tar.Go, z => Tar.pl_go(f, o, Tar.hd_fit(z, t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v), Ustar.header_at_x(Arr.AR.toArr(T), t, n), HD, hd))
 
-def HENDL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, eof: Bool, rd: RL48.RDYH(eof, t, n), +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}} : Ustar.Hdr})
+def HENDL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, eof: Bool, rd: RL48.RDYH(eof, t, n), +full: {U32.is_lt(n, (t + 512 : U32)) == False{} : Bool}, +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}} : Ustar.Hdr})
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v) : Tar.Go}:
   match eof:
     case True{}:
-      LV_E(f, o, T, t, n, base, gs, ip, x, v, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd)
+      Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, n, Tar.CGz{gs, n, True{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}}, x, v), LV_E(f, o, T, t, n, base, gs, ip, x, v, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd), RL49.END_GO(f, o, T, t, n, Tar.CGz{gs, n, True{}, ip}, x, v, full))
     case False{}:
-      LV_R(f, o, T, t, n, base, gs, ip, x, v, rd, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd)
+      Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, n, Tar.CGz{gs, n, False{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), LV_R(f, o, T, t, n, base, gs, ip, x, v, rd, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd), RL49.END_GO(f, o, T, t, n, Tar.CGz{gs, n, False{}, ip}, x, v, full))
 
 # Exported: the zero block at a ready look on the gzip source
 def HENDZ(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +inp: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>, j: RL48.SJ(T, t, n, base, eof, inp, S), rd: RL48.RDYH(eof, t, n), +hS: {S == BL.app(BL.zeros(512n), Q) : List<&2, U32>}, +q: Nat, +eq: {U32.to_nat(t) == RL41.dd(q) : Nat})
@@ -52,7 +52,7 @@ def HENDZ(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, 
                       match j4:
                         case (hq, he):
                           +hf = RL49.FIT_EOF(T, t, n, RL43.bin(inp, base, n), S, BL.zeros(512n), Q, hJ, he, hS, {==})
-                          HENDL(f, o, T, t, n, base, gs, ip, x, v, True{}, Unit{}, RL49.HEND(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, hS, hf, hN, q, eq))
+                          HENDL(f, o, T, t, n, base, gs, ip, x, v, True{}, Unit{}, RL49.FULL_END(t, n, hf, hN), RL49.HEND(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, hS, hf, hN, q, eq))
     case False{}:
       match j:
         case (+hp, j1):
@@ -66,5 +66,5 @@ def HENDZ(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, 
                         case (hq, he):
                           +hr : {RL48.hroom(t, n) == True{} : Bool} = rd
                           +hf = RL49.FITLE(U32.to_nat(t), U32.to_nat(n), Pk.lenn(BL.zeros(512n)), U32.to_nat(32768), RL49.FIT_ROOM(t, n, hr), {==})
-                          HENDL(f, o, T, t, n, base, gs, ip, x, v, False{}, hr, RL49.HEND(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, hS, hf, hN, q, eq))
+                          HENDL(f, o, T, t, n, base, gs, ip, x, v, False{}, hr, RL49.FULL_END(t, n, hf, hN), RL49.HEND(T, t, n, RL43.bin(inp, base, n), S, Q, hJ, hS, hf, hN, q, eq))
 

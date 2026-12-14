@@ -707,13 +707,21 @@ def HKIND(meta: Bool, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, 
       HNAME(U32.is_lt(65536, Ustar.slen(name, 0)), a, name, size, kind, off, n, src, f, o, x, v, x0, xr, hr, xf, xp)
 
 # (x0: the walk's Xs, x: walk_next's, the same but for at)
+def HEND(short: Bool, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +x0: Tar.Xs, +xr: T.Xr,
+    +hr: {B.xrb(x, xr) == True{} : Bool}, +h0: {B.xrb(x0, xr) == True{} : Bool}, xf: XFT()) -> AK(Tar.hd_end(short, a, src, f, o, x), x0, xr):
+  match short:
+    case True{}:
+      (KGo{}, (Tar.x_fin(x, "tar: unexpected end of archive", f, o), ({==}, xf(x, "tar: unexpected end of archive", f, o, xr, hr))))
+    case False{}:
+      (KWin{}, (Tar.WEnd{}, (a, (src, ({==}, h0)))))
+
 def HLIVE(h: Ustar.Hdr, +n: U32, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +x0: Tar.Xs, +xr: T.Xr,
     +hr: {B.xrb(x, xr) == True{} : Bool}, +h0: {B.xrb(x0, xr) == True{} : Bool}, xf: XFT(), xp: XPT()) -> AK(Tar.hd_live(h, n, src, f, o, x, v), x0, xr):
   match h:
     case Ustar.Hdr{a, +name, +size, +kind, +off, end}:
       match end:
         case True{}:
-          (KWin{}, (Tar.WEnd{}, (a, (src, ({==}, h0)))))
+          HEND(U32.is_ne(off, n) && U32.is_lt(n, (off + 512 : U32)), a, src, f, o, x, x0, xr, hr, h0, xf)
         case False{}:
           HKIND(Tar.meta_kind(kind), a, name, size, kind, off, n, src, f, o, x, v, x0, xr, hr, h0, xf, xp)
 

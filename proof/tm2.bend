@@ -597,12 +597,19 @@ def HK(meta: Bool, a: Array<U32>, +name: String, +size: U64.U64, +kind: U32, +of
     case False{}:
       HN(U32.is_lt(65536, Ustar.slen(name, 0)), a, name, size, kind, off, n, src, f, o, x, v, G, hG)
 
+def HEND(short: Bool, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +G: Nat, +hG: {Nat.is_lt(2n+qd(pot(f, o)), G) == True{} : Bool}) -> AR(Tar.hd_end(short, a, src, f, o, x), G):
+  match short:
+    case True{}:
+      (Tar.hd_end(True{}, a, src, f, o, x), ({==}, XF(x, "tar: unexpected end of archive", f, o, G, H0(f, o, G, hG))))
+    case False{}:
+      (Tar.hd_end(False{}, a, src, f, o, x), ({==}, {==}))
+
 def HL(h: Ustar.Hdr, +n: U32, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +G: Nat, +hG: {Nat.is_lt(2n+qd(pot(f, o)), G) == True{} : Bool}) -> AR(Tar.hd_live(h, n, src, f, o, x, v), G):
   match h:
     case Ustar.Hdr{a, +name, +size, +kind, +off, end}:
       match end:
         case True{}:
-          (Tar.hd_live(Ustar.Hdr{a, name, size, kind, off, True{}}, n, src, f, o, x, v), ({==}, {==}))
+          HEND(U32.is_ne(off, n) && U32.is_lt(n, (off + 512 : U32)), a, src, f, o, x, G, hG)
         case False{}:
           HK(Tar.meta_kind(kind), a, name, size, kind, off, n, src, f, o, x, v, G, hG)
 

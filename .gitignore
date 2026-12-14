@@ -4,3 +4,6 @@
 /tar-c
 /smoke/
 __pycache__/
+/tar-fast
+/tar-c-fast
+/tar.bin

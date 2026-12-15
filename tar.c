@@ -1400,6 +1400,50 @@ static inline u32 symbol(Reader *r, const Codes *c) {
   bad_gzip(r, "bad gzip data");
 }
 
+// Bend's hs_rich: the literal/length and distance tables' entries carry
+// what the block loop needs. A fast entry is payload << 4 | length; the
+// canonical walk's symbol is mapped to its payload. A literal/length
+// payload is the literal, 256 for the end of block, or 4096 | extra << 9 |
+// base for a length (8192: no such code); a distance's is base | extra << 16
+// (1 << 20: no such code).
+static u32 rich(u32 s, int dist) {
+  if (dist) return s < 30 ? dist_base[s] | dist_extra[s] << 16 : 1u << 20;
+  if (s < 257) return s;
+  return s <= 285 ? 4096 | len_extra[s-257] << 9 | len_base[s-257] : 8192;
+}
+
+static void make_rich(Codes *c, int dist) {
+  for (u32 j = 0; j < 512; j++)
+    if (c->fast[j]) c->fast[j] = rich(c->fast[j] & 65535, dist) << 4 | c->fast[j] >> 16;
+}
+
+// symbol() over local state, on a rich table: the 9-bit fast table, else
+// the canonical walk; the payload
+#if defined(__GNUC__)
+__attribute__((always_inline))
+#endif
+static inline u32 rsym_local(const Codes *c, int dist, u32 *bits, u32 *used, int *bad) {
+  u32 hit = c->fast[*bits & 511];
+  if (hit) { *bits >>= hit & 15; *used -= hit & 15; return hit >> 4; }
+  u32 code = 0, base = 0;
+  for (int i = 1; i <= 15; i++) {
+    code = (code << 1) | (*bits & 1); *bits >>= 1; *used -= 1;
+    if (code < c->count[i]) return rich(c->symbol[base + code], dist);
+    code -= c->count[i];
+    base += c->count[i];
+  }
+  *bad = 1;
+  return 0;
+}
+
+static u32 rsymbol(Reader *r, const Codes *c, int dist) {
+  ready(r, 15, 0);
+  int bad = 0;
+  u32 p = rsym_local(c, dist, &r->bits, &r->used, &bad);
+  if (bad) bad_gzip(r, "bad gzip data");
+  return p;
+}
+
 static void begin_block(Reader *r) {
   u32 head = bits(r, 3);
   r->last = head & 1;
@@ -1439,18 +1483,20 @@ static void begin_block(Reader *r) {
   }
   codes(r, &r->lit, lengths, nl, 0);
   codes(r, &r->dist, lengths + nl, nd, 0);
+  make_rich(&r->lit, 0);
+  make_rich(&r->dist, 1);
   r->state = HUFFMAN;
 }
 
 static void decode_token(Reader *r) {
-  u32 s = symbol(r, &r->lit);
-  if (s < 256) { r->data[r->end++] = s; return; }
-  if (s == 256) { r->state = r->last ? TRAILER : BLOCK; return; }
-  if (s > 285) bad_gzip(r, "bad gzip data");
-  u32 n = len_base[s-257] + bits(r, len_extra[s-257]);
-  u32 d = symbol(r, &r->dist);
-  if (d >= 30) bad_gzip(r, "bad gzip data");
-  u32 back = dist_base[d] + bits(r, dist_extra[d]);
+  u32 p = rsymbol(r, &r->lit, 0);
+  if (p < 256) { r->data[r->end++] = p; return; }
+  if (p == 256) { r->state = r->last ? TRAILER : BLOCK; return; }
+  if (p >= 8192) bad_gzip(r, "bad gzip data");
+  u32 n = (p & 511) + bits(r, p >> 9 & 7);
+  u32 q = rsymbol(r, &r->dist, 1);
+  if (q >> 20) bad_gzip(r, "bad gzip data");
+  u32 back = (q & 65535) + bits(r, q >> 16);
   if (back > r->history + r->end - r->pos) bad_gzip(r, "bad gzip data");
   // copy_pick: overlapping matches must see each just-written word.
   if (back >= 4) {
@@ -1475,6 +1521,47 @@ static void huffman_slice(Reader *r) {
   size_t count = (WINDOW - r->end) / MAX_MATCH;
   size_t input_count = (avail - 16) / 6;
   if (input_count < count) count = input_count;
+  // The same decoder over local state, as Bend passes its reader and
+  // window by value (no reloads of r's fields after each output store).
+  // It stops 16 input bytes short of the buffered end; decode_token
+  // finishes the slice from there.
+  const u8 *in = r->input;
+  u8 *data = r->data;
+  const Codes *lit = &r->lit, *dist = &r->dist;
+  size_t next = r->next, limit = r->limit, end = r->end, floor = r->pos - r->history;
+  u32 bits = r->bits, used = r->used;
+  const char *error = 0;
+#define REFILL(need) if (used < (need)) do { bits |= (u32)in[next++] << used; used += 8; } while (used < 25)
+#define TAKE(n) (bits >>= (n), used -= (n))
+  while (count && limit - next >= 16) {
+    count--;
+    int bad = 0;
+    REFILL(15);
+    u32 p = rsym_local(lit, 0, &bits, &used, &bad);
+    if (bad) { error = "bad gzip data"; break; }
+    if (p < 256) { data[end++] = p; continue; }
+    if (p == 256) { r->state = r->last ? TRAILER : BLOCK; break; }
+    if (p >= 8192) { error = "bad gzip data"; break; }
+    u32 extra = p >> 9 & 7;
+    REFILL(extra);
+    u32 n = (p & 511) + (bits & ((1u << extra) - 1));
+    TAKE(extra);
+    REFILL(15);
+    u32 q = rsym_local(dist, 1, &bits, &used, &bad);
+    if (bad || q >> 20) { error = "bad gzip data"; break; }
+    extra = q >> 16;
+    REFILL(extra);
+    u32 back = (q & 65535) + (bits & ((1u << extra) - 1));
+    TAKE(extra);
+    if (back > end - floor) { error = "bad gzip data"; break; }
+    // copy_pick: overlapping matches must see each just-written word.
+    if (back >= 4) for (; n >= 4; n -= 4, end += 4) memcpy(data + end, data + end - back, 4);
+    for (; n; n--, end++) data[end] = data[end - back];
+  }
+#undef REFILL
+#undef TAKE
+  r->next = next; r->end = end; r->bits = bits; r->used = used;
+  if (error) bad_gzip(r, error);
   while (count-- && r->state == HUFFMAN) decode_token(r);
 }
 

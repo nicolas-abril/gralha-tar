@@ -274,8 +274,8 @@ def HXK(fuel: Nat, c: Ustar.Hx, +n: U32, +T: Arr.D.BT, h: xa(c, T)) -> ha(Ustar.
     case 1n+p, Ustar.Hx{x, g, a, name, +size, kind, +off, end}:
       match x:
         case True{}:
-          %Equal.sym(Array<U32>, a, Arr.AR.toArr(T), h) : ha(Ustar.hx_post(off, Ustar.hx_name(Ustar.bytes_str(_, (off + 512 : U32), Ustar.pick(U64.le(size, U64.from_u32(n)), U64.clamp(size, n), 0)), Ustar.hx_next(off, U64.clamp(size, n)), n)), T)
-          HPS(off, Ustar.hx_name(Ustar.bytes_str(Arr.AR.toArr(T), (off + 512 : U32), Ustar.pick(U64.le(size, U64.from_u32(n)), U64.clamp(size, n), 0)), Ustar.hx_next(off, U64.clamp(size, n)), n), T, HXN(Ustar.bytes_str(Arr.AR.toArr(T), (off + 512 : U32), Ustar.pick(U64.le(size, U64.from_u32(n)), U64.clamp(size, n), 0)), Ustar.hx_next(off, U64.clamp(size, n)), n, T, BS(T, (off + 512 : U32), Ustar.pick(U64.le(size, U64.from_u32(n)), U64.clamp(size, n), 0))))
+          %Equal.sym(Array<U32>, a, Arr.AR.toArr(T), h) : ha(Ustar.hx_post(off, Ustar.hx_name(Ustar.bytes_str(_, (off + 512 : U32), Ustar.pick(U64.le(size, U64.from_u32((n - (off + 512) : U32))), U64.clamp(size, n), 0)), Ustar.hx_next(off, U64.clamp(size, n)), n)), T)
+          HPS(off, Ustar.hx_name(Ustar.bytes_str(Arr.AR.toArr(T), (off + 512 : U32), Ustar.pick(U64.le(size, U64.from_u32((n - (off + 512) : U32))), U64.clamp(size, n), 0)), Ustar.hx_next(off, U64.clamp(size, n)), n), T, HXN(Ustar.bytes_str(Arr.AR.toArr(T), (off + 512 : U32), Ustar.pick(U64.le(size, U64.from_u32((n - (off + 512) : U32))), U64.clamp(size, n), 0)), Ustar.hx_next(off, U64.clamp(size, n)), n, T, BS(T, (off + 512 : U32), Ustar.pick(U64.le(size, U64.from_u32((n - (off + 512) : U32))), U64.clamp(size, n), 0))))
         case False{}:
           match g:
             case True{}:

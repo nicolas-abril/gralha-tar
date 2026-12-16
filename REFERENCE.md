@@ -358,7 +358,10 @@ tar x and tar t exit 1), `tests/meta.sh TAR` (metadata round trips with
 bsdtar and GNU tar both ways, byte identity, `-tv` as bsdtar's),
 `tests/pax.sh TAR` (multi-MB pax groups with long linkpath/uname/ids/mtime,
 GNU `L`/`K`, `g` before `x`, negative fractional mtimes, `-tv` of devices,
-special modes and numeric owners), `tests/hostile.sh TAR` (path safety),
+special modes and numeric owners), `tests/paxwin.py TAR` (pax headers of
+33 KiB to 1 MiB late in the window, sizes that wrap in 32 bits, malformed
+records: right listings, within a time limit; `tar-c` refuses the malformed
+ones instead), `tests/hostile.sh TAR` (path safety),
 `tests/hdrcharset.sh`, `tests/units.bend` (`bend tests/units.bend`: root owner lookups, the
 gzip-magic pax name), `tests/big.sh TAR SCRATCH` (files past 4 and 8
 GiB), `tests/model.sh TAR` (the model runs against the binary on a real

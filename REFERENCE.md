@@ -361,7 +361,10 @@ GNU `L`/`K`, `g` before `x`, negative fractional mtimes, `-tv` of devices,
 special modes and numeric owners), `tests/paxwin.py TAR` (pax headers of
 33 KiB to 1 MiB late in the window, sizes that wrap in 32 bits, malformed
 records: right listings, within a time limit; `tar-c` refuses the malformed
-ones instead), `tests/hostile.sh TAR` (path safety),
+ones instead), `tests/cuts.py TAR` (archives cut where a header, data or
+padding ends, listed and extracted from a file and from stdin: an error but
+on a member boundary, as bsdtar; `tar-c` still fails it: it accepts a cut
+after a pax or GNU header's data), `tests/hostile.sh TAR` (path safety),
 `tests/hdrcharset.sh`, `tests/units.bend` (`bend tests/units.bend`: root owner lookups, the
 gzip-magic pax name), `tests/big.sh TAR SCRATCH` (files past 4 and 8
 GiB), `tests/model.sh TAR` (the model runs against the binary on a real

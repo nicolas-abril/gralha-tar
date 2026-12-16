@@ -4158,20 +4158,31 @@ def x_in(gz: Bool, +x: Xs, +v: Bool, +file: String) -> Go:
 
 # A plain archive in a file is listed one header at a time: a 512-byte fill
 # at each header's offset, so the payloads are never read. o bounds the
-# headers read (the file's size and 4).
-def ls_big(o: U64.U64, +off: U64.U64, +want: U32, +path: String, +n: U64.U64) -> Go:
-  +take = U64.clamp(U64.sub_sat(n, off), umin(want, 16384))
-  Go{QFill{path, off, Array.new(U32, 12n, 0), 0, take}, SLHdr{o, off, path, n, take}}
-
-# A pax header ('x' or 'g') read in 512 bytes is read again with what
-# follows it (up to 16 KiB), so that the member it names comes with it;
-# hoff is the member's header within the bytes read.
+# headers read (the file's size and 4): each takes 512 bytes of the file,
+# read at most twice, so it is never spent.
 # A pax or GNU header the 16 KiB do not resolve (more_kind, or a GNU long
 # name) is listed by the streaming walk from its offset on (at), in
 # windows of the file.
 def ls_stream(+at: U64.U64, +path: String, +n: U64.U64) -> Go:
   +k = U64.clamp(U64.sub_sat(n, at), wcap())
   Go{QFill{path, at, Array.new(U32, 18n, 0), 0, k}, SOArr{WHead{0}, CFile{k, at, n, path}, xinner(n), n, xs_list(), False{}}}
+
+# A pax header ('x' or 'g') read in 512 bytes is read again with what
+# follows it (up to 16 KiB), so that the member it names comes with it;
+# hoff is the member's header within the bytes read. SLHdr tells the second
+# read by its length, so it must be more than 512 bytes: when nothing
+# follows the header (the archive is cut there), or its size is so near
+# 2^64 that want wrapped, the streaming walk reads it.
+def ls_again(more: Bool, o: U64.U64, +off: U64.U64, +take: U32, +path: String, +n: U64.U64) -> Go:
+  match more:
+    case True{}:
+      Go{QFill{path, off, Array.new(U32, 12n, 0), 0, take}, SLHdr{o, off, path, n, take}}
+    case False{}:
+      ls_stream(off, path, n)
+
+def ls_big(o: U64.U64, +off: U64.U64, +want: U32, +path: String, +n: U64.U64) -> Go:
+  +take = U64.clamp(U64.sub_sat(n, off), umin(want, 16384))
+  ls_again(U32.is_lt(512, take), o, off, take, path, n)
 
 def ls_emit(short: Bool, o: U64.U64, +name: String, +size: U64.U64, +start: U64.U64, +path: String, +n: U64.U64) -> Go:
   match short:
@@ -4211,7 +4222,7 @@ def ls_sum(bad: Bool, end: Bool, pax: Bool, meta: Bool, o: U64.U64, +name: Strin
 def ls_go(z: Bool, +o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +path: String, +n: U64.U64, +big: Bool) -> Go:
   match z:
     case True{}:
-      finish()
+      die("tar: step limit")
     case False{}:
       match h:
         case Ustar.Hdr{a, name, size, kind, hoff, end}:

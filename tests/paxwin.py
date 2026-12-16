@@ -101,10 +101,10 @@ check("170,000 records", archive(33 * KIB, b"5 a=\n" * 170000 + named), good)
 at = 33 * KIB + 512
 for size in (2**32 - at - 512, 2**32 - at, 2**32 - 1, 2**32 - 512, 2**32 + 40, 2**33 + 40, 2**63):
     check("size %d" % size, archive(33 * KIB, records(900 * KIB, 50000), size), [b"first"], b"tar: ")
-# the input ends in the x header (fewer than 512 bytes after its offset) or
-# in its records
+# the input ends in the x header (up to 512 bytes after its offset) or in
+# its records
 whole = archive(33 * KIB, records(900 * KIB, 50000))
-for kept in (1, 200, 511, 513, 100000):
+for kept in (1, 200, 511, 512, 513, 100000):
     check("cut %d bytes after the x header's start" % kept, whole[:at + kept], [b"first"], b"tar: ")
 # malformed records the window holds whole: the good ones before stand
 for what, junk in (("no length", b"x" * (900 * KIB)), ("length 0", b"0 a=b\n" * 150000),

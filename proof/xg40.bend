@@ -178,8 +178,8 @@ def DWZ(x: W.Wz) -> DP(W.Wz, x):
 # Exported
 def DAT(x: Rr.At) -> DP(Rr.At, x):
   match x:
-    case Rr.AMem{}:
-      (Rr.AMem{}, (Rr.AMem{}, ({==}, {==})))
+    case Rr.AMem{+seen}:
+      (Rr.AMem{seen}, (Rr.AMem{seen}, ({==}, {==})))
     case Rr.ATrl{}:
       (Rr.ATrl{}, (Rr.ATrl{}, ({==}, {==})))
     case Rr.AHdr{}:

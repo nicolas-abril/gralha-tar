@@ -2323,6 +2323,10 @@ def STEPC(+D: U64.U64, +X: U64.U64, +Fo: String, +G: Bool, +Ln: Nat, +hX: {X == 
       Empty.absurd(RG(Tar.step(co(Tar.SOWin{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SOWin{z0, z1, z2, z3, z4, z5}, G), ans), C22.step(cs(Tar.SOWin{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
       Empty.absurd(RG(Tar.step(co(Tar.SORd{z0, z1, z2, z3, z4, z5}, D, X, Fo, G), ans), Tar.step(cs(Tar.SORd{z0, z1, z2, z3, z4, z5}, G), ans), C22.step(cs(Tar.SORd{z0, z1, z2, z3, z4, z5}, G), ans), D, X, Fo, G), hs)
+    case Tar.SXOpen{z0, z1, z2}:
+      Empty.absurd(RG(Tar.step(co(Tar.SXOpen{z0, z1, z2}, D, X, Fo, G), ans), Tar.step(cs(Tar.SXOpen{z0, z1, z2}, G), ans), C22.step(cs(Tar.SXOpen{z0, z1, z2}, G), ans), D, X, Fo, G), hs)
+    case Tar.SLOpen{}:
+      Empty.absurd(RG(Tar.step(co(Tar.SLOpen{}, D, X, Fo, G), ans), Tar.step(cs(Tar.SLOpen{}, G), ans), C22.step(cs(Tar.SLOpen{}, G), ans), D, X, Fo, G), hs)
     case Tar.SCrOut{z0, z1}:
       Empty.absurd(RG(Tar.step(co(Tar.SCrOut{z0, z1}, D, X, Fo, G), ans), Tar.step(cs(Tar.SCrOut{z0, z1}, G), ans), C22.step(cs(Tar.SCrOut{z0, z1}, G), ans), D, X, Fo, G), hs)
     case Tar.SCrId{z0, z1}:

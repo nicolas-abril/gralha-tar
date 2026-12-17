@@ -449,6 +449,10 @@ def STD(st: Tar.St, -a: Tar.Ans, +fds: List<&2, M.Fd>, +w: Fs.World, +roots0: Li
       Empty.absurd(Sigma<&1, &1, Tar.St, p => Sigma<&1, &1, Tar.St, q => Sigma<&1, &1, {p == Tar.SOWin{f0, f1, f2, f3, f4, f5} : Tar.St}, z => Sigma<&1, &1, {q == Tar.SOWin{f0, f1, f2, f3, f4, f5} : Tar.St}, z2 => C8.JS(w, roots0, U, B40, B64, Tar.SOWin{f0, f1, f2, f3, f4, f5}, a, fds)>>>>, js)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Empty.absurd(Sigma<&1, &1, Tar.St, p => Sigma<&1, &1, Tar.St, q => Sigma<&1, &1, {p == Tar.SORd{f0, f1, f2, f3, f4, f5} : Tar.St}, z => Sigma<&1, &1, {q == Tar.SORd{f0, f1, f2, f3, f4, f5} : Tar.St}, z2 => C8.JS(w, roots0, U, B40, B64, Tar.SORd{f0, f1, f2, f3, f4, f5}, a, fds)>>>>, js)
+    case Tar.SXOpen{f0, f1, f2}:
+      Empty.absurd(Sigma<&1, &1, Tar.St, p => Sigma<&1, &1, Tar.St, q => Sigma<&1, &1, {p == Tar.SXOpen{f0, f1, f2} : Tar.St}, z => Sigma<&1, &1, {q == Tar.SXOpen{f0, f1, f2} : Tar.St}, z2 => C8.JS(w, roots0, U, B40, B64, Tar.SXOpen{f0, f1, f2}, a, fds)>>>>, js)
+    case Tar.SLOpen{}:
+      Empty.absurd(Sigma<&1, &1, Tar.St, p => Sigma<&1, &1, Tar.St, q => Sigma<&1, &1, {p == Tar.SLOpen{} : Tar.St}, z => Sigma<&1, &1, {q == Tar.SLOpen{} : Tar.St}, z2 => C8.JS(w, roots0, U, B40, B64, Tar.SLOpen{}, a, fds)>>>>, js)
     case Tar.SCrOut{f0, f1}:
       Empty.absurd(Sigma<&1, &1, Tar.St, p => Sigma<&1, &1, Tar.St, q => Sigma<&1, &1, {p == Tar.SCrOut{f0, f1} : Tar.St}, z => Sigma<&1, &1, {q == Tar.SCrOut{f0, f1} : Tar.St}, z2 => C8.JS(w, roots0, U, B40, B64, Tar.SCrOut{f0, f1}, a, fds)>>>>, js)
     case Tar.SCrId{f0, f1}:

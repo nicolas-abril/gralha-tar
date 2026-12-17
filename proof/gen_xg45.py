@@ -37,12 +37,12 @@ def LOOKH(f, o, t, T, n, eof, gs, tr, ms, log):
     return (f"Tar.m_turn(Tar.pl_go({f}, {o}, Tar.AcWin{{Tar.WHead{{({t} + {PAD} : U32)}}, Arr.AR.toArr({T}), {SRC(gs, n, eof)}}}, x, v), "
             f"Tar.Mw{{Tar.OqM{{}}, {FMC}, inp, out, th, {tr}, {ms}, {log}}})")
 
-FP = ("+fd: U32, " + ", ".join(f"+{n}: {MHT[n]}" for n in MHF) + ", +ip: String, +x: Tar.Xs, +v: Bool, +w: Fs.World, +fds: List<&2, M.Fd>, "
+FP = ("+fd: U32, " + ", ".join(f"+{n}: {MHT[n]}" for n in MHF) + ", +ip: U32, +x: Tar.Xs, +v: Bool, +w: Fs.World, +fds: List<&2, M.Fd>, "
       "+i: Nat, +md: U32, +t0: U64.U64, +x0: U32, +u0: U32, +g0: U32, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, "
       "+rest: List<&2, U32>, +d: List<&2, U32>, +A: Nat")
 FA = f"fd, {MHA}, ip, x, v, w, fds, i, md, t0, x0, u0, g0, inp, z, D, out, th, rest, d, A"
 GZP = ("+gzv: Gz.Gzip<z, D>, +hzz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, "
-       "+hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(False{}) : Bool}, "
+       "+hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(False{}) : Bool}, "
        "+hF: {XG6.fsrc(False{}, M.Ps{w, fds}, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, "
        "+hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}, "
        f"+eA: {{A == Nat.add(Nat.add({BM}, {BM}), 1n+{BM}) : Nat}}, "

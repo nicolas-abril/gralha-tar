@@ -3,8 +3,8 @@
 # run_list's first state to the gzip source's first look (bridge-xgz 8).
 #   python3 proof/gen_xg22.py > proof/xg22.bend
 XN = "Tar.xs_new(False{})"
-MW0 = "L2.MW0(B)"
-S0 = "L1.S0(B, True{})"
+MW0 = "L2.MW0(xt, B)"
+S0 = "L1.S0(xt, B, True{})"
 FL = "Sc.fill(B, U64.zero(), k0)"
 WB0 = "Tar.wb_go(%s, Array.new(U32, 18n, 0), 0)" % FL
 GOT = "Tar.llen(%s, 0)" % FL
@@ -19,14 +19,14 @@ ANS = "Tar.Mt{%s, Tar.m_answer(%s, %s)}" % (SXI, QF, MW0)
 DAT = "Tar.Mt{%s, Tar.Mr{%s, %s, False{}}}" % (SXI, AD, MW0)
 STP = "Tar.m_turn(Tar.step(%s, %s), %s)" % (SXI, AD, MW0)
 QI = "Tar.gz_start(Arr.AR.toArr(t), %s, Bool.pick(U64.U64, U32.is_lt(%s, Tar.wcap()), U64.from_u32(%s), o), 1048576)" % (GOT, GOT, GOT)
-GZL = "Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, %s, \"/dev/stdin\"}, %s, False{})" % (QI, XN)
+GZL = "Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, %s, Tar.in_fd()}, %s, False{})" % (QI, XN)
 LZ = "Tar.m_turn(%s, %s)" % (GZL, MW0)
 EA = "{Arr.AR.toArr(t) == Dr.put_bytes(%s, Array.new(U32, 18n, 0), 0) : Array<U32>}" % FL
 PRE = "+B: List<&2, U32>, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}"
 PRA = "B, k0, ek, o, ho"
 
 SXG = "Tar.SXIn{True{}, X, v}"
-GZG = "Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, %s, \"/dev/stdin\"}, X, v)" % QI
+GZG = "Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, %s, Tar.in_fd()}, X, v)" % QI
 d = dict(SXG=SXG, GZG=GZG, QI=QI, XN=XN, MW0=MW0, S0=S0, FL=FL, WB0=WB0, GOT=GOT, AD=AD, WHO=WHO, WHOA=WHOA, XIN=XIN, QF=QF, QFK=QFK, SXI=SXI, ANS=ANS, DAT=DAT,
          STP=STP, GZL=GZL, LZ=LZ, EA=EA, PRE=PRE, PRA=PRA)
 
@@ -37,9 +37,9 @@ out = '''# bridge-xgz 8, layer 22: tar t (run_list) of a gzip'd standard input, 
 #   STY: 2 steps (who, the first QFillIn answered) to step(SXIn{True,
 #     xs_new(False), False}, AData{(wb_go(fill(B, 0, k0)), got)}).
 #   E6Y: that step is the look pl_go(xinner(o), o, AcRd{WHead{0},
-#     gz_start(toArr t, got, ..), "/dev/stdin"}) for gzr8 MG's window t.
-#   STARTY(B, k0, ek, o, ho) : STARTYT = Sigma t. {m_steps(2, S0(B, True))
-#     == m_turn(that look, L2.MW0(B))} . {toArr t == put_bytes(fill(B, 0,
+#     gz_start(toArr t, got, ..), Tar.in_fd()}) for gzr8 MG's window t.
+#   STARTY(xt, B, k0, ek, o, ho) : STARTYT = Sigma t. {m_steps(2, S0(B, True))
+#     == m_turn(that look, L2.MW0(xt, B))} . {toArr t == put_bytes(fill(B, 0,
 #     k0), ..)} (o == u64_max, k0 == wcap() kept variables).
 #   EQY: the request is GZR1.sq(B, toArr t, k0) (xg18 EQQ's copy).
 import Base
@@ -57,9 +57,9 @@ import ../../bend2-libs/ustar/proof/wb.bend as WB
 import ../../bend2-libs/u64/u64.bend as U64
 
 # QWho answered (OqY: not root)
-def WHY(+B: List<&2, U32>) -> {%(S0)s == %(WHO)s : Tar.Mt}:
+def WHY(+xt: U32, +B: List<&2, U32>) -> {%(S0)s == %(WHO)s : Tar.Mt}:
   Equal.trans(Tar.Mt, %(S0)s, %(WHOA)s, %(WHO)s, L2.MT(Tar.QWho{}, Tar.SXWho{True{}, False{}, "-"}, %(MW0)s),
-    Equal.cong(Tar.Mr, Tar.Mt, r => Tar.Mt{Tar.SXWho{True{}, False{}, "-"}, r}, Tar.m_answer(Tar.QWho{}, %(MW0)s), Tar.Mr{Tar.AWho{1, 1, 18}, %(MW0)s, False{}}, L2.QW(B)))
+    Equal.cong(Tar.Mr, Tar.Mt, r => Tar.Mt{Tar.SXWho{True{}, False{}, "-"}, r}, Tar.m_answer(Tar.QWho{}, %(MW0)s), Tar.Mr{Tar.AWho{1, 1, 18}, %(MW0)s, False{}}, L2.QW(xt, B)))
 
 # SXWho's step at gz = True (mw a variable)
 def SWY(-mw: Tar.Mw) -> {Tar.m_steps(1n, Tar.Mt{Tar.SXWho{True{}, False{}, "-"}, Tar.Mr{Tar.AWho{1, 1, 18}, mw, False{}}}) == Tar.m_turn(Tar.x_in(True{}, %(XN)s, False{}, "-"), mw) : Tar.Mt}:
@@ -68,27 +68,27 @@ def SWY(-mw: Tar.Mw) -> {Tar.m_steps(1n, Tar.Mt{Tar.SXWho{True{}, False{}, "-"},
 def XIY() -> {Tar.x_in(True{}, %(XN)s, False{}, "-") == Tar.Go{%(QF)s, %(SXI)s} : Tar.Go}:
   {==}
 
-def XIZY(+B: List<&2, U32>) -> {%(XIN)s == %(ANS)s : Tar.Mt}:
+def XIZY(+xt: U32, +B: List<&2, U32>) -> {%(XIN)s == %(ANS)s : Tar.Mt}:
   Equal.trans(Tar.Mt, %(XIN)s, Tar.m_turn(Tar.Go{%(QF)s, %(SXI)s}, %(MW0)s), %(ANS)s,
     Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_turn(g, %(MW0)s), Tar.x_in(True{}, %(XN)s, False{}, "-"), Tar.Go{%(QF)s, %(SXI)s}, XIY()),
     L2.MT(%(QF)s, %(SXI)s, %(MW0)s))
 
 # the read's answer at k0 (m_other, OqY)
-def AQY(+B: List<&2, U32>, +k0: U32, +ek: {k0 == Tar.wcap() : U32}) -> {%(ANS)s == %(DAT)s : Tar.Mt}:
+def AQY(+xt: U32, +B: List<&2, U32>, +k0: U32, +ek: {k0 == Tar.wcap() : U32}) -> {%(ANS)s == %(DAT)s : Tar.Mt}:
   Equal.trans(Tar.Mt, %(ANS)s, Tar.Mt{%(SXI)s, Tar.m_answer(%(QFK)s, %(MW0)s)}, %(DAT)s,
     Equal.cong(U32, Tar.Mt, k => Tar.Mt{%(SXI)s, Tar.m_answer(Tar.QFillIn{"/dev/stdin", U64.zero(), Array.new(U32, 18n, 0), 0, k}, %(MW0)s)}, Tar.wcap(), k0, Equal.sym(U32, k0, Tar.wcap(), ek)),
     {==})
 
 # Exported: 2 steps to the first fill's step
-def STY(+B: List<&2, U32>, +k0: U32, +ek: {k0 == Tar.wcap() : U32}) -> {Tar.m_steps(2n, %(S0)s) == %(STP)s : Tar.Mt}:
+def STY(+xt: U32, +B: List<&2, U32>, +k0: U32, +ek: {k0 == Tar.wcap() : U32}) -> {Tar.m_steps(2n, %(S0)s) == %(STP)s : Tar.Mt}:
   Equal.trans(Tar.Mt, Tar.m_steps(2n, %(S0)s), Tar.m_steps(1n, Tar.m_steps(1n, %(S0)s)), %(STP)s,
     L2.MS2(%(S0)s),
     Equal.trans(Tar.Mt, Tar.m_steps(1n, Tar.m_steps(1n, %(S0)s)), Tar.m_steps(1n, Tar.m_steps(1n, %(WHO)s)), %(STP)s,
-    Equal.cong(Tar.Mt, Tar.Mt, y => Tar.m_steps(1n, Tar.m_steps(1n, y)), %(S0)s, %(WHO)s, WHY(B)),
+    Equal.cong(Tar.Mt, Tar.Mt, y => Tar.m_steps(1n, Tar.m_steps(1n, y)), %(S0)s, %(WHO)s, WHY(xt, B)),
     Equal.trans(Tar.Mt, Tar.m_steps(1n, Tar.m_steps(1n, %(WHO)s)), Tar.m_steps(1n, %(XIN)s), %(STP)s,
     Equal.cong(Tar.Mt, Tar.Mt, y => Tar.m_steps(1n, y), Tar.m_steps(1n, %(WHO)s), %(XIN)s, SWY(%(MW0)s)),
     Equal.trans(Tar.Mt, Tar.m_steps(1n, %(XIN)s), Tar.m_steps(1n, %(DAT)s), %(STP)s,
-    Equal.cong(Tar.Mt, Tar.Mt, y => Tar.m_steps(1n, y), %(XIN)s, %(DAT)s, Equal.trans(Tar.Mt, %(XIN)s, %(ANS)s, %(DAT)s, XIZY(B), AQY(B, k0, ek))),
+    Equal.cong(Tar.Mt, Tar.Mt, y => Tar.m_steps(1n, y), %(XIN)s, %(DAT)s, Equal.trans(Tar.Mt, %(XIN)s, %(ANS)s, %(DAT)s, XIZY(xt, B), AQY(xt, B, k0, ek))),
     L2.STEP1(%(SXI)s, %(AD)s, %(MW0)s)))))
 
 # the step is in_peek (Go level; X, v variables: a closed Xs overflows)
@@ -103,9 +103,9 @@ def E6BY(+B: List<&2, U32>, +k0: U32, +X: Tar.Xs, +v: Bool, +gz: Bool, +t: Arr.D
 
 # in_go on the gzip side, o a variable (xg18 IGC's copy)
 def IGY(+c: Bool, +hc: {c == True{} : Bool}, +sh: Bool, -A: Array<U32>, +g: U32, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +X: Tar.Xs, +v: Bool)
-    -> {Tar.in_go(c, sh, A, g, Tar.u64_max(), X, v) == Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(A, g, Bool.pick(U64.U64, sh, U64.from_u32(g), o), 1048576), "/dev/stdin"}, X, v) : Tar.Go}:
-  %%Equal.sym(Bool, c, True{}, hc) : {Tar.in_go(_, sh, A, g, Tar.u64_max(), X, v) == Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(A, g, Bool.pick(U64.U64, sh, U64.from_u32(g), o), 1048576), "/dev/stdin"}, X, v) : Tar.Go}
-  %%ho : {Tar.in_go(True{}, sh, A, g, _, X, v) == Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(A, g, Bool.pick(U64.U64, sh, U64.from_u32(g), o), 1048576), "/dev/stdin"}, X, v) : Tar.Go}
+    -> {Tar.in_go(c, sh, A, g, Tar.u64_max(), X, v) == Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(A, g, Bool.pick(U64.U64, sh, U64.from_u32(g), o), 1048576), Tar.in_fd()}, X, v) : Tar.Go}:
+  %%Equal.sym(Bool, c, True{}, hc) : {Tar.in_go(_, sh, A, g, Tar.u64_max(), X, v) == Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(A, g, Bool.pick(U64.U64, sh, U64.from_u32(g), o), 1048576), Tar.in_fd()}, X, v) : Tar.Go}
+  %%ho : {Tar.in_go(True{}, sh, A, g, _, X, v) == Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(A, g, Bool.pick(U64.U64, sh, U64.from_u32(g), o), 1048576), Tar.in_fd()}, X, v) : Tar.Go}
   {==}
 
 # the step is the gzip source's first look
@@ -125,10 +125,10 @@ def EQY(+B: List<&2, U32>, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +o: U64.U64,
   {==}
 
 # Exported: the start's steps and window
-def STARTYT(%(PRE)s) -> Type:
+def STARTYT(+xt: U32, %(PRE)s) -> Type:
   Sigma<&1, &1, Arr.D.BT, t => Sigma<&1, &1, {Tar.m_steps(2n, %(S0)s) == %(LZ)s : Tar.Mt}, _ => %(EA)s>>
 
-def STARTY2(%(PRE)s, c: R8.MG(B, k0, True{})) -> STARTYT(%(PRA)s):
+def STARTY2(+xt: U32, %(PRE)s, c: R8.MG(B, k0, True{})) -> STARTYT(xt, %(PRA)s):
   match c:
     case (+t, c1):
       match c1:
@@ -137,11 +137,11 @@ def STARTY2(%(PRE)s, c: R8.MG(B, k0, True{})) -> STARTYT(%(PRA)s):
             case (+eT, c3):
               match c3:
                 case (+em, hm):
-                  (t, (Equal.trans(Tar.Mt, Tar.m_steps(2n, %(S0)s), %(STP)s, %(LZ)s, STY(B, k0, ek), Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_turn(g, %(MW0)s), Tar.step(%(SXI)s, %(AD)s), %(GZL)s, E6Y(B, k0, %(XN)s, False{}, o, ho, t, m, em))),
+                  (t, (Equal.trans(Tar.Mt, Tar.m_steps(2n, %(S0)s), %(STP)s, %(LZ)s, STY(xt, B, k0, ek), Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_turn(g, %(MW0)s), Tar.step(%(SXI)s, %(AD)s), %(GZL)s, E6Y(B, k0, %(XN)s, False{}, o, ho, t, m, em))),
                     Equal.trans(Array<U32>, Arr.AR.toArr(t), %(WB0)s, Dr.put_bytes(%(FL)s, Array.new(U32, 18n, 0), 0), eT, GZR1.WBP(%(FL)s, Array.new(U32, 18n, 0), 0))))
 
 # Exported: the start
-def STARTY(%(PRE)s) -> STARTYT(%(PRA)s):
-  STARTY2(%(PRA)s, R8.GMI(B, k0, WB.MIR(%(WB0)s)))
+def STARTY(+xt: U32, %(PRE)s) -> STARTYT(xt, %(PRA)s):
+  STARTY2(xt, %(PRA)s, R8.GMI(B, k0, WB.MIR(%(WB0)s)))
 '''
 print(out % d, end="")

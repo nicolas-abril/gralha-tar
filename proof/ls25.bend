@@ -1,5 +1,5 @@
 # tar t (run_list), part 25: ls24's px discharged from bridge-pax's
-# RP13.PXH_FINAL (ls24b's PXL), so LS_PLAINF(lf) : CL27.PLS() has only the fuel premise.
+# RP13.PXH_FINAL (ls24b's PXL), so LS_PLAINF(xt, lf) : CL27.PLS(xt) has only the fuel premise.
 #   NEK   k <= 54 and not c <= 54 (a closed word compare at the caller):
 #         is_eq(k, c) is False (no Nat conversion of c: bad_kind and
 #         more_kind are near 2^32).
@@ -9,7 +9,7 @@
 #         mok = ls18 MMOK, hm = MHF, hl = ls20 HPM, kb = KBF, U = up(32, 1)
 #         (k <= 54 from ls18 MKOK's kok).
 #   PXLM  ls24b PXL(ms) from msok, member by member.
-#   LS_PLAINF(lf: ls24b LFT()) : CL27.PLS() = ls24b LS_PLAINP(PXLM, lf).
+#   LS_PLAINF(xt, lf: ls24b LFT()) : CL27.PLS(xt) = ls24b LS_PLAINP(PXLM, lf).
 import Base
 import ../core.bend as Tar
 import ./fsm1.bend as F1
@@ -111,5 +111,5 @@ def PXLM(ms: List<&2, CE1.Mm>, +hms: {CE21.msok(ms) == True{} : Bool}) -> L24B.P
                PXLM(t, F1.andr(CE21.mokm(CE1.Mm{Hd.Mh{path, k, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min}, d}), CE21.msok(t), hms)))
 
 # tar t over a plain archive, the fuel bound the only premise
-def LS_PLAINF(lf: L24B.LFT()) -> CL27.PLS():
-  L24B.LS_PLAINP(ms => hms => PXLM(ms, hms), lf)
+def LS_PLAINF(+xt: U32, lf: L24B.LFT()) -> CL27.PLS(xt):
+  L24B.LS_PLAINP(xt, ms => hms => PXLM(ms, hms), lf)

@@ -62,13 +62,13 @@ def FIN(f2, o2, t2, T2, n2, e2, g2):
 
 def PARS(gsm):
     return (f"{MHS}, +todo: List<&2, String>, +last: String, +cs: List<&2, String>, +p: Nat, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, "
-            f"+x: Tar.Xs, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, {gsm}gs: Rr.Gs, +b: U64.U64, +qb: Nat, +c: Nat, +ip: String, +ky: U32, +ps: M.Ps, "
+            f"+x: Tar.Xs, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, {gsm}gs: Rr.Gs, +b: U64.U64, +qb: Nat, +c: Nat, +ip: U32, +ky: U32, +ps: M.Ps, "
             f"+inp: {LU}, +z: {LU}, +D: {LU}, +out: {LU}, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +R: {LU}, +rest: {LU}, +A: Nat")
 
 
 PA = "path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, eof, gs, b, qb, c, ip, ky, ps, inp, z, D, out, th, tr, ms, log, R, rest, A"
 GZP = ("+gzv: Gz.Gzip<z, D>, +hzz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, "
-       "+hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(False{}) : Bool}, +hF: {XG6.fsrc(False{}, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, "
+       "+hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(False{}) : Bool}, +hF: {XG6.fsrc(False{}, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, "
        "+hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}, +eA: " + AEQ)
 GZA = "gzv, hzz, hn, hF, hI, eA"
 MEMP = "+hr: {Tar.xs_root(x) == False{} : Bool}, +hl: {Tar.lnil(cs) == False{} : Bool}, +hd: {Tar.has_dd(cs) == False{} : Bool}"

@@ -34,12 +34,12 @@ import ../../bend2-libs/proof-kit/lists.bend as Lk
 import ../../bend2-libs/u64/u64.bend as U64
 
 # rp1 MRD_R on CGz: room
-def MRDZ_R(+f: Nat, +o: U64.U64, +left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +hs: Bool, +kv: List<&2, Tar.Kv>, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, +eof: Bool, +hr: {RL48.hroom(t, n) == True{} : Bool})
+def MRDZ_R(+f: Nat, +o: U64.U64, +left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +hs: Bool, +kv: List<&2, Tar.Kv>, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, +eof: Bool, +hr: {RL48.hroom(t, n) == True{} : Bool})
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WMeta{RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v) == Tar.pl_go(f, o, Tar.mt_hdr(RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Ustar.header_at(Arr.AR.toArr(T), t, n), n, Tar.CGz{gs, n, eof, ip}, f, o, x, v), x, v) : Tar.Go}:
   Equal.cong(Bool, Tar.Go, z => Tar.pl_go(f, o, Tar.mt_head(z, eof, RP1.fitx(t, n), RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}, t, n, f, o, x, v), x, v), RL48.hroom(t, n), True{}, hr)
 
 # rp1 MRD_E.b on CGz: the input's end
-def MRDZ_E.b(b: Bool, +f: Nat, +o: U64.U64, +left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +hs: Bool, +kv: List<&2, Tar.Kv>, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, +hb: {RL48.hroom(t, n) == b : Bool}, +hf: {RP1.fitx(t, n) == True{} : Bool})
+def MRDZ_E.b(b: Bool, +f: Nat, +o: U64.U64, +left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +hs: Bool, +kv: List<&2, Tar.Kv>, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, +hb: {RL48.hroom(t, n) == b : Bool}, +hf: {RP1.fitx(t, n) == True{} : Bool})
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WMeta{RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}}, x, v) == Tar.pl_go(f, o, Tar.mt_hdr(RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Ustar.header_at(Arr.AR.toArr(T), t, n), n, Tar.CGz{gs, n, True{}, ip}, f, o, x, v), x, v) : Tar.Go}:
   match b:
     case True{}:
@@ -48,7 +48,7 @@ def MRDZ_E.b(b: Bool, +f: Nat, +o: U64.U64, +left: U64.U64, +pad: U32, +rl: U64.
       Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WMeta{RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}}, x, v), Tar.pl_go(f, o, Tar.mt_head(False{}, True{}, RP1.fitx(t, n), RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}, t, n, f, o, x, v), x, v), Tar.pl_go(f, o, Tar.mt_hdr(RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Ustar.header_at(Arr.AR.toArr(T), t, n), n, Tar.CGz{gs, n, True{}, ip}, f, o, x, v), x, v), Equal.cong(Bool, Tar.Go, z => Tar.pl_go(f, o, Tar.mt_head(z, True{}, RP1.fitx(t, n), RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}, t, n, f, o, x, v), x, v), RL48.hroom(t, n), False{}, hb), Equal.trans(Tar.Go, Tar.pl_go(f, o, Tar.mt_head(False{}, True{}, RP1.fitx(t, n), RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}, t, n, f, o, x, v), x, v), Tar.pl_go(f, o, Tar.mt_head(False{}, True{}, True{}, RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}, t, n, f, o, x, v), x, v), Tar.pl_go(f, o, Tar.mt_hdr(RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Ustar.header_at(Arr.AR.toArr(T), t, n), n, Tar.CGz{gs, n, True{}, ip}, f, o, x, v), x, v), Equal.cong(Bool, Tar.Go, z => Tar.pl_go(f, o, Tar.mt_head(False{}, True{}, z, RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}, t, n, f, o, x, v), x, v), RP1.fitx(t, n), True{}, hf), {==}))
 
 # Exported: rp1 MRD on CGz
-def MRDZ(e: Bool, +f: Nat, +o: U64.U64, +left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +hs: Bool, +kv: List<&2, Tar.Kv>, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, rd: RL48.RDYH(e, t, n), +hf: {RP1.fitx(t, n) == True{} : Bool})
+def MRDZ(e: Bool, +f: Nat, +o: U64.U64, +left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +hs: Bool, +kv: List<&2, Tar.Kv>, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, rd: RL48.RDYH(e, t, n), +hf: {RP1.fitx(t, n) == True{} : Bool})
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WMeta{RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, e, ip}}, x, v) == Tar.pl_go(f, o, Tar.mt_hdr(RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, hs, kv), Ustar.header_at(Arr.AR.toArr(T), t, n), n, Tar.CGz{gs, n, e, ip}, f, o, x, v), x, v) : Tar.Go}:
   match e:
     case True{}:
@@ -57,7 +57,7 @@ def MRDZ(e: Bool, +f: Nat, +o: U64.U64, +left: U64.U64, +pad: U32, +rl: U64.U64,
       MRDZ_R(f, o, left, pad, rl, dg, key, path, pl, mhp, size, hs, kv, T, t, n, gs, ip, x, v, False{}, rd)
 
 # Exported: rp7 GOC on CGz (the stream over D at base b3)
-def GOCZ(+h: Hd.Mh, +Q: List<&2, U32>, +T3: Arr.D.BT, +t3: U32, +n3: U32, +b3: U64.U64, e3: Bool, -gs3: Rr.Gs, +ip: String,
+def GOCZ(+h: Hd.Mh, +Q: List<&2, U32>, +T3: Arr.D.BT, +t3: U32, +n3: U32, +b3: U64.U64, e3: Bool, -gs3: Rr.Gs, +ip: U32,
     +x: Tar.Xs, +v: Bool, +fc: Nat, +oc2: U64.U64, +D: List<&2, U32>,
     +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} : Bool}, +mok: {RX0.mok(h) == True{} : Bool}, +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool},
     +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},

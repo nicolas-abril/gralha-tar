@@ -2,8 +2,8 @@
 #   K6/K8    rp6's and ls8's k5 are ls27's k5.
 #   CM/CSL/BM/BMX/FS   ls24b's cm/csl/bm/bmx and ls13's fs are ls27's copies.
 #   LFUEL    : L24B.LFT()   (ls27 LF moved onto ls24b/ls13's names)
-#   LS_PLAIN : CL27.PLS()   = L25.LS_PLAINF(LFUEL)   (no parameters)
-#   LS_GZW(gw: L26.XGW()) : CE24.LGZ()'s text = L26.LS_GZP(gw, LS_PLAIN)  (gw: bridge-xgz's walk)
+#   LS_PLAIN : CL27.PLS(xt)   = L25.LS_PLAINF(xt, LFUEL)   (no parameters)
+#   LS_GZW(xt, gw: L26.XGW(xt)) : CE24.LGZ()'s text = L26.LS_GZP(xt, gw, LS_PLAIN)  (gw: bridge-xgz's walk)
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -103,14 +103,14 @@ def LFUEL() -> L24B.LFT():
   ms => z => hms => T => hT => o => ho => LFUELF(ms, z, hms, T, hT, o, ho)
 
 # tar t over a plain archive
-def LS_PLAIN() -> CL27.PLS():
-  L25.LS_PLAINF(LFUEL())
+def LS_PLAIN(+xt: U32) -> CL27.PLS(xt):
+  L25.LS_PLAINF(xt, LFUEL())
 
 # tar t over a gzip'd archive, given the gzip'd stdin walk
-def LS_GZW(gw: L26.XGW()) ->
+def LS_GZW(+xt: U32, gw: L26.XGW(xt)) ->
   @+ms: List<&2, CE1.Mm> -> @+b: List<&2, U32> -> @v: G.Gzip<b, CE2.plain(ms, 1024n)> ->
   @+hms: {CE21.msok(ms) == True{} : Bool} ->
   @+Tp: U64.U64 -> @+hTp: {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(Tp)) == True{} : Bool} ->
   @+Tb: U64.U64 -> @+hTb: {Nat.is_lt(Pk.lenn(b), 1n+U64.to_nat(Tb)) == True{} : Bool} ->
-  {Tar.run_list(b, True{}) == CE2.rdall(ms) : List<&2, Fs.Xe>}:
-  L26.LS_GZP(gw, LS_PLAIN())
+  {Tar.run_list(b, True{}, "-", xt) == CE2.rdall(ms) : List<&2, Fs.Xe>}:
+  L26.LS_GZP(xt, gw, LS_PLAIN(xt))

@@ -209,6 +209,10 @@ def TIS(st: Tar.St, h: {C31.term(st) == True{} : Bool}) -> {C30.im(st) == True{}
       Arr.C1.Bool.clash.ft({C30.im(Tar.SOWin{f0, f1, f2, f3, f4, f5}) == True{} : Bool}, h)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Arr.C1.Bool.clash.ft({C30.im(Tar.SORd{f0, f1, f2, f3, f4, f5}) == True{} : Bool}, h)
+    case Tar.SXOpen{f0, f1, f2}:
+      Arr.C1.Bool.clash.ft({C30.im(Tar.SXOpen{f0, f1, f2}) == True{} : Bool}, h)
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft({C30.im(Tar.SLOpen{}) == True{} : Bool}, h)
     case Tar.SCrOut{f0, f1}:
       Arr.C1.Bool.clash.ft({C30.im(Tar.SCrOut{f0, f1}) == True{} : Bool}, h)
     case Tar.SCrId{f0, f1}:

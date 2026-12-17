@@ -23,3 +23,10 @@ import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/gzip-frame/reader.bend as Rr
 import ../../bend2-libs/gzip-frame/gzip.bend as Gzip
+
+# a file window read (SOArr, ARead): so_read's count, then the walk or death
+def SOR(r: Tar.Src & U32, +err: U32, +got: U32, w: Tar.Want, a: Array<U32>, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +h: {S1.xok(x) == True{} : Bool})
+    -> S2.GP(Tar.so_read(r, err, got, w, a, f, o, x, v)):
+  match r:
+    case (src, +n):
+      S4.RDF(Tar.rd_ok(err, got, n), Tar.pl_go(f, o, Tar.AcWin{w, a, src}, x, v), S4.PLW(f, o, w, a, src, x, v, h))

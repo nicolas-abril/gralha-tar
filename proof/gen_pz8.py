@@ -75,13 +75,13 @@ C.add("h", "Hd.Mh").add("N", "Nat").add("eN", "{1n+Lk.Bd(14n) == N : Nat}").add(
 C.add("mok", "{RX0.mok(h) == True{} : Bool}").add("hm", "{Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}")
 C.add("hl", "{U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool}").add("kb", "{U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool}")
 C.add("U", "Nat").add("eU", "{Arr.C4.Nat.up(32n, 1n) == U : Nat}")
-C.add("Q", LU).add("ks", "Bool").add("ip", "String").add("inp", LU).add("z", LU).add("D", LU).add("out", LU).add("th", "U32")
+C.add("Q", LU).add("ks", "Bool").add("ip", "U32").add("inp", LU).add("z", LU).add("D", LU).add("out", LU).add("th", "U32")
 for n_, t_ in [("f", "Nat"), ("o", "U64.U64"), ("T", "Arr.D.BT"), ("t", "U32"), ("n", "U32"), ("b", "U64.U64")]:
     C.add(n_, t_)
 C.add("gs", "Rr.Gs", "")
 for n_, t_ in [("x", "Tar.Xs"), ("v", "Bool"), ("oc", "RP6.OC"), ("ps", "M.Ps"), ("tr", "List<&2, Ft.Ev>"), ("ms", "List<&2, Fs.Mut>"), ("log", "List<&2, Fs.Xe>"), ("c", "Nat")]:
     C.add(n_, t_)
-C.add("gzv", "Gz.Gzip<z, D>").add("hz", "{Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}").add("hn", "{String.eq(ip, \"/dev/stdin\") == Bool.not(ks) : Bool}")
+C.add("gzv", "Gz.Gzip<z, D>").add("hz", "{Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}").add("hn", "{U32.is_eq(ip, Tar.in_fd()) == Bool.not(ks) : Bool}")
 C.add("hF", "{XG6.fsrc(ks, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}").add("hI", "{Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}")
 C.add("qb", "Nat").add("eb", f"{{{bn('b')} == RL41.dd(qb) : Nat}}").add("qt", "Nat").add("et", f"{{{tn('t')} == RL41.dd(qt) : Nat}}")
 C.add("hS", f"{{{drop('D', f'Nat.add({bn(chr(98))}, {tn(chr(116))})')} == {HQ} : {LU}}}").add("rd", "{RL48.hroom(t, n) == True{} : Bool}")
@@ -558,7 +558,7 @@ Pr(f"""# The exit
 # --------
 
 # Exported: the streamed pax read over the gzip source (xg26 PXZ) at cost 3 + RP7.pc(h)
-def SPHZ({MEM}, +Q: {LU}, +ks: Bool, +ip: String, +inp: {LU}, +z: {LU}, +D: {LU}, +out: {LU}, +th: U32)
+def SPHZ({MEM}, +Q: {LU}, +ks: Bool, +ip: U32, +inp: {LU}, +z: {LU}, +D: {LU}, +out: {LU}, +th: U32)
     -> XG26.PXZ(h, Q, 3n+{PC}, ks, ip, inp, z, D, out, th):
   {LAM}
     FR1({pre}, {rest}, XG3.GQS(ks, z, D, gzv, Rr.GWin{{Arr.AR.toArr(T), n, {FF}, gs}}, b, c, g, T, n, {FF}, gs, {{==}}))

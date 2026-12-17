@@ -18,13 +18,13 @@ import ./rl1.bend as RL1
 import ./cl27.bend as CL27
 import ../../bend2-libs/u64/u64.bend as U64
 
-def TREAL(+w: Fs.World, +roots: List<&2, String>, +gz: Bool, +level: U32, +threads: U32,
+def TREAL(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +gz: Bool, +level: U32, +threads: U32,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
     +alive: {Tar.create_died(w, roots, gz, level, threads) == False{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
-    pxs: CL27.PXS(), pen: CL27.PEN())
-    -> {Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
-  RL1.TOP(w, roots, gz, level, threads,
+    pxs: CL27.PXS(xt), pen: CL27.PEN(xt))
+    -> {Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, "-", xt, Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
+  RL1.TOP(xt, w, roots, gz, level, threads,
     pxs(w, roots, gz, level, threads, False{}, ok, alive, sm),
     pen(w, roots, gz, level, threads, ok, alive, CL27.SML(w, roots, sm)),
     RL1.RTW(w, roots, F38.RT_ALL(w, roots, ok)))

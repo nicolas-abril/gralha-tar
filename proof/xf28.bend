@@ -4,15 +4,15 @@
 # for the gz file; xf25 XRFP_MK is the plain twin).
 #   Bm(B, P) = |B| + |P| + 2 and AZ(B, P) = (Bm + Bm) + (1 + Bm): xg16's
 #     window bound and per-member slack A.
-#   GHYPSZ(): for every XRFZ context, U = 2^32, o == u64_max() (o a
-#     variable): costs cs, xg15 GHYP(ms, cs, 1024, U, AZ, fr(C), True, typed f, v,
-#     [], B, plain(ms, 1024), [], 1) and 2 + fs(cs, AZ + 8) < lw(xinner(
+#   GHYPSZ(xt): for every XRFZ context, U = 2^32, o == u64_max() (o a
+#     variable): costs cs, xg15 GHYP(ms, cs, 1024, U, AZ, fr(C), True, afd(), v,
+#     B, B, plain(ms, 1024), [], xt) and 2 + fs(cs, AZ + 8) < lw(xinner(
 #     fsize B), o), B = run_create(w, roots, True, level, threads), C =
 #     clear(W1(w, f, new_meta(w, 438), B), roots) (rl79 frame F0 = fr(C)).
-#   XRFZ_MK(hy: GHYPSZ()) : RL66.XRFZ().
-# The start: XGS with kb = True, ip = typed f, fx := (iF, FX at utf8(typed
-# f)) (rl66 FXU), hn from HNS (typed f is not "/dev/stdin": utf8 of it is
-# f, a cname_ok name, and "/dev/stdin" has a '/'); GINV's X = X0(C).
+#   XRFZ_MK(xt, hy: GHYPSZ(xt)) : RL66.XRFZ(xt).
+# The start: XGS with kb = True, ip = afd() (the archive's descriptor; it is
+# not in_fd(), by computation), inp = B (the archive's bytes as of its
+# open), gfx := (iF, f, FX) from rl68 FX0; GINV's X = X0(C).
 import Base
 import ../fs.bend as Fs
 import ../fsm.bend as M
@@ -38,6 +38,8 @@ import ./rl62.bend as RL62
 import ./rl79.bend as RL79
 import ./rl64.bend as RL64
 import ./rl66.bend as RL66
+import ./rl68.bend as RL68
+import ./xg6.bend as XG6
 import ./xf8.bend as XF8
 import ./xf14.bend as XF14
 import ./xf23.bend as XF23
@@ -62,8 +64,8 @@ def AZ(+B: List<&2, U32>, +P: List<&2, U32>) -> Nat:
   Nat.add(Nat.add(Bm(B, P), Bm(B, P)), 1n+Bm(B, P))
 
 # the member steps over the gz file, for every member list, with their fuel
-def GHYPSZ() -> Type:
-  @+w: Fs.World -> @+roots: List<&2, String> -> @+level: U32 -> @+threads: U32 -> @+f: String -> @+v: Bool -> @+ok: {Wo.rt_ok(w, roots) == True{} : Bool} -> @+sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool} -> @+fo: {Wo.arch_ok(w, roots, f) == True{} : Bool} -> @+hd0: {String.eq(f, "-") == False{} : Bool} ->
+def GHYPSZ(+xt: U32) -> Type:
+  @+w: Fs.World -> @+roots: List<&2, String> -> @+level: U32 -> @+threads: U32 -> @+f: String -> @+v: Bool -> @+ok: {Wo.rt_ok(w, roots) == True{} : Bool} -> @+sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool} -> @+fo: {Wo.in_ok(w, roots, f) == True{} : Bool} -> @+hd0: {String.eq(f, "-") == False{} : Bool} ->
   @+alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool} ->
   @+ms: List<&2, CE1.Mm> -> RL64.CENF(w, roots, ms, 1024n,
     @+gzv: GS.Gzip<Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n)> ->
@@ -71,26 +73,11 @@ def GHYPSZ() -> Type:
     @+hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool} ->
     @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} -> @+o: U64.U64 -> @+ho: {o == Tar.u64_max() : U64.U64} ->
     Sigma<&1, &1, List<&2, Nat>, cs =>
-    Sigma<&1, &1, XG15.GHYP(ms, cs, 1024n, U, AZ(Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n)), RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), True{}, Wo.typed(f), v, [], Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n), [], 1), H =>
+    Sigma<&1, &1, XG15.GHYP(ms, cs, 1024n, U, AZ(Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n)), RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots)), True{}, Tar.afd(), v, Tar.run_create(w, roots, True{}, level, threads), Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n), [], xt), H =>
       {Nat.is_lt(2n+RL53.fs(cs, Nat.add(AZ(Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n)), 8n)), RL29.lw(Tar.xinner(Tar.fsize(Tar.run_create(w, roots, True{}, level, threads))), o)) == True{} : Bool}>>)
 
-# typed f is not the standard input's name
-def HNS.c(b: Bool, +s: String, +eb: {String.eq(s, "/dev/stdin") == b : Bool}, +hc: {M.cname_ok(Hs.utf8(s)) == True{} : Bool}) -> {String.eq(s, "/dev/stdin") == False{} : Bool}:
-  match b:
-    case False{}:
-      eb
-    case True{}:
-      +e = F1.seqs(s, "/dev/stdin", eb)
-      +h2 = Equal.trans(Bool, M.cname_ok(Hs.utf8("/dev/stdin")), M.cname_ok(Hs.utf8(s)), True{},
-        Equal.cong(String, Bool, y => M.cname_ok(Hs.utf8(y)), "/dev/stdin", s, Equal.sym(String, s, "/dev/stdin", e)), hc)
-      Arr.C1.Bool.clash.ft({String.eq(s, "/dev/stdin") == False{} : Bool}, h2)
-
-def HNS(+w: Fs.World, +roots: List<&2, String>, +f: String, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool})
-    -> {String.eq(Wo.typed(f), "/dev/stdin") == Bool.not(True{}) : Bool}:
-  HNS.c(String.eq(Wo.typed(f), "/dev/stdin"), Wo.typed(f), {==}, RL66.HCU(w, roots, f, fo, hd0))
-
 # xf25's start helpers (copied: importing xf25 costs its whole check)
-def RTW(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
+def RTW(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.in_ok(w, roots, f) == True{} : Bool},
     +hd0: {String.eq(f, "-") == False{} : Bool}, +B: List<&2, U32>, +hdk: {M.data_ok(B) == True{} : Bool})
     -> {M.rt_ok(C11.W1(w, f, M.new_meta(w, 438), B), roots) == True{} : Bool}:
   C12.RT(w, roots, f, M.new_meta(w, 438), B, ok, CL27.HCF(w, roots, f, hd0, fo), CL27.HFF(w, roots, f, hd0, fo), C13.MNEW(w, 438), hdk)
@@ -147,7 +134,7 @@ def H64(+z: List<&2, U32>, +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(z), 1n+U64.to_na
 # -----------------
 
 # tameness at the start (xf25 TA0F with the gz archive's bytes)
-def TA0Z(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
+def TA0Z(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.in_ok(w, roots, f) == True{} : Bool},
     +hd0: {String.eq(f, "-") == False{} : Bool}, +ms: List<&2, CE1.Mm>, +B: List<&2, U32>, +hdk: {M.data_ok(B) == True{} : Bool},
     +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>})
     -> {F39.tame_all(CE2.rdall(ms), RL62.X0(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots))) == True{} : Bool}:
@@ -177,39 +164,36 @@ def RXZ.k(+W: Fs.World, +roots: List<&2, String>,
       ({==}, RL62.RXB(Wo.clear(W, roots), hu, hg))
 
 # RX at the start (xf25 INV0F's)
-def RXZ(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
+def RXZ(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.in_ok(w, roots, f) == True{} : Bool},
     +hd0: {String.eq(f, "-") == False{} : Bool}, +B: List<&2, U32>, +hdk: {M.data_ok(B) == True{} : Bool})
     -> RL4.RX(Tar.xs_new(U32.is_eq(Fs.euid(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)), 0)), M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), [M.FdNone{}]}, RL62.X0(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots))):
   +W = C11.W1(w, f, M.new_meta(w, 438), B)
   RXZ.k(W, roots, HUG.k(W, roots, RL64.RT_FS(W, roots, RTW(w, roots, f, ok, fo, hd0, B, hdk))))
 
-# the file source and GINV's frame at the start, from FX
-def GFX(+ps: M.Ps, +ip: String, +iF: Nat, +B: List<&2, U32>, +hc: {M.cname_ok(Hs.utf8(ip)) == True{} : Bool}, fx: XF8.FX(ps, Hs.utf8(ip), iF, B))
-    -> Sigma<&1, &1, {Tar.wfile(M.ps_w(ps), Hs.utf8(ip)) == Some{B} : Maybe<&2, List<&2, U32>>}, _ => XG15.gfx(True{}, ps, ip, B)>:
-  match fx:
-    case (+hk, r):
-      match r:
-        case (+hb, +hw):
-          (XF8.WFX(ps, Hs.utf8(ip), iF, B, hc, (hk, (hb, hw))), (iF, (hk, (hb, hw))))
+# the file source and GINV's frame at the start, from FX (the archive's
+# bytes are inp = B)
+def GFX(+ps: M.Ps, +ip: U32, +B: List<&2, U32>, +iF: Nat, +F: String, fx: XF8.FX(ps, F, iF, B))
+    -> Sigma<&1, &1, {XG6.fsrc(True{}, ps, ip, B) == Some{B} : Maybe<&2, List<&2, U32>>}, _ => XG15.gfx(True{}, ps, ip, B)>:
+  ({==}, (iF, (F, fx)))
 
 # the run's world as an RTM at outer fuel o
-def RTZO(+ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +ip: String, +B: List<&2, U32>, +o: U64.U64) -> Type:
-  RL60.RTM(Tar.m_turn(Tar.pl_go(Tar.xinner(Tar.fsize(B)), o, Tar.AcRd{Tar.WHead{0}, XF23.ZQ0(B), ip}, Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v), Tar.Mw{Tar.OqM{}, M.Ps{C, [M.FdNone{}]}, [], [], 1, RL62.TR3(C), [], []}), RL53.xw(CE2.rdall(ms), RL62.X0(C)))
+def RTZO(+xt: U32, +ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +ip: U32, +B: List<&2, U32>, +o: U64.U64) -> Type:
+  RL60.RTM(Tar.m_turn(Tar.pl_go(Tar.xinner(Tar.fsize(B)), o, Tar.AcRd{Tar.WHead{0}, XF23.ZQ0(B), ip}, Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v), Tar.Mw{Tar.OqM{}, M.Ps{C, [M.FdNone{}]}, B, [], xt, RL62.TR3(C), [], []}), RL53.xw(CE2.rdall(ms), RL62.X0(C)))
 
 # The walk
 # --------
 
 # XGST taken apart: GRUN from q0, then the start's SE (xg16 GLS)
-def XRZ.r(+ms: List<&2, CE1.Mm>, +cs: List<&2, Nat>, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +ip: String, +v: Bool,
+def XRZ.r(+xt: U32, +ms: List<&2, CE1.Mm>, +cs: List<&2, Nat>, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +ip: U32, +v: Bool,
     +B: List<&2, U32>, +C: Fs.World, +f0: Nat, +o: U64.U64, -q: Rr.Gq,
-    +gzv: GS.Gzip<B, CE2.plain(ms, 1024n)>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(True{}) : Bool},
+    +gzv: GS.Gzip<B, CE2.plain(ms, 1024n)>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(True{}) : Bool},
     +hI: {Nat.is_lt(List.length(&2, U32, CE2.plain(ms, 1024n)), U64.up(64n, 1n)) == True{} : Bool},
-    H: XG15.GHYP(ms, cs, 1024n, U, AZ(B, CE2.plain(ms, 1024n)), RL79.fr(C), True{}, ip, v, [], B, CE2.plain(ms, 1024n), [], 1),
+    H: XG15.GHYP(ms, cs, 1024n, U, AZ(B, CE2.plain(ms, 1024n)), RL79.fr(C), True{}, ip, v, B, B, CE2.plain(ms, 1024n), [], xt),
     +ta: {F39.tame_all(CE2.rdall(ms), RL62.X0(C)) == True{} : Bool},
     fbq: @+q0: XG15.Gx -> @+el: {XG15.gqfl(q0) == M.flen(M.ps_fds(M.Ps{C, [M.FdNone{}]})) : Nat} -> {Nat.is_lt(Nat.add(XG15.gqfl(q0), Nat.add(SM.xfd_go(CE2.rdall(ms)), RL53.dresX(RL62.X0(C)))), U) == True{} : Bool},
     +hf: {Nat.is_lt(2n+RL53.fs(cs, Nat.add(AZ(B, CE2.plain(ms, 1024n)), 8n)), RL29.lw(f0, o)) == True{} : Bool},
-    s: XG17.XGST(f0, o, q, True{}, ip, Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v, M.Ps{C, [M.FdNone{}]}, [], B, CE2.plain(ms, 1024n), [], 1, RL62.TR3(C), [], [], RL62.X0(C)))
-    -> RL60.RTM(Tar.m_turn(Tar.pl_go(f0, o, Tar.AcRd{Tar.WHead{0}, q, ip}, Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v), Tar.Mw{Tar.OqM{}, M.Ps{C, [M.FdNone{}]}, [], [], 1, RL62.TR3(C), [], []}), RL53.xw(CE2.rdall(ms), RL62.X0(C))):
+    s: XG17.XGST(f0, o, q, True{}, ip, Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v, M.Ps{C, [M.FdNone{}]}, B, B, CE2.plain(ms, 1024n), [], xt, RL62.TR3(C), [], [], RL62.X0(C)))
+    -> RL60.RTM(Tar.m_turn(Tar.pl_go(f0, o, Tar.AcRd{Tar.WHead{0}, q, ip}, Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v), Tar.Mw{Tar.OqM{}, M.Ps{C, [M.FdNone{}]}, B, [], xt, RL62.TR3(C), [], []}), RL53.xw(CE2.rdall(ms), RL62.X0(C))):
   match s:
     case (+C0, s1):
       match s1:
@@ -225,35 +209,35 @@ def XRZ.r(+ms: List<&2, CE1.Mm>, +cs: List<&2, Nat>, +U: Nat, +eU: {U64.up(32n, 
                           match s6:
                             case (+ec, +el):
                               +A = AZ(B, CE2.plain(ms, 1024n))
-                              es : XG15.GES(1024n, U, A, True{}, ip, v, [], B, CE2.plain(ms, 1024n), [], 1) = XG16.GES_P(512n, U, eU, True{}, ip, v, [], B, CE2.plain(ms, 1024n), [], 1, A, {==}, gzv, hz, hn, hI)
+                              es : XG15.GES(1024n, U, A, True{}, ip, v, B, B, CE2.plain(ms, 1024n), [], xt) = XG16.GES_P(512n, U, eU, True{}, ip, v, B, B, CE2.plain(ms, 1024n), [], xt, A, {==}, gzv, hz, hn, hI)
                               +hf2 = HFZ(RL53.fs(cs, Nat.add(A, 8n)), RL29.lw(f0, o), XG15.gqfc(q0), XG15.gpot(q0), ec, hf, hl)
-                              XG16.GLS(C0, Tar.m_turn(Tar.pl_go(f0, o, Tar.AcRd{Tar.WHead{0}, q, ip}, Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v), Tar.Mw{Tar.OqM{}, M.Ps{C, [M.FdNone{}]}, [], [], 1, RL62.TR3(C), [], []}),
-                                Tar.m_turn(Tar.pl_go(XG15.gf(q0), XG15.go(q0), Tar.AcWin{Tar.WHead{XG15.gt(q0)}, Arr.AR.toArr(XG15.gT(q0)), Tar.CGz{gs0, XG15.gn(q0), XG15.ge(q0), ip}}, XG15.gx(q0), v), Tar.Mw{Tar.OqM{}, XG15.gps(q0), [], [], 1, XG15.gtr(q0), XG15.gms(q0), XG15.glog(q0)}),
+                              XG16.GLS(C0, Tar.m_turn(Tar.pl_go(f0, o, Tar.AcRd{Tar.WHead{0}, q, ip}, Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v), Tar.Mw{Tar.OqM{}, M.Ps{C, [M.FdNone{}]}, B, [], xt, RL62.TR3(C), [], []}),
+                                Tar.m_turn(Tar.pl_go(XG15.gf(q0), XG15.go(q0), Tar.AcWin{Tar.WHead{XG15.gt(q0)}, Arr.AR.toArr(XG15.gT(q0)), Tar.CGz{gs0, XG15.gn(q0), XG15.ge(q0), ip}}, XG15.gx(q0), v), Tar.Mw{Tar.OqM{}, XG15.gps(q0), B, [], xt, XG15.gtr(q0), XG15.gms(q0), XG15.glog(q0)}),
                                 RL53.xw(CE2.rdall(ms), RL62.X0(C)), se,
-                                XG15.GRUN(ms, cs, 1024n, U, A, RL79.fr(C), True{}, ip, v, [], B, CE2.plain(ms, 1024n), [], 1, q0, gs0, RL62.X0(C), H, es, i, ta, fbq(q0, el), hf2, {==}))
+                                XG15.GRUN(ms, cs, 1024n, U, A, RL79.fr(C), True{}, ip, v, B, B, CE2.plain(ms, 1024n), [], xt, q0, gs0, RL62.X0(C), H, es, i, ta, fbq(q0, el), hf2, {==}))
 
 # the start: XGS, then XRZ.r
-def XRZ.g(+ms: List<&2, CE1.Mm>, +cs: List<&2, Nat>, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +ip: String, +v: Bool,
+def XRZ.g(+xt: U32, +ms: List<&2, CE1.Mm>, +cs: List<&2, Nat>, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +ip: U32, +v: Bool,
     +B: List<&2, U32>, +C: Fs.World, +o: U64.U64,
-    +gzv: GS.Gzip<B, CE2.plain(ms, 1024n)>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(True{}) : Bool},
+    +gzv: GS.Gzip<B, CE2.plain(ms, 1024n)>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(True{}) : Bool},
     +hI: {Nat.is_lt(List.length(&2, U32, CE2.plain(ms, 1024n)), U64.up(64n, 1n)) == True{} : Bool},
-    H: XG15.GHYP(ms, cs, 1024n, U, AZ(B, CE2.plain(ms, 1024n)), RL79.fr(C), True{}, ip, v, [], B, CE2.plain(ms, 1024n), [], 1),
+    H: XG15.GHYP(ms, cs, 1024n, U, AZ(B, CE2.plain(ms, 1024n)), RL79.fr(C), True{}, ip, v, B, B, CE2.plain(ms, 1024n), [], xt),
     +ta: {F39.tame_all(CE2.rdall(ms), RL62.X0(C)) == True{} : Bool},
     fbq: @+q0: XG15.Gx -> @+el: {XG15.gqfl(q0) == M.flen(M.ps_fds(M.Ps{C, [M.FdNone{}]})) : Nat} -> {Nat.is_lt(Nat.add(XG15.gqfl(q0), Nat.add(SM.xfd_go(CE2.rdall(ms)), RL53.dresX(RL62.X0(C)))), U) == True{} : Bool},
     +hf: {Nat.is_lt(2n+RL53.fs(cs, Nat.add(AZ(B, CE2.plain(ms, 1024n)), 8n)), RL29.lw(Tar.xinner(Tar.fsize(B)), o)) == True{} : Bool},
-    gp: Sigma<&1, &1, {Tar.wfile(M.ps_w(M.Ps{C, [M.FdNone{}]}), Hs.utf8(ip)) == Some{B} : Maybe<&2, List<&2, U32>>}, _ => XG15.gfx(True{}, M.Ps{C, [M.FdNone{}]}, ip, B)>,
+    gp: Sigma<&1, &1, {XG6.fsrc(True{}, M.Ps{C, [M.FdNone{}]}, ip, B) == Some{B} : Maybe<&2, List<&2, U32>>}, _ => XG15.gfx(True{}, M.Ps{C, [M.FdNone{}]}, ip, B)>,
     rx: RL4.RX(Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), M.Ps{C, [M.FdNone{}]}, RL62.X0(C)),
     q: XG3.GQ<True{}, B, CE2.plain(ms, 1024n), XF23.ZQ0(B), U64.zero(), 0n>)
-    -> RTZO(ms, C, v, ip, B, o):
+    -> RTZO(xt, ms, C, v, ip, B, o):
   match gp:
     case (+hF, gx):
       +f0 = Tar.xinner(Tar.fsize(B))
-      XRZ.r(ms, cs, U, eU, ip, v, B, C, f0, o, XF23.ZQ0(B), gzv, hz, hn, hI, H, ta, fbq, hf,
-        XG17.XGS(f0, o, XF23.ZQ0(B), True{}, ip, Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v, M.Ps{C, [M.FdNone{}]}, [], B, CE2.plain(ms, 1024n), [], 1, RL62.TR3(C), [], [], RL62.X0(C), gzv, hz, hn, hF, rx, {==}, gx, q,
+      XRZ.r(xt, ms, cs, U, eU, ip, v, B, C, f0, o, XF23.ZQ0(B), gzv, hz, hn, hI, H, ta, fbq, hf,
+        XG17.XGS(f0, o, XF23.ZQ0(B), True{}, ip, Tar.xs_new(U32.is_eq(Fs.euid(C), 0)), v, M.Ps{C, [M.FdNone{}]}, B, B, CE2.plain(ms, 1024n), [], xt, RL62.TR3(C), [], [], RL62.X0(C), gzv, hz, hn, hF, rx, {==}, gx, q,
           HLZ(B, CE2.plain(ms, 1024n), cs, RL29.lw(f0, o), hf)))
 
-def XRFZ_MK.k(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
-    +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
+def XRFZ_MK.k(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
+    +fo: {Wo.in_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
     +ms: List<&2, CE1.Mm>, +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>},
     +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(T)) == True{} : Bool}, +B: List<&2, U32>,
     +gzv: GS.Gzip<B, CE2.plain(ms, 1024n)>,
@@ -264,30 +248,47 @@ def XRFZ_MK.k(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok:
     +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +hx: {Nat.is_lt(SM.xfd(M.entries(w, roots)), U) == True{} : Bool},
     +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64},
     r: Sigma<&1, &1, List<&2, Nat>, cs =>
-      Sigma<&1, &1, XG15.GHYP(ms, cs, 1024n, U, AZ(B, CE2.plain(ms, 1024n)), RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)), True{}, Wo.typed(f), v, [], B, CE2.plain(ms, 1024n), [], 1), H =>
+      Sigma<&1, &1, XG15.GHYP(ms, cs, 1024n, U, AZ(B, CE2.plain(ms, 1024n)), RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)), True{}, Tar.afd(), v, B, B, CE2.plain(ms, 1024n), [], xt), H =>
       {Nat.is_lt(2n+RL53.fs(cs, Nat.add(AZ(B, CE2.plain(ms, 1024n)), 8n)), RL29.lw(Tar.xinner(Tar.fsize(B)), o)) == True{} : Bool}>>)
-    -> RL66.RTZ(ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), v, Wo.typed(f), B):
+    -> RL66.RTZ(xt, ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), v, Wo.typed(f), B):
   match r:
     case (+cs, r1):
       match r1:
         case (H, +hf0):
           +P = CE2.plain(ms, 1024n)
           +C = Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)
-          +ip = Wo.typed(f)
+          +ip = Tar.afd()
           +ps : M.Ps = M.Ps{C, [M.FdNone{}]}
           +hz = RL66.HLB(B, T2, hT2)
-          %ho : RTZO(ms, C, v, ip, B, _)
-          XRZ.g(ms, cs, U, eU, ip, v, B, C, o, gzv, hz, HNS(w, roots, f, fo, hd0), H64(P, T, hT), H,
+          %ho : RTZO(xt, ms, C, v, ip, B, _)
+          XRZ.g(xt, ms, cs, U, eU, ip, v, B, C, o, gzv, hz, {==}, H64(P, T, hT), H,
             TA0Z(w, roots, f, ok, fo, hd0, ms, B, hdk, er),
             q0 => el => FBZ(w, roots, ms, C, U, q0, el, er, hx),
             hf0,
-            GFX(ps, ip, iF, B, RL66.HCU(w, roots, f, fo, hd0), RL66.FXU(ps, f, Hs.utf8(ip), RL66.HUF(w, roots, f, fo), iF, B, fx)),
+            GFX(ps, ip, B, iF, f, fx),
             RXZ(w, roots, f, ok, fo, hd0, B, hdk),
             q)
 
+# the archive's frame at the start (rl68 FX0)
+def XRFZ_MK.f(+xt: U32, hy: GHYPSZ(xt), +w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +f: String, +v: Bool, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
+    +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
+    +fo: {Wo.in_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool}, +alive: {Tar.create_died(w, roots, True{}, level, threads) == False{} : Bool},
+    +ms: List<&2, CE1.Mm>, +hok: {CE21.msok(ms) == True{} : Bool}, +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>},
+    +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(T)) == True{} : Bool}, +e: Nat, +hz: {1024n == Nat.add(U32.to_nat(1024), e) : Nat},
+    +gzv: GS.Gzip<Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n)>,
+    +T2: U64.U64, +hT2: {Nat.is_lt(Pk.lenn(Tar.run_create(w, roots, True{}, level, threads)), 1n+U64.to_nat(T2)) == True{} : Bool},
+    +hdk: {M.data_ok(Tar.run_create(w, roots, True{}, level, threads)) == True{} : Bool},
+    q: XG3.GQ<True{}, Tar.run_create(w, roots, True{}, level, threads), CE2.plain(ms, 1024n), XF23.ZQ0(Tar.run_create(w, roots, True{}, level, threads)), U64.zero(), 0n>,
+    s0: Sigma<&1, &1, Nat, iF => XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), [M.FdNone{}]}, f, iF, Tar.run_create(w, roots, True{}, level, threads))>)
+    -> RL66.RTZ(xt, ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), Tar.run_create(w, roots, True{}, level, threads)), roots), v, Wo.typed(f), Tar.run_create(w, roots, True{}, level, threads)):
+  match s0:
+    case (+iF, fx):
+      XRFZ_MK.k(xt, w, roots, f, v, ok, fo, hd0, ms, er, T, hT, Tar.run_create(w, roots, True{}, level, threads), gzv, T2, hT2, hdk, iF, fx, q, U64.up(32n, 1n), {==},
+        XFDG(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n), sm), Tar.u64_max(), {==},
+        hy(w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, ms, hok, er, T, hT, e, hz, gzv, T2, hT2, hdk, U64.up(32n, 1n), {==}, Tar.u64_max(), {==}))
+
 # rl66's XRFZ from the member steps over the gz file
-def XRFZ_MK(hy: GHYPSZ()) -> RL66.XRFZ():
-  w => roots => level => threads => f => v => ok => sm => fo => hd0 => alive => ms => hok => er => T => hT => e => hz => gzv => T2 => hT2 => hdk => iF => fx => q =>
-    XRFZ_MK.k(w, roots, f, v, ok, fo, hd0, ms, er, T, hT, Tar.run_create(w, roots, True{}, level, threads), gzv, T2, hT2, hdk, iF, fx, q, U64.up(32n, 1n), {==},
-      XFDG(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n), sm), Tar.u64_max(), {==},
-      hy(w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, ms, hok, er, T, hT, e, hz, gzv, T2, hT2, hdk, U64.up(32n, 1n), {==}, Tar.u64_max(), {==}))
+def XRFZ_MK(+xt: U32, hy: GHYPSZ(xt)) -> RL66.XRFZ(xt):
+  w => roots => level => threads => f => v => ok => sm => fo => hd0 => alive => ms => hok => er => T => hT => e => hz => gzv => T2 => hT2 => hdk => q =>
+    XRFZ_MK.f(xt, hy, w, roots, level, threads, f, v, ok, sm, fo, hd0, alive, ms, hok, er, T, hT, e, hz, gzv, T2, hT2, hdk, q,
+      RL68.FX0(w, roots, f, Tar.run_create(w, roots, True{}, level, threads), ok, fo, hd0, hdk))

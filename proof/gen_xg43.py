@@ -128,7 +128,7 @@ def {name}({PP.replace("$GS", "$GSP")}, {hyps}) -> {T}({AA.replace("$GS", "gs")}
 """)
 
 # ---- left 0 (rl36 WIN_DONE)
-PP = "+f: Nat, +o: U64.U64, +fd: U32, $MHP, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, $GS, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +ps: M.Ps, $LOGP"
+PP = "+f: Nat, +o: U64.U64, +fd: U32, $MHP, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, $GS, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, +ps: M.Ps, $LOGP"
 AA = "f, o, fd, $MHA, left, t, pad, T, $GS, n, eof, ip, x, v, ps, inp, out, th, tr, ms, log"
 WD = "Tar.WData{fd, $MH, left, t, pad}"
 wrap("WIN_DONE_X", "WDX", PP, AA,
@@ -141,7 +141,7 @@ wrap("WIN_DONE_X", "WDX", PP, AA,
      "$HL, +hz: {U64.is_zero(left) == True{} : Bool}", "")
 
 # ---- no room (rl36 WIN_EMPTY)
-PP = "+f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, $GS, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +ps: M.Ps, $LOGP"
+PP = "+f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, $GS, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, +ps: M.Ps, $LOGP"
 AA = "f, o, fd, m, left, t, pad, T, $GS, n, eof, ip, x, v, ps, inp, out, th, tr, ms, log"
 WD = "Tar.WData{fd, m, left, t, pad}"
 wrap("WIN_EMPTY_X", "WEX", PP, AA,
@@ -154,7 +154,7 @@ wrap("WIN_EMPTY_X", "WEX", PP, AA,
      "$HL, +hz: {U64.is_zero(left) == False{} : Bool}, +hlt: {U32.is_lt(t, n) == False{} : Bool}, +he: {eof == False{} : Bool}", "")
 
 # ---- room < left (rl36 WIN_PART)
-PP = "+T: Arr.D.BT, +f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, $GS, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, $WFP, $LOGP"
+PP = "+T: Arr.D.BT, +f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, $GS, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, $WFP, $LOGP"
 AA = "T, f, o, fd, m, left, t, pad, $GS, n, eof, ip, x, v, $WFA, inp, out, th, tr, ms, log"
 WD = "Tar.WData{fd, m, left, t, pad}"
 wrap("WIN_PART_X", "WPX", PP, AA,
@@ -167,7 +167,7 @@ wrap("WIN_PART_X", "WPX", PP, AA,
      "$HFN, $HL, +hz: {U64.is_zero(left) == False{} : Bool}, +hlt: {U32.is_lt(t, n) == True{} : Bool}, +hRL: {Nat.is_lt(U32.to_nat(Tar.room_at(t, n)), U64.to_nat(left)) == True{} : Bool}, +he: {eof == False{} : Bool}", "")
 
 # ---- 0 < left <= room (rl36 WIN_ALL)
-PP = "+T: Arr.D.BT, +f: Nat, +o: U64.U64, +fd: U32, $MHP, +left: U64.U64, +t: U32, +pad: U32, $GS, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, $WFP, $LOGP"
+PP = "+T: Arr.D.BT, +f: Nat, +o: U64.U64, +fd: U32, $MHP, +left: U64.U64, +t: U32, +pad: U32, $GS, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, $WFP, $LOGP"
 AA = "T, f, o, fd, $MHA, left, t, pad, $GS, n, eof, ip, x, v, $WFA, inp, out, th, tr, ms, log"
 WD = "Tar.WData{fd, $MH, left, t, pad}"
 wrap("WIN_ALL_X", "WAX", PP, AA,
@@ -186,7 +186,7 @@ WB1 = f"RL33.wb(T, (off + 512 : U32), {MM})"
 def XF(g): return f"Tar.m_turn(Tar.x_out(Tar.FxData{{x, fd, m}}, Tar.CxWalk{{Arr.AR.toArr(T), {SRC(g)}, f, o, v, off, size, n}}), Tar.Mw{{Tar.OqM{{}}, M.Ps{{w, fds}}, inp, out, th, tr, ms, log}})"
 def YF(g): return (f"Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{{Tar.WData{{fd, m, U64.sub_u32(size, {MM}), ((off + 512 : U32) + {MM} : U32), Ustar.padding(size)}}, Arr.AR.toArr(T), {SRC(g)}}}, x, v), "
     f"RL36.mwd(w, fds, U32.to_nat(fd), {WB1}, inp, out, th, Ft.Ev{{Ft.QWrite{{U32.to_nat(fd), {WB1}}}, Ft.ARs{{M.ROk{{List.length(&2, U32, {WB1})}}}}}} <> tr, ms, Tar.log_write(log, Ft.QWrite{{U32.to_nat(fd), {WB1}}})))")
-FP = "+T: Arr.D.BT, +fd: U32, +m: Hd.Mh, +x: Tar.Xs, %s, +n: U32, +eof: Bool, +ip: String, +f: Nat, +o: U64.U64, +v: Bool, +off: U32, +size: U64.U64, +w: Fs.World, +fds: List<&2, M.Fd>, +i: Nat, +off2: Nat, $LOGP"
+FP = "+T: Arr.D.BT, +fd: U32, +m: Hd.Mh, +x: Tar.Xs, %s, +n: U32, +eof: Bool, +ip: U32, +f: Nat, +o: U64.U64, +v: Bool, +off: U32, +size: U64.U64, +w: Fs.World, +fds: List<&2, M.Fd>, +i: Nat, +off2: Nat, $LOGP"
 FA = "T, fd, m, x, %s, n, eof, ip, f, o, v, off, size, w, fds, i, off2, inp, out, th, tr, ms, log"
 P(f"""
 def RWFSX({FP % "-g1: Rr.Gs, -g2: Rr.Gs, +eg: {g1 == g2 : Rr.Gs}"}, +e: {{Tar.m_steps(1n, {XF('g1')}) == {YF('g1')} : Tar.Mt}})

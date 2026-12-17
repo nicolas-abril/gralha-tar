@@ -17,10 +17,10 @@ def POT(c, F, o):
   return f"Nat.add(Nat.add({c}, {c}), RL29.lw({F}, {o}))"
 def HXZ(F, o, T, t, n, e, gs, b, c, k):
   return f"XG25.HXZ({F}, {o}, {T}, {t}, {n}, {e}, {gs}, {b}, {c}, ks, ip, x, v, {OS}, ps, inp, z, D, out, th, tr, ms, log, h, Q, {k})"
-GZP = ("+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(ks) : Bool}, "
+GZP = ("+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(ks) : Bool}, "
        "+hF: {XG6.fsrc(ks, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, +hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}")
 GZA = "gzv, hz, hn, hF, hI"
-CTX = ("+ks: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +oc: RP6.OC, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, "
+CTX = ("+ks: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, +oc: RP6.OC, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, "
        "+th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +h: Hd.Mh, +Q: List<&2, U32>")
 CTA = "ks, ip, x, v, oc, ps, inp, z, D, out, th, tr, ms, log, h, Q"
 MF = ("+N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} : Bool}, +mok: {RX0.mok(h) == True{} : Bool}, "
@@ -83,10 +83,10 @@ import ../../bend2-libs/ustar/tar.bend as UT
 import ../../bend2-libs/u64/u64.bend as U64
 
 # Exported: the streamed pax read over CGz (bridge-pax 6's SPHZ), a typed premise
-def PXZ(+h: Hd.Mh, +Q: List<&2, U32>, +pc: Nat, +ks: Bool, +ip: String, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+def PXZ(+h: Hd.Mh, +Q: List<&2, U32>, +pc: Nat, +ks: Bool, +ip: U32, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
   @+f: Nat -> @+o: U64.U64 -> @+T: Arr.D.BT -> @+t: U32 -> @+n: U32 -> @+b: U64.U64 -> @gs: Rr.Gs -> @+x: Tar.Xs -> @+v: Bool -> @+oc: RP6.OC -> @+ps: M.Ps ->
   @+tr: List<&2, Ft.Ev> -> @+ms: List<&2, Fs.Mut> -> @+log: List<&2, Fs.Xe> -> @+c: Nat ->
-  @+gzv: Gz.Gzip<z, D> -> @+hz: {{Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{{}} : Bool}} -> @+hn: {{String.eq(ip, "/dev/stdin") == Bool.not(ks) : Bool}} ->
+  @+gzv: Gz.Gzip<z, D> -> @+hz: {{Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{{}} : Bool}} -> @+hn: {{U32.is_eq(ip, Tar.in_fd()) == Bool.not(ks) : Bool}} ->
   @+hF: {{XG6.fsrc(ks, ps, ip, inp) == Some{{z}} : Maybe<&2, List<&2, U32>>}} -> @+hI: {{Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{{}} : Bool}} ->
   @g: XG3.GQ<ks, z, D, Rr.GWin{{Arr.AR.toArr(T), n, False{{}}, gs}}, b, c> -> @+qb: Nat -> @+eb: {{U64.to_nat(b) == RL41.dd(qb) : Nat}} -> @+qt: Nat -> @+et: {{U32.to_nat(t) == RL41.dd(qt) : Nat}} ->
   @+hS: {{{DS("b", "t")} == BL.app({SB}, Q) : List<&2, U32>}} -> @+rd: {{RL48.hroom(t, n) == True{{}} : Bool}} ->

@@ -33,7 +33,7 @@ import ../../bend2-libs/u64/u64.bend as U64
 
 # a window tar holds
 type WS<-z: List<&2, U32>, -a: Array<U32>, -src: Tar.Src> is Type:
-  WS{T: Arr.D.BT, gs: Rr.Gs, n0: U32, hb: Bool, ea: {a == Arr.AR.toArr(T) : Array<U32>}, es: {src == Tar.CGz{gs, n0, False{}, "/dev/stdin"} : Tar.Src}, hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>}
+  WS{T: Arr.D.BT, gs: Rr.Gs, n0: U32, hb: Bool, ea: {a == Arr.AR.toArr(T) : Array<U32>}, es: {src == Tar.CGz{gs, n0, False{}, Tar.in_fd()} : Tar.Src}, hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>}
 
 def cz(+z: List<&2, U32>, k: Tar.Cx) -> Type:
   match k:
@@ -88,18 +88,18 @@ def GI(+z: List<&2, U32>, g: Tar.Go) -> Type:
           Pair({R5.ns(q) == True{} : Bool}, WS<z, a, src>)
         case Tar.SXStop{x, line, f, o}:
           Pair({R5.ns(q) == True{} : Bool}, {String.eq(line, "") == False{} : Bool})
-        case Tar.SORd{w, b, path, o, x, v}:
-          Pair({R5.ns(q) == True{} : Bool}, Pair(R2.GB<z, b>, {path == "/dev/stdin" : String}))
-        case Tar.SOYield{w, s, path, f, o, x, v}:
-          Pair({R5.ns(q) == True{} : Bool}, Pair(R1.RQ<z, Rr.GYield{s}>, {path == "/dev/stdin" : String}))
+        case Tar.SORd{w, b, fd, o, x, v}:
+          Pair({R5.ns(q) == True{} : Bool}, Pair(R2.GB<z, b>, {fd == Tar.in_fd() : U32}))
+        case Tar.SOYield{w, s, fd, f, o, x, v}:
+          Pair({R5.ns(q) == True{} : Bool}, Pair(R1.RQ<z, Rr.GYield{s}>, {fd == Tar.in_fd() : U32}))
         case Tar.SOFeedIn{w, s, off, start, k, path, f, o, x, v}:
           Sigma<&1, &1, Arr.D.BT, t => Pair({q == Tar.QFillIn{path, off, Arr.AR.toArr(t), start, k} : Tar.Req}, Pair(R1.RQ<z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}>, {path == "/dev/stdin" : String}))>
         case Tar.SXChk{gz, v, file}:
-          Pair({R5.ns(q) == True{} : Bool}, Pair({file == "-" : String}, gin(z, gz)))
+          Pair({R5.ns(q) == True{} : Bool}, Pair({String.eq(file, "-") == True{} : Bool}, gin(z, gz)))
         case Tar.SXChk2{gz, v, file}:
-          Pair({R5.ns(q) == True{} : Bool}, Pair({file == "-" : String}, gin(z, gz)))
+          Pair({R5.ns(q) == True{} : Bool}, Pair({String.eq(file, "-") == True{} : Bool}, gin(z, gz)))
         case Tar.SXWho{gz, v, file}:
-          Pair({R5.ns(q) == True{} : Bool}, Pair({file == "-" : String}, gin(z, gz)))
+          Pair({R5.ns(q) == True{} : Bool}, Pair({String.eq(file, "-") == True{} : Bool}, gin(z, gz)))
         case Tar.SXIn{gz, x, v}:
           Pair({q == Tar.QFillIn{"/dev/stdin", U64.zero(), Array.new(U32, 18n, 0), 0, Tar.wcap()} : Tar.Req}, gin(z, gz))
         case _:
@@ -113,8 +113,8 @@ def A(+z: List<&2, U32>, act: Tar.Act) -> Type:
       GI(z, g)
     case Tar.AcWin{w, a, src}:
       WS<z, a, src>
-    case Tar.AcRd{w, q, path}:
-      Pair(R2.GB<z, q>, {path == "/dev/stdin" : String})
+    case Tar.AcRd{w, q, fd}:
+      Pair(R2.GB<z, q>, {fd == Tar.in_fd() : U32})
 
 def GZ(+z: List<&2, U32>, e: Tar.Go) -> Type:
   Sigma<&1, &1, Tar.Go, y => Pair({e == y : Tar.Go}, GI(z, y))>
@@ -201,23 +201,23 @@ def GSC(+z: List<&2, U32>, -a: Array<U32>, -n: U32, -eof: Bool, -gs: Rr.Gs, r: R
 
 
 # a WS from the window's facts, the source's state copied
-def WSH(+z: List<&2, U32>, -a: Array<U32>, -src: Tar.Src, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, +ea: {a == Arr.AR.toArr(T) : Array<U32>}, +es: {src == Tar.CGz{gs, n0, False{}, "/dev/stdin"} : Tar.Src}, c: GC(z, Arr.AR.toArr(T), n0, False{}, gs)) -> WS<z, a, src>:
+def WSH(+z: List<&2, U32>, -a: Array<U32>, -src: Tar.Src, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, +ea: {a == Arr.AR.toArr(T) : Array<U32>}, +es: {src == Tar.CGz{gs, n0, False{}, Tar.in_fd()} : Tar.Src}, c: GC(z, Arr.AR.toArr(T), n0, False{}, gs)) -> WS<z, a, src>:
   match c:
     case (g, p):
       match p:
         case (+eg, r):
-          +es2 = Equal.trans(Tar.Src, src, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, Tar.CGz{g, n0, False{}, "/dev/stdin"}, es, Equal.cong(Rr.Gs, Tar.Src, y => Tar.CGz{y, n0, False{}, "/dev/stdin"}, gs, g, Equal.sym(Rr.Gs, g, gs, eg)))
-          +hh2 = Equal.trans(Tar.Src & Bool, Tar.src_held(Tar.CGz{g, n0, False{}, "/dev/stdin"}), Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}), (Tar.CGz{g, n0, False{}, "/dev/stdin"}, hb), Equal.cong(Rr.Gs, Tar.Src & Bool, y => Tar.src_held(Tar.CGz{y, n0, False{}, "/dev/stdin"}), g, gs, eg), Equal.trans(Tar.Src & Bool, Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}), (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb), (Tar.CGz{g, n0, False{}, "/dev/stdin"}, hb), hh, Equal.cong(Rr.Gs, Tar.Src & Bool, y => (Tar.CGz{y, n0, False{}, "/dev/stdin"}, hb), gs, g, Equal.sym(Rr.Gs, g, gs, eg))))
+          +es2 = Equal.trans(Tar.Src, src, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, Tar.CGz{g, n0, False{}, Tar.in_fd()}, es, Equal.cong(Rr.Gs, Tar.Src, y => Tar.CGz{y, n0, False{}, Tar.in_fd()}, gs, g, Equal.sym(Rr.Gs, g, gs, eg)))
+          +hh2 = Equal.trans(Tar.Src & Bool, Tar.src_held(Tar.CGz{g, n0, False{}, Tar.in_fd()}), Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}), (Tar.CGz{g, n0, False{}, Tar.in_fd()}, hb), Equal.cong(Rr.Gs, Tar.Src & Bool, y => Tar.src_held(Tar.CGz{y, n0, False{}, Tar.in_fd()}), g, gs, eg), Equal.trans(Tar.Src & Bool, Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}), (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb), (Tar.CGz{g, n0, False{}, Tar.in_fd()}, hb), hh, Equal.cong(Rr.Gs, Tar.Src & Bool, y => (Tar.CGz{y, n0, False{}, Tar.in_fd()}, hb), gs, g, Equal.sym(Rr.Gs, g, gs, eg))))
           WS{T, g, n0, hb, ea, es2, hh2, RQT(z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}, Rr.GWin{Arr.AR.toArr(T), n0, False{}, g}, Equal.cong(Rr.Gs, Rr.Gq, y => Rr.GWin{Arr.AR.toArr(T), n0, False{}, y}, gs, g, Equal.sym(Rr.Gs, g, gs, eg)), r)}
 
-def WSG(+z: List<&2, U32>, -a: Array<U32>, -src: Tar.Src, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, +ea: {a == Arr.AR.toArr(T) : Array<U32>}, +es: {src == Tar.CGz{gs, n0, False{}, "/dev/stdin"} : Tar.Src}, r: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>) -> WS<z, a, src>:
+def WSG(+z: List<&2, U32>, -a: Array<U32>, -src: Tar.Src, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, +ea: {a == Arr.AR.toArr(T) : Array<U32>}, +es: {src == Tar.CGz{gs, n0, False{}, Tar.in_fd()} : Tar.Src}, r: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>) -> WS<z, a, src>:
   WSH(z, a, src, T, gs, n0, hb, hh, ea, es, GSC(z, Arr.AR.toArr(T), n0, False{}, gs, r))
 
 
 # Turned to this level: what the walk did over the window (gzr4's aj)
 # --------------------------------------------------------------------
 
-def CJX(+z: List<&2, U32>, q: Tar.Req, +mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, k: Tar.Cx, +hn: {R5.ns(q) == True{} : Bool}, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, c: R4.cj(k, T, gs, n0)) -> GZ(z, Tar.Go{q, Tar.SX{mc, xo, x, k}}):
+def CJX(+z: List<&2, U32>, q: Tar.Req, +mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, k: Tar.Cx, +hn: {R5.ns(q) == True{} : Bool}, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, c: R4.cj(k, T, gs, n0)) -> GZ(z, Tar.Go{q, Tar.SX{mc, xo, x, k}}):
   match k:
     case Tar.CxWalk{a, src, +f, +o, +v, +off, +size, +n}:
       match c:
@@ -226,7 +226,7 @@ def CJX(+z: List<&2, U32>, q: Tar.Req, +mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, k: T
     case Tar.CxFin{+rest, +code, +line, +f, +o}:
       (Tar.Go{q, Tar.SX{mc, xo, x, Tar.CxFin{rest, code, line, f, o}}}, ({==}, (hn, c)))
 
-def CJE(+z: List<&2, U32>, q: Tar.Req, r: Tar.Fx, k: Tar.Cx, +hn: {R5.ns(q) == True{} : Bool}, +hr: {R5.fnk(r) == True{} : Bool}, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, c: R4.cj(k, T, gs, n0)) -> GZ(z, Tar.Go{q, Tar.SXEntW{r, k}}):
+def CJE(+z: List<&2, U32>, q: Tar.Req, r: Tar.Fx, k: Tar.Cx, +hn: {R5.ns(q) == True{} : Bool}, +hr: {R5.fnk(r) == True{} : Bool}, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, c: R4.cj(k, T, gs, n0)) -> GZ(z, Tar.Go{q, Tar.SXEntW{r, k}}):
   match k:
     case Tar.CxWalk{a, src, +f, +o, +v, +off, +size, +n}:
       match c:
@@ -236,7 +236,7 @@ def CJE(+z: List<&2, U32>, q: Tar.Req, r: Tar.Fx, k: Tar.Cx, +hn: {R5.ns(q) == T
       (Tar.Go{q, Tar.SXEntW{r, Tar.CxFin{rest, code, line, f, o}}}, ({==}, (hn, (hr, c))))
 
 
-def IJX(+z: List<&2, U32>, q: Tar.Req, s: Tar.St, src: Tar.Src, +f: Nat, +o: U64.U64, +hn: {R5.ns(q) == True{} : Bool}, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, c: R4.ij(s, src, T, gs, n0)) -> GZ(z, Tar.Go{q, Tar.SOIn{s, src, f, o}}):
+def IJX(+z: List<&2, U32>, q: Tar.Req, s: Tar.St, src: Tar.Src, +f: Nat, +o: U64.U64, +hn: {R5.ns(q) == True{} : Bool}, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, c: R4.ij(s, src, T, gs, n0)) -> GZ(z, Tar.Go{q, Tar.SOIn{s, src, f, o}}):
   match s:
     case Tar.SArgs{}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SArgs{}, src, f, o}}), c)
@@ -268,18 +268,18 @@ def IJX(+z: List<&2, U32>, q: Tar.Req, s: Tar.St, src: Tar.Src, +f: Nat, +o: U64
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SXSay{z_fuel, z_a, z_name, z_off, z_size, z_n, z_extract, z_verbose}, src, f, o}}), c)
     case Tar.SXPut{+z_fuel, +z_off, +z_size, +z_n, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SXPut{z_fuel, z_off, z_size, z_n, z_extract, z_verbose}, src, f, o}}), c)
-    case Tar.SLSize{+z_path}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SLSize{z_path}, src, f, o}}), c)
-    case Tar.SLFirst{+z_path, +z_n, +z_got}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SLFirst{z_path, z_n, z_got}, src, f, o}}), c)
-    case Tar.SLNext{+z_o, +z_off, +z_path, +z_n}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SLNext{z_o, z_off, z_path, z_n}, src, f, o}}), c)
-    case Tar.SLHdr{+z_o, +z_off, +z_path, +z_n, +z_got}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SLHdr{z_o, z_off, z_path, z_n, z_got}, src, f, o}}), c)
-    case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_path}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SXSize{z_gz, z_extract, z_verbose, z_path}, src, f, o}}), c)
-    case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_path, +z_size, +z_k}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SXFirst{z_gz, z_extract, z_verbose, z_path, z_size, z_k}, src, f, o}}), c)
+    case Tar.SLSize{+z_fd}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SLSize{z_fd}, src, f, o}}), c)
+    case Tar.SLFirst{+z_fd, +z_n, +z_got}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SLFirst{z_fd, z_n, z_got}, src, f, o}}), c)
+    case Tar.SLNext{+z_o, +z_off, +z_fd, +z_n}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SLNext{z_o, z_off, z_fd, z_n}, src, f, o}}), c)
+    case Tar.SLHdr{+z_o, +z_off, +z_fd, +z_n, +z_got}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SLHdr{z_o, z_off, z_fd, z_n, z_got}, src, f, o}}), c)
+    case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_fd}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SXSize{z_gz, z_extract, z_verbose, z_fd}, src, f, o}}), c)
+    case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_fd, +z_size, +z_k}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SXFirst{z_gz, z_extract, z_verbose, z_fd, z_size, z_k}, src, f, o}}), c)
     case Tar.SOIn{z_st, z_src, +z_f, +z_o}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SOIn{z_st, z_src, z_f, z_o}, src, f, o}}), c)
     case Tar.SLv{+z_pre, +z_t, +z_post, z_k}:
@@ -308,16 +308,20 @@ def IJX(+z: List<&2, U32>, q: Tar.Req, s: Tar.St, src: Tar.Src, +f: Nat, +o: U64
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SXWho{z_gz, z_v, z_file}, src, f, o}}), c)
     case Tar.SOIn2{z_w, +z_base, +z_keep, +z_want, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SOIn2{z_w, z_base, z_keep, z_want, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o}}), c)
-    case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SOFeed{z_w, z_s, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o}}), c)
+    case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SOFeed{z_w, z_s, z_start, z_k, z_fd, z_f, z_o, z_extract, z_verbose}, src, f, o}}), c)
     case Tar.SOFeedIn{z_w, z_s, +z_off, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SOFeedIn{z_w, z_s, z_off, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o}}), c)
-    case Tar.SOYield{z_w, z_s, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o}}), c)
+    case Tar.SOYield{z_w, z_s, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}, src, f, o}}), c)
     case Tar.SOWin{z_w, z_a, z_src, +z_o, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SOWin{z_w, z_a, z_src, z_o, z_extract, z_verbose}, src, f, o}}), c)
-    case Tar.SORd{z_w, z_q, +z_path, +z_o, +z_extract, +z_verbose}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}, src, f, o}}), c)
+    case Tar.SORd{z_w, z_q, +z_fd, +z_o, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}, src, f, o}}), c)
+    case Tar.SXOpen{+z_gz, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SXOpen{z_gz, z_extract, z_verbose}, src, f, o}}), c)
+    case Tar.SLOpen{}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SLOpen{}, src, f, o}}), c)
     case Tar.SCrOut{z_rs, z_cfg}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SCrOut{z_rs, z_cfg}, src, f, o}}), c)
     case Tar.SCrId{z_rs, z_cfg}:
@@ -342,7 +346,7 @@ def IJX(+z: List<&2, U32>, q: Tar.Req, s: Tar.St, src: Tar.Src, +f: Nat, +o: U64
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn{Tar.SDie{}, src, f, o}}), c)
 
 
-def IJL(+z: List<&2, U32>, q: Tar.Req, +pre: String, +t: U64.U64, +post: String, s: Tar.St, src: Tar.Src, +f: Nat, +o: U64.U64, +hn: {R5.ns(q) == True{} : Bool}, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, c: R4.ij(s, src, T, gs, n0)) -> GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{s, src, f, o}}}):
+def IJL(+z: List<&2, U32>, q: Tar.Req, +pre: String, +t: U64.U64, +post: String, s: Tar.St, src: Tar.Src, +f: Nat, +o: U64.U64, +hn: {R5.ns(q) == True{} : Bool}, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, c: R4.ij(s, src, T, gs, n0)) -> GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{s, src, f, o}}}):
   match s:
     case Tar.SArgs{}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SArgs{}, src, f, o}}}), c)
@@ -374,18 +378,18 @@ def IJL(+z: List<&2, U32>, q: Tar.Req, +pre: String, +t: U64.U64, +post: String,
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SXSay{z_fuel, z_a, z_name, z_off, z_size, z_n, z_extract, z_verbose}, src, f, o}}}), c)
     case Tar.SXPut{+z_fuel, +z_off, +z_size, +z_n, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SXPut{z_fuel, z_off, z_size, z_n, z_extract, z_verbose}, src, f, o}}}), c)
-    case Tar.SLSize{+z_path}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SLSize{z_path}, src, f, o}}}), c)
-    case Tar.SLFirst{+z_path, +z_n, +z_got}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SLFirst{z_path, z_n, z_got}, src, f, o}}}), c)
-    case Tar.SLNext{+z_o, +z_off, +z_path, +z_n}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SLNext{z_o, z_off, z_path, z_n}, src, f, o}}}), c)
-    case Tar.SLHdr{+z_o, +z_off, +z_path, +z_n, +z_got}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SLHdr{z_o, z_off, z_path, z_n, z_got}, src, f, o}}}), c)
-    case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_path}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SXSize{z_gz, z_extract, z_verbose, z_path}, src, f, o}}}), c)
-    case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_path, +z_size, +z_k}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SXFirst{z_gz, z_extract, z_verbose, z_path, z_size, z_k}, src, f, o}}}), c)
+    case Tar.SLSize{+z_fd}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SLSize{z_fd}, src, f, o}}}), c)
+    case Tar.SLFirst{+z_fd, +z_n, +z_got}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SLFirst{z_fd, z_n, z_got}, src, f, o}}}), c)
+    case Tar.SLNext{+z_o, +z_off, +z_fd, +z_n}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SLNext{z_o, z_off, z_fd, z_n}, src, f, o}}}), c)
+    case Tar.SLHdr{+z_o, +z_off, +z_fd, +z_n, +z_got}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SLHdr{z_o, z_off, z_fd, z_n, z_got}, src, f, o}}}), c)
+    case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_fd}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SXSize{z_gz, z_extract, z_verbose, z_fd}, src, f, o}}}), c)
+    case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_fd, +z_size, +z_k}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SXFirst{z_gz, z_extract, z_verbose, z_fd, z_size, z_k}, src, f, o}}}), c)
     case Tar.SOIn{z_st, z_src, +z_f, +z_o}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SOIn{z_st, z_src, z_f, z_o}, src, f, o}}}), c)
     case Tar.SLv{+z_pre, +z_t, +z_post, z_k}:
@@ -414,16 +418,20 @@ def IJL(+z: List<&2, U32>, q: Tar.Req, +pre: String, +t: U64.U64, +post: String,
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SXWho{z_gz, z_v, z_file}, src, f, o}}}), c)
     case Tar.SOIn2{z_w, +z_base, +z_keep, +z_want, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SOIn2{z_w, z_base, z_keep, z_want, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o}}}), c)
-    case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SOFeed{z_w, z_s, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o}}}), c)
+    case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SOFeed{z_w, z_s, z_start, z_k, z_fd, z_f, z_o, z_extract, z_verbose}, src, f, o}}}), c)
     case Tar.SOFeedIn{z_w, z_s, +z_off, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SOFeedIn{z_w, z_s, z_off, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o}}}), c)
-    case Tar.SOYield{z_w, z_s, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o}}}), c)
+    case Tar.SOYield{z_w, z_s, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}, src, f, o}}}), c)
     case Tar.SOWin{z_w, z_a, z_src, +z_o, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SOWin{z_w, z_a, z_src, z_o, z_extract, z_verbose}, src, f, o}}}), c)
-    case Tar.SORd{z_w, z_q, +z_path, +z_o, +z_extract, +z_verbose}:
-      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}, src, f, o}}}), c)
+    case Tar.SORd{z_w, z_q, +z_fd, +z_o, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}, src, f, o}}}), c)
+    case Tar.SXOpen{+z_gz, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SXOpen{z_gz, z_extract, z_verbose}, src, f, o}}}), c)
+    case Tar.SLOpen{}:
+      Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SLOpen{}, src, f, o}}}), c)
     case Tar.SCrOut{z_rs, z_cfg}:
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SCrOut{z_rs, z_cfg}, src, f, o}}}), c)
     case Tar.SCrId{z_rs, z_cfg}:
@@ -448,7 +456,7 @@ def IJL(+z: List<&2, U32>, q: Tar.Req, +pre: String, +t: U64.U64, +post: String,
       Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{pre, t, post, Tar.SOIn{Tar.SDie{}, src, f, o}}}), c)
 
 
-def WQX(+z: List<&2, U32>, q: Tar.Req, w: Tar.Want, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, j: Pair({R5.ns(q) == True{} : Bool}, Pair(R4.wq(q, T), {src == Tar.CGz{gs, n0, False{}, "/dev/stdin"} : Tar.Src}))) -> GZ(z, Tar.Go{q, Tar.SOArr{w, src, f, o, x, v}}):
+def WQX(+z: List<&2, U32>, q: Tar.Req, w: Tar.Want, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, j: Pair({R5.ns(q) == True{} : Bool}, Pair(R4.wq(q, T), {src == Tar.CGz{gs, n0, False{}, Tar.in_fd()} : Tar.Src}))) -> GZ(z, Tar.Go{q, Tar.SOArr{w, src, f, o, x, v}}):
   match q:
 
     case Tar.QArgs{}:
@@ -487,6 +495,24 @@ def WQX(+z: List<&2, U32>, q: Tar.Req, w: Tar.Want, src: Tar.Src, +f: Nat, +o: U
           match p:
             case (e, es):
               Empty.absurd(GZ(z, Tar.Go{Tar.QFillIn{r_name, r_off, r_a, r_start, r_n}, Tar.SOArr{w, src, f, o, x, v}}), e)
+    case Tar.QOpenIn{+r_name}:
+      match j:
+        case (hn, p):
+          match p:
+            case (e, es):
+              Empty.absurd(GZ(z, Tar.Go{Tar.QOpenIn{r_name}, Tar.SOArr{w, src, f, o, x, v}}), e)
+    case Tar.QStatIn{+r_fd}:
+      match j:
+        case (hn, p):
+          match p:
+            case (e, es):
+              Empty.absurd(GZ(z, Tar.Go{Tar.QStatIn{r_fd}, Tar.SOArr{w, src, f, o, x, v}}), e)
+    case Tar.QPreadIn{+r_fd, +r_off, r_a, +r_start, +r_n}:
+      match j:
+        case (hn, p):
+          match p:
+            case (e, es):
+              Empty.absurd(GZ(z, Tar.Go{Tar.QPreadIn{r_fd, r_off, r_a, r_start, r_n}, Tar.SOArr{w, src, f, o, x, v}}), e)
     case Tar.QPut{+r_name, r_a, +r_start, +r_n}:
       match j:
         case (hn, p):
@@ -662,7 +688,7 @@ def WQX(+z: List<&2, U32>, q: Tar.Req, w: Tar.Want, src: Tar.Src, +f: Nat, +o: U
             case (e, es):
               Empty.absurd(GZ(z, Tar.Go{Tar.QEntry{r_m}, Tar.SOArr{w, src, f, o, x, v}}), e)
 
-def GCONV(+z: List<&2, U32>, g: Tar.Go, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, j: R4.gj(g, T, gs, n0)) -> GZ(z, g):
+def GCONV(+z: List<&2, U32>, g: Tar.Go, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, j: R4.gj(g, T, gs, n0)) -> GZ(z, g):
   match g:
     case Tar.Go{q, st}:
       match st:
@@ -694,18 +720,18 @@ def GCONV(+z: List<&2, U32>, g: Tar.Go, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb:
           Empty.absurd(GZ(z, Tar.Go{q, Tar.SXSay{z_fuel, z_a, z_name, z_off, z_size, z_n, z_extract, z_verbose}}), j)
         case Tar.SXPut{+z_fuel, +z_off, +z_size, +z_n, +z_extract, +z_verbose}:
           Empty.absurd(GZ(z, Tar.Go{q, Tar.SXPut{z_fuel, z_off, z_size, z_n, z_extract, z_verbose}}), j)
-        case Tar.SLSize{+z_path}:
-          Empty.absurd(GZ(z, Tar.Go{q, Tar.SLSize{z_path}}), j)
-        case Tar.SLFirst{+z_path, +z_n, +z_got}:
-          Empty.absurd(GZ(z, Tar.Go{q, Tar.SLFirst{z_path, z_n, z_got}}), j)
-        case Tar.SLNext{+z_o, +z_off, +z_path, +z_n}:
-          Empty.absurd(GZ(z, Tar.Go{q, Tar.SLNext{z_o, z_off, z_path, z_n}}), j)
-        case Tar.SLHdr{+z_o, +z_off, +z_path, +z_n, +z_got}:
-          Empty.absurd(GZ(z, Tar.Go{q, Tar.SLHdr{z_o, z_off, z_path, z_n, z_got}}), j)
-        case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_path}:
-          Empty.absurd(GZ(z, Tar.Go{q, Tar.SXSize{z_gz, z_extract, z_verbose, z_path}}), j)
-        case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_path, +z_size, +z_k}:
-          Empty.absurd(GZ(z, Tar.Go{q, Tar.SXFirst{z_gz, z_extract, z_verbose, z_path, z_size, z_k}}), j)
+        case Tar.SLSize{+z_fd}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SLSize{z_fd}}), j)
+        case Tar.SLFirst{+z_fd, +z_n, +z_got}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SLFirst{z_fd, z_n, z_got}}), j)
+        case Tar.SLNext{+z_o, +z_off, +z_fd, +z_n}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SLNext{z_o, z_off, z_fd, z_n}}), j)
+        case Tar.SLHdr{+z_o, +z_off, +z_fd, +z_n, +z_got}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SLHdr{z_o, z_off, z_fd, z_n, z_got}}), j)
+        case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_fd}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SXSize{z_gz, z_extract, z_verbose, z_fd}}), j)
+        case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_fd, +z_size, +z_k}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SXFirst{z_gz, z_extract, z_verbose, z_fd, z_size, z_k}}), j)
         case Tar.SOIn{z_st, z_src, +z_f, +z_o}:
           match j:
             case (+hn, cc):
@@ -740,18 +766,18 @@ def GCONV(+z: List<&2, U32>, g: Tar.Go, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb:
               Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXSay{y_fuel, y_a, y_name, y_off, y_size, y_n, y_extract, y_verbose}}}), j)
             case Tar.SXPut{+y_fuel, +y_off, +y_size, +y_n, +y_extract, +y_verbose}:
               Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXPut{y_fuel, y_off, y_size, y_n, y_extract, y_verbose}}}), j)
-            case Tar.SLSize{+y_path}:
-              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLSize{y_path}}}), j)
-            case Tar.SLFirst{+y_path, +y_n, +y_got}:
-              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLFirst{y_path, y_n, y_got}}}), j)
-            case Tar.SLNext{+y_o, +y_off, +y_path, +y_n}:
-              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLNext{y_o, y_off, y_path, y_n}}}), j)
-            case Tar.SLHdr{+y_o, +y_off, +y_path, +y_n, +y_got}:
-              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLHdr{y_o, y_off, y_path, y_n, y_got}}}), j)
-            case Tar.SXSize{+y_gz, +y_extract, +y_verbose, +y_path}:
-              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXSize{y_gz, y_extract, y_verbose, y_path}}}), j)
-            case Tar.SXFirst{+y_gz, +y_extract, +y_verbose, +y_path, +y_size, +y_k}:
-              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXFirst{y_gz, y_extract, y_verbose, y_path, y_size, y_k}}}), j)
+            case Tar.SLSize{+y_fd}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLSize{y_fd}}}), j)
+            case Tar.SLFirst{+y_fd, +y_n, +y_got}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLFirst{y_fd, y_n, y_got}}}), j)
+            case Tar.SLNext{+y_o, +y_off, +y_fd, +y_n}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLNext{y_o, y_off, y_fd, y_n}}}), j)
+            case Tar.SLHdr{+y_o, +y_off, +y_fd, +y_n, +y_got}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLHdr{y_o, y_off, y_fd, y_n, y_got}}}), j)
+            case Tar.SXSize{+y_gz, +y_extract, +y_verbose, +y_fd}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXSize{y_gz, y_extract, y_verbose, y_fd}}}), j)
+            case Tar.SXFirst{+y_gz, +y_extract, +y_verbose, +y_fd, +y_size, +y_k}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXFirst{y_gz, y_extract, y_verbose, y_fd, y_size, y_k}}}), j)
             case Tar.SOIn{y_st, y_src, +y_f, +y_o}:
               match j:
                 case (+hn, cc):
@@ -782,16 +808,20 @@ def GCONV(+z: List<&2, U32>, g: Tar.Go, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb:
               Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXWho{y_gz, y_v, y_file}}}), j)
             case Tar.SOIn2{y_w, +y_base, +y_keep, +y_want, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
               Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOIn2{y_w, y_base, y_keep, y_want, y_path, y_f, y_o, y_extract, y_verbose}}}), j)
-            case Tar.SOFeed{y_w, y_s, +y_start, +y_k, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
-              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOFeed{y_w, y_s, y_start, y_k, y_path, y_f, y_o, y_extract, y_verbose}}}), j)
+            case Tar.SOFeed{y_w, y_s, +y_start, +y_k, +y_fd, +y_f, +y_o, +y_extract, +y_verbose}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOFeed{y_w, y_s, y_start, y_k, y_fd, y_f, y_o, y_extract, y_verbose}}}), j)
             case Tar.SOFeedIn{y_w, y_s, +y_off, +y_start, +y_k, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
               Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOFeedIn{y_w, y_s, y_off, y_start, y_k, y_path, y_f, y_o, y_extract, y_verbose}}}), j)
-            case Tar.SOYield{y_w, y_s, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
-              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOYield{y_w, y_s, y_path, y_f, y_o, y_extract, y_verbose}}}), j)
+            case Tar.SOYield{y_w, y_s, +y_fd, +y_f, +y_o, +y_extract, +y_verbose}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOYield{y_w, y_s, y_fd, y_f, y_o, y_extract, y_verbose}}}), j)
             case Tar.SOWin{y_w, y_a, y_src, +y_o, +y_extract, +y_verbose}:
               Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOWin{y_w, y_a, y_src, y_o, y_extract, y_verbose}}}), j)
-            case Tar.SORd{y_w, y_q, +y_path, +y_o, +y_extract, +y_verbose}:
-              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SORd{y_w, y_q, y_path, y_o, y_extract, y_verbose}}}), j)
+            case Tar.SORd{y_w, y_q, +y_fd, +y_o, +y_extract, +y_verbose}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SORd{y_w, y_q, y_fd, y_o, y_extract, y_verbose}}}), j)
+            case Tar.SXOpen{+y_gz, +y_extract, +y_verbose}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXOpen{y_gz, y_extract, y_verbose}}}), j)
+            case Tar.SLOpen{}:
+              Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLOpen{}}}), j)
             case Tar.SCrOut{y_rs, y_cfg}:
               Empty.absurd(GZ(z, Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SCrOut{y_rs, y_cfg}}}), j)
             case Tar.SCrId{y_rs, y_cfg}:
@@ -848,16 +878,20 @@ def GCONV(+z: List<&2, U32>, g: Tar.Go, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb:
           Empty.absurd(GZ(z, Tar.Go{q, Tar.SXWho{z_gz, z_v, z_file}}), j)
         case Tar.SOIn2{z_w, +z_base, +z_keep, +z_want, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
           Empty.absurd(GZ(z, Tar.Go{q, Tar.SOIn2{z_w, z_base, z_keep, z_want, z_path, z_f, z_o, z_extract, z_verbose}}), j)
-        case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-          Empty.absurd(GZ(z, Tar.Go{q, Tar.SOFeed{z_w, z_s, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}}), j)
+        case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SOFeed{z_w, z_s, z_start, z_k, z_fd, z_f, z_o, z_extract, z_verbose}}), j)
         case Tar.SOFeedIn{z_w, z_s, +z_off, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
           Empty.absurd(GZ(z, Tar.Go{q, Tar.SOFeedIn{z_w, z_s, z_off, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}}), j)
-        case Tar.SOYield{z_w, z_s, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-          Empty.absurd(GZ(z, Tar.Go{q, Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}}), j)
+        case Tar.SOYield{z_w, z_s, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}}), j)
         case Tar.SOWin{z_w, z_a, z_src, +z_o, +z_extract, +z_verbose}:
           Empty.absurd(GZ(z, Tar.Go{q, Tar.SOWin{z_w, z_a, z_src, z_o, z_extract, z_verbose}}), j)
-        case Tar.SORd{z_w, z_q, +z_path, +z_o, +z_extract, +z_verbose}:
-          Empty.absurd(GZ(z, Tar.Go{q, Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}}), j)
+        case Tar.SORd{z_w, z_q, +z_fd, +z_o, +z_extract, +z_verbose}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}}), j)
+        case Tar.SXOpen{+z_gz, +z_extract, +z_verbose}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SXOpen{z_gz, z_extract, z_verbose}}), j)
+        case Tar.SLOpen{}:
+          Empty.absurd(GZ(z, Tar.Go{q, Tar.SLOpen{}}), j)
         case Tar.SCrOut{z_rs, z_cfg}:
           Empty.absurd(GZ(z, Tar.Go{q, Tar.SCrOut{z_rs, z_cfg}}), j)
         case Tar.SCrId{z_rs, z_cfg}:
@@ -881,7 +915,7 @@ def GCONV(+z: List<&2, U32>, g: Tar.Go, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb:
         case Tar.SDie{}:
           (Tar.Go{q, Tar.SDie{}}, ({==}, j))
 
-def CONV(+z: List<&2, U32>, +dm: R2.DM<z>, act: Tar.Act, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, j: R4.aj(act, T, gs, n0)) -> AZ(z, act):
+def CONV(+z: List<&2, U32>, +dm: R2.DM<z>, act: Tar.Act, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, j: R4.aj(act, T, gs, n0)) -> AZ(z, act):
   match act:
     case Tar.AcGo{g}:
       GA(z, g, GCONV(z, g, T, gs, n0, hb, hh, rq, j))
@@ -947,7 +981,7 @@ def GBE(+z: List<&2, U32>, +dm: R2.DM<z>, -a: Array<U32>, -n: U32, -s: Rr.Gs, gb
 
 # src_held of the source, its state handed back
 def shr(-s: Rr.Gs, +n: U32) -> Type:
-  Sigma<&1, &1, Rr.Gs, s2 => Pair({s2 == s : Rr.Gs}, Sigma<&1, &1, Bool, hb => {Tar.src_held(Tar.CGz{s2, n, False{}, "/dev/stdin"}) == (Tar.CGz{s2, n, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}>)>
+  Sigma<&1, &1, Rr.Gs, s2 => Pair({s2 == s : Rr.Gs}, Sigma<&1, &1, Bool, hb => {Tar.src_held(Tar.CGz{s2, n, False{}, Tar.in_fd()}) == (Tar.CGz{s2, n, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}>)>
 
 def SHE(s: Rr.Gs, +n: U32) -> shr(s, n):
   match s:
@@ -971,7 +1005,7 @@ def SHE(s: Rr.Gs, +n: U32) -> shr(s, n):
             case Rr.RDone{}:
               (Rr.Gs{Rr.Rd{zw, crc, cnt, total, from, at, eof, Rr.RDone{}}, g}, ({==}, (False{}, {==})))
 
-def RWH(+z: List<&2, U32>, w: Tar.Want, -a: Array<U32>, +n: U32, +T: Arr.D.BT, +eT: {Arr.AR.toArr(T) == a : Array<U32>}, -s: Rr.Gs, sh: shr(s, n), c: GC(z, Arr.AR.toArr(T), n, False{}, s)) -> AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, False{}, "/dev/stdin"}}):
+def RWH(+z: List<&2, U32>, w: Tar.Want, -a: Array<U32>, +n: U32, +T: Arr.D.BT, +eT: {Arr.AR.toArr(T) == a : Array<U32>}, -s: Rr.Gs, sh: shr(s, n), c: GC(z, Arr.AR.toArr(T), n, False{}, s)) -> AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, False{}, Tar.in_fd()}}):
   match sh:
     case (s2, p1):
       match p1:
@@ -982,22 +1016,22 @@ def RWH(+z: List<&2, U32>, w: Tar.Want, -a: Array<U32>, +n: U32, +T: Arr.D.BT, +
                 case (g, p3):
                   match p3:
                     case (+eg, r):
-                      +ey = Equal.trans(Tar.Act, Tar.AcWin{w, a, Tar.CGz{s, n, False{}, "/dev/stdin"}}, Tar.AcWin{w, Arr.AR.toArr(T), Tar.CGz{s, n, False{}, "/dev/stdin"}}, Tar.AcWin{w, Arr.AR.toArr(T), Tar.CGz{g, n, False{}, "/dev/stdin"}}, Equal.cong(Array<U32>, Tar.Act, b => Tar.AcWin{w, b, Tar.CGz{s, n, False{}, "/dev/stdin"}}, a, Arr.AR.toArr(T), Equal.sym(Array<U32>, Arr.AR.toArr(T), a, eT)), Equal.cong(Rr.Gs, Tar.Act, h => Tar.AcWin{w, Arr.AR.toArr(T), Tar.CGz{h, n, False{}, "/dev/stdin"}}, s, g, Equal.sym(Rr.Gs, g, s, eg)))
-                      +es = Equal.cong(Rr.Gs, Tar.Src, h => Tar.CGz{h, n, False{}, "/dev/stdin"}, g, s2, Equal.trans(Rr.Gs, g, s, s2, eg, Equal.sym(Rr.Gs, s2, s, e2)))
-                      (Tar.AcWin{w, Arr.AR.toArr(T), Tar.CGz{g, n, False{}, "/dev/stdin"}}, (ey, WS{T, s2, n, hb, {==}, es, hh, RQT(z, Rr.GWin{Arr.AR.toArr(T), n, False{}, s}, Rr.GWin{Arr.AR.toArr(T), n, False{}, s2}, Equal.cong(Rr.Gs, Rr.Gq, h => Rr.GWin{Arr.AR.toArr(T), n, False{}, h}, s, s2, Equal.sym(Rr.Gs, s2, s, e2)), r)}))
+                      +ey = Equal.trans(Tar.Act, Tar.AcWin{w, a, Tar.CGz{s, n, False{}, Tar.in_fd()}}, Tar.AcWin{w, Arr.AR.toArr(T), Tar.CGz{s, n, False{}, Tar.in_fd()}}, Tar.AcWin{w, Arr.AR.toArr(T), Tar.CGz{g, n, False{}, Tar.in_fd()}}, Equal.cong(Array<U32>, Tar.Act, b => Tar.AcWin{w, b, Tar.CGz{s, n, False{}, Tar.in_fd()}}, a, Arr.AR.toArr(T), Equal.sym(Array<U32>, Arr.AR.toArr(T), a, eT)), Equal.cong(Rr.Gs, Tar.Act, h => Tar.AcWin{w, Arr.AR.toArr(T), Tar.CGz{h, n, False{}, Tar.in_fd()}}, s, g, Equal.sym(Rr.Gs, g, s, eg)))
+                      +es = Equal.cong(Rr.Gs, Tar.Src, h => Tar.CGz{h, n, False{}, Tar.in_fd()}, g, s2, Equal.trans(Rr.Gs, g, s, s2, eg, Equal.sym(Rr.Gs, s2, s, e2)))
+                      (Tar.AcWin{w, Arr.AR.toArr(T), Tar.CGz{g, n, False{}, Tar.in_fd()}}, (ey, WS{T, s2, n, hb, {==}, es, hh, RQT(z, Rr.GWin{Arr.AR.toArr(T), n, False{}, s}, Rr.GWin{Arr.AR.toArr(T), n, False{}, s2}, Equal.cong(Rr.Gs, Rr.Gq, h => Rr.GWin{Arr.AR.toArr(T), n, False{}, h}, s, s2, Equal.sym(Rr.Gs, s2, s, e2)), r)}))
 
-def RWG(+z: List<&2, U32>, w: Tar.Want, -a: Array<U32>, +n: U32, s: Rr.Gs, rq: R1.RQ<z, Rr.GWin{a, n, False{}, s}>, m: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == a : Array<U32>}>) -> AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, False{}, "/dev/stdin"}}):
+def RWG(+z: List<&2, U32>, w: Tar.Want, -a: Array<U32>, +n: U32, s: Rr.Gs, rq: R1.RQ<z, Rr.GWin{a, n, False{}, s}>, m: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == a : Array<U32>}>) -> AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, False{}, Tar.in_fd()}}):
   match m:
     case (+T, eT0):
       +eT = eT0
       RWH(z, w, a, n, T, eT, s, SHE(s, n), GSC(z, Arr.AR.toArr(T), n, False{}, s, RQT(z, Rr.GWin{a, n, False{}, s}, Rr.GWin{Arr.AR.toArr(T), n, False{}, s}, Equal.cong(Array<U32>, Rr.Gq, b => Rr.GWin{b, n, False{}, s}, a, Arr.AR.toArr(T), Equal.sym(Array<U32>, Arr.AR.toArr(T), a, eT)), rq)))
 
-def RWF(+z: List<&2, U32>, w: Tar.Want, a: Array<U32>, +n: U32, s: Rr.Gs, gb: R2.GB<z, Rr.GWin{a, n, False{}, s}>) -> AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, False{}, "/dev/stdin"}}):
+def RWF(+z: List<&2, U32>, w: Tar.Want, a: Array<U32>, +n: U32, s: Rr.Gs, gb: R2.GB<z, Rr.GWin{a, n, False{}, s}>) -> AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, False{}, Tar.in_fd()}}):
   match gb:
     case R2.BOk{rq}:
       RWG(z, w, a, n, s, rq, WB.MIR(a))
     case R2.BBad{st, +hb, +e}:
-      Arr.C1.Bool.clash.ft(AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, False{}, "/dev/stdin"}}), Equal.cong(Rr.Gq, Bool, y => R1.isw(y), Rr.GBad{st}, Rr.GWin{a, n, False{}, s}, Equal.sym(Rr.Gq, Rr.GWin{a, n, False{}, s}, Rr.GBad{st}, e)))
+      Arr.C1.Bool.clash.ft(AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, False{}, Tar.in_fd()}}), Equal.cong(Rr.Gq, Bool, y => R1.isw(y), Rr.GBad{st}, Rr.GWin{a, n, False{}, s}, Equal.sym(Rr.Gq, Rr.GWin{a, n, False{}, s}, Rr.GBad{st}, e)))
 
 def RFM(+z: List<&2, U32>, +f: Nat, +o: U64.U64, w: Tar.Want, -a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +x: Tar.Xs, +v: Bool, rq: R1.RQ<z, Rr.GFill{a, off, start, k, s}>, m: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == a : Array<U32>}>) -> AZ(z, Tar.AcGo{Tar.Go{Tar.QFillIn{"/dev/stdin", off, a, start, k}, Tar.SOFeedIn{w, s, off, start, k, "/dev/stdin", f, o, x, v}}}):
   match m:
@@ -1012,37 +1046,37 @@ def RFL(+z: List<&2, U32>, +f: Nat, +o: U64.U64, w: Tar.Want, a: Array<U32>, +of
     case R2.BBad{st, +hb, +e}:
       Arr.C1.Bool.clash.ft(AZ(z, Tar.AcGo{Tar.Go{Tar.QFillIn{"/dev/stdin", off, a, start, k}, Tar.SOFeedIn{w, s, off, start, k, "/dev/stdin", f, o, x, v}}}), Equal.cong(Rr.Gq, Bool, y => R1.isf(y), Rr.GBad{st}, Rr.GFill{a, off, start, k, s}, Equal.sym(Rr.Gq, Rr.GFill{a, off, start, k, s}, Rr.GBad{st}, e)))
 
-def RYL(+z: List<&2, U32>, +f: Nat, +o: U64.U64, w: Tar.Want, s: Rr.Gs, +x: Tar.Xs, +v: Bool, gb: R2.GB<z, Rr.GYield{s}>) -> AZ(z, Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, "/dev/stdin", f, o, x, v}}}):
+def RYL(+z: List<&2, U32>, +f: Nat, +o: U64.U64, w: Tar.Want, s: Rr.Gs, +x: Tar.Xs, +v: Bool, gb: R2.GB<z, Rr.GYield{s}>) -> AZ(z, Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, Tar.in_fd(), f, o, x, v}}}):
   match gb:
     case R2.BOk{rq}:
-      (Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, "/dev/stdin", f, o, x, v}}}, ({==}, ({==}, (rq, {==}))))
+      (Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, Tar.in_fd(), f, o, x, v}}}, ({==}, ({==}, (rq, {==}))))
     case R2.BBad{st, +hb, +e}:
-      Arr.C1.Bool.clash.ft(AZ(z, Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, "/dev/stdin", f, o, x, v}}}), Equal.cong(Rr.Gq, Bool, y => R1.isy(y), Rr.GBad{st}, Rr.GYield{s}, Equal.sym(Rr.Gq, Rr.GYield{s}, Rr.GBad{st}, e)))
+      Arr.C1.Bool.clash.ft(AZ(z, Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, Tar.in_fd(), f, o, x, v}}}), Equal.cong(Rr.Gq, Bool, y => R1.isy(y), Rr.GBad{st}, Rr.GYield{s}, Equal.sym(Rr.Gq, Rr.GYield{s}, Rr.GBad{st}, e)))
 
-def RWE(+z: List<&2, U32>, +dm: R2.DM<z>, w: Tar.Want, a: Array<U32>, +n: U32, eof: Bool, s: Rr.Gs, gb: R2.GB<z, Rr.GWin{a, n, eof, s}>) -> AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, eof, "/dev/stdin"}}):
+def RWE(+z: List<&2, U32>, +dm: R2.DM<z>, w: Tar.Want, a: Array<U32>, +n: U32, eof: Bool, s: Rr.Gs, gb: R2.GB<z, Rr.GWin{a, n, eof, s}>) -> AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, eof, Tar.in_fd()}}):
   match eof:
     case True{}:
-      Empty.absurd(AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, True{}, "/dev/stdin"}}), GBE(z, dm, a, n, s, gb))
+      Empty.absurd(AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, True{}, Tar.in_fd()}}), GBE(z, dm, a, n, s, gb))
     case False{}:
       RWF(z, w, a, n, s, gb)
 
 # a look at the source: a window (eof False), a fill, a yield, or damage
-def RDJ(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {path == "/dev/stdin" : String})) -> AZ(z, Tar.rd_step(f, o, w, q, path, x, v)):
+def RDJ(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +fd: U32, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {fd == Tar.in_fd() : U32})) -> AZ(z, Tar.rd_step(f, o, w, q, fd, x, v)):
   match q:
     case Rr.GWin{a, +n, eof, s}:
       match j:
         case (gb, hp):
-          %Equal.sym(String, path, "/dev/stdin", hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GWin{a, n, eof, s}, _, x, v))
+          %Equal.sym(U32, fd, Tar.in_fd(), hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GWin{a, n, eof, s}, _, x, v))
           RWE(z, dm, w, a, n, eof, s, gb)
     case Rr.GFill{a, +off, +start, +k, s}:
       match j:
         case (gb, hp):
-          %Equal.sym(String, path, "/dev/stdin", hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GFill{a, off, start, k, s}, _, x, v))
+          %Equal.sym(U32, fd, Tar.in_fd(), hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GFill{a, off, start, k, s}, _, x, v))
           RFL(z, f, o, w, a, off, start, k, s, x, v, gb)
     case Rr.GYield{s}:
       match j:
         case (gb, hp):
-          %Equal.sym(String, path, "/dev/stdin", hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GYield{s}, _, x, v))
+          %Equal.sym(U32, fd, Tar.in_fd(), hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GYield{s}, _, x, v))
           RYL(z, f, o, w, s, x, v, gb)
     case Rr.GBad{st}:
       match st:
@@ -1072,7 +1106,7 @@ def PKW(+z: List<&2, U32>, c: Bool, +o: U64.U64, w: Tar.Want, a: Array<U32>, src
     case False{}:
       (Tar.Go{Tar.QThreads{}, Tar.SOWin{w, a, src, U64.sub_u32(o, 1), x, v}}, ({==}, ({==}, ws)))
 
-def PKR(+z: List<&2, U32>, c: Bool, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {path == "/dev/stdin" : String})) -> GZ(z, Tar.park_rd(c, o, w, q, path, x, v)):
+def PKR(+z: List<&2, U32>, c: Bool, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: U32, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {path == Tar.in_fd() : U32})) -> GZ(z, Tar.park_rd(c, o, w, q, path, x, v)):
   match c:
     case True{}:
       (Tar.die("tar: step limit"), ({==}, {==}))
@@ -1090,9 +1124,9 @@ def WINJ(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, -w: Tar.Want, c
               match ws:
                 case WS{+T, gs, +n0, +hb, +ea, +es, +hh, rq}:
                   %Equal.sym(Array<U32>, a, Arr.AR.toArr(T), ea) : AZ(z, Tar.win_go(Tar.src_win(src), w, _, f, o, x, v))
-                  %Equal.sym(Tar.Src, src, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, es) : AZ(z, Tar.win_go(Tar.src_win(_), w, Arr.AR.toArr(T), f, o, x, v))
-                  %e2 : AZ(z, Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, "/dev/stdin"}), _, Arr.AR.toArr(T), f, o, x, v))
-                  CONV(z, dm, Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, "/dev/stdin"}), w2, Arr.AR.toArr(T), f, o, x, v), T, gs, n0, hb, hh, rq, AJT(Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, "/dev/stdin"}), w3, Arr.AR.toArr(T), f, o, x, v), Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, "/dev/stdin"}), w2, Arr.AR.toArr(T), f, o, x, v), Equal.cong(Tar.Want, Tar.Act, u => Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, "/dev/stdin"}), u, Arr.AR.toArr(T), f, o, x, v), w3, w2, Equal.trans(Tar.Want, w3, w, w2, e3, Equal.sym(Tar.Want, w2, w, e2))), T, gs, n0, R4.WIN(w3, f, o, x, v, T, gs, n0, hb, hh)))
+                  %Equal.sym(Tar.Src, src, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, es) : AZ(z, Tar.win_go(Tar.src_win(_), w, Arr.AR.toArr(T), f, o, x, v))
+                  %e2 : AZ(z, Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, Tar.in_fd()}), _, Arr.AR.toArr(T), f, o, x, v))
+                  CONV(z, dm, Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, Tar.in_fd()}), w2, Arr.AR.toArr(T), f, o, x, v), T, gs, n0, hb, hh, rq, AJT(Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, Tar.in_fd()}), w3, Arr.AR.toArr(T), f, o, x, v), Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, Tar.in_fd()}), w2, Arr.AR.toArr(T), f, o, x, v), Equal.cong(Tar.Want, Tar.Act, u => Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, Tar.in_fd()}), u, Arr.AR.toArr(T), f, o, x, v), w3, w2, Equal.trans(Tar.Want, w3, w, w2, e3, Equal.sym(Tar.Want, w2, w, e2))), T, gs, n0, R4.WIN(w3, f, o, x, v, T, gs, n0, hb, hh)))
 
 # the walk until its next request
 def PL(+z: List<&2, U32>, +dm: R2.DM<z>, +F: Nat, +o: U64.U64, -act0: Tar.Act, r: AZ(z, act0), +x: Tar.Xs, +v: Bool) -> GZ(z, Tar.pl_go(F, o, act0, x, v)):
@@ -1141,7 +1175,7 @@ def PLW(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, w: Tar.Want, a: 
   PL(z, dm, f, o, Tar.AcWin{w, a, src}, (Tar.AcWin{w, a, src}, ({==}, ws)), x, v)
 
 # a look at the source
-def PLR(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {path == "/dev/stdin" : String})) -> GZ(z, Tar.pl_go(f, o, Tar.AcRd{w, q, path}, x, v)):
+def PLR(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: U32, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {path == Tar.in_fd() : U32})) -> GZ(z, Tar.pl_go(f, o, Tar.AcRd{w, q, path}, x, v)):
   PL(z, dm, f, o, Tar.AcRd{w, q, path}, (Tar.AcRd{w, q, path}, ({==}, j)), x, v)
 
 
@@ -1215,9 +1249,8 @@ def XWZ(+z: List<&2, U32>, +dm: R2.DM<z>, ok: Bool, +err: U32, w: Tar.Want, a: A
       XSTZ(z, w, x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")", f, o, {==})
 
 # the fill from the standard input answered
-def FDZ(+z: List<&2, U32>, +dm: R2.DM<z>, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +t: Arr.D.BT, rq: R1.RQ<z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}>, +hp: {path == "/dev/stdin" : String}) -> GZ(z, Tar.pl_go(f, o, Tar.AcRd{w, R1.fq(Arr.AR.toArr(t), off, start, k, s, z), path}, x, v)):
-  PLR(z, dm, f, o, w, R1.fq(Arr.AR.toArr(t), off, start, k, s, z), path, x, v, (R2.BOk{R1.FS1(z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}, rq, t, off, start, k, s, {==})}, hp))
-
+def FDZ(+z: List<&2, U32>, +dm: R2.DM<z>, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +t: Arr.D.BT, rq: R1.RQ<z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}>, +hp: {path == "/dev/stdin" : String}) -> GZ(z, Tar.pl_go(f, o, Tar.AcRd{w, R1.fq(Arr.AR.toArr(t), off, start, k, s, z), Tar.in_fd()}, x, v)):
+  PLR(z, dm, f, o, w, R1.fq(Arr.AR.toArr(t), off, start, k, s, z), Tar.in_fd(), x, v, (R2.BOk{R1.FS1(z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}, rq, t, off, start, k, s, {==})}, {==}))
 # a print answered
 def SOIZ(+z: List<&2, U32>, +dm: R2.DM<z>, st: Tar.St, src: Tar.Src, +f: Nat, +o: U64.U64, j: iz(z, st, src)) -> GZ(z, Tar.so_in(st, src, f, o)):
   match st:
@@ -1249,18 +1282,18 @@ def SOIZ(+z: List<&2, U32>, +dm: R2.DM<z>, st: Tar.St, src: Tar.Src, +f: Nat, +o
       Empty.absurd(GZ(z, Tar.so_in(Tar.SXSay{z_fuel, z_a, z_name, z_off, z_size, z_n, z_extract, z_verbose}, src, f, o)), j)
     case Tar.SXPut{+z_fuel, +z_off, +z_size, +z_n, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.so_in(Tar.SXPut{z_fuel, z_off, z_size, z_n, z_extract, z_verbose}, src, f, o)), j)
-    case Tar.SLSize{+z_path}:
-      Empty.absurd(GZ(z, Tar.so_in(Tar.SLSize{z_path}, src, f, o)), j)
-    case Tar.SLFirst{+z_path, +z_n, +z_got}:
-      Empty.absurd(GZ(z, Tar.so_in(Tar.SLFirst{z_path, z_n, z_got}, src, f, o)), j)
-    case Tar.SLNext{+z_o, +z_off, +z_path, +z_n}:
-      Empty.absurd(GZ(z, Tar.so_in(Tar.SLNext{z_o, z_off, z_path, z_n}, src, f, o)), j)
-    case Tar.SLHdr{+z_o, +z_off, +z_path, +z_n, +z_got}:
-      Empty.absurd(GZ(z, Tar.so_in(Tar.SLHdr{z_o, z_off, z_path, z_n, z_got}, src, f, o)), j)
-    case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_path}:
-      Empty.absurd(GZ(z, Tar.so_in(Tar.SXSize{z_gz, z_extract, z_verbose, z_path}, src, f, o)), j)
-    case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_path, +z_size, +z_k}:
-      Empty.absurd(GZ(z, Tar.so_in(Tar.SXFirst{z_gz, z_extract, z_verbose, z_path, z_size, z_k}, src, f, o)), j)
+    case Tar.SLSize{+z_fd}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SLSize{z_fd}, src, f, o)), j)
+    case Tar.SLFirst{+z_fd, +z_n, +z_got}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SLFirst{z_fd, z_n, z_got}, src, f, o)), j)
+    case Tar.SLNext{+z_o, +z_off, +z_fd, +z_n}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SLNext{z_o, z_off, z_fd, z_n}, src, f, o)), j)
+    case Tar.SLHdr{+z_o, +z_off, +z_fd, +z_n, +z_got}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SLHdr{z_o, z_off, z_fd, z_n, z_got}, src, f, o)), j)
+    case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_fd}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SXSize{z_gz, z_extract, z_verbose, z_fd}, src, f, o)), j)
+    case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_fd, +z_size, +z_k}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SXFirst{z_gz, z_extract, z_verbose, z_fd, z_size, z_k}, src, f, o)), j)
     case Tar.SOIn{z_st, z_src, +z_f, +z_o}:
       Empty.absurd(GZ(z, Tar.so_in(Tar.SOIn{z_st, z_src, z_f, z_o}, src, f, o)), j)
     case Tar.SLv{+z_pre, +z_t, +z_post, z_k}:
@@ -1289,16 +1322,20 @@ def SOIZ(+z: List<&2, U32>, +dm: R2.DM<z>, st: Tar.St, src: Tar.Src, +f: Nat, +o
       Empty.absurd(GZ(z, Tar.so_in(Tar.SXWho{z_gz, z_v, z_file}, src, f, o)), j)
     case Tar.SOIn2{z_w, +z_base, +z_keep, +z_want, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.so_in(Tar.SOIn2{z_w, z_base, z_keep, z_want, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o)), j)
-    case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-      Empty.absurd(GZ(z, Tar.so_in(Tar.SOFeed{z_w, z_s, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o)), j)
+    case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SOFeed{z_w, z_s, z_start, z_k, z_fd, z_f, z_o, z_extract, z_verbose}, src, f, o)), j)
     case Tar.SOFeedIn{z_w, z_s, +z_off, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.so_in(Tar.SOFeedIn{z_w, z_s, z_off, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o)), j)
-    case Tar.SOYield{z_w, z_s, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-      Empty.absurd(GZ(z, Tar.so_in(Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o)), j)
+    case Tar.SOYield{z_w, z_s, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}, src, f, o)), j)
     case Tar.SOWin{z_w, z_a, z_src, +z_o, +z_extract, +z_verbose}:
       Empty.absurd(GZ(z, Tar.so_in(Tar.SOWin{z_w, z_a, z_src, z_o, z_extract, z_verbose}, src, f, o)), j)
-    case Tar.SORd{z_w, z_q, +z_path, +z_o, +z_extract, +z_verbose}:
-      Empty.absurd(GZ(z, Tar.so_in(Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}, src, f, o)), j)
+    case Tar.SORd{z_w, z_q, +z_fd, +z_o, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}, src, f, o)), j)
+    case Tar.SXOpen{+z_gz, +z_extract, +z_verbose}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SXOpen{z_gz, z_extract, z_verbose}, src, f, o)), j)
+    case Tar.SLOpen{}:
+      Empty.absurd(GZ(z, Tar.so_in(Tar.SLOpen{}, src, f, o)), j)
     case Tar.SCrOut{z_rs, z_cfg}:
       Empty.absurd(GZ(z, Tar.so_in(Tar.SCrOut{z_rs, z_cfg}, src, f, o)), j)
     case Tar.SCrId{z_rs, z_cfg}:

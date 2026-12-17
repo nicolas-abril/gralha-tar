@@ -12,6 +12,8 @@
 #   EOF_FILE: the window's eof flag (src_win: size - base <= n) means the
 #             file has nothing past the window: bin(B, base, n) == [].
 #   NXT_L/B2LE/KLE: the next window again has K <= SZ - B2, B2 <= SZ, K <= c.
+#   FULLR:    the refill's read is whole: rd_ok(0, llen(bsf), k) (RDK: a
+#             list of k bytes counts k).
 #   NEOF/SSN/KPOS: eof flag False: N < SZ - BS, so a refill at s = n skips
 #             the whole window (SS == N) and reads K > 0 bytes (c > 0).
 import Base
@@ -27,6 +29,7 @@ import ./xf2.bend as XF2
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/proof-kit/lists.bend as Lk
+import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/u64/PROOF.bend as UP
 import ../../bend2-libs/u64/proof/nat.bend as UN
@@ -168,6 +171,60 @@ def K1(+c: U32, +sz: U64.U64, +base: U64.U64, +s: U32, +hbs: {Nat.is_lt(U64.to_n
 def NXT_L(+c: U32, +sz: U64.U64, +base: U64.U64, +s: U32, +hbs: {Nat.is_lt(U64.to_nat(sz), U64.to_nat(base)) == False{} : Bool})
     -> {Nat.is_lt(Nat.sub(U64.to_nat(sz), U64.to_nat(XF2.b2f(sz, base, s))), U32.to_nat(XF2.kf(c, sz, base, s))) == False{} : Bool}:
   Nt.le.flip(U32.to_nat(XF2.kf(c, sz, base, s)), Nat.sub(U64.to_nat(sz), U64.to_nat(XF2.b2f(sz, base, s))), K1(c, sz, base, s, hbs))
+
+# The read is whole
+# -----------------
+
+def LENL(xs: List<&2, U32>) -> {List.length(&2, U32, xs) == Pk.lenn(xs) : Nat}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{x, t}:
+      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, U32, t), Pk.lenn(t), LENL(t))
+
+# llen counts (cr23's)
+def LLV(xs: List<&2, U32>, +a: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +hb: {Nat.is_lt(Nat.add(U32.to_nat(a), Pk.lenn(xs)), U) == True{} : Bool}) -> {U32.to_nat(Tar.llen(xs, a)) == Nat.add(U32.to_nat(a), Pk.lenn(xs)) : Nat}:
+  match xs:
+    case Nil{}:
+      Equal.sym(Nat, Nat.add(U32.to_nat(a), 0n), U32.to_nat(a), Arr.C4.Nat.add_zero(U32.to_nat(a)))
+    case Con{h, +t}:
+      +n = U32.to_nat(a)
+      +m = Pk.lenn(t)
+      +es = Arr.C4.Nat.add_succ(n, m)
+      +hb2 = Equal.trans(Bool, Nat.is_lt(1n+Nat.add(n, m), U), Nat.is_lt(Nat.add(n, 1n+m), U), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, U), 1n+Nat.add(n, m), Nat.add(n, 1n+m), Equal.sym(Nat, Nat.add(n, 1n+m), 1n+Nat.add(n, m), es)), hb)
+      +h0 = Nt.lt.sub2(n, Nat.add(n, 1n+m), 1n+Nat.add(n, m), es, Nt.le.addr(n, m))
+      +hU = Equal.trans(Bool, Nat.is_lt(1n+n, Arr.C4.Nat.up(32n, 1n)), Nat.is_lt(1n+n, U), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(1n+n, z), Arr.C4.Nat.up(32n, 1n), U, eU), Nt.lt.st(n, Nat.add(n, 1n+m), U, h0, hb))
+      +e1 = Nt.succ.gen(a, n, {==}, hU)
+      +hb3 = Equal.trans(Bool, Nat.is_lt(Nat.add(U32.to_nat((a + 1 : U32)), m), U), Nat.is_lt(1n+Nat.add(n, m), U), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(Nat.add(z, m), U), U32.to_nat((a + 1 : U32)), 1n+n, e1), hb2)
+      Equal.trans(Nat, U32.to_nat(Tar.llen(t, (a + 1 : U32))), Nat.add(U32.to_nat((a + 1 : U32)), m), Nat.add(n, 1n+m), LLV(t, (a + 1 : U32), U, eU, hb3),
+        Equal.trans(Nat, Nat.add(U32.to_nat((a + 1 : U32)), m), 1n+Nat.add(n, m), Nat.add(n, 1n+m), Equal.cong(Nat, Nat, z => Nat.add(z, m), U32.to_nat((a + 1 : U32)), 1n+n, e1), Equal.sym(Nat, Nat.add(n, 1n+m), 1n+Nat.add(n, m), es)))
+
+# a list of exactly k bytes: llen counts k (U = 2^32 a parameter: no
+# closed 2^32 in a conversion)
+def RDK(+bs: List<&2, U32>, +k: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +e: {List.length(&2, U32, bs) == U32.to_nat(k) : Nat}) -> {U32.is_eq(Tar.llen(bs, 0), k) == True{} : Bool}:
+  +eN = Equal.trans(Nat, Pk.lenn(bs), List.length(&2, U32, bs), U32.to_nat(k), Equal.sym(Nat, List.length(&2, U32, bs), Pk.lenn(bs), LENL(bs)), e)
+  +hv = Equal.trans(Bool, Nat.is_lt(U32.to_nat(k), U), Nat.is_lt(U32.to_nat(k), Arr.C4.Nat.up(32n, 1n)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(U32.to_nat(k), z), U, Arr.C4.Nat.up(32n, 1n), Equal.sym(Nat, Arr.C4.Nat.up(32n, 1n), U, eU)), Nt.u.val(k))
+  +hb0 = Nt.lt.rw(Pk.lenn(bs), U32.to_nat(k), U, eN, hv)
+  +hb = Equal.trans(Bool, Nat.is_lt(Nat.add(U32.to_nat(0), Pk.lenn(bs)), U), Nat.is_lt(Pk.lenn(bs), U), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, U), Nat.add(U32.to_nat(0), Pk.lenn(bs)), Pk.lenn(bs), {==}), hb0)
+  +eL = Equal.trans(Nat, U32.to_nat(Tar.llen(bs, 0)), Nat.add(U32.to_nat(0), Pk.lenn(bs)), U32.to_nat(k), LLV(bs, 0, U, eU, hb),
+    Equal.trans(Nat, Nat.add(U32.to_nat(0), Pk.lenn(bs)), Pk.lenn(bs), U32.to_nat(k), {==}, eN))
+  +eW = Nt.uinj(Tar.llen(bs, 0), k, eL)
+  Equal.trans(Bool, U32.is_eq(Tar.llen(bs, 0), k), U32.is_eq(k, k), True{}, Equal.cong(U32, Bool, u => U32.is_eq(u, k), Tar.llen(bs, 0), k, eW), Nt.ueqr(k))
+
+# the refill's read (xf2 bsf: k = kf bytes from b2 = b2f) is whole when
+# |B| = size and base <= size
+def FULLR(+c: U32, +B: List<&2, U32>, +sz: U64.U64, +base: U64.U64, +s: U32, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
+    +hS: {U64.to_nat(sz) == List.length(&2, U32, B) : Nat}, +hbs: {Nat.is_lt(U64.to_nat(sz), U64.to_nat(base)) == False{} : Bool})
+    -> {Tar.rd_ok(0, Tar.llen(XF2.bsf(c, B, sz, base, s), 0), XF2.kf(c, sz, base, s)) == True{} : Bool}:
+  +B2 = U64.to_nat(XF2.b2f(sz, base, s))
+  +K = U32.to_nat(XF2.kf(c, sz, base, s))
+  +eD = Equal.trans(Nat, Nat.sub(U64.to_nat(sz), B2), Nat.sub(List.length(&2, U32, B), B2), List.length(&2, U32, List.drop(&2, U32, B, B2)),
+    Equal.cong(Nat, Nat, z => Nat.sub(z, B2), U64.to_nat(sz), List.length(&2, U32, B), hS),
+    Equal.sym(Nat, List.length(&2, U32, List.drop(&2, U32, B, B2)), Nat.sub(List.length(&2, U32, B), B2), XF1.LDR(B, B2)))
+  +hK = RL42.RWL(Nat.sub(U64.to_nat(sz), B2), List.length(&2, U32, List.drop(&2, U32, B, B2)), K, False{}, eD, NXT_L(c, sz, base, s, hbs))
+  +r = RDK(XF2.bsf(c, B, sz, base, s), XF2.kf(c, sz, base, s), U, eU, XF1.LTK(List.drop(&2, U32, B, B2), K, hK))
+  %Equal.sym(Bool, U32.is_eq(Tar.llen(XF2.bsf(c, B, sz, base, s), 0), XF2.kf(c, sz, base, s)), True{}, r) : {Bool.and(U32.is_eq(0, 0), _) == True{} : Bool}
+  {==}
 
 # The new window
 # --------------

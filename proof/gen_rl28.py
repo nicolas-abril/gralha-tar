@@ -1,6 +1,6 @@
 # gen_rl28.py > proof/rl28.bend: GX, the fs layer's driver (rl7 fxr) as the
 # real run (core m_steps answered by OqM). Generated: the per-request cases
-# (13 model calls, 35 requests) and the two continuations (the walk's
+# (13 model calls, 36 requests) and the two continuations (the walk's
 # CxWalk, the end pass's CxFin) repeat.
 import re, os
 
@@ -22,7 +22,7 @@ def ctors(path, tyname):
 REQ = ctors(os.path.join(HERE, '..', 'core.bend'), 'Req')
 RQ = ctors(os.path.join(HERE, '..', 'fst.bend'), 'Rq')
 PLAIN = ['QSay', 'QPrint', 'QStatAt', 'QReadDir', 'QReadLinkAt', 'QUserName', 'QGroupName', 'QErrText', 'QLTime']
-assert len(REQ) == 35 and len(RQ) == 13, (len(REQ), len(RQ))
+assert len(REQ) == 38 and len(RQ) == 13, (len(REQ), len(RQ))
 
 IO = "+inp: List<&2, U32>, +out: List<&2, U32>, +th: U32"
 TRP = "+tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"

@@ -27,7 +27,7 @@ import ../../bend2-libs/u64/u64.bend as U64
 
 # Exported: a member's streamed head over the gzip source, any Q / source / world
 def SPZT(+h: Hd.Mh) -> Type:
-  @+Q: List<&2, U32> -> @+ks: Bool -> @+ip: String -> @+inp: List<&2, U32> -> @+z: List<&2, U32> -> @+D: List<&2, U32> -> @+out: List<&2, U32> -> @+th: U32 ->
+  @+Q: List<&2, U32> -> @+ks: Bool -> @+ip: U32 -> @+inp: List<&2, U32> -> @+z: List<&2, U32> -> @+D: List<&2, U32> -> @+out: List<&2, U32> -> @+th: U32 ->
   XG26.PXZ(h, Q, 3n+RP7.pc(h), ks, ip, inp, z, D, out, th)
 
 # Exported: SPZT from the member facts (rp13 PXH_FINAL's)

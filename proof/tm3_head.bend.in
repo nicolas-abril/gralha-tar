@@ -34,5 +34,12 @@ def RUNR(st: Tar.St, r: Tar.Mr, +B: Nat, +n: Nat, en: {W.sp(st) == n : Nat}, hx:
           (Tar.Mt{st, Tar.Mr{ans, mw, False{}}}, ({==}, (n, (en, (hx, hl)))))
 
 # x <= B from 2 + x <= B
+# a file window read (so_read): all of it, then the walk; else death
+def SOR(r: Tar.Src & U32, +err: U32, +got: U32, w: Tar.Want, a: Array<U32>, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +B: Nat, +hf: {Nat.is_lt(W.qd(W.pot(f, o)), 1n+B) == True{} : Bool})
+    -> W.GR(Tar.so_read(r, err, got, w, a, f, o, x, v), B):
+  match r:
+    case (src, +n):
+      W.RDF(Tar.rd_ok(err, got, n), Tar.pl_go(f, o, Tar.AcWin{w, a, src}, x, v), B, W.PLT(f, o, w, a, src, x, v, B, hf))
+
 def WK2(+x: Nat, +B: Nat, +h: {Nat.is_lt(2n+x, 1n+B) == True{} : Bool}) -> {Nat.is_lt(x, 1n+B) == True{} : Bool}:
   Arr.V.Lt.succ(x, B, W.LTP(x, B, h))

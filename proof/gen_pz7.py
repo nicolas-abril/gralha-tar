@@ -85,11 +85,11 @@ MEM.add("U", "Nat").add("eU", "{Arr.C4.Nat.up(32n, 1n) == U : Nat}")
 
 RUN = MEM.copy()
 for n_, t_ in [("f", "Nat"), ("o", "U64.U64"), ("T", "Arr.D.BT"), ("t", "U32"), ("n", "U32"), ("b", "U64.U64"), ("c", "Nat"),
-               ("ks", "Bool"), ("ip", "String"), ("x", "Tar.Xs"), ("v", "Bool"), ("oc", "RP6.OC"),
+               ("ks", "Bool"), ("ip", "U32"), ("x", "Tar.Xs"), ("v", "Bool"), ("oc", "RP6.OC"),
                ("ps", "M.Ps"), ("inp", LU), ("z", LU), ("D", LU), ("out", LU), ("th", "U32"), ("tr", "List<&2, Ft.Ev>"), ("ms", "List<&2, Fs.Mut>"), ("log", "List<&2, Fs.Xe>")]:
     RUN.add(n_, t_)
 RUN.add("gs", "Rr.Gs", "")
-RUN.add("gzv", "Gz.Gzip<z, D>").add("hz", "{Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}").add("hn", "{String.eq(ip, \"/dev/stdin\") == Bool.not(ks) : Bool}")
+RUN.add("gzv", "Gz.Gzip<z, D>").add("hz", "{Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}").add("hn", "{U32.is_eq(ip, Tar.in_fd()) == Bool.not(ks) : Bool}")
 RUN.add("hF", "{XG6.fsrc(ks, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}").add("hI", "{Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}")
 RUN.add("A", "Nat").add("eA", f"{{A == {AT} : Nat}}")
 RUN.add("qb", "Nat").add("eb", f"{{{bn('b')} == RL41.dd(qb) : Nat}}")
@@ -173,7 +173,7 @@ import ../../bend2-libs/u64/u64.bend as U64
 # -------------
 
 # Exported: rl51 HX's twin from the look at WMeta{{M0(h), t + 512}} over CGz
-def PXG(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +ks: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: {LU}, +z: {LU}, +D: {LU}, +out: {LU}, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +h: Hd.Mh, +Q: {LU}, +k: Nat) -> Type:
+def PXG(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +ks: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: {LU}, +z: {LU}, +D: {LU}, +out: {LU}, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +h: Hd.Mh, +Q: {LU}, +k: Nat) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 => Sigma<&1, &1, Arr.D.BT, T2 => Sigma<&1, &1, U32, n2 =>
   Sigma<&1, &1, Bool, eof2 => Sigma<&1, &1, Rr.Gs, gs2 => Sigma<&1, &1, U64.U64, b2 => Sigma<&1, &1, Nat, c2 =>
   Sigma<&1, &1, U32, off => Sigma<&1, &1, U32, g => Sigma<&1, &1, {LK}, kv =>

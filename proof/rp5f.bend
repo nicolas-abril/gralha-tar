@@ -20,7 +20,7 @@ import ./xf4.bend as XF4
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
-def LKTTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat) -> Type:
+def LKTTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat) -> Type:
   Sigma<&1, &1, Nat, J => Sigma<&1, &1, U32, tJ =>
   Sigma<&1, &1, {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WMeta{m, t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WMeta{R15.mf(m, R15.bstr(T, J, t)), tJ}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v) : Tar.Go}, e =>
   Sigma<&1, &1, {U32.to_nat(tJ) == Nat.add(U32.to_nat(t), J) : Nat}, et =>
@@ -28,7 +28,7 @@ def LKTTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U
   Sigma<&1, &1, {Nat.is_lt(L, J) == False{} : Bool}, jl =>
   {Nat.is_lt(Nat.sub(U32.to_nat(n), U32.to_nat(t)), J) == False{} : Bool}>>>>>>
 
-def LKTF.a(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
+def LKTF.a(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
     +e0: {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WMeta{m, t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v) == Tar.pl_go(f, o, Tar.mt_data(False{}, False{}, XF4.eof(sz, base, n), m, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, t, Tar.room_at(t, n), f, o, x, v), x, v) : Tar.Go}, r: RP5.TKT(m, T, Tar.CFile{n, base, sz, ip}, t, n, L)) -> LKTTF(m, T, t, n, base, sz, ip, f, o, x, v, L):
   match r:
     case (+J, r1):
@@ -45,7 +45,7 @@ def LKTF.a(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.
                           +E = Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WMeta{m, t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), Tar.pl_go(f, o, Tar.mt_data(False{}, False{}, XF4.eof(sz, base, n), m, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, t, Tar.room_at(t, n), f, o, x, v), x, v), Tar.pl_go(f, o, Tar.AcWin{Tar.WMeta{R15.mf(m, R15.bstr(T, J, t)), tJ}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), e0, Equal.cong(Tar.Act, Tar.Go, z => Tar.pl_go(f, o, z, x, v), Tar.mt_take(Tar.mx_md_of(m), m, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, t, Tar.room_at(t, n)), Tar.AcWin{Tar.WMeta{R15.mf(m, R15.bstr(T, J, t)), tJ}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, e))
                           (J, (tJ, (E, (et, (jp, (jl, jn))))))
 
-def LKTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
+def LKTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
     +hob: {R21.obs(m) == (L, 0, True{}) : Nat & U32 & Bool}, +hi: {R22.inv(m) == True{} : Bool}, +hL: {Nat.is_lt(0n, L) == True{} : Bool},
     +hr: {U32.is_lt(t, n) == True{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}) -> LKTTF(m, T, t, n, base, sz, ip, f, o, x, v, L):
   +e1 = Equal.cong(Tar.Act, Tar.Go, z => Tar.pl_go(f, o, z, x, v), Tar.mt_go(m, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, t, n, XF4.eof(sz, base, n), f, o, x, v), Tar.mt_data(U64.is_zero(Tar.mx_left(m)), U32.is_eq(Tar.room_at(t, n), 0), XF4.eof(sz, base, n), m, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, t, Tar.room_at(t, n), f, o, x, v), RP5.MTG(m, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, t, n, XF4.eof(sz, base, n), f, o, x, v, L, hob))
@@ -55,7 +55,7 @@ def LKTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U6
   LKTF.a(m, T, t, n, base, sz, ip, f, o, x, v, L, e0, RP5.TK(m, T, Tar.CFile{n, base, sz, ip}, t, n, L, hob, hi, hL, hr, hN))
 
 # no room, not at the file's end: the refill
-def LKEF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
+def LKEF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
     +hob: {R21.obs(m) == (L, 0, True{}) : Nat & U32 & Bool}, +hL: {Nat.is_lt(0n, L) == True{} : Bool},
     +hr: {U32.is_lt(t, n) == False{} : Bool}, +he: {XF4.eof(sz, base, n) == False{} : Bool}) -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WMeta{m, t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v) == Tar.pl_go(f, o, Tar.refill(f, o, Tar.WMeta{m, t}, t, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, x, v), x, v) : Tar.Go}:
   +e1 = Equal.cong(Tar.Act, Tar.Go, z => Tar.pl_go(f, o, z, x, v), Tar.mt_go(m, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, t, n, XF4.eof(sz, base, n), f, o, x, v), Tar.mt_data(U64.is_zero(Tar.mx_left(m)), U32.is_eq(Tar.room_at(t, n), 0), XF4.eof(sz, base, n), m, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, t, Tar.room_at(t, n), f, o, x, v), RP5.MTG(m, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, t, n, XF4.eof(sz, base, n), f, o, x, v, L, hob))
@@ -66,7 +66,7 @@ def LKEF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U6
 
 # at D2 = "" the records end (rx20 XREAD, rx23 XDONE)
 def DNF(+h: Hd.Mh, +D1: String, +l: U64.U64, +pad: U32, +ok: {RX0.mok(h) == True{} : Bool}, +hl: {U64.to_nat(l) == String.length(Hd.recs(h)) : Nat},
-    +hs: {Hd.recs(h) == String.append(D1, "") : String}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool)
+    +hs: {Hd.recs(h) == String.append(D1, "") : String}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool)
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WMeta{R15.mf(RP5.M0(l, pad), D1), t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WMeta{R23.xhead(h, pad), (t + pad : U32)}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v) : Tar.Go}:
   +eD = Equal.trans(String, D1, String.append(D1, ""), Hd.recs(h), Equal.sym(String, String.append(D1, ""), D1, RP5.SAPN(D1)), Equal.sym(String, Hd.recs(h), String.append(D1, ""), hs))
   +em = Equal.trans(Tar.Mx, R15.mf(RP5.M0(l, pad), D1), R15.mf(RP5.M0(l, pad), Hd.recs(h)), R23.xend(h, pad), Equal.cong(String, Tar.Mx, z => R15.mf(RP5.M0(l, pad), z), D1, Hd.recs(h), eD), R20.XREAD(h, l, pad, ok, hl))

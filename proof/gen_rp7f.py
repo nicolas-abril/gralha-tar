@@ -80,14 +80,14 @@ MEM.add("hl", "{U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool
 MEM.add("U", "Nat").add("eU", "{Arr.C4.Nat.up(32n, 1n) == U : Nat}")
 
 RUN = MEM.copy()
-for n_, t_ in [("f", "Nat"), ("o", "U64.U64"), ("T", "Arr.D.BT"), ("t", "U32"), ("n", "U32"), ("base", "U64.U64"), ("sz", "U64.U64"), ("ip", "String"),
+for n_, t_ in [("f", "Nat"), ("o", "U64.U64"), ("T", "Arr.D.BT"), ("t", "U32"), ("n", "U32"), ("base", "U64.U64"), ("sz", "U64.U64"), ("ip", "U32"),
                ("x", "Tar.Xs"), ("v", "Bool"), ("oc", "RP6.OC"),
                ("ps", "M.Ps"), ("inp", LU), ("out", LU), ("th", "U32"), ("tr", "List<&2, Ft.Ev>"), ("ms", "List<&2, Fs.Mut>"), ("log", "List<&2, Fs.Xe>"), ("B", LU)]:
     RUN.add(n_, t_)
 RUN.add("hf", FIT("t", "n")).add("q", "Nat").add("eq", DDq(tn("t"), "q"))
 RUN.add("he", "{List.is_empty(&2, U32, U.bsd_recs(UT.spec_of(h))) == False{} : Bool}").add("hon", "{Tar.xs_on(x) == True{} : Bool}").add("hg", "{Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}")
 RUN.add("hS", f"{{U64.to_nat(sz) == {LB} : Nat}}").add("h8", f"{{RL40.m8(B) == B : {LU}}}")
-RUN.add("hF", "{Tar.wfile(M.ps_w(ps), Hs.utf8(ip)) == Some{B} : Maybe<&2, List<&2, U32>>}")
+RUN.add("hI", "{inp == B : List<&2, U32>}")
 RUN.add("hc", LT(f"6n+{AA}", lw("f", "o")))
 
 T1 = "(t + 512 : U32)"
@@ -262,7 +262,7 @@ G5 = WR(XBG(PAIR, PATH, SIZE))
 G6 = WR(XBGM(XS))
 G7 = WR(XBGM(f"RL51.xk(x, {GK}, {KV})"))
 G8 = XQE("T3", "n3", "base3", "fc", "oc2", "t3")
-GOP = f"""+h: Hd.Mh, +Q: {LU}, +T3: Arr.D.BT, +t3: U32, +n3: U32, +base3: U64.U64, e3: Bool, +sz: U64.U64, +ip: String, +he3: {{XF4.eof(sz, base3, n3) == e3 : Bool}},
+GOP = f"""+h: Hd.Mh, +Q: {LU}, +T3: Arr.D.BT, +t3: U32, +n3: U32, +base3: U64.U64, e3: Bool, +sz: U64.U64, +ip: U32, +he3: {{XF4.eof(sz, base3, n3) == e3 : Bool}},
     +x: Tar.Xs, +v: Bool, +fc: Nat, +oc2: U64.U64, +B: {LU},
     {NOK}, {OKH}, +mok: {{RX0.mok(h) == True{{}} : Bool}}, +hm: {{Tar.meta_kind(UT.mh_kind(h)) == False{{}} : Bool}}, +kb: {{U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{{}} : Bool}},
     +hon: {{Tar.xs_on(x) == True{{}} : Bool}}, +hg: {{Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}}, +U: Nat, +eU: {{Arr.C4.Nat.up(32n, 1n) == U : Nat}},
@@ -327,7 +327,7 @@ def SP1({C1.sig()}) -> {PXT('RP7.pc(h)')}:
   +hlr = {tr('Nat', f'U64.to_nat({L})', 'U32.to_nat(RP3.XL(h))', 'String.length(Hd.recs(h))', 'RP7A.FU32(RP3.XL(h))', 'RP3.XLN(h, N, eN, ok, mok)')}
   +hk = RP7A.NBK(U32.is_lt({TL}, n), Nat.double(String.length(Hd.recs(h))))
   +hL = RP7A.PCL({AA}, {lw('f', 'o')}, hc)
-  SP2({C2.args()}, RP6F.RSF({KK}, h, {L}, {PAD}, ip, x, v, oc, {WN}, {RSTR}, U, sz, B, f, o, {TL}, T, n, base, "", Hd.recs(h), mok, hlr, hS, h8, hF, eU,
+  SP2({C2.args()}, RP6F.RSF({KK}, h, {L}, {PAD}, ip, x, v, oc, {WN}, {RSTR}, U, sz, B, f, o, {TL}, T, n, base, "", Hd.recs(h), mok, hlr, hS, h8, hI, eU,
     XF7.MKWJF(T, {TL}, n, base, sz, B, {S1}, hp, hJ1, htn1, hN, hfw, hlf, hbs), aq, ae, hna, {{==}}, hk, hL))
 """)
 
@@ -375,7 +375,7 @@ def SP3b({C4.sig()}, tl: {TALT}) -> {PXT('RP7.pc(h)')}:
     case (+qt2, tl1):
       match tl1:
         case (+et2, j4):
-          SP4({C4.args()}, RP7BF.MHNF(fb, ob, {XF}, T2, {T2P}, n2, base2, sz, ip, x, v, {OS}, {WN}, B, {SMQ}, hS, h8, hF, qt2, et2, j4))
+          SP4({C4.args()}, RP7BF.MHNF(fb, ob, {XF}, T2, {T2P}, n2, base2, sz, ip, x, v, {OS}, {WN}, B, {SMQ}, hS, h8, hI, qt2, et2, j4))
 """)
 
 LOOK3 = mt(go("f3", "ob", WM(XH, "t3"), "T3", "n3", "base3"))

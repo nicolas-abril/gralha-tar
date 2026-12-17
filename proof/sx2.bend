@@ -192,6 +192,8 @@ def sb(st: Tar.St, v: Tar.Av, +H: List<&2, T.Hd>) -> Bool:
       rd(Tar.WEnd{}, x, H)
     case Tar.SXIn{gz, +x, vb}:
       rd(Tar.WEnd{}, x, H)
+    case Tar.SXOpen{gz, +x, vb}:
+      rd(Tar.WEnd{}, x, H)
     case Tar.SXSize{gz, +x, vb, path}:
       rd(Tar.WEnd{}, x, H)
     case Tar.SXFirst{gz, +x, vb, path, size, k}:

@@ -54,7 +54,7 @@ def pk(k: Kd, act0: Tar.Act, +x: Tar.Xs, +xr: T.Xr) -> Type:
     case KWin{}:
       Sigma<&1, &1, Tar.Want, w => Sigma<&1, &1, Array<U32>, a => Sigma<&1, &1, Tar.Src, src => Sigma<&1, &1, {act0 == Tar.AcWin{w, a, src} : Tar.Act}, _ => {B.rdb(w, x, xr) == True{} : Bool}>>>>
     case KRd{}:
-      Sigma<&1, &1, Tar.Want, w => Sigma<&1, &1, Rr.Gq, q => Sigma<&1, &1, String, path => Sigma<&1, &1, {act0 == Tar.AcRd{w, q, path} : Tar.Act}, _ => {B.rdb(w, x, xr) == True{} : Bool}>>>>
+      Sigma<&1, &1, Tar.Want, w => Sigma<&1, &1, Rr.Gq, q => Sigma<&1, &1, U32, path => Sigma<&1, &1, {act0 == Tar.AcRd{w, q, path} : Tar.Act}, _ => {B.rdb(w, x, xr) == True{} : Bool}>>>>
 
 def AK(act0: Tar.Act, +x: Tar.Xs, +xr: T.Xr) -> Type:
   Sigma<&1, &1, Kd, k => pk(k, act0, x, xr)>
@@ -110,6 +110,12 @@ def NQM(q: Tar.Req, +xr: T.Xr, -st1: Tar.St, -st2: Tar.St, v: Tar.Av, k: @+xr2: 
       NQFM(Tar.fs_rq(Tar.QFill{name, off, a, start, n}), xr, st1, st2, v, k, h)
     case Tar.QFillIn{+name, +off, a, +start, +n}:
       NQFM(Tar.fs_rq(Tar.QFillIn{name, off, a, start, n}), xr, st1, st2, v, k, h)
+    case Tar.QOpenIn{+name}:
+      NQFM(Tar.fs_rq(Tar.QOpenIn{name}), xr, st1, st2, v, k, h)
+    case Tar.QStatIn{+fd}:
+      NQFM(Tar.fs_rq(Tar.QStatIn{fd}), xr, st1, st2, v, k, h)
+    case Tar.QPreadIn{+fd, +off, a, +start, +n}:
+      NQFM(Tar.fs_rq(Tar.QPreadIn{fd, off, a, start, n}), xr, st1, st2, v, k, h)
     case Tar.QPut{+name, a, +start, +n}:
       NQFM(Tar.fs_rq(Tar.QPut{name, a, start, n}), xr, st1, st2, v, k, h)
     case Tar.QAppend{+name, a, +start, +n}:
@@ -193,6 +199,18 @@ def ABS(q: Tar.Req, -st1: Tar.St, st2: Tar.St, +xr: T.Xr, k: @+xr2: T.Xr -> @v: 
       match h:
         case (s, g):
           (Tar.Go{Tar.QFillIn{name, off, a, start, n}, st2}, ({==}, (s, +v => a0 => k(xr, v, g(v, a0)))))
+    case Tar.QOpenIn{name}:
+      match h:
+        case (s, g):
+          (Tar.Go{Tar.QOpenIn{name}, st2}, ({==}, (s, +v => a0 => k(xr, v, g(v, a0)))))
+    case Tar.QStatIn{fd}:
+      match h:
+        case (s, g):
+          (Tar.Go{Tar.QStatIn{fd}, st2}, ({==}, (s, +v => a0 => k(xr, v, g(v, a0)))))
+    case Tar.QPreadIn{fd, off, a, start, n}:
+      match h:
+        case (s, g):
+          (Tar.Go{Tar.QPreadIn{fd, off, a, start, n}, st2}, ({==}, (s, +v => a0 => k(xr, v, g(v, a0)))))
     case Tar.QPut{name, a, start, n}:
       match h:
         case (s, g):
@@ -439,6 +457,10 @@ def WRAPG(g: Tar.Go, src: Tar.Src, f: Nat, +o: U64.U64, +xr: T.Xr, +hai: {T.all_
               (Tar.wrap(Tar.Go{q, Tar.SLv{z1, z2, z3, Tar.SXSize{y1, y2, y3, y4}}}, src, f, o), ({==}, h))
             case Tar.SXFirst{y1, y2, y3, y4, y5, y6}:
               (Tar.wrap(Tar.Go{q, Tar.SLv{z1, z2, z3, Tar.SXFirst{y1, y2, y3, y4, y5, y6}}}, src, f, o), ({==}, h))
+            case Tar.SXOpen{y1, y2, y3}:
+              (Tar.wrap(Tar.Go{q, Tar.SLv{z1, z2, z3, Tar.SXOpen{y1, y2, y3}}}, src, f, o), ({==}, h))
+            case Tar.SLOpen{}:
+              (Tar.wrap(Tar.Go{q, Tar.SLv{z1, z2, z3, Tar.SLOpen{}}}, src, f, o), ({==}, h))
             case Tar.SOIn{y1, y2, y3, y4}:
               (Tar.wrap(Tar.Go{q, Tar.SLv{z1, z2, z3, Tar.SOIn{y1, y2, y3, y4}}}, src, f, o), ({==}, h))
             case Tar.SLv{y1, y2, y3, y4}:
@@ -537,6 +559,10 @@ def WRAPG(g: Tar.Go, src: Tar.Src, f: Nat, +o: U64.U64, +xr: T.Xr, +hai: {T.all_
           (Tar.wrap(Tar.Go{q, Tar.SOWin{z1, z2, z3, z4, z5, z6}}, src, f, o), ({==}, h))
         case Tar.SORd{z1, z2, z3, z4, z5, z6}:
           (Tar.wrap(Tar.Go{q, Tar.SORd{z1, z2, z3, z4, z5, z6}}, src, f, o), ({==}, h))
+        case Tar.SXOpen{z1, z2, z3}:
+          (Tar.wrap(Tar.Go{q, Tar.SXOpen{z1, z2, z3}}, src, f, o), ({==}, h))
+        case Tar.SLOpen{}:
+          (Tar.wrap(Tar.Go{q, Tar.SLOpen{}}, src, f, o), ({==}, h))
         case Tar.SCrOut{z1, z2}:
           (Tar.wrap(Tar.Go{q, Tar.SCrOut{z1, z2}}, src, f, o), ({==}, h))
         case Tar.SCrId{z1, z2}:
@@ -642,7 +668,7 @@ def RDSH(w: Tar.Want, +s: U32, +x: Tar.Xs, +xr: T.Xr, +h: {B.rdb(w, x, xr) == Tr
     case Tar.WMeta{m, t}:
       h
 
-def RFGZ(-w0: Tar.Want, q: Rr.Gq, path: String, +x: Tar.Xs, +xr: T.Xr, c: Sigma<&1, &1, Tar.Want, y => Sigma<&1, &1, {w0 == y : Tar.Want}, _ => {B.rdb(y, x, xr) == True{} : Bool}>>)
+def RFGZ(-w0: Tar.Want, q: Rr.Gq, path: U32, +x: Tar.Xs, +xr: T.Xr, c: Sigma<&1, &1, Tar.Want, y => Sigma<&1, &1, {w0 == y : Tar.Want}, _ => {B.rdb(y, x, xr) == True{} : Bool}>>)
     -> AK(Tar.AcRd{w0, q, path}, x, xr):
   match c:
     case (y, p):
@@ -651,15 +677,15 @@ def RFGZ(-w0: Tar.Want, q: Rr.Gq, path: String, +x: Tar.Xs, +xr: T.Xr, c: Sigma<
           %Equal.sym(Tar.Want, w0, y, e) : AK(Tar.AcRd{_, q, path}, x, xr)
           (KRd{}, (y, (q, (path, ({==}, h)))))
 
-def RFF(-w0: Tar.Want, a: Array<U32>, +p: String, +b2: U64.U64, +k: U32, +sz: U64.U64, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +xr: T.Xr,
+def RFF(-w0: Tar.Want, a: Array<U32>, +p: U32, +b2: U64.U64, +k: U32, +sz: U64.U64, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +xr: T.Xr,
     c: Sigma<&1, &1, Tar.Want, y => Sigma<&1, &1, {w0 == y : Tar.Want}, _ => {B.rdb(y, x, xr) == True{} : Bool}>>)
-    -> AK(Tar.AcGo{Tar.Go{Tar.QFill{p, b2, a, 0, k}, Tar.SOArr{w0, Tar.CFile{k, b2, sz, p}, f, o, x, v}}}, x, xr):
+    -> AK(Tar.AcGo{Tar.Go{Tar.QPreadIn{p, b2, a, 0, k}, Tar.SOArr{w0, Tar.CFile{k, b2, sz, p}, f, o, x, v}}}, x, xr):
   match c:
     case (y, q):
       match q:
         case (e, h):
-          %Equal.sym(Tar.Want, w0, y, e) : AK(Tar.AcGo{Tar.Go{Tar.QFill{p, b2, a, 0, k}, Tar.SOArr{_, Tar.CFile{k, b2, sz, p}, f, o, x, v}}}, x, xr)
-          (KGo{}, (Tar.Go{Tar.QFill{p, b2, a, 0, k}, Tar.SOArr{y, Tar.CFile{k, b2, sz, p}, f, o, x, v}}, ({==}, (Unit{}, +u => ga => h))))
+          %Equal.sym(Tar.Want, w0, y, e) : AK(Tar.AcGo{Tar.Go{Tar.QPreadIn{p, b2, a, 0, k}, Tar.SOArr{_, Tar.CFile{k, b2, sz, p}, f, o, x, v}}}, x, xr)
+          (KGo{}, (Tar.Go{Tar.QPreadIn{p, b2, a, 0, k}, Tar.SOArr{y, Tar.CFile{k, b2, sz, p}, f, o, x, v}}, ({==}, (Unit{}, +u => ga => h))))
 
 def RFI(-w0: Tar.Want, a: Array<U32>, +p: String, +b: U64.U64, +nn: U32, +ss: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +xr: T.Xr,
     c: Sigma<&1, &1, Tar.Want, y => Sigma<&1, &1, {w0 == y : Tar.Want}, _ => {B.rdb(y, x, xr) == True{} : Bool}>>)

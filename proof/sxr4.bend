@@ -61,10 +61,10 @@ def FEDIN(r: Array<U32> & U32, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32
     +h: {X.rd(w, x, H) == True{} : Bool}) -> X.GQ(Tar.fed_in(r, w, s, off, start, k, path, f, o, x, v), H):
   match r:
     case (a, +got):
-      R2.PLG(f, o, Tar.AcRd{w, Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), path}, x, v, H,
-        (R1.KRd{}, (w, (Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), (path, ({==}, h))))), R2.SUP(f))
+      R2.PLG(f, o, Tar.AcRd{w, Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), Tar.in_fd()}, x, v, H,
+        (R1.KRd{}, (w, (Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), (Tar.in_fd(), ({==}, h))))), R2.SUP(f))
 
-def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
+def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: U32, +size: U64.U64, +k: U32, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
     -> X.GQ(Tar.x_gz(z, a, x, v, path, size, k), H):
   match z:
     case True{}:
@@ -74,7 +74,7 @@ def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.
       R2.PLG(Tar.xinner(size), Tar.u64_max(), Tar.AcWin{Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, path}}, x, v, H,
         (R1.KWin{}, (Tar.WHead{0}, (a, (Tar.CFile{k, U64.zero(), size, path}, ({==}, h))))), R2.SUP(Tar.xinner(size)))
 
-def XFIRST(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
+def XFIRST(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: U32, +size: U64.U64, +k: U32, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
     -> X.GQ(Tar.x_first(r, gz, x, v, path, size, k), H):
   match r:
     case (a, +magic):
@@ -86,9 +86,9 @@ def XFIRST(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: String,
 # parameter (it does since c916687): STEP_SXIN = INFIRST -> INPEEK ->
 # INGO(z, short, a, got, u64_max(), ..) with z = gz || magic stuck
 def INGOR(+short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
-    -> X.GQ(Tar.pl_go(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), "/dev/stdin"}, x, v), H):
-  R2.PLG(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), "/dev/stdin"}, x, v, H,
-    (R1.KRd{}, (Tar.WHead{0}, (Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), ("/dev/stdin", ({==}, h))))), R2.SUP(Tar.xinner(O)))
+    -> X.GQ(Tar.pl_go(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), Tar.in_fd()}, x, v), H):
+  R2.PLG(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), Tar.in_fd()}, x, v, H,
+    (R1.KRd{}, (Tar.WHead{0}, (Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), (Tar.in_fd(), ({==}, h))))), R2.SUP(Tar.xinner(O)))
 
 def INGOW(+short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
     -> X.GQ(Tar.pl_go(Tar.xinner(O), O, Tar.AcWin{Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}}, x, v), H):
@@ -117,6 +117,45 @@ def INFIRST(r: Array<U32> & U32, +gz: Bool, +x: Tar.Xs, +v: Bool, +H: List<&2, T
     case (a, +got):
       INPEEK(Gzip.is_gzip(a), got, gz, x, v, H, h)
 
+# A read of the archive file: all of it, or death (rd_full)
+def RDFULL(ok: Bool, -g: Tar.Go, +H: List<&2, T.Hd>, c: X.GQ(g, H)) -> X.GQ(Tar.rd_full(ok, g), H):
+  match ok:
+    case True{}:
+      c
+    case False{}:
+      match c:
+        case (g2, q):
+          (Tar.rd_full(False{}, g2), ({==}, +u => {==}))
+
+# a file window read: so_read's count, then the walk
+def SOREAD(r: Tar.Src & U32, +err: U32, +got: U32, w: Tar.Want, a: Array<U32>, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +H: List<&2, T.Hd>,
+    +h: {X.rd(w, x, H) == True{} : Bool}) -> X.GQ(Tar.so_read(r, err, got, w, a, f, o, x, v), H):
+  match r:
+    case (src, +n):
+      RDFULL(Tar.rd_ok(err, got, n), Tar.pl_go(f, o, Tar.AcWin{w, a, src}, x, v), H,
+        R2.PLG(f, o, Tar.AcWin{w, a, src}, x, v, H, (R1.KWin{}, (w, (a, (src, ({==}, h))))), R2.SUP(f)))
+
+# the archive opened: its fstat (no fs call), the size's state reads as
+# the open's; else death
+def XOPENED(ok: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, +H: List<&2, T.Hd>, +h: {X.rd(Tar.WEnd{}, x, H) == True{} : Bool})
+    -> X.GQ(Tar.x_opened(ok, gz, x, v, fd), H):
+  match ok:
+    case True{}:
+      (Tar.x_opened(True{}, gz, x, v, fd), ({==}, +u => h))
+    case False{}:
+      (Tar.x_opened(False{}, gz, x, v, fd), ({==}, +u => {==}))
+
+# the size known: the first window's read (no fs call); else death
+def XSIZED(ok: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, st: Tar.Stt, +H: List<&2, T.Hd>, +h: {X.rd(Tar.WEnd{}, x, H) == True{} : Bool})
+    -> X.GQ(Tar.x_sized(ok, gz, x, v, fd, st), H):
+  match ok:
+    case True{}:
+      match st:
+        case Tar.Stt{t, mode, uid, gid, +size, mtime, ns, dev, ino, nlink, maj, min}:
+          (Tar.x_size(gz, x, v, fd, size), ({==}, +u => h))
+    case False{}:
+      (Tar.x_sized(False{}, gz, x, v, fd, st), ({==}, +u => {==}))
+
 def XDASH(dash: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +file: String, +H: List<&2, T.Hd>, +h: {R.xr(x, H) == True{} : Bool})
     -> X.GQ(Tar.x_dash(dash, gz, x, v, file), H):
   match dash:
@@ -141,7 +180,7 @@ def STEP_SOARR(w: Tar.Want, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: 
     case Tar.AData{a1}:
       (Tar.step(Tar.SOArr{w, src, f, o, x, v}, Tar.AData{a1}), ({==}, +u => {==}))
     case Tar.AArr{a1}:
-      R2.PLG(f, o, Tar.AcWin{w, a1, src}, x, v, H, (R1.KWin{}, (w, (a1, (src, ({==}, h))))), R2.SUP(f))
+      (Tar.step(Tar.SOArr{w, src, f, o, x, v}, Tar.AArr{a1}), ({==}, +u => {==}))
     case Tar.AKv{a1, a2}:
       (Tar.step(Tar.SOArr{w, src, f, o, x, v}, Tar.AKv{a1, a2}), ({==}, +u => {==}))
     case Tar.AStat{a1, a2, a3}:
@@ -150,8 +189,8 @@ def STEP_SOARR(w: Tar.Want, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: 
       (Tar.step(Tar.SOArr{w, src, f, o, x, v}, Tar.ANames{a1, a2}), ({==}, +u => {==}))
     case Tar.AStr{a1, a2}:
       (Tar.step(Tar.SOArr{w, src, f, o, x, v}, Tar.AStr{a1, a2}), ({==}, +u => {==}))
-    case Tar.ARead{a1, a2, a3}:
-      (Tar.step(Tar.SOArr{w, src, f, o, x, v}, Tar.ARead{a1, a2, a3}), ({==}, +u => {==}))
+    case Tar.ARead{a1, +a2, +a3}:
+      SOREAD(Tar.src_wn(src), a2, a3, w, a1, f, o, x, v, H, h)
     case Tar.AWr{a1, +a2}:
       R2.XWROTE(U32.is_eq(a2, 0), a2, w, a1, src, f, o, x, v, H, h, R2.SUP(f))
     case Tar.AWho{a1, a2, a3}:
@@ -261,7 +300,7 @@ def STEP_SOIN2(w: Tar.Want, +base: U64.U64, +keep: U32, +want: U32, +path: Strin
     case Tar.AWords{a1}:
       (Tar.step(Tar.SOIn2{w, base, keep, want, path, f, o, x, v}, Tar.AWords{a1}), ({==}, +u => {==}))
 
-def STEP_SOFEED(w: Tar.Want, s: Rr.Gs, +start: U32, +k: U32, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, X.view(ans), H) == True{} : Bool})
+def STEP_SOFEED(w: Tar.Want, s: Rr.Gs, +start: U32, +k: U32, +path: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, X.view(ans), H) == True{} : Bool})
     -> X.GQ(Tar.step(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, ans), H):
   match ans:
     case Tar.AGo{}:
@@ -277,7 +316,7 @@ def STEP_SOFEED(w: Tar.Want, s: Rr.Gs, +start: U32, +k: U32, +path: String, +f: 
     case Tar.AData{a1}:
       (Tar.step(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, Tar.AData{a1}), ({==}, +u => {==}))
     case Tar.AArr{a1}:
-      R2.PLG(f, o, Tar.AcRd{w, Tar.gz_fed(a1, start, k, s), path}, x, v, H, (R1.KRd{}, (w, (Tar.gz_fed(a1, start, k, s), (path, ({==}, h))))), R2.SUP(f))
+      (Tar.step(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, Tar.AArr{a1}), ({==}, +u => {==}))
     case Tar.AKv{a1, a2}:
       (Tar.step(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, Tar.AKv{a1, a2}), ({==}, +u => {==}))
     case Tar.AStat{a1, a2, a3}:
@@ -286,8 +325,8 @@ def STEP_SOFEED(w: Tar.Want, s: Rr.Gs, +start: U32, +k: U32, +path: String, +f: 
       (Tar.step(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, Tar.ANames{a1, a2}), ({==}, +u => {==}))
     case Tar.AStr{a1, a2}:
       (Tar.step(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, Tar.AStr{a1, a2}), ({==}, +u => {==}))
-    case Tar.ARead{a1, a2, a3}:
-      (Tar.step(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, Tar.ARead{a1, a2, a3}), ({==}, +u => {==}))
+    case Tar.ARead{a1, +a2, +a3}:
+      RDFULL(Tar.rd_ok(a2, a3, k), Tar.pl_go(f, o, Tar.AcRd{w, Tar.gz_fed(a1, start, k, s), path}, x, v), H, R2.PLG(f, o, Tar.AcRd{w, Tar.gz_fed(a1, start, k, s), path}, x, v, H, (R1.KRd{}, (w, (Tar.gz_fed(a1, start, k, s), (path, ({==}, h))))), R2.SUP(f)))
     case Tar.AWr{a1, a2}:
       (Tar.step(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, Tar.AWr{a1, a2}), ({==}, +u => {==}))
     case Tar.AWho{a1, a2, a3}:
@@ -329,7 +368,7 @@ def STEP_SOFEEDIN(w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +p
     case Tar.AWords{a1}:
       (Tar.step(Tar.SOFeedIn{w, s, off, start, k, path, f, o, x, v}, Tar.AWords{a1}), ({==}, +u => {==}))
 
-def STEP_SOYIELD(w: Tar.Want, s: Rr.Gs, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SOYield{w, s, path, f, o, x, v}, X.view(ans), H) == True{} : Bool})
+def STEP_SOYIELD(w: Tar.Want, s: Rr.Gs, +path: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SOYield{w, s, path, f, o, x, v}, X.view(ans), H) == True{} : Bool})
     -> X.GQ(Tar.step(Tar.SOYield{w, s, path, f, o, x, v}, ans), H):
   match ans:
     case Tar.AGo{}:
@@ -397,7 +436,7 @@ def STEP_SOWIN(w: Tar.Want, a: Array<U32>, src: Tar.Src, +o: U64.U64, +x: Tar.Xs
     case Tar.AWords{a1}:
       (Tar.step(Tar.SOWin{w, a, src, o, x, v}, Tar.AWords{a1}), ({==}, +u => {==}))
 
-def STEP_SORD(w: Tar.Want, q: Rr.Gq, +path: String, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SORd{w, q, path, o, x, v}, X.view(ans), H) == True{} : Bool})
+def STEP_SORD(w: Tar.Want, q: Rr.Gq, +path: U32, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SORd{w, q, path, o, x, v}, X.view(ans), H) == True{} : Bool})
     -> X.GQ(Tar.step(Tar.SORd{w, q, path, o, x, v}, ans), H):
   match ans:
     case Tar.AGo{}:
@@ -431,7 +470,41 @@ def STEP_SORD(w: Tar.Want, q: Rr.Gq, +path: String, +o: U64.U64, +x: Tar.Xs, +v:
     case Tar.AWords{a1}:
       (Tar.step(Tar.SORd{w, q, path, o, x, v}, Tar.AWords{a1}), ({==}, +u => {==}))
 
-def STEP_SXSIZE(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SXSize{gz, x, v, path}, X.view(ans), H) == True{} : Bool})
+def STEP_SXOPEN(+gz: Bool, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SXOpen{gz, x, v}, X.view(ans), H) == True{} : Bool})
+    -> X.GQ(Tar.step(Tar.SXOpen{gz, x, v}, ans), H):
+  match ans:
+    case Tar.AGo{}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.AGo{}), ({==}, +u => {==}))
+    case Tar.AArgs{a1}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.AArgs{a1}), ({==}, +u => {==}))
+    case Tar.AEnv{a1}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.AEnv{a1}), ({==}, +u => {==}))
+    case Tar.ANum{a1}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.ANum{a1}), ({==}, +u => {==}))
+    case Tar.ASize{a1}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.ASize{a1}), ({==}, +u => {==}))
+    case Tar.AData{a1}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.AData{a1}), ({==}, +u => {==}))
+    case Tar.AArr{a1}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.AArr{a1}), ({==}, +u => {==}))
+    case Tar.AKv{+a1, +a2}:
+      XOPENED(U32.is_eq(a1, 0), gz, x, v, a2, H, h)
+    case Tar.AStat{a1, a2, a3}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.AStat{a1, a2, a3}), ({==}, +u => {==}))
+    case Tar.ANames{a1, a2}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.ANames{a1, a2}), ({==}, +u => {==}))
+    case Tar.AStr{a1, a2}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.AStr{a1, a2}), ({==}, +u => {==}))
+    case Tar.ARead{a1, a2, a3}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.ARead{a1, a2, a3}), ({==}, +u => {==}))
+    case Tar.AWr{a1, a2}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.AWr{a1, a2}), ({==}, +u => {==}))
+    case Tar.AWho{a1, a2, a3}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.AWho{a1, a2, a3}), ({==}, +u => {==}))
+    case Tar.AWords{a1}:
+      (Tar.step(Tar.SXOpen{gz, x, v}, Tar.AWords{a1}), ({==}, +u => {==}))
+
+def STEP_SXSIZE(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: U32, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SXSize{gz, x, v, path}, X.view(ans), H) == True{} : Bool})
     -> X.GQ(Tar.step(Tar.SXSize{gz, x, v, path}, ans), H):
   match ans:
     case Tar.AGo{}:
@@ -443,7 +516,7 @@ def STEP_SXSIZE(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, ans: Tar.Ans, +H
     case Tar.ANum{a1}:
       (Tar.step(Tar.SXSize{gz, x, v, path}, Tar.ANum{a1}), ({==}, +u => {==}))
     case Tar.ASize{a1}:
-      (Tar.step(Tar.SXSize{gz, x, v, path}, Tar.ASize{a1}), ({==}, +u => h))
+      (Tar.step(Tar.SXSize{gz, x, v, path}, Tar.ASize{a1}), ({==}, +u => {==}))
     case Tar.AData{a1}:
       (Tar.step(Tar.SXSize{gz, x, v, path}, Tar.AData{a1}), ({==}, +u => {==}))
     case Tar.AArr{a1}:
@@ -451,7 +524,7 @@ def STEP_SXSIZE(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, ans: Tar.Ans, +H
     case Tar.AKv{a1, a2}:
       (Tar.step(Tar.SXSize{gz, x, v, path}, Tar.AKv{a1, a2}), ({==}, +u => {==}))
     case Tar.AStat{a1, a2, a3}:
-      (Tar.step(Tar.SXSize{gz, x, v, path}, Tar.AStat{a1, a2, a3}), ({==}, +u => {==}))
+      XSIZED(U32.is_eq(a1, 0), gz, x, v, path, Tar.stt_of(a3), H, h)
     case Tar.ANames{a1, a2}:
       (Tar.step(Tar.SXSize{gz, x, v, path}, Tar.ANames{a1, a2}), ({==}, +u => {==}))
     case Tar.AStr{a1, a2}:
@@ -465,7 +538,7 @@ def STEP_SXSIZE(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, ans: Tar.Ans, +H
     case Tar.AWords{a1}:
       (Tar.step(Tar.SXSize{gz, x, v, path}, Tar.AWords{a1}), ({==}, +u => {==}))
 
-def STEP_SXFIRST(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SXFirst{gz, x, v, path, size, k}, X.view(ans), H) == True{} : Bool})
+def STEP_SXFIRST(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: U32, +size: U64.U64, +k: U32, ans: Tar.Ans, +H: List<&2, T.Hd>, +h: {X.sb(Tar.SXFirst{gz, x, v, path, size, k}, X.view(ans), H) == True{} : Bool})
     -> X.GQ(Tar.step(Tar.SXFirst{gz, x, v, path, size, k}, ans), H):
   match ans:
     case Tar.AGo{}:
@@ -481,7 +554,7 @@ def STEP_SXFIRST(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64,
     case Tar.AData{a1}:
       (Tar.step(Tar.SXFirst{gz, x, v, path, size, k}, Tar.AData{a1}), ({==}, +u => {==}))
     case Tar.AArr{a1}:
-      XFIRST(Gzip.is_gzip(a1), gz, x, v, path, size, k, H, h)
+      (Tar.step(Tar.SXFirst{gz, x, v, path, size, k}, Tar.AArr{a1}), ({==}, +u => {==}))
     case Tar.AKv{a1, a2}:
       (Tar.step(Tar.SXFirst{gz, x, v, path, size, k}, Tar.AKv{a1, a2}), ({==}, +u => {==}))
     case Tar.AStat{a1, a2, a3}:
@@ -490,8 +563,8 @@ def STEP_SXFIRST(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64,
       (Tar.step(Tar.SXFirst{gz, x, v, path, size, k}, Tar.ANames{a1, a2}), ({==}, +u => {==}))
     case Tar.AStr{a1, a2}:
       (Tar.step(Tar.SXFirst{gz, x, v, path, size, k}, Tar.AStr{a1, a2}), ({==}, +u => {==}))
-    case Tar.ARead{a1, a2, a3}:
-      (Tar.step(Tar.SXFirst{gz, x, v, path, size, k}, Tar.ARead{a1, a2, a3}), ({==}, +u => {==}))
+    case Tar.ARead{a1, +a2, +a3}:
+      RDFULL(Tar.rd_ok(a2, a3, k), Tar.x_first(Gzip.is_gzip(a1), gz, x, v, path, size, k), H, XFIRST(Gzip.is_gzip(a1), gz, x, v, path, size, k, H, h))
     case Tar.AWr{a1, a2}:
       (Tar.step(Tar.SXFirst{gz, x, v, path, size, k}, Tar.AWr{a1, a2}), ({==}, +u => {==}))
     case Tar.AWho{a1, a2, a3}:

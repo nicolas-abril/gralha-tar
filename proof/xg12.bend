@@ -87,7 +87,7 @@ def HRN(+n: U32, +hl: {U32.is_lt(65539, n) == True{} : Bool}) -> {RL48.hroom(n, 
 # ------------
 
 # Exported: the look at 1 + f with eof True is x_fin's turn at f
-def END1(f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
+def END1(f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
     -> {Tar.m_turn(Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}) == Tar.m_turn(Tar.x_fin(x, "", f, o), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}) : Tar.Mt}:
   match f:
     case 0n:
@@ -96,13 +96,13 @@ def END1(f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +kb: Bool, +ip:
       {==}
 
 # Exported: the outcome, x_fin's turn reached with R < lw(f2, o2)
-def EZT(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+def EZT(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.x_fin(x, "", f2, o2), Tar.Mw{os, ps, inp, mo, th, tr, ms, log})), _ =>
   {Nat.is_lt(R, RL29.lw(f2, o2)) == True{} : Bool}>>>>
 
 # one refill done
-def EMV(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+def EMV(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 => Sigma<&1, &1, Arr.D.BT, T2 => Sigma<&1, &1, U32, n2 =>
   Sigma<&1, &1, Bool, e2 => Sigma<&1, &1, Rr.Gs, gs2 => Sigma<&1, &1, Nat, c2 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, e2, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log})), _ =>
@@ -111,11 +111,11 @@ def EMV(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b:
   Sigma<&1, &1, {Nat.is_lt(c, c2) == True{} : Bool}, _ =>
   {Nat.is_lt(Nat.add(Nat.add(c, c), RL29.lw(f, o)), 1n+Nat.add(Nat.add(c2, c2), RL29.lw(f2, o2))) == True{} : Bool}>>>>>>>>>>>>
 
-def ESR(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+def ESR(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
   Either<&1, &1, EZT(f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log), EMV(f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log)>
 
 # eof True: made ready, then x_fin
-def ET.r(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+def ET.r(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +hL: {Nat.is_lt(1n+Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), R), RL29.lw(f, o)) == True{} : Bool},
     rq: XG10.RDYW.t(f, o, Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}, x, v, os, ps, inp, mo, th, tr, ms, log)) -> ESR(f, o, T, n, True{}, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
   match rq:
@@ -130,7 +130,7 @@ def ET.r(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +
                   +h1 = Nt.LTLE(1n+Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), R), RL29.lw(f, o), 1n+RL29.lw(f1, o1), hL, bd)
                   Inl{(C1, (f1, (o1, (eA, Nt.lt.k(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), R, RL29.lw(f1, o1), h1)))))}
 
-def ET.s(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+def ET.s(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +hP: {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)), 1n+Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), R)), Nat.add(Nat.add(c, c), RL29.lw(f, o))) == True{} : Bool},
     p: Pair(XG1.wf(D, T, n, True{}, b), Pair({Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)) == True{} : Bool}, XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, True{}, gs}, b, c>))) -> ESR(f, o, T, n, True{}, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
   match p:
@@ -142,7 +142,7 @@ def ET.s(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +
           ET.r(f, o, T, n, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, hL, XG10.RDYW(f, o, Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}, x, v, os, ps, inp, mo, th, tr, ms, log, hk))
 
 # eof False: one refill (xg6 REF at w = WEnd, s = n)
-def EF.r(+Kf: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+def EF.r(+Kf: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +hl: {U32.is_lt(65539, n) == True{} : Bool}, +hm: {Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)) == True{} : Bool},
     +C1: Nat, +f1: Nat, +o1: U64.U64, e1: XG4.SE(C1, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f1, o1, Tar.AcRd{Tar.w_shift(Tar.WEnd{}, Rr.drop_for(n, n)), Tar.gz_next(Arr.AR.toArr(T), gs, Rr.drop_for(n, n)), ip}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log})), +bd: {Nat.is_lt(RL29.lw(f, o), 1n+RL29.lw(1n+f1, o1)) == True{} : Bool},
     r: XG6.GRF(f1, o1, Tar.w_shift(Tar.WEnd{}, Rr.drop_for(n, n)), Tar.gz_next(Arr.AR.toArr(T), gs, Rr.drop_for(n, n)), U64.add_u32(b, Rr.drop_for(n, n)), Nat.add(c, Sc.moved(U32.is_eq(Rr.drop_for(n, n), 0))), kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log)) -> ESR(f, o, T, n, False{}, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
@@ -179,7 +179,7 @@ def EF.r(+Kf: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: 
                                               +mC2 = Equal.trans(Bool, Nat.is_lt(1n+c, 1n+c2), Nat.is_lt(Nat.add(c, Sc.moved(U32.is_eq(Rr.drop_for(n, n), 0))), 1n+c2), True{}, Equal.cong(Nat, Bool, y => Nat.is_lt(y, 1n+c2), 1n+c, Nat.add(c, Sc.moved(U32.is_eq(Rr.drop_for(n, n), 0))), Equal.sym(Nat, Nat.add(c, Sc.moved(U32.is_eq(Rr.drop_for(n, n), 0))), 1n+c, em)), mC)
                                               Inr{(Nat.add(C1, C2), (f2, (o2, (T2, (n2, (e2, (gs2, (c2, (eT, (g2, (hm, (mC2, XG11.FPR(RL29.lw(f, o), c, RL29.lw(f2, o2), c2, hB, mC2)))))))))))))}
 
-def EF.b(+Kf: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
+def EF.b(+Kf: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
     +hl: {U32.is_lt(65539, n) == True{} : Bool}, +hm: {Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)) == True{} : Bool},
     +hK: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), 1n+Nat.add(Kf, c)) == True{} : Bool}, +hL: {Nat.is_lt(1n+Kf, RL29.lw(f, o)) == True{} : Bool}, g1: XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, False{}, gs}, b, c>,
     rq: XG10.RDYW.t(f, o, Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}, x, v, os, ps, inp, mo, th, tr, ms, log)) -> ESR(f, o, T, n, False{}, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
@@ -196,7 +196,7 @@ def EF.b(+Kf: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: 
                   EF.r(Kf, f, o, T, n, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, hl, hm, C1, f1, o1, eA, bd,
                     XG6.REF(Kf, f1, o1, Tar.WEnd{}, n, T, n, gs, b, c, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, gzv, hz, hn, hF, g1, hK, hL1))
 
-def EF.s(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
+def EF.s(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
     +hP: {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)), 1n+Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), R)), Nat.add(Nat.add(c, c), RL29.lw(f, o))) == True{} : Bool},
     p: Pair(XG1.wf(D, T, n, False{}, b), Pair({Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)) == True{} : Bool}, XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, False{}, gs}, b, c>))) -> ESR(f, o, T, n, False{}, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
   match p:
@@ -217,7 +217,7 @@ def EF.s(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +
                         XG10.RDYW(f, o, Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}, x, v, os, ps, inp, mo, th, tr, ms, log, hk))
 
 # Exported: the end look is done (eof True) or refills once
-def ESTEP(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, eof: Bool, gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
+def ESTEP(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, eof: Bool, gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
     g: XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, b, c>, +hP: {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)), 1n+Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), R)), Nat.add(Nat.add(c, c), RL29.lw(f, o))) == True{} : Bool}) -> ESR(f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
   match eof:
     case True{}:
@@ -225,7 +225,7 @@ def ESTEP(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, eof: Bool, gs: Rr.Gs, +b:
     case False{}:
       EF.s(f, o, T, n, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, gzv, hz, hn, hF, hP, XG3.GQS(kb, z, D, gzv, Rr.GWin{Arr.AR.toArr(T), n, False{}, gs}, b, c, g, T, n, False{}, gs, {==}))
 
-def ECOMP(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+def ECOMP(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +C: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT, +n2: U32, +e2: Bool, -gs2: Rr.Gs, +c2: Nat, eS: XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, e2, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log})),
     r: EZT(f2, o2, T2, n2, e2, gs2, U64.add_u32(b, Rr.drop_for(n, n)), c2, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log)) -> EZT(f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
   match r:
@@ -239,7 +239,7 @@ def ECOMP(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +
                   (Nat.add(C, C3), (f3, (o3, (XG4.SEC(C, C3, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, e2, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.x_fin(x, "", f3, o3), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), eS, eR), hR))))
 
 # N = 0: no refill is left (c < |z| + |D| + 2 <= c)
-def ENDZ.c(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+def ENDZ.c(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +hN: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), 1n+Nat.add(0n, c)) == True{} : Bool}, m: EMV(f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log)) -> EZT(f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
   match m:
     case (+C, m1):
@@ -270,7 +270,7 @@ def ENDZ.c(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, 
 
 # Exported: the end loop from a step. N bounds the refills (|z| + |D| + 2
 # <= N + c); call with N := |z| + |D| + 2 (hN by Nt.le.addr), or use ENDG.
-def ENDZ(N: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
+def ENDZ(N: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
     +hN: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), 1n+Nat.add(N, c)) == True{} : Bool}, +hP: {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)), 1n+Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), R)), Nat.add(Nat.add(c, c), RL29.lw(f, o))) == True{} : Bool},
     sr: ESR(f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log)) -> EZT(f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
   match N:
@@ -316,6 +316,6 @@ def ENDZ(N: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: R
                                                             ENDZ(N2, f2, o2, T2, n2, e2, gs2, U64.add_u32(b, Rr.drop_for(n, n)), c2, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, gzv, hz, hn, hF, hN2, hP2, ESTEP(f2, o2, T2, n2, e2, gs2, U64.add_u32(b, Rr.drop_for(n, n)), c2, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, gzv, hz, hn, hF, g2, hP2)))
 
 # Exported: the end loop from the look's GQ
-def ENDG(N: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
+def ENDG(N: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, gs: Rr.Gs, +b: U64.U64, +c: Nat, +R: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
     g: XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, b, c>, +hN: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), 1n+Nat.add(N, c)) == True{} : Bool}, +hP: {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)), 1n+Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), R)), Nat.add(Nat.add(c, c), RL29.lw(f, o))) == True{} : Bool}) -> EZT(f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
   ENDZ(N, f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, gzv, hz, hn, hF, hN, hP, ESTEP(f, o, T, n, eof, gs, b, c, R, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, gzv, hz, hn, hF, g, hP))

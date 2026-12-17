@@ -79,10 +79,10 @@ def K48F() -> Type:
   @+path: String -> @+mode: U32 -> @+uid: U32 -> @+gid: U32 -> @+size: U64.U64 -> @+mtime: U64.U64 -> @+ns: U32 -> @+uname: String -> @+gname: String -> @+link: String -> @+maj: U32 -> @+min: U32 -> @+d: List<&2, U32> ->
   @+hd: {List.length(&2, U32, d) == U64.to_nat(size) : Nat} ->
   @+tl: List<&2, CE1.Mm> -> @+z: Nat -> @+U: Nat -> @+eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat} -> @+eU2: {U64.up(32n, 1n) == U : Nat} ->
-  @+v: Bool -> @+ip: String -> @+B: List<&2, U32> -> @+iF: Nat -> @+inp: List<&2, U32> -> @+out: List<&2, U32> -> @+th: U32 ->
+  @+v: Bool -> @+ip: U32 -> @+B: List<&2, U32> -> @+iF: Nat -> @+inp: List<&2, U32> -> @+out: List<&2, U32> -> @+th: U32 ->
   @+N0: Nat -> @+eN: {1n+Lk.Bd(14n) == N0 : Nat} -> @+ok: {UT.h_okn(N0, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool} -> @+mok: {RX0.mok(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool} ->
   @+hm: {Tar.meta_kind(48) == False{} : Bool} -> @+hl0: {U32.is_lt(65536, Ustar.slen(path, 0)) == False{} : Bool} -> @+kb: {U32.is_eq(48, Ustar.bad_kind()) == False{} : Bool} ->
-  @+hc: {M.cname_ok(Hs.utf8(ip)) == True{} : Bool} -> @+hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat} -> @+h8: {RL40.m8(B) == B : List<&2, U32>} -> @+hcc: {Tar.comps(Ustar.srev(M.drop_sl(Ustar.srev(path, "")), "")) == Tar.comps(path) : List<&2, String>} -> @+hcn: {M.cname_ok(M.slast(Tar.comps(path))) == True{} : Bool} ->
+  @+hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat} -> @+h8: {RL40.m8(B) == B : List<&2, U32>} -> @+hcc: {Tar.comps(Ustar.srev(M.drop_sl(Ustar.srev(path, "")), "")) == Tar.comps(path) : List<&2, String>} -> @+hcn: {M.cname_ok(M.slast(Tar.comps(path))) == True{} : Bool} ->
   @+F0: RL79.Fr -> @+hu0: {M.acct_id(RL79.fr_us(F0), "") == None{} : Maybe<&2, U32>} -> @+hg0: {M.acct_id(RL79.fr_gs(F0), "") == None{} : Maybe<&2, U32>} ->
   XF24.MSF(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}, tl, z, RL100.cr(RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), RL75.vn(v, RL100.Fk48(U, path)), RL70.fcq(U, Tar.ini(Tar.comps(path))), size), U, F0, v, ip, B, iF, inp, out, th)
 

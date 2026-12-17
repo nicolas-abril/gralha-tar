@@ -303,6 +303,20 @@ def batch_new(+depth: U32, +cap: U32) -> Words.Sink:
 #     it, into a from byte start: the machine asks its bytes in order, so
 #     the input is read on where the last read stopped; a comes back with
 #     the count read, below n only at the input's end (AData).
+#   QOpenIn: the archive tar x and tar t read, opened once by its name (its
+#     bytes) for reading, following symlinks: (kind, fd) (AKv). It is the
+#     process's own input, not one of the extraction's fs calls (not in its
+#     trace); the archive is then read through that descriptor, so it is
+#     read as it was when opened, whatever tar x does to the name meanwhile.
+#     The model's answer is the fixed afd(), outside the descriptor table
+#     (see m_open_in); the machine uses whatever descriptor comes back.
+#   QStatIn: fstat of the archive's descriptor fd (AStat; its size).
+#   QPreadIn: pread of the archive's descriptor fd: n bytes from byte off
+#     into a from byte start (ARead). The driver answers QStatIn and
+#     QPreadIn as fstat and pread of fd; they are their own requests so the
+#     model tells the archive's reads from tar c's QPread of its files by
+#     the request, never by a descriptor number (a model descriptor can be
+#     any number below 2^32 - 1, afd() among them).
 #   QPut: a's n bytes from byte start, as the whole of file name (AArr).
 #   QAppend: the same, appended to name ("/dev/stdout": the standard
 #     output) (AArr).
@@ -317,6 +331,9 @@ type Req is Type:
   QSize{name: String}
   QFill{name: String, off: U64.U64, a: Array<U32>, start: U32, n: U32}
   QFillIn{name: String, off: U64.U64, a: Array<U32>, start: U32, n: U32}
+  QOpenIn{name: String}
+  QStatIn{fd: U32}
+  QPreadIn{fd: U32, off: U64.U64, a: Array<U32>, start: U32, n: U32}
   QPut{name: String, a: Array<U32>, start: U32, n: U32}
   QAppend{name: String, a: Array<U32>, start: U32, n: U32}
   QSay{line: String}
@@ -466,12 +483,18 @@ type Want is Type:
 # where the window's bytes come from: a file of size bytes (the window
 # holds n bytes of it from its byte base), the standard input (n bytes
 # from its byte base; eof: a read came back short), or gzip-frame's
-# source over the file path (its output window holds n bytes; eof: every
-# member is read and checked)
+# source over the archive (its output window holds n bytes; eof: every
+# member is read and checked). A file is read through its descriptor fd;
+# the gzip source's fd is in_fd() for the standard input
 type Src is Type:
-  CFile{n: U32, base: U64.U64, size: U64.U64, path: String}
+  CFile{n: U32, base: U64.U64, size: U64.U64, fd: U32}
   CIn{n: U32, base: U64.U64, eof: Bool, path: String}
-  CGz{s: Rr.Gs, n: U32, eof: Bool, path: String}
+  CGz{s: Rr.Gs, n: U32, eof: Bool, fd: U32}
+
+# the gzip source's descriptor for the standard input (no descriptor is
+# 2^32 - 1)
+def in_fd() -> U32:
+  4294967295
 
 # The state between a request and its answer. dict is the bytes of
 # dictionary at the head of the batch, crc the CRC of the payload so far
@@ -643,12 +666,12 @@ type St is Type:
   SWalk{fuel: Nat, a: Array<U32>, off: U32, size: U64.U64, n: U32, extract: Xs, verbose: Bool}
   SXSay{fuel: Nat, a: Array<U32>, name: String, off: U32, size: U64.U64, n: U32, extract: Xs, verbose: Bool}
   SXPut{fuel: Nat, off: U32, size: U64.U64, n: U32, extract: Xs, verbose: Bool}
-  SLSize{path: String}
-  SLFirst{path: String, n: U64.U64, got: U32}
-  SLNext{o: U64.U64, off: U64.U64, path: String, n: U64.U64}
-  SLHdr{o: U64.U64, off: U64.U64, path: String, n: U64.U64, got: U32}
-  SXSize{gz: Bool, extract: Xs, verbose: Bool, path: String}
-  SXFirst{gz: Bool, extract: Xs, verbose: Bool, path: String, size: U64.U64, k: U32}
+  SLSize{fd: U32}
+  SLFirst{fd: U32, n: U64.U64, got: U32}
+  SLNext{o: U64.U64, off: U64.U64, fd: U32, n: U64.U64}
+  SLHdr{o: U64.U64, off: U64.U64, fd: U32, n: U64.U64, got: U32}
+  SXSize{gz: Bool, extract: Xs, verbose: Bool, fd: U32}
+  SXFirst{gz: Bool, extract: Xs, verbose: Bool, fd: U32, size: U64.U64, k: U32}
   SOIn{st: St, src: Src, f: Nat, o: U64.U64}
   SLv{pre: String, t: U64.U64, post: String, k: St}
   SOArr{w: Want, src: Src, f: Nat, o: U64.U64, extract: Xs, verbose: Bool}
@@ -663,11 +686,13 @@ type St is Type:
   SXChk2{gz: Bool, v: Bool, file: String}
   SXWho{gz: Bool, v: Bool, file: String}
   SOIn2{w: Want, base: U64.U64, keep: U32, want: U32, path: String, f: Nat, o: U64.U64, extract: Xs, verbose: Bool}
-  SOFeed{w: Want, s: Rr.Gs, start: U32, k: U32, path: String, f: Nat, o: U64.U64, extract: Xs, verbose: Bool}
+  SOFeed{w: Want, s: Rr.Gs, start: U32, k: U32, fd: U32, f: Nat, o: U64.U64, extract: Xs, verbose: Bool}
   SOFeedIn{w: Want, s: Rr.Gs, off: U64.U64, start: U32, k: U32, path: String, f: Nat, o: U64.U64, extract: Xs, verbose: Bool}
-  SOYield{w: Want, s: Rr.Gs, path: String, f: Nat, o: U64.U64, extract: Xs, verbose: Bool}
+  SOYield{w: Want, s: Rr.Gs, fd: U32, f: Nat, o: U64.U64, extract: Xs, verbose: Bool}
   SOWin{w: Want, a: Array<U32>, src: Src, o: U64.U64, extract: Xs, verbose: Bool}
-  SORd{w: Want, q: Rr.Gq, path: String, o: U64.U64, extract: Xs, verbose: Bool}
+  SORd{w: Want, q: Rr.Gq, fd: U32, o: U64.U64, extract: Xs, verbose: Bool}
+  SXOpen{gz: Bool, extract: Xs, verbose: Bool}
+  SLOpen{}
   SCrOut{rs: List<&2, String>, cfg: Cfg}
   SCrId{rs: List<&2, String>, cfg: Cfg}
   SCrHead{sc: Sc, bx: Bx}
@@ -3147,7 +3172,7 @@ def room_at(+t: U32, +n: U32) -> U32:
 type Act is Type:
   AcGo{g: Go}
   AcWin{w: Want, a: Array<U32>, src: Src}
-  AcRd{w: Want, q: Rr.Gq, path: String}
+  AcRd{w: Want, q: Rr.Gq, fd: U32}
 
 # the want with the window's first s bytes dropped
 def w_shift(w: Want, +s: U32) -> Want:
@@ -3166,19 +3191,19 @@ def w_shift(w: Want, +s: U32) -> Want:
 # the window's byte count, and whether it reaches the input's end
 def src_win(src: Src) -> Src & U32 & Bool:
   match src:
-    case CFile{n, base, size, path}:
+    case CFile{n, base, size, fd}:
       +nn = n
       +b = base
       +sz = size
-      (CFile{nn, b, sz, path}, nn, U64.le(U64.sub(sz, b), U64.from_u32(nn)))
+      (CFile{nn, b, sz, fd}, nn, U64.le(U64.sub(sz, b), U64.from_u32(nn)))
     case CIn{n, base, eof, path}:
       +nn = n
       +e = eof
       (CIn{nn, base, e, path}, nn, e)
-    case CGz{s, n, eof, path}:
+    case CGz{s, n, eof, fd}:
       +nn = n
       +e = eof
-      (CGz{s, nn, e, path}, nn, e)
+      (CGz{s, nn, e, fd}, nn, e)
 
 # words [q, q + n) of a moved to [k, k + n) (k <= q: in place, upwards)
 def sl_set(r: Array<U32> & U32, +k: U32) -> Array<U32>:
@@ -3278,18 +3303,18 @@ def gz_held(r: Rr.Rd) -> Rr.Rd & Bool:
         case Rr.RDone{}:
           (Rr.Rd{z, crc, cnt, total, from, at, eof, Rr.RDone{}}, False{})
 
-def src_held_gz(p: Rr.Rd & Bool, +g: Rr.Gi, +n: U32, +eof: Bool, path: String) -> Src & Bool:
+def src_held_gz(p: Rr.Rd & Bool, +g: Rr.Gi, +n: U32, +eof: Bool, fd: U32) -> Src & Bool:
   (r, h) = p
-  (CGz{Rr.Gs{r, g}, n, eof, path}, h)
+  (CGz{Rr.Gs{r, g}, n, eof, fd}, h)
 
 def src_held(src: Src) -> Src & Bool:
   match src:
-    case CGz{s, n, eof, path}:
+    case CGz{s, n, eof, fd}:
       match s:
         case Rr.Gs{r, g}:
-          src_held_gz(gz_held(r), g, n, eof, path)
-    case CFile{n, base, size, path}:
-      (CFile{n, base, size, path}, False{})
+          src_held_gz(gz_held(r), g, n, eof, fd)
+    case CFile{n, base, size, fd}:
+      (CFile{n, base, size, fd}, False{})
     case CIn{n, base, eof, path}:
       (CIn{n, base, eof, path}, False{})
 
@@ -3301,14 +3326,14 @@ def src_held(src: Src) -> Src & Bool:
 # and decodes on.
 def refill(f: Nat, +o: U64.U64, w: Want, +s: U32, a: Array<U32>, src: Src, +x: Xs, +v: Bool) -> Act:
   match src:
-    case CFile{n, base, size, path}:
+    case CFile{n, base, size, fd}:
       +b = base
       +sz = size
-      +p = path
+      +d = fd
       +ss = U64.clamp(U64.sub(sz, b), s)
       +b2 = U64.add_u32(b, ss)
       +k = U64.clamp(U64.sub(sz, b2), wcap())
-      AcGo{Go{QFill{p, b2, a, 0, k}, SOArr{w_shift(w, ss), CFile{k, b2, sz, p}, f, o, x, v}}}
+      AcGo{Go{QPreadIn{d, b2, a, 0, k}, SOArr{w_shift(w, ss), CFile{k, b2, sz, d}, f, o, x, v}}}
     case CIn{n, base, eof, path}:
       +nn = n
       +b = base
@@ -3317,9 +3342,9 @@ def refill(f: Nat, +o: U64.U64, w: Want, +s: U32, a: Array<U32>, src: Src, +x: X
       +keep = (nn - ss : U32)
       +want = (wcap() - keep : U32)
       AcGo{Go{QFillIn{p, U64.add_u32(b, nn), sl_loop(U32.to_nat(((keep + 3 : U32) >> 2n : U32)), a, (ss >> 2n : U32), 0), keep, want}, SOIn2{w_shift(w, ss), U64.add_u32(b, ss), keep, want, p, f, o, x, v}}}
-    case CGz{gs, n, eof, path}:
+    case CGz{gs, n, eof, fd}:
       +ss = Rr.drop_for(n, s)
-      AcRd{w_shift(w, ss), gz_next(a, gs, ss), path}
+      AcRd{w_shift(w, ss), gz_next(a, gs, ss), fd}
 
 # damage the gzip source met, as tar reports it
 def gz_msg(st: Rr.Rs) -> String:
@@ -3331,27 +3356,28 @@ def gz_msg(st: Rr.Rs) -> String:
     case _:
       "tar: bad gzip data (not gzip, damaged or truncated)"
 
-# the gzip source's input filled: from a file at off, or the standard
-# input read on in order (it may end short: then its size is known)
-def gz_fill(seq: Bool, w: Want, a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +path: String, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
+# the gzip source's input filled: from the file (descriptor fd) at off, or
+# the standard input read on in order (it may end short: then its size is
+# known)
+def gz_fill(seq: Bool, w: Want, a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +fd: U32, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match seq:
     case True{}:
-      AcGo{Go{QFillIn{path, off, a, start, k}, SOFeedIn{w, s, off, start, k, path, f, o, x, v}}}
+      AcGo{Go{QFillIn{"/dev/stdin", off, a, start, k}, SOFeedIn{w, s, off, start, k, "/dev/stdin", f, o, x, v}}}
     case False{}:
-      AcGo{Go{QFill{path, off, a, start, k}, SOFeed{w, s, start, k, path, f, o, x, v}}}
+      AcGo{Go{QPreadIn{fd, off, a, start, k}, SOFeed{w, s, start, k, fd, f, o, x, v}}}
 
 # what the gzip source asks: look at its window, a fill of its input
 # window from the file, a yield (the reader's fuel spent: answered, it goes
 # on), or damage (a CRC32 or ISIZE that disagrees, or bytes that are not
 # gzip)
-def rd_step(f: Nat, +o: U64.U64, w: Want, q: Rr.Gq, +path: String, +x: Xs, +v: Bool) -> Act:
+def rd_step(f: Nat, +o: U64.U64, w: Want, q: Rr.Gq, +fd: U32, +x: Xs, +v: Bool) -> Act:
   match q:
     case Rr.GWin{a, n, eof, s}:
-      AcWin{w, a, CGz{s, n, eof, path}}
+      AcWin{w, a, CGz{s, n, eof, fd}}
     case Rr.GFill{a, +off, +start, +k, s}:
-      gz_fill(String.eq(path, "/dev/stdin"), w, a, off, start, k, s, path, f, o, x, v)
+      gz_fill(U32.is_eq(fd, in_fd()), w, a, off, start, k, s, fd, f, o, x, v)
     case Rr.GYield{s}:
-      AcGo{Go{QThreads{}, SOYield{w, s, path, f, o, x, v}}}
+      AcGo{Go{QThreads{}, SOYield{w, s, fd, f, o, x, v}}}
     case Rr.GBad{st}:
       AcGo{x_stop(w, x, gz_msg(st), f, o)}
 
@@ -3949,9 +3975,9 @@ def sk_go(done: Bool, none: Bool, eof: Bool, +left: U64.U64, +take: U32, +t: U32
 # checked), a file's rest is not read
 def end_src(a: Array<U32>, src: Src, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Act:
   match src:
-    case CGz{s, n, eof, path}:
+    case CGz{s, n, eof, fd}:
       +nn = n
-      refill(f, o, WEnd{}, nn, a, CGz{s, nn, eof, path}, x, v)
+      refill(f, o, WEnd{}, nn, a, CGz{s, nn, eof, fd}, x, v)
     case _:
       AcGo{x_fin(x, "", f, o)}
 
@@ -3995,12 +4021,12 @@ def park_win(z: Bool, +o: U64.U64, w: Want, a: Array<U32>, src: Src, +x: Xs, +v:
     case False{}:
       Go{QThreads{}, SOWin{w, a, src, U64.sub_u32(o, 1), x, v}}
 
-def park_rd(z: Bool, +o: U64.U64, w: Want, q: Rr.Gq, +path: String, +x: Xs, +v: Bool) -> Go:
+def park_rd(z: Bool, +o: U64.U64, w: Want, q: Rr.Gq, +fd: U32, +x: Xs, +v: Bool) -> Go:
   match z:
     case True{}:
       die("tar: step limit")
     case False{}:
-      Go{QThreads{}, SORd{w, q, path, U64.sub_u32(o, 1), x, v}}
+      Go{QThreads{}, SORd{w, q, fd, U64.sub_u32(o, 1), x, v}}
 
 # the walk until its next request (or its inner fuel is spent)
 def pl_go(f: Nat, +o: U64.U64, act: Act, +x: Xs, +v: Bool) -> Go:
@@ -4009,12 +4035,12 @@ def pl_go(f: Nat, +o: U64.U64, act: Act, +x: Xs, +v: Bool) -> Go:
       g
     case 0n, AcWin{w, a, src}:
       park_win(U64.is_zero(o), o, w, a, src, x, v)
-    case 0n, AcRd{w, q, path}:
-      park_rd(U64.is_zero(o), o, w, q, path, x, v)
+    case 0n, AcRd{w, q, fd}:
+      park_rd(U64.is_zero(o), o, w, q, fd, x, v)
     case 1n+(+p), AcWin{w, a, src}:
       pl_go(p, o, win_go(src_win(src), w, a, p, o, x, v), x, v)
-    case 1n+(+p), AcRd{w, q, path}:
-      pl_go(p, o, rd_step(p, o, w, q, path, x, v), x, v)
+    case 1n+(+p), AcRd{w, q, fd}:
+      pl_go(p, o, rd_step(p, o, w, q, fd, x, v), x, v)
 
 
 # the fs layer's move taken: its request, or on with the walk (the
@@ -4105,32 +4131,72 @@ def so_in(st: St, src: Src, f: Nat, +o: U64.U64) -> Go:
 # both walks (gzip'd and plain) yield as the standard input's does
 # (2^64 - 1 times): what the reader writes out may be far more than the
 # file's bytes. (xinner(size) is xinner(u64_max()), 2^20, kept folded by size.)
-def x_gz(z: Bool, a: Array<U32>, +x: Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32) -> Go:
+def x_gz(z: Bool, a: Array<U32>, +x: Xs, +v: Bool, +fd: U32, +size: U64.U64, +k: U32) -> Go:
   match z:
     case True{}:
-      pl_go(xinner(size), u64_max(), AcRd{WHead{0}, gz_start(a, k, size, 1048576), path}, x, v)
+      pl_go(xinner(size), u64_max(), AcRd{WHead{0}, gz_start(a, k, size, 1048576), fd}, x, v)
     case False{}:
-      pl_go(xinner(size), u64_max(), AcWin{WHead{0}, a, CFile{k, U64.zero(), size, path}}, x, v)
+      pl_go(xinner(size), u64_max(), AcWin{WHead{0}, a, CFile{k, U64.zero(), size, fd}}, x, v)
 
-def x_first(r: Array<U32> & Bool, gz: Bool, +x: Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32) -> Go:
+def x_first(r: Array<U32> & Bool, gz: Bool, +x: Xs, +v: Bool, +fd: U32, +size: U64.U64, +k: U32) -> Go:
   (a, magic) = r
-  x_gz(gz || magic, a, x, v, path, size, k)
+  x_gz(gz || magic, a, x, v, fd, size, k)
 
-# the first window of a file of size bytes
-def x_size(gz: Bool, +x: Xs, +v: Bool, +path: String, +size: U64.U64) -> Go:
+# the first window of a file of size bytes (descriptor fd)
+def x_size(gz: Bool, +x: Xs, +v: Bool, +fd: U32, +size: U64.U64) -> Go:
   +k = U64.clamp(size, wcap())
-  Go{QFill{path, U64.zero(), Array.new(U32, 18n, 0), 0, k}, SXFirst{gz, x, v, path, size, k}}
+  Go{QPreadIn{fd, U64.zero(), Array.new(U32, 18n, 0), 0, k}, SXFirst{gz, x, v, fd, size, k}}
 
-# tar x (extract) or tar t of the file path
+# A read of the archive file: all n bytes asked, or tar dies (an error, or
+# a file shorter than its size said)
+def rd_full(ok: Bool, g: Go) -> Go:
+  match ok:
+    case True{}:
+      g
+    case False{}:
+      die("tar: error reading the archive")
+
+def rd_ok(+err: U32, +got: U32, +n: U32) -> Bool:
+  U32.is_eq(err, 0) && U32.is_eq(got, n)
+
+# a file window's byte count (the read asked for all of it)
+def src_wn(src: Src) -> Src & U32:
+  match src:
+    case CFile{n, base, size, fd}:
+      +nn = n
+      (CFile{nn, base, size, fd}, nn)
+    case s:
+      (s, 0)
+
+def so_read(r: Src & U32, +err: U32, +got: U32, w: Want, a: Array<U32>, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Go:
+  (src, n) = r
+  rd_full(rd_ok(err, got, n), pl_go(f, o, AcWin{w, a, src}, x, v))
+
+# the archive opened (kind 0) or not; then its size (fstat's words, kind 0)
+def x_opened(ok: Bool, gz: Bool, +x: Xs, +v: Bool, +fd: U32) -> Go:
+  match ok:
+    case True{}:
+      Go{QStatIn{fd}, SXSize{gz, x, v, fd}}
+    case False{}:
+      die("tar: cannot open the archive")
+
+def x_sized(ok: Bool, gz: Bool, +x: Xs, +v: Bool, +fd: U32, st: Stt) -> Go:
+  match ok, st:
+    case True{}, Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+      x_size(gz, x, v, fd, size)
+    case False{}, s:
+      die("tar: cannot read the archive's size")
+
+# tar x (extract) or tar t of the file path (its name as typed)
 def x_start(gz: Bool, +x: Xs, +v: Bool, +path: String) -> Go:
-  Go{QSize{path}, SXSize{gz, x, v, path}}
+  Go{QOpenIn{Hs.utf8(path)}, SXOpen{gz, x, v}}
 
 # The standard input, read on in order (its size is known once a read
 # comes back short): gzip'd, the reader is told 2^64 - 1 bytes until then
 def in_go(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +o: U64.U64, +x: Xs, +v: Bool) -> Go:
   match z:
     case True{}:
-      pl_go(xinner(o), o, AcRd{WHead{0}, gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), o), 1048576), "/dev/stdin"}, x, v)
+      pl_go(xinner(o), o, AcRd{WHead{0}, gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), o), 1048576), in_fd()}, x, v)
     case False{}:
       pl_go(xinner(o), o, AcWin{WHead{0}, a, CIn{got, U64.zero(), short, "/dev/stdin"}}, x, v)
 
@@ -4163,9 +4229,9 @@ def x_in(gz: Bool, +x: Xs, +v: Bool, +file: String) -> Go:
 # A pax or GNU header the 16 KiB do not resolve (more_kind, or a GNU long
 # name) is listed by the streaming walk from its offset on (at), in
 # windows of the file.
-def ls_stream(+at: U64.U64, +path: String, +n: U64.U64) -> Go:
+def ls_stream(+at: U64.U64, +fd: U32, +n: U64.U64) -> Go:
   +k = U64.clamp(U64.sub_sat(n, at), wcap())
-  Go{QFill{path, at, Array.new(U32, 18n, 0), 0, k}, SOArr{WHead{0}, CFile{k, at, n, path}, xinner(n), n, xs_list(), False{}}}
+  Go{QPreadIn{fd, at, Array.new(U32, 18n, 0), 0, k}, SOArr{WHead{0}, CFile{k, at, n, fd}, xinner(n), n, xs_list(), False{}}}
 
 # A pax header ('x' or 'g') read in 512 bytes is read again with what
 # follows it (up to 16 KiB), so that the member it names comes with it;
@@ -4173,25 +4239,25 @@ def ls_stream(+at: U64.U64, +path: String, +n: U64.U64) -> Go:
 # read by its length, so it must be more than 512 bytes: when nothing
 # follows the header (the archive is cut there), or its size is so near
 # 2^64 that want wrapped, the streaming walk reads it.
-def ls_again(more: Bool, o: U64.U64, +off: U64.U64, +take: U32, +path: String, +n: U64.U64) -> Go:
+def ls_again(more: Bool, o: U64.U64, +off: U64.U64, +take: U32, +fd: U32, +n: U64.U64) -> Go:
   match more:
     case True{}:
-      Go{QFill{path, off, Array.new(U32, 12n, 0), 0, take}, SLHdr{o, off, path, n, take}}
+      Go{QPreadIn{fd, off, Array.new(U32, 12n, 0), 0, take}, SLHdr{o, off, fd, n, take}}
     case False{}:
-      ls_stream(off, path, n)
+      ls_stream(off, fd, n)
 
-def ls_big(o: U64.U64, +off: U64.U64, +want: U32, +path: String, +n: U64.U64) -> Go:
+def ls_big(o: U64.U64, +off: U64.U64, +want: U32, +fd: U32, +n: U64.U64) -> Go:
   +take = U64.clamp(U64.sub_sat(n, off), umin(want, 16384))
-  ls_again(U32.is_lt(512, take), o, off, take, path, n)
+  ls_again(U32.is_lt(512, take), o, off, take, fd, n)
 
-def ls_emit(short: Bool, o: U64.U64, +name: String, +size: U64.U64, +start: U64.U64, +path: String, +n: U64.U64) -> Go:
+def ls_emit(short: Bool, o: U64.U64, +name: String, +size: U64.U64, +start: U64.U64, +fd: U32, +n: U64.U64) -> Go:
   match short:
     case True{}:
       die("tar: unexpected end of archive")
     case False{}:
-      Go{QPrint{u8text(name)}, SLNext{o, U64.add_u32(U64.add(start, size), Ustar.padding(size)), path, n}}
+      Go{QPrint{u8text(name)}, SLNext{o, U64.add_u32(U64.add(start, size), Ustar.padding(size)), fd, n}}
 
-def ls_print(long: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U64, +hoff: U32, +path: String, +n: U64.U64) -> Go:
+def ls_print(long: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U64, +hoff: U32, +fd: U32, +n: U64.U64) -> Go:
   match long:
     case True{}:
       die("tar: a name longer than 65536 bytes")
@@ -4199,27 +4265,27 @@ def ls_print(long: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U6
       +start = U64.add_u32(off, (hoff + 512 : U32))
       +left = U64.sub_sat(n, start)
       short = U64.lt(n, start) || U64.lt(left, size) || U32.is_lt(U64.clamp(U64.sub_sat(left, size), 512), Ustar.padding(size))
-      ls_emit(short, o, name, size, start, path, n)
+      ls_emit(short, o, name, size, start, fd, n)
 
-def ls_live(end: Bool, pax: Bool, meta: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U64, +hoff: U32, +path: String, +n: U64.U64) -> Go:
+def ls_live(end: Bool, pax: Bool, meta: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U64, +hoff: U32, +fd: U32, +n: U64.U64) -> Go:
   match end, pax, meta:
     case True{}, x, y:
       finish()
     case False{}, True{}, y:
-      ls_big(o, off, U64.clamp(U64.add_u32(size, (1024 + Ustar.padding(size) : U32)), 16384), path, n)
+      ls_big(o, off, U64.clamp(U64.add_u32(size, (1024 + Ustar.padding(size) : U32)), 16384), fd, n)
     case False{}, False{}, True{}:
-      ls_stream(U64.add_u32(off, hoff), path, n)
+      ls_stream(U64.add_u32(off, hoff), fd, n)
     case False{}, False{}, False{}:
-      ls_print(U32.is_lt(65536, Ustar.slen(name, 0)), o, name, size, off, hoff, path, n)
+      ls_print(U32.is_lt(65536, Ustar.slen(name, 0)), o, name, size, off, hoff, fd, n)
 
-def ls_sum(bad: Bool, end: Bool, pax: Bool, meta: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U64, +hoff: U32, +path: String, +n: U64.U64) -> Go:
+def ls_sum(bad: Bool, end: Bool, pax: Bool, meta: Bool, o: U64.U64, +name: String, +size: U64.U64, +off: U64.U64, +hoff: U32, +fd: U32, +n: U64.U64) -> Go:
   match bad:
     case True{}:
       die("tar: header checksum error")
     case False{}:
-      ls_live(end, pax, meta, o, name, size, off, hoff, path, n)
+      ls_live(end, pax, meta, o, name, size, off, hoff, fd, n)
 
-def ls_go(z: Bool, +o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +path: String, +n: U64.U64, +big: Bool) -> Go:
+def ls_go(z: Bool, +o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +fd: U32, +n: U64.U64, +big: Bool) -> Go:
   match z:
     case True{}:
       die("tar: step limit")
@@ -4228,44 +4294,61 @@ def ls_go(z: Bool, +o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +path: String, +n: 
         case Ustar.Hdr{a, name, size, kind, hoff, end}:
           +k = kind
           +pax = Bool.and(Bool.not(big), Bool.or(U32.is_eq(k, 120), U32.is_eq(k, 103)))
-          ls_sum(U32.is_eq(k, Ustar.bad_kind()), end, pax, meta_kind(k), U64.sub_u32(o, 1), name, size, off, hoff, path, n)
+          ls_sum(U32.is_eq(k, Ustar.bad_kind()), end, pax, meta_kind(k), U64.sub_u32(o, 1), name, size, off, hoff, fd, n)
 
-def ls_checked(short: Bool, +o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +path: String, +n: U64.U64, +big: Bool) -> Go:
+def ls_checked(short: Bool, +o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +fd: U32, +n: U64.U64, +big: Bool) -> Go:
   match short:
     case True{}:
       die("tar: unexpected end of archive")
     case False{}:
-      ls_go(U64.is_zero(o), o, h, off, path, n, big)
+      ls_go(U64.is_zero(o), o, h, off, fd, n, big)
 
-def ls_next(+o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +path: String, +n: U64.U64, +big: Bool) -> Go:
-  ls_checked(Bool.not(U64.eq(off, n)) && U32.is_lt(U64.clamp(U64.sub_sat(n, off), 512), 512), o, h, off, path, n, big)
+def ls_next(+o: U64.U64, h: Ustar.Hdr, +off: U64.U64, +fd: U32, +n: U64.U64, +big: Bool) -> Go:
+  ls_checked(Bool.not(U64.eq(off, n)) && U32.is_lt(U64.clamp(U64.sub_sat(n, off), 512), 512), o, h, off, fd, n, big)
 
 # a header read: 512 bytes as they are, more (ls_big) pax-aware
-def ls_hdr(big: Bool, +o: U64.U64, a: Array<U32>, +off: U64.U64, +path: String, +n: U64.U64, +got: U32) -> Go:
+def ls_hdr(big: Bool, +o: U64.U64, a: Array<U32>, +off: U64.U64, +fd: U32, +n: U64.U64, +got: U32) -> Go:
   match big:
     case True{}:
-      ls_next(o, Ustar.header_at_x(a, 0, got), off, path, n, True{})
+      ls_next(o, Ustar.header_at_x(a, 0, got), off, fd, n, True{})
     case False{}:
-      ls_next(o, Ustar.header_at(a, 0, got), off, path, n, False{})
+      ls_next(o, Ustar.header_at(a, 0, got), off, fd, n, False{})
 
-def ls_fill(o: U64.U64, +off: U64.U64, +path: String, +n: U64.U64) -> Go:
+def ls_fill(o: U64.U64, +off: U64.U64, +fd: U32, +n: U64.U64) -> Go:
   +take = U64.clamp(U64.sub_sat(n, off), 512)
-  Go{QFill{path, off, Array.new(U32, 8n, 0), 0, take}, SLHdr{o, off, path, n, take}}
+  Go{QPreadIn{fd, off, Array.new(U32, 8n, 0), 0, take}, SLHdr{o, off, fd, n, take}}
 
-def ls_magic(magic: Bool, a: Array<U32>, +path: String, +n: U64.U64, +got: U32) -> Go:
+# gzip's magic: the file (already open, its size n known) is listed as
+# tar tz lists it
+def ls_magic(magic: Bool, a: Array<U32>, +fd: U32, +n: U64.U64, +got: U32) -> Go:
   match magic:
     case True{}:
-      x_start(True{}, xs_list(), False{}, path)
+      x_size(True{}, xs_list(), False{}, fd, n)
     case False{}:
-      ls_next(U64.add_u32(n, 4), Ustar.header_at(a, 0, got), U64.zero(), path, n, False{})
+      ls_next(U64.add_u32(n, 4), Ustar.header_at(a, 0, got), U64.zero(), fd, n, False{})
 
-def ls_first(r: Array<U32> & Bool, +path: String, +n: U64.U64, +got: U32) -> Go:
+def ls_first(r: Array<U32> & Bool, +fd: U32, +n: U64.U64, +got: U32) -> Go:
   (a, magic) = r
-  ls_magic(magic, a, path, n, got)
+  ls_magic(magic, a, fd, n, got)
 
-def ls_start(+path: String, +n: U64.U64) -> Go:
+def ls_start(+fd: U32, +n: U64.U64) -> Go:
   +take = U64.clamp(n, 512)
-  Go{QFill{path, U64.zero(), Array.new(U32, 8n, 0), 0, take}, SLFirst{path, n, take}}
+  Go{QPreadIn{fd, U64.zero(), Array.new(U32, 8n, 0), 0, take}, SLFirst{fd, n, take}}
+
+# the plain archive opened for tar t (kind 0) or not; then its size
+def ls_opened(ok: Bool, +fd: U32) -> Go:
+  match ok:
+    case True{}:
+      Go{QStatIn{fd}, SLSize{fd}}
+    case False{}:
+      die("tar: cannot open the archive")
+
+def ls_sized(ok: Bool, +fd: U32, st: Stt) -> Go:
+  match ok, st:
+    case True{}, Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}:
+      ls_start(fd, size)
+    case False{}, s:
+      die("tar: cannot read the archive's size")
 
 # the standard input's window refilled: the kept bytes, then got more
 def in_more(r: Array<U32> & U32, w: Want, +base: U64.U64, +keep: U32, +want: U32, +path: String, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Go:
@@ -4277,7 +4360,7 @@ def in_more(r: Array<U32> & U32, w: Want, +base: U64.U64, +keep: U32, +want: U32
 def fed_in(r: Array<U32> & U32, w: Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +path: String, f: Nat, +o: U64.U64, +x: Xs, +v: Bool) -> Go:
   (a, got) = r
   +g = got
-  pl_go(f, o, AcRd{w, gz_fed(a, start, g, gs_sized(U32.is_lt(g, k), s, U64.add_u32(off, g))), path}, x, v)
+  pl_go(f, o, AcRd{w, gz_fed(a, start, g, gs_sized(U32.is_lt(g, k), s, U64.add_u32(off, g))), in_fd()}, x, v)
 
 # Start
 # -----
@@ -4285,7 +4368,7 @@ def fed_in(r: Array<U32> & U32, w: Want, s: Rr.Gs, +off: U64.U64, +start: U32, +
 def list_plain(+file: String, +verbose: Bool, stream: Bool) -> Go:
   match stream:
     case True{}:
-      Go{QSize{path_in(file)}, SLSize{path_in(file)}}
+      Go{QOpenIn{Hs.utf8(path_in(file))}, SLOpen{}}
     case False{}:
       x_in(False{}, xs_list(), verbose, file)
 
@@ -4454,16 +4537,18 @@ def step(st: St, ans: Ans) -> Go:
       parts_next(parts, k, cfg)
     case SXIn{gz, x, v}, AData{r}:
       in_first(r, gz, x, v)
-    case SXSize{gz, x, v, path}, ASize{n}:
-      x_size(gz, x, v, path, n)
-    case SXFirst{gz, x, v, path, size, k}, AArr{a}:
-      x_first(Gzip.is_gzip(a), gz, x, v, path, size, k)
+    case SXOpen{gz, x, v}, AKv{k, fd}:
+      x_opened(U32.is_eq(k, 0), gz, x, v, fd)
+    case SXSize{gz, x, v, fd}, AStat{k, e, ws}:
+      x_sized(U32.is_eq(k, 0), gz, x, v, fd, stt_of(ws))
+    case SXFirst{gz, x, v, fd, size, +k}, ARead{a, err, got}:
+      rd_full(rd_ok(err, got, k), x_first(Gzip.is_gzip(a), gz, x, v, fd, size, k))
     case SOIn{inner, src, f, o}, AGo{}:
       so_in(inner, src, f, o)
     case SLv{pre, t, post, k}, AWords{ws}:
       Go{QPrint{pre ++ lv_date(lv_list(ws), t) ++ post}, k}
-    case SOArr{w, src, f, o, x, v}, AArr{a}:
-      pl_go(f, o, AcWin{w, a, src}, x, v)
+    case SOArr{w, src, f, o, x, v}, ARead{a, err, got}:
+      so_read(src_wn(src), err, got, w, a, f, o, x, v)
     case SOArr{w, src, f, o, x, v}, AWr{a, err}:
       +e = err
       x_wrote(U32.is_eq(e, 0), e, w, a, src, f, o, x, v)
@@ -4485,24 +4570,26 @@ def step(st: St, ans: Ans) -> Go:
       x_in(gz, xs_new(U32.is_eq(euid, 0)), v, file)
     case SOIn2{w, base, keep, want, path, f, o, x, v}, AData{r}:
       in_more(r, w, base, keep, want, path, f, o, x, v)
-    case SOFeed{w, s, start, k, path, f, o, x, v}, AArr{a}:
-      pl_go(f, o, AcRd{w, gz_fed(a, start, k, s), path}, x, v)
+    case SOFeed{w, s, start, +k, fd, f, o, x, v}, ARead{a, err, got}:
+      rd_full(rd_ok(err, got, k), pl_go(f, o, AcRd{w, gz_fed(a, start, k, s), fd}, x, v))
     case SOFeedIn{w, s, off, start, k, path, f, o, x, v}, AData{r}:
       fed_in(r, w, s, off, start, k, path, f, o, x, v)
-    case SOYield{w, s, path, f, o, x, v}, ANum{k}:
-      pl_go(f, o, AcRd{w, gz_go(s), path}, x, v)
+    case SOYield{w, s, fd, f, o, x, v}, ANum{k}:
+      pl_go(f, o, AcRd{w, gz_go(s), fd}, x, v)
     case SOWin{w, a, src, +o, x, v}, ANum{k}:
       pl_go(xinner(o), o, AcWin{w, a, src}, x, v)
-    case SORd{w, q, path, +o, x, v}, ANum{k}:
-      pl_go(xinner(o), o, AcRd{w, q, path}, x, v)
-    case SLSize{path}, ASize{n}:
-      ls_start(path, n)
-    case SLFirst{path, n, got}, AArr{a}:
-      ls_first(Gzip.is_gzip(a), path, n, got)
-    case SLNext{o, off, path, n}, AGo{}:
-      ls_fill(o, off, path, n)
-    case SLHdr{o, off, path, n, +got}, AArr{a}:
-      ls_hdr(U32.is_lt(512, got), o, a, off, path, n, got)
+    case SORd{w, q, fd, +o, x, v}, ANum{k}:
+      pl_go(xinner(o), o, AcRd{w, q, fd}, x, v)
+    case SLOpen{}, AKv{k, fd}:
+      ls_opened(U32.is_eq(k, 0), fd)
+    case SLSize{fd}, AStat{k, e, ws}:
+      ls_sized(U32.is_eq(k, 0), fd, stt_of(ws))
+    case SLFirst{fd, n, +got}, ARead{a, err, g}:
+      rd_full(rd_ok(err, g, got), ls_first(Gzip.is_gzip(a), fd, n, got))
+    case SLNext{o, off, fd, n}, AGo{}:
+      ls_fill(o, off, fd, n)
+    case SLHdr{o, off, fd, n, +got}, ARead{a, err, g}:
+      rd_full(rd_ok(err, g, got), ls_hdr(U32.is_lt(512, got), o, a, off, fd, n, got))
     case SEnd{}, x:
       finish()
     case s, x:
@@ -5125,6 +5212,62 @@ def m_wr(so: Bool, app: Bool, +nm: String, r: Rb, os: Oq, +ps: M.Ps, +inp: List<
     case False{}, Rb{a, o}:
       Mr{AArr{a}, Mw{os, ps_put(ps, nm, List.reverse(&2, U32, o), app), inp, out, th, tr, ms, log}, False{}}
 
+# n bytes of a file asked for: all there, or the run ends (the driver
+# exits on a missing file and on a read past the file's end)
+def m_got(full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  match full:
+    case True{}:
+      Mr{AArr{wb_go(bs, a, start)}, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
+    case False{}:
+      Mr{AGo{}, Mw{os, ps, inp, out, th, tr, ms, log}, True{}}
+
+def m_fill(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  match f:
+    case Some{d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      m_got(U32.is_eq(llen(bs, 0), n), bs, a, start, os, ps, inp, out, th, tr, ms, log)
+    case None{}:
+      Mr{AGo{}, Mw{os, ps, inp, out, th, tr, ms, log}, True{}}
+
+# the archive's open (QOpenIn): fsm's openat read-only from the current
+# directory, following symlinks, on the process (whoever answers the
+# extraction's fs calls); not in the trace, and not in the process's
+# descriptor table: the answer is the fixed descriptor afd(), and the file's
+# bytes as of the open are kept in Mw's inp (tar x of a file never reads its
+# standard input); QPreadIn and QStatIn read inp and give its size.
+# This is faithful: tar x makes nodes only by O_CREAT|O_EXCL opens, mkdirat,
+# symlinkat, linkat, mknodat and removes them only by unlinkat, so it never
+# writes into a node that exists; the open file's bytes cannot change under
+# the descriptor (an unlinked name keeps its node), and the model has no
+# other processes. Keeping the descriptor out of the table keeps the
+# process's descriptor numbers those of the trace's replay (fst.bend's
+# xrun). The driver uses the descriptor the answer gives (tar.bend's
+# QOpenIn, then SXOpen's fd), never a fixed number.
+def afd() -> U32:
+  4294967294
+
+def in_bytes(f: M.Fd, +ps: M.Ps) -> List<&2, U32>:
+  match f:
+    case M.FdOpen{+i, wr, off}:
+      M.data_of(M.nget(Fs.nodes(M.ps_w(ps)), i))
+    case M.FdNone{}:
+      []
+
+def m_open_in(r: M.Pr, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
+  match r:
+    case M.Pr{+ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          Mr{AKv{0, afd()}, Mw{os, ps, in_bytes(M.fget(M.ps_fds(ps2), fd), ps2), out, th, tr, ms, log}, False{}}
+        case M.RErr{+e}:
+          Mr{AKv{er_kind(e), er_no(e)}, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
+
+# fstat of the archive (QStatIn): a regular file of inp's size (tar x and
+# tar t read only the size)
+def in_stat(+inp: List<&2, U32>) -> Ans:
+  +sz = U64.from_nat(List.length(&2, U32, inp))
+  AStat{0, 0, [0, 0, 0, 0, U64.high(sz), U64.low(sz), 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]}
+
 # The other requests: tar's own input and output, tar c's reading calls,
 # names, messages, the clock
 def m_other(q: Req, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Mr:
@@ -5137,8 +5280,9 @@ def m_other(q: Req, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>,
     case QSize{name}:
       m_size(wfile(M.ps_w(ps), Hs.utf8(name)), os, ps, inp, out, th, tr, ms, log)
     case QFill{name, off, a, start, n}:
-      +bs = List.take(&2, U32, List.drop(&2, U32, mbytes(wfile(M.ps_w(ps), Hs.utf8(name))), U64.to_nat(off)), U32.to_nat(n))
-      Mr{AArr{wb_go(bs, a, start)}, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
+      m_fill(wfile(M.ps_w(ps), Hs.utf8(name)), off, a, start, n, os, ps, inp, out, th, tr, ms, log)
+    case QOpenIn{name}:
+      m_open_in(M.openat(ps, M.DCwd{}, name, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0), os, ps, inp, out, th, tr, ms, log)
     case QPut{+name, a, start, n}:
       m_wr(String.eq(name, "/dev/stdout"), False{}, Hs.utf8(name), rb_go(U32.to_nat(n), Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log)
     case QAppend{+name, a, start, n}:
@@ -5157,6 +5301,11 @@ def m_other(q: Req, os: Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>,
       mw_go(rl_ans(M.readlinkat(ps, m_dir(d), name)), os, ps, inp, out, th, tr, ms, log)
     case QPread{fd, off, a, start, n}:
       +bs = M.pread(ps, U32.to_nat(fd), U64.to_nat(off), U32.to_nat(n))
+      Mr{ARead{wb_go(bs, a, start), 0, llen(bs, 0)}, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
+    case QStatIn{fd}:
+      mw_go(in_stat(inp), os, ps, inp, out, th, tr, ms, log)
+    case QPreadIn{fd, +off, a, start, +n}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, inp, U64.to_nat(off)), U32.to_nat(n))
       Mr{ARead{wb_go(bs, a, start), 0, llen(bs, 0)}, Mw{os, ps, inp, out, th, tr, ms, log}, False{}}
     case QUserName{id}:
       mw_go(AStr{0, M.acct_name(Fs.users(M.ps_w(ps)), id)}, os, ps, inp, out, th, tr, ms, log)
@@ -5299,37 +5448,83 @@ def create_stream(+w: Fs.World, roots: List<&2, String>, gz: Bool, +level: U32, 
 # tar x
 # -----
 
-# tar x (gz: xz; gzip'd input is detected either way) of bytes on the
-# standard input into the world w, from its start (the probe of ".")
-def extract_run(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Mt:
-  m_run(xdepth_in(bytes), m_turn(Go{QOpenAt{4294967295, ".", 33, 0}, SXChk{gz, False{}, "-"}}, mw_new(OqM{}, w, bytes, 1)))
+# tar x -f file (gz: xz; gzip'd input is detected either way) with threads
+# threads, in the world w with bytes on the standard input, from its start
+# (the probe of "."). file is the name as typed: "-" reads bytes; any other
+# reads w's file of that name, opened once (QOpenIn) and read through that
+# descriptor (bytes is then not read)
+def extract_run(+bytes: List<&2, U32>, gz: Bool, +file: String, +threads: U32, +w: Fs.World) -> Mt:
+  m_run(xdepth_in(bytes), m_turn(Go{QOpenAt{4294967295, ".", 33, 0}, SXChk{gz, False{}, file}}, mw_new(OqM{}, w, bytes, threads)))
+
+# the world with an archive's bytes where tar x -f file looks for them: w
+# for "-" (they are then the standard input), else w with the file written
+# as tar c writes it (QPut)
+def arch_put_if(dash: Bool, +w: Fs.World, +file: String, +bytes: List<&2, U32>) -> Fs.World:
+  match dash:
+    case True{}:
+      w
+    case False{}:
+      wput(w, Hs.utf8(file), bytes, False{})
+
+def arch_put(+w: Fs.World, +file: String, +bytes: List<&2, U32>) -> Fs.World:
+  arch_put_if(String.eq(file, "-"), w, file, bytes)
 
 # the world it leaves
-def run_extract(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Fs.World:
-  mt_world(extract_run(bytes, gz, w))
+def run_extract(+bytes: List<&2, U32>, gz: Bool, +file: String, +threads: U32, +w: Fs.World) -> Fs.World:
+  mt_world(extract_run(bytes, gz, file, threads, w))
 
 # whether it stopped within its bound
-def extract_done(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Bool:
-  mt_stop(extract_run(bytes, gz, w))
+def extract_done(+bytes: List<&2, U32>, gz: Bool, +file: String, +threads: U32, +w: Fs.World) -> Bool:
+  mt_stop(extract_run(bytes, gz, file, threads, w))
 
 # whether it died (exit status not 0)
-def extract_died(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> Bool:
-  mt_dead(extract_run(bytes, gz, w))
+def extract_died(+bytes: List<&2, U32>, gz: Bool, +file: String, +threads: U32, +w: Fs.World) -> Bool:
+  mt_dead(extract_run(bytes, gz, file, threads, w))
+
+# whether tar x -f file finds bytes: on the standard input for "-", else
+# as the bytes of w's file of that name (the name followed as open(2)
+# does), when tar x starts
+def lists_eq(xs: List<&2, U32>, ys: List<&2, U32>) -> Bool:
+  match xs, ys:
+    case Nil{}, Nil{}:
+      True{}
+    case Con{x, s}, Con{y, t}:
+      Bool.and(U32.is_eq(x, y), lists_eq(s, t))
+    case _, _:
+      False{}
+
+def file_is(f: Maybe<&2, List<&2, U32>>, +bytes: List<&2, U32>) -> Bool:
+  match f:
+    case Some{d}:
+      lists_eq(d, bytes)
+    case None{}:
+      False{}
+
+def arch_has_if(dash: Bool, +bytes: List<&2, U32>, +file: String, +w: Fs.World) -> Bool:
+  match dash:
+    case True{}:
+      True{}
+    case False{}:
+      file_is(wfile(w, Hs.utf8(file)), bytes)
+
+def arch_has(+bytes: List<&2, U32>, +file: String, +w: Fs.World) -> Bool:
+  arch_has_if(String.eq(file, "-"), bytes, file, w)
 
 # its fs requests and their answers (last first), from its QWho on (the
 # probe before it, a read-only open of "." closed at once, is not in the
-# trace), answered by the list (x_trace) or by the model (x_trace_w).
-def x_trace(+bytes: List<&2, U32>, gz: Bool, answers: List<&1, Ans>) -> List<&2, Ft.Ev>:
-  mt_tr(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqL{answers}, w_empty(), bytes, 1))))
+# trace), answered by the list (x_trace; w is then only read for the
+# archive file, and never changes) or by the model (x_trace_w).
+def x_trace(+bytes: List<&2, U32>, gz: Bool, +file: String, +threads: U32, +w: Fs.World, answers: List<&1, Ans>) -> List<&2, Ft.Ev>:
+  mt_tr(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, file}}, mw_new(OqL{answers}, w, bytes, threads))))
 
-def x_trace_w(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> List<&2, Ft.Ev>:
-  mt_tr(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqM{}, w, bytes, 1))))
+def x_trace_w(+bytes: List<&2, U32>, gz: Bool, +file: String, +threads: U32, +w: Fs.World) -> List<&2, Ft.Ev>:
+  mt_tr(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, file}}, mw_new(OqM{}, w, bytes, threads))))
 
 # the names it changed: the changes its trace's requests make, replayed on
 # the model from w (fst.bend's extract_muts, each with whether it stayed
 # inside the directory it was asked under)
-def extract_muts(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World) -> List<&2, Fs.Mut>:
-  Ft.extract_muts(x_trace_w(bytes, gz, w), w)
+def extract_muts(+bytes: List<&2, U32>, gz: Bool, +file: String, +threads: U32, +w: Fs.World) -> List<&2, Fs.Mut>:
+  Ft.extract_muts(x_trace_w(bytes, gz, file, threads, w), w)
 
 # A run whose calls all succeed, logging the entries it makes (each
 # member's header with its pax values, and a regular file's data as
@@ -5341,10 +5536,11 @@ def xt_turn(g: Go, files: List<&2, Fs.Xe>) -> Mt:
 def xt_go(fuel: Nat, t: Mt) -> List<&2, Fs.Xe>:
   mt_log(m_steps(fuel, t))
 
-# tar t, as the entries tar x makes of the archive: their paths, kinds,
-# metadata, data, links and owner names
-def run_list(+bytes: List<&2, U32>, gz: Bool) -> List<&2, Fs.Xe>:
-  mt_log(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, "-"}}, mw_new(OqY{0}, w_empty(), bytes, 1))))
+# tar t, as the entries tar x makes of the archive bytes: their paths,
+# kinds, metadata, data, links and owner names. They are read from the
+# standard input (file "-"), or from the one file of a world
+def run_list(+bytes: List<&2, U32>, gz: Bool, +file: String, +threads: U32) -> List<&2, Fs.Xe>:
+  mt_log(m_run(xdepth_in(bytes), m_turn(Go{QWho{}, SXWho{gz, False{}, file}}, mw_new(OqY{0}, arch_put(w_empty(), file, bytes), bytes, threads))))
 
 # The command line
 # ----------------
@@ -5383,7 +5579,7 @@ def cr_died(c: Cr) -> Bool:
 def cli_create_died(+w: Fs.World, +args: List<&2, String>, +threads: U32) -> Bool:
   cr_died(cli_create(w, args, threads))
 
-# tar x from args, in the world w with stdin on the standard input: the
-# world it leaves
-def cli_extract(+w: Fs.World, +stdin: List<&2, U32>, args: List<&2, String>) -> Fs.World:
-  mt_world(m_run(xdepth_in(stdin), m_turn(step(SArgs{}, AArgs{strs(args)}), mw_new(OqM{}, w, stdin, 1))))
+# tar x from args with threads threads, in the world w with stdin on the
+# standard input: the world it leaves
+def cli_extract(+w: Fs.World, +stdin: List<&2, U32>, args: List<&2, String>, +threads: U32) -> Fs.World:
+  mt_world(m_run(xdepth_in(stdin), m_turn(step(SArgs{}, AArgs{strs(args)}), mw_new(OqM{}, w, stdin, threads))))

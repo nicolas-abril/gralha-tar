@@ -21,6 +21,7 @@
 # O_DIRECTORY|O_NOFOLLOW mode 0; False, O_CREAT|O_EXCL|O_WRONLY|O_NOFOLLOW
 # mode 384); OMW: a data write; PACK: the run rebuilt from the facts.
 import Base
+import ../../bend2-libs/u64/u64.bend as U64
 import ../fs.bend as Fs
 import ../fsm.bend as M
 import ../fst.bend as T
@@ -417,6 +418,24 @@ def MSZ(f: Maybe<&2, List<&2, U32>>, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.
       PACK(v => Unit, Tar.m_size(Some{bs}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
     case None{}:
       PACK(v => Unit, Tar.m_size(None{}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
+
+# a fill (tar c's QFill): the bytes all there or the run ends; the process state stays
+def MGT(full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, st: Tar.St, +w0: Fs.World, +xr: T.Xr, +ho: {oqm(os) == True{} : Bool}, hm: md(M.Ps{w, fds}, xr), +ht: {T.xrun(tr, w0) == xr : T.Xr},
+    h: @+v: Tar.Av -> Unit -> X11.nxg(xr, st, v)) -> MP(w0, Tar.Mt{st, Tar.m_got(full, bs, a, start, os, M.Ps{w, fds}, inp, out, th, tr, ms, log)}):
+  match full:
+    case True{}:
+      PACK(v => Unit, Tar.m_got(True{}, bs, a, start, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
+    case False{}:
+      PACK(v => Unit, Tar.m_got(False{}, bs, a, start, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
+
+def MFL(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, st: Tar.St, +w0: Fs.World, +xr: T.Xr, +ho: {oqm(os) == True{} : Bool}, hm: md(M.Ps{w, fds}, xr), +ht: {T.xrun(tr, w0) == xr : T.Xr},
+    h: @+v: Tar.Av -> Unit -> X11.nxg(xr, st, v)) -> MP(w0, Tar.Mt{st, Tar.m_fill(f, off, a, start, n, os, M.Ps{w, fds}, inp, out, th, tr, ms, log)}):
+  match f:
+    case Some{+d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      MGT(U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, os, w, fds, inp, out, th, tr, ms, log, st, w0, xr, ho, hm, ht, h)
+    case None{}:
+      PACK(v => Unit, Tar.m_fill(None{}, off, a, start, n, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
 
 def MQR(+r: T.Rq, +hq: {S10.is_open(r) == False{} : Bool}, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, st: Tar.St, +w0: Fs.World, +xr: T.Xr, +ho: {oqm(os) == True{} : Bool}, hm: md(M.Ps{w, fds}, xr),
     +ht: {T.xrun(tr, w0) == xr : T.Xr}, h: @+v: Tar.Av -> Unit -> X11.nxg(T.xstep(xr, r), st, v)) -> MP(w0, Tar.Mt{st, Tar.m_q(Tar.FqRq{r}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log)}):

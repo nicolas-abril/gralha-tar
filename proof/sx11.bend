@@ -237,6 +237,8 @@ def sb(st: Tar.St, v: Tar.Av, +xr: T.Xr) -> Type:
       rd(Tar.WEnd{}, x, xr)
     case Tar.SXIn{gz, +x, vb}:
       rd(Tar.WEnd{}, x, xr)
+    case Tar.SXOpen{gz, +x, vb}:
+      rd(Tar.WEnd{}, x, xr)
     case Tar.SXSize{gz, +x, vb, path}:
       rd(Tar.WEnd{}, x, xr)
     case Tar.SXFirst{gz, +x, vb, path, size, k}:

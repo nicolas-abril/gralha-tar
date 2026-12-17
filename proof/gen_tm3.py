@@ -39,7 +39,7 @@ RPT = 'T1.RP(W.Ii, W.Pp, 0n, B, %s)'
 
 # the fine states: their potential (over z_ fields), for TURN's RUNR
 POT = {
-  'SXChk': '4n+W.qd(W.yq(z_gz))', 'SXChk2': '3n+W.qd(W.yq(z_gz))', 'SXWho': '2n+W.qd(W.yq(z_gz))',
+  'SXChk': '5n+W.qd(W.yq(z_gz))', 'SXChk2': '4n+W.qd(W.yq(z_gz))', 'SXWho': '3n+W.qd(W.yq(z_gz))', 'SXOpen': '2n+W.qd(W.yq(z_gz))',
   'SXSize': '1n+W.qd(W.yq(z_gz))', 'SXIn': 'W.qd(W.yq(z_gz))', 'SXFirst': 'W.qd(W.yq(z_gz))',
   'SOIn': 'W.qd(W.pot(z_f, z_o))', 'SOArr': '2n+W.qd(W.pot(z_f, z_o))',
   'SXMeta': '1n+W.qd(W.pot(z_f, z_o))', 'SXClose': 'W.qd(W.pot(z_f, z_o))', 'SXStop': '1n+W.qd(W.pot(z_f, z_o))',
@@ -116,6 +116,12 @@ def TURNG(-e: Tar.Go, +B: Nat, r: W.GR(e, B), mw: Tar.Mw) -> %s:
           %%Equal.sym(Tar.Go, e, y, eq) : %s
           TURN(y, mw, B, h)''' % (RPT % 'Tar.m_turn(e, mw)', RPT % 'Tar.m_turn(_, mw)'))
 
+# SZT: the fstat's answer turned (its Stt is Data: used by the Go and the fact)
+w('''
+# the archive's fstat answered (x_sized)
+def SZT(+ok: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, +st: Tar.Stt, mw: Tar.Mw, +B: Nat, +h: {Nat.is_lt(W.qd(W.yq(gz)), B) == True{} : Bool}) -> %s:
+  TURN(Tar.x_sized(ok, gz, x, v, fd, st), mw, B, W.XSZD(ok, gz, x, v, fd, st, B, h))''' % (RPT % 'Tar.m_turn(Tar.x_sized(ok, gz, x, v, fd, st), mw)'))
+
 # SOI
 w('\n# a member\'s print or message answered (so_in)')
 w('def SOI(inner: Tar.St, src: Tar.Src, +f: Nat, +o: U64.U64, +B: Nat, +hf: {Nat.is_lt(W.qd(W.pot(f, o)), 1n+B) == True{} : Bool}) -> W.GR(Tar.so_in(inner, src, f, o), B):')
@@ -133,25 +139,26 @@ PFO = 'W.qd(W.pot(z_f, z_o))'
 def turn(g, fact): return 'TURN(%s, mw, B, %s)' % (g, fact)
 def turng(g, gr): return 'TURNG(%s, B, %s, mw)' % (g, gr)
 STEPS = {
-  'SXChk': {'AKv': turn('Tar.x_chk(U32.is_eq(a_k, 0), a_v, z_gz, z_v, z_file)', 'W.XCHK(U32.is_eq(a_k, 0), a_v, z_gz, z_v, z_file, B, %s)' % LEB('4n+W.qd(W.yq(z_gz))'))},
-  'SXChk2': {'ANum': turn('Tar.Go{Tar.QWho{}, Tar.SXWho{z_gz, z_v, z_file}}', LEB('3n+W.qd(W.yq(z_gz))'))},
-  'SXWho': {'AWho': turn('Tar.x_in(z_gz, Tar.xs_new(U32.is_eq(a_euid, 0)), z_v, z_file)', 'W.XDSH(String.eq(z_file, "-"), z_gz, Tar.xs_new(U32.is_eq(a_euid, 0)), z_v, z_file, B, %s)' % LEB('2n+W.qd(W.yq(z_gz))'))},
-  'SXSize': {'ASize': turn('Tar.x_size(z_gz, z_extract, z_verbose, z_path, a_n)', LEB('1n+W.qd(W.yq(z_gz))'))},
+  'SXChk': {'AKv': turn('Tar.x_chk(U32.is_eq(a_k, 0), a_v, z_gz, z_v, z_file)', 'W.XCHK(U32.is_eq(a_k, 0), a_v, z_gz, z_v, z_file, B, %s)' % LEB('5n+W.qd(W.yq(z_gz))'))},
+  'SXChk2': {'ANum': turn('Tar.Go{Tar.QWho{}, Tar.SXWho{z_gz, z_v, z_file}}', LEB('4n+W.qd(W.yq(z_gz))'))},
+  'SXWho': {'AWho': turn('Tar.x_in(z_gz, Tar.xs_new(U32.is_eq(a_euid, 0)), z_v, z_file)', 'W.XDSH(String.eq(z_file, "-"), z_gz, Tar.xs_new(U32.is_eq(a_euid, 0)), z_v, z_file, B, %s)' % LEB('3n+W.qd(W.yq(z_gz))'))},
+  'SXOpen': {'AKv': turn('Tar.x_opened(U32.is_eq(a_k, 0), z_gz, z_extract, z_verbose, a_v)', 'W.XOPD(U32.is_eq(a_k, 0), z_gz, z_extract, z_verbose, a_v, B, %s)' % LEB('2n+W.qd(W.yq(z_gz))'))},
+  'SXSize': {'AStat': 'SZT(U32.is_eq(a_k, 0), z_gz, z_extract, z_verbose, z_fd, Tar.stt_of(a_ws), mw, B, %s)' % LEB('1n+W.qd(W.yq(z_gz))')},
   'SXIn': {'AData': turng('Tar.in_first(a_r, z_gz, z_extract, z_verbose)', 'W.INF(a_r, z_gz, z_extract, z_verbose, B, %s)' % LEB('W.qd(W.yq(z_gz))'))},
-  'SXFirst': {'AArr': turng('Tar.x_first(Gzip.is_gzip(a_a), z_gz, z_extract, z_verbose, z_path, z_size, z_k)', 'W.XFR(Gzip.is_gzip(a_a), z_gz, z_extract, z_verbose, z_path, z_size, z_k, B, %s)' % LEB('W.qd(W.yq(z_gz))'))},
+  'SXFirst': {'ARead': turng('Tar.rd_full(Tar.rd_ok(a_err, a_got, z_k), Tar.x_first(Gzip.is_gzip(a_a), z_gz, z_extract, z_verbose, z_fd, z_size, z_k))', 'W.RDF(Tar.rd_ok(a_err, a_got, z_k), Tar.x_first(Gzip.is_gzip(a_a), z_gz, z_extract, z_verbose, z_fd, z_size, z_k), B, W.XFR(Gzip.is_gzip(a_a), z_gz, z_extract, z_verbose, z_fd, z_size, z_k, B, %s))' % LEB('W.qd(W.yq(z_gz))'))},
   'SOIn': {'AGo': turng('Tar.so_in(z_st, z_src, z_f, z_o)', 'SOI(z_st, z_src, z_f, z_o, B, %s)' % LEB(PFO))},
   'SOArr': {
-    'AArr': turng('Tar.pl_go(z_f, z_o, Tar.AcWin{z_w, a_a, z_src}, z_extract, z_verbose)', 'W.PLT(z_f, z_o, z_w, a_a, z_src, z_extract, z_verbose, B, WK2(%s, B, %s))' % (PFO, LEB('2n+' + PFO))),
+    'ARead': turng('Tar.so_read(Tar.src_wn(z_src), a_err, a_got, z_w, a_a, z_f, z_o, z_extract, z_verbose)', 'SOR(Tar.src_wn(z_src), a_err, a_got, z_w, a_a, z_f, z_o, z_extract, z_verbose, B, WK2(%s, B, %s))' % (PFO, LEB('2n+' + PFO))),
     'AWr': turng('Tar.x_wrote(U32.is_eq(a_err, 0), a_err, z_w, a_a, z_src, z_f, z_o, z_extract, z_verbose)', 'W.XW(U32.is_eq(a_err, 0), a_err, z_w, a_a, z_src, z_f, z_o, z_extract, z_verbose, B, %s)' % LEB('2n+' + PFO))},
   'SXMeta': {'ANum': turn('Tar.Go{Tar.QClose{z_fd}, Tar.SXClose{z_w, z_a, z_src, z_f, z_o, z_x, z_v}}', LEB('1n+' + PFO))},
   'SXClose': {'ANum': turng('Tar.pl_go(z_f, z_o, Tar.AcWin{z_w, z_a, z_src}, z_x, z_v)', 'W.PLT(z_f, z_o, z_w, z_a, z_src, z_x, z_v, B, %s)' % LEB(PFO))},
   'SXStop': {'ANum': turn('Tar.x_fin(z_x, z_line, z_f, z_o)', 'W.XF(z_x, z_line, z_f, z_o, B, %s)' % LEB('1n+' + PFO))},
   'SOIn2': {'AData': turng('Tar.in_more(a_r, z_w, z_base, z_keep, z_want, z_path, z_f, z_o, z_extract, z_verbose)', 'W.INM(a_r, z_w, z_base, z_keep, z_want, z_path, z_f, z_o, z_extract, z_verbose, B, %s)' % LEB(PFO))},
-  'SOFeed': {'AArr': turng('Tar.pl_go(z_f, z_o, Tar.AcRd{z_w, Tar.gz_fed(a_a, z_start, z_k, z_s), z_path}, z_extract, z_verbose)', 'W.PLTR(z_f, z_o, z_w, Tar.gz_fed(a_a, z_start, z_k, z_s), z_path, z_extract, z_verbose, B, %s)' % LEB(PFO))},
+  'SOFeed': {'ARead': turng('Tar.rd_full(Tar.rd_ok(a_err, a_got, z_k), Tar.pl_go(z_f, z_o, Tar.AcRd{z_w, Tar.gz_fed(a_a, z_start, z_k, z_s), z_fd}, z_extract, z_verbose))', 'W.RDF(Tar.rd_ok(a_err, a_got, z_k), Tar.pl_go(z_f, z_o, Tar.AcRd{z_w, Tar.gz_fed(a_a, z_start, z_k, z_s), z_fd}, z_extract, z_verbose), B, W.PLTR(z_f, z_o, z_w, Tar.gz_fed(a_a, z_start, z_k, z_s), z_fd, z_extract, z_verbose, B, %s))' % LEB(PFO))},
   'SOFeedIn': {'AData': turng('Tar.fed_in(a_r, z_w, z_s, z_off, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose)', 'W.FDI(a_r, z_w, z_s, z_off, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose, B, %s)' % LEB(PFO))},
-  'SOYield': {'ANum': turng('Tar.pl_go(z_f, z_o, Tar.AcRd{z_w, Tar.gz_go(z_s), z_path}, z_extract, z_verbose)', 'W.PLTR(z_f, z_o, z_w, Tar.gz_go(z_s), z_path, z_extract, z_verbose, B, %s)' % LEB(PFO))},
+  'SOYield': {'ANum': turng('Tar.pl_go(z_f, z_o, Tar.AcRd{z_w, Tar.gz_go(z_s), z_fd}, z_extract, z_verbose)', 'W.PLTR(z_f, z_o, z_w, Tar.gz_go(z_s), z_fd, z_extract, z_verbose, B, %s)' % LEB(PFO))},
   'SOWin': {'ANum': turng('Tar.pl_go(Tar.xinner(z_o), z_o, Tar.AcWin{z_w, z_a, z_src}, z_extract, z_verbose)', 'W.PLT(Tar.xinner(z_o), z_o, z_w, z_a, z_src, z_extract, z_verbose, B, %s)' % LEB('W.qd(W.pot(Tar.xinner(z_o), z_o))'))},
-  'SORd': {'ANum': turng('Tar.pl_go(Tar.xinner(z_o), z_o, Tar.AcRd{z_w, z_q, z_path}, z_extract, z_verbose)', 'W.PLTR(Tar.xinner(z_o), z_o, z_w, z_q, z_path, z_extract, z_verbose, B, %s)' % LEB('W.qd(W.pot(Tar.xinner(z_o), z_o))'))},
+  'SORd': {'ANum': turng('Tar.pl_go(Tar.xinner(z_o), z_o, Tar.AcRd{z_w, z_q, z_fd}, z_extract, z_verbose)', 'W.PLTR(Tar.xinner(z_o), z_o, z_w, z_q, z_fd, z_extract, z_verbose, B, %s)' % LEB('W.qd(W.pot(Tar.xinner(z_o), z_o))'))},
 }
 
 w('\n# a fine state of potential B, answered: its turn')

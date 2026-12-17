@@ -2,7 +2,7 @@
 # XG49.GMS48Z, one copy per member (KPM), so the only parameter of xg19
 # GHYPS left is the per-member streamed heads px.
 #   K48V(v) : XG51.K48Z(v);  KPM(ms, v) : XG51.KPZ(ms, v);  KPA0() : XG52.KPA()
-#   GHYPS_PX(px: XG52.PXA()) : XG19.GHYPS()  (= XG52.GHYPS_MK(px, KPA0()))
+#   GHYPS_PX(xt, px: XG52.PXA(xt)) : XG19.GHYPS(xt)  (= XG52.GHYPS_MK(xt, px, KPA0()))
 import Base
 import ./ce1.bend as CE1
 import ./xg49.bend as XG49
@@ -27,5 +27,5 @@ def KPA0() -> XG52.KPA():
   v => ms => KPM(ms, v)
 
 # Exported: xg19 GHYPS with the per-member streamed heads as the only parameter
-def GHYPS_PX(px: XG52.PXA()) -> XG19.GHYPS():
-  XG52.GHYPS_MK(px, KPA0())
+def GHYPS_PX(+xt: U32, px: XG52.PXA(xt)) -> XG19.GHYPS(xt):
+  XG52.GHYPS_MK(xt, px, KPA0())

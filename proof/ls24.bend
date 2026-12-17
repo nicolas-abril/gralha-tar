@@ -16,7 +16,7 @@
 #   LKL / LQ0 / INV0L: ls2 FIRST's look is look(LQ0) (rl62 LK's chain with
 #     OqY's Mw and xs_new(False)); ls13 INV there (rl62 W0/HT0/TQ0, rl54 NAB).
 #   RR: reverse(reverse.go(xs, [])) == xs.
-#   PLSB / LS_PLAINP(px: PXA(), lf: LFT()) : CL27.PLS().
+#   PLSB / LS_PLAINP(xt, px: PXA(), lf: LFT()) : CL27.PLS(xt).
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs

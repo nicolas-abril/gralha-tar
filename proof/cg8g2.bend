@@ -1630,6 +1630,10 @@ def STEP(st: Tar.St, ans: Tar.Ans, -mw: Tar.Mw, hc: {Bool.or(CG5.vs0b(st), CG8H.
       Arr.C1.Bool.clash.ft({G0.gzt(Tar.m_turn(Tar.step(Tar.SOWin{z0, z1, z2, z3, z4, z5}, ans), mw)) == True{} : Bool}, hc)
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
       Arr.C1.Bool.clash.ft({G0.gzt(Tar.m_turn(Tar.step(Tar.SORd{z0, z1, z2, z3, z4, z5}, ans), mw)) == True{} : Bool}, hc)
+    case Tar.SXOpen{z0, z1, z2}:
+      Arr.C1.Bool.clash.ft({G0.gzt(Tar.m_turn(Tar.step(Tar.SXOpen{z0, z1, z2}, ans), mw)) == True{} : Bool}, hc)
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft({G0.gzt(Tar.m_turn(Tar.step(Tar.SLOpen{}, ans), mw)) == True{} : Bool}, hc)
     case Tar.SCrOut{z0, z1}:
       Arr.C1.Bool.clash.ft({G0.gzt(Tar.m_turn(Tar.step(Tar.SCrOut{z0, z1}, ans), mw)) == True{} : Bool}, hc)
     case Tar.SCrId{z0, z1}:

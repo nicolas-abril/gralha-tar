@@ -33,7 +33,7 @@ import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ../../bend2-libs/u64/u64.bend as U64
 
 # the walk's result
-def RSZT(+k: Nat, +h: Hd.Mh, +l: U64.U64, +pad: U32, +ip: String, +x: Tar.Xs, +v: Bool, +oc: RP6.OC, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +rest: List<&2, U32>, +ks: Bool, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +D1: String, +D2: String) -> Type:
+def RSZT(+k: Nat, +h: Hd.Mh, +l: U64.U64, +pad: U32, +ip: U32, +x: Tar.Xs, +v: Bool, +oc: RP6.OC, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +rest: List<&2, U32>, +ks: Bool, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +D1: String, +D2: String) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 => Sigma<&1, &1, Arr.D.BT, T2 => Sigma<&1, &1, U32, t2 =>
   Sigma<&1, &1, U32, n2 => Sigma<&1, &1, Bool, eof2 => Sigma<&1, &1, Rr.Gs, gs2 => Sigma<&1, &1, U64.U64, b2 => Sigma<&1, &1, Nat, c2 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WMeta{R15.mf(RP5.M0(l, pad), D1), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), Tar.Mw{RP6.oqc(oc), ps, inp, out, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WMeta{R23.xhead(h, pad), (t2 + pad : U32)}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, eof2, ip}}, x, v), Tar.Mw{RP6.oqc(oc), ps, inp, out, th, tr, ms, log})), _ =>
@@ -48,8 +48,8 @@ def RSZT(+k: Nat, +h: Hd.Mh, +l: U64.U64, +pad: U32, +ip: String, +x: Tar.Xs, +v
 #   measure nb(t < n) + 2 |D2| < k, fuel (2 + k5(k)) + A < (c + c) + lw(f, o).
 #   Entry (rp7's): D1 = "", D2 = recs h, k = RP7.kk(h).
 def RSZS() -> Type:
-  @k: Nat -> @+h: Hd.Mh -> @+l: U64.U64 -> @+pad: U32 -> @+ip: String -> @+x: Tar.Xs -> @+v: Bool -> @+oc: RP6.OC -> @+ps: M.Ps -> @+inp: List<&2, U32> -> @+z: List<&2, U32> -> @+D: List<&2, U32> -> @+out: List<&2, U32> -> @+th: U32 -> @+tr: List<&2, Ft.Ev> -> @+ms: List<&2, Fs.Mut> -> @+log: List<&2, Fs.Xe> -> @+rest: List<&2, U32> -> @+ks: Bool -> @+A: Nat ->
-  @+gzv: Gz.Gzip<z, D> -> @+hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool} -> @+hn: {String.eq(ip, "/dev/stdin") == Bool.not(ks) : Bool} -> @+hF: {XG6.fsrc(ks, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>} -> @+hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool} ->
+  @k: Nat -> @+h: Hd.Mh -> @+l: U64.U64 -> @+pad: U32 -> @+ip: U32 -> @+x: Tar.Xs -> @+v: Bool -> @+oc: RP6.OC -> @+ps: M.Ps -> @+inp: List<&2, U32> -> @+z: List<&2, U32> -> @+D: List<&2, U32> -> @+out: List<&2, U32> -> @+th: U32 -> @+tr: List<&2, Ft.Ev> -> @+ms: List<&2, Fs.Mut> -> @+log: List<&2, Fs.Xe> -> @+rest: List<&2, U32> -> @+ks: Bool -> @+A: Nat ->
+  @+gzv: Gz.Gzip<z, D> -> @+hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool} -> @+hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(ks) : Bool} -> @+hF: {XG6.fsrc(ks, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>} -> @+hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool} ->
   @+eA: {A == Nat.add(Nat.add(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)), 1n+Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)) : Nat} ->
   @+U: Nat -> @+eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat} ->
   @+f: Nat -> @+o: U64.U64 -> @+t: U32 -> @+T: Arr.D.BT -> @+n: U32 -> @+eof: Bool -> @gs: Rr.Gs -> @+b: U64.U64 -> @+c: Nat -> @+D1: String -> @+D2: String ->

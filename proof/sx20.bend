@@ -108,21 +108,21 @@ def ENDG(eof: Bool, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.X
 # The gzip reader's asks
 # ----------------------
 
-def GZF(seq: Bool, w: Tar.Want, a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +xr: T.Xr,
+def GZF(seq: Bool, w: Tar.Want, a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +path: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +xr: T.Xr,
     +h: {B.rdb(w, x, xr) == True{} : Bool}) -> R1.AK(Tar.gz_fill(seq, w, a, off, start, k, s, path, f, o, x, v), x, xr):
   match seq:
     case True{}:
-      (R1.KGo{}, (Tar.Go{Tar.QFillIn{path, off, a, start, k}, Tar.SOFeedIn{w, s, off, start, k, path, f, o, x, v}}, ({==}, (Unit{}, +u => ga => h))))
+      (R1.KGo{}, (Tar.Go{Tar.QFillIn{"/dev/stdin", off, a, start, k}, Tar.SOFeedIn{w, s, off, start, k, "/dev/stdin", f, o, x, v}}, ({==}, (Unit{}, +u => ga => h))))
     case False{}:
-      (R1.KGo{}, (Tar.Go{Tar.QFill{path, off, a, start, k}, Tar.SOFeed{w, s, start, k, path, f, o, x, v}}, ({==}, (Unit{}, +u => ga => h))))
+      (R1.KGo{}, (Tar.Go{Tar.QPreadIn{path, off, a, start, k}, Tar.SOFeed{w, s, start, k, path, f, o, x, v}}, ({==}, (Unit{}, +u => ga => h))))
 
-def RDS(+f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool})
+def RDS(+f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: U32, +x: Tar.Xs, +v: Bool, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool})
     -> R1.AK(Tar.rd_step(f, o, w, q, path, x, v), x, xr):
   match q:
     case Rr.GWin{a, n, eof, s}:
       (R1.KWin{}, (w, (a, (Tar.CGz{s, n, eof, path}, ({==}, h)))))
     case Rr.GFill{a, +off, +start, +k, s}:
-      GZF(String.eq(path, "/dev/stdin"), w, a, off, start, k, s, path, f, o, x, v, xr, h)
+      GZF(U32.is_eq(path, Tar.in_fd()), w, a, off, start, k, s, path, f, o, x, v, xr, h)
     case Rr.GYield{s}:
       (R1.KGo{}, (Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, path, f, o, x, v}}, ({==}, (Unit{}, +u => ga => h))))
     case Rr.GBad{st}:
@@ -166,7 +166,7 @@ def PKW(z: Bool, +o: U64.U64, w: Tar.Want, a: Array<U32>, src: Tar.Src, +x: Tar.
     case False{}:
       (Tar.Go{Tar.QThreads{}, Tar.SOWin{w, a, src, U64.sub_u32(o, 1), x, v}}, ({==}, (Unit{}, +u => ga => h)))
 
-def PKR(z: Bool, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool})
+def PKR(z: Bool, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: U32, +x: Tar.Xs, +v: Bool, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool})
     -> X11.GQ(Tar.park_rd(z, o, w, q, path, x, v), xr):
   match z:
     case True{}:

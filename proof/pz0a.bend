@@ -47,7 +47,7 @@ import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/u64/u64.bend as U64
 
 # Exported: a refill at s from the look at w
-def RWT(+f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+def RWT(+f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 => Sigma<&1, &1, Arr.D.BT, T2 => Sigma<&1, &1, U32, n2 => Sigma<&1, &1, Bool, e2 => Sigma<&1, &1, Rr.Gs, gs2 => Sigma<&1, &1, Nat, c2 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{w, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.w_shift(w, Rr.drop_for(n, s)), Arr.AR.toArr(T2), Tar.CGz{gs2, n2, e2, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log})), _ =>
   Sigma<&1, &1, XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T2), n2, e2, gs2}, U64.add_u32(b, Rr.drop_for(n, s)), c2>, _ =>
@@ -55,7 +55,7 @@ def RWT(+f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, +n: U32, -gs:
   {Nat.is_lt(c, c2) == True{} : Bool}>>>>>>>>>>>
 
 # Exported: the WMeta look made ready
-def HZTM(+f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +mhs: Bool, +kv: List<&2, Tar.Kv>, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+def HZTM(+f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +left: U64.U64, +pad: U32, +rl: U64.U64, +dg: U32, +key: String, +path: String, +pl: U32, +mhp: Bool, +size: U64.U64, +mhs: Bool, +kv: List<&2, Tar.Kv>, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 => Sigma<&1, &1, Arr.D.BT, T2 => Sigma<&1, &1, U32, t2 => Sigma<&1, &1, U32, n2 =>
   Sigma<&1, &1, Bool, e2 => Sigma<&1, &1, Rr.Gs, gs2 => Sigma<&1, &1, U64.U64, b2 => Sigma<&1, &1, Nat, c2 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WMeta{RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, mhs, kv), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WMeta{RP1.mhd(left, pad, rl, dg, key, path, pl, mhp, size, mhs, kv), t2}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, e2, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log})), _ =>

@@ -34,6 +34,12 @@ for c, fs in REQ:
     if c == "QSize":
         P("    case Tar.QSize{+name}:")
         P("      (Tar.m_other(Tar.QSize{name}, os, %s), ({==}, MSIZE(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), os, %s, ht)))" % (W, W))
+    elif c == "QFill":
+        P("    case Tar.QFill{+name, +off, a, +start, +n}:")
+        P("      (Tar.m_other(Tar.QFill{name, off, a, start, n}, os, %s), ({==}, MFILL(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), off, a, start, n, os, %s, ht)))" % (W, W))
+    elif c == "QOpenIn":
+        P("    case Tar.QOpenIn{+name}:")
+        P("      (Tar.m_other(Tar.QOpenIn{name}, os, %s), ({==}, MOPEN(M.openat(ps, M.DCwd{}, name, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0), os, %s, ht)))" % (W, W))
     elif c in ("QPut", "QAppend"):
         P("    case %s:" % pat(c, fs, ("name",)))
         P("      MWR(String.eq(name, \"/dev/stdout\"), %s, Hs.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), os, %s, ht)" % ("True{}" if c == "QAppend" else "False{}", W))

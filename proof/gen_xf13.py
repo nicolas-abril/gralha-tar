@@ -6,7 +6,7 @@
 SRC = "Tar.CFile{n, base, sz, ip}"
 LOOK = f"Tar.pl_go(1n+f, o, Tar.AcWin{{Tar.WHead{{t}}, Arr.AR.toArr(T), {SRC}}}, x, v)"
 EOF = "XF4.eof(sz, base, n)"
-PW = "+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool"
+PW = "+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool"
 AW = "f, o, T, t, n, base, sz, ip, x, v"
 
 

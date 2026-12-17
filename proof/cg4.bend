@@ -60,6 +60,35 @@ def SZV(f: Maybe<&2, List<&2, U32>>, +ps: M.Ps, +inp: List<&2, U32>, +out: List<
     case None{}:
       {==}
 
+# a fill: the bytes all there (m_got) or not
+def GTV(full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
+    -> {Tar.m_got(full, bs, a, start, Tar.OqM{}, ps, inp, vo, th, tr, ms, log) == vmr(Tar.m_got(full, bs, a, start, Tar.OqM{}, ps, inp, out, th, tr, ms, log), vo) : Tar.Mr}:
+  match full:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def FLV(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
+    -> {Tar.m_fill(f, off, a, start, n, Tar.OqM{}, ps, inp, vo, th, tr, ms, log) == vmr(Tar.m_fill(f, off, a, start, n, Tar.OqM{}, ps, inp, out, th, tr, ms, log), vo) : Tar.Mr}:
+  match f:
+    case Some{+d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      GTV(U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, ps, inp, out, vo, th, tr, ms, log)
+    case None{}:
+      {==}
+
+# the archive's open
+def OIV(r: M.Pr, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
+    -> {Tar.m_open_in(r, Tar.OqM{}, ps, inp, vo, th, tr, ms, log) == vmr(Tar.m_open_in(r, Tar.OqM{}, ps, inp, out, th, tr, ms, log), vo) : Tar.Mr}:
+  match r:
+    case M.Pr{+ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          {==}
+        case M.RErr{+e}:
+          {==}
+
 # ANS: a request that does not write the output
 def ANS(q: Tar.Req, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, h: {CG3.isw(q) == False{} : Bool})
     -> {Tar.m_answer(q, Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log}) == vmr(Tar.m_answer(q, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), vo) : Tar.Mr}:
@@ -73,8 +102,14 @@ def ANS(q: Tar.Req, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: Li
     case Tar.QSize{+z0}:
       SZV(Tar.wfile(M.ps_w(ps), Hs.utf8(z0)), ps, inp, out, vo, th, tr, ms, log)
     case Tar.QFill{+z0, +z1, z2, +z3, +z4}:
-      {==}
+      FLV(Tar.wfile(M.ps_w(ps), Hs.utf8(z0)), z1, z2, z3, z4, ps, inp, out, vo, th, tr, ms, log)
     case Tar.QFillIn{+z0, +z1, z2, +z3, +z4}:
+      {==}
+    case Tar.QOpenIn{+z0}:
+      OIV(M.openat(ps, M.DCwd{}, z0, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0), ps, inp, out, vo, th, tr, ms, log)
+    case Tar.QStatIn{+z0}:
+      {==}
+    case Tar.QPreadIn{+z0, +z1, z2, +z3, +z4}:
       {==}
     case Tar.QPut{z0, z1, z2, z3}:
       Arr.C1.Bool.clash.ft({Tar.m_answer(Tar.QPut{z0, z1, z2, z3}, Tar.Mw{Tar.OqM{}, ps, inp, vo, th, tr, ms, log}) == vmr(Tar.m_answer(Tar.QPut{z0, z1, z2, z3}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), vo) : Tar.Mr}, Equal.sym(Bool, True{}, False{}, h))
@@ -318,6 +353,10 @@ def JT(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, m
           Empty.absurd(C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SOWin{z0, z1, z2, z3, z4, z5}), a, vmw(Tar.Mw{os, ps, inp, out, th, tr, ms, log}, vo)), hs)
         case Tar.SORd{z0, z1, z2, z3, z4, z5}:
           Empty.absurd(C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SORd{z0, z1, z2, z3, z4, z5}), a, vmw(Tar.Mw{os, ps, inp, out, th, tr, ms, log}, vo)), hs)
+        case Tar.SXOpen{z0, z1, z2}:
+          Empty.absurd(C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SXOpen{z0, z1, z2}), a, vmw(Tar.Mw{os, ps, inp, out, th, tr, ms, log}, vo)), hs)
+        case Tar.SLOpen{}:
+          Empty.absurd(C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SLOpen{}), a, vmw(Tar.Mw{os, ps, inp, out, th, tr, ms, log}, vo)), hs)
         case Tar.SCrOut{z0, z1}:
           Empty.absurd(C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SCrOut{z0, z1}), a, vmw(Tar.Mw{os, ps, inp, out, th, tr, ms, log}, vo)), hs)
         case Tar.SCrId{z0, z1}:

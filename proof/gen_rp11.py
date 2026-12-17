@@ -17,12 +17,12 @@ MW = "Tar.Mw{os, ps, inp, out, th, tr, ms, log}"
 MWP = ("os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, "
        "+ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>")
 MWA = "os, ps, inp, out, th, tr, ms, log"
-LP = "+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool"
+LP = "+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool"
 LA_ = "f, o, T, t, n, base, sz, ip, x, v"
 HN = "{Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}"
 HF = "{Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), 512n)) == False{} : Bool}"
 HE = "{XF4.eof(sz, base, n) == False{} : Bool}"
-HFP = "+B: List<&2, U32>, +hF: {Tar.wfile(M.ps_w(ps), Hs.utf8(ip)) == Some{B} : Maybe<&2, List<&2, U32>>}"
+HFP = "+B: List<&2, U32>, +hI: {inp == B : List<&2, U32>}"
 MORE = f"Ustar.hx_more({A}, t)"
 HXA = f"Ustar.header_at_x({A}, t, n)"
 XLh = "RP3.XL(h)"
@@ -125,14 +125,14 @@ def HIN(y, far):
 L0 = f"Tar.m_steps(1n, {look('1n+f', 'Tar.WHead{t}')})"
 RHS = look('f', 'Tar.WHead{' + TP + '}', f'Arr.AR.toArr({TT})', SRCP)
 P(f"""# the bad case over a file: hd_in's far branch refills at s = t (xf2 STEP18F)
-def BADF({LP}, {MWP}, {HFP}, +hp: {{Arr.AR.perf(18n, T) == True{{}} : Bool}}, +he: {HE},
+def BADF({LP}, {MWP}, {HFP}, +hR: {{Tar.rd_ok(0, Tar.llen(XF2.bsf(Tar.wcap(), B, sz, base, t), 0), XF2.kf(Tar.wcap(), sz, base, t)) == True{{}} : Bool}}, +hp: {{Arr.AR.perf(18n, T) == True{{}} : Bool}}, +he: {HE},
     +hr: {{RL48.hroom(t, n) == True{{}} : Bool}}, +nx: U32, +hb: {{{HXA} == {BADH} : Ustar.Hdr}},
     +hnf: {{U32.is_le((nx + 512 : U32), n) == False{{}} : Bool}}, +hfar: {{{FAR} == True{{}} : Bool}})
     -> {{{L0} == {RHS} : Tar.Mt}}:
   +p0 = Equal.cong(Tar.Go, Tar.Mt, g => Tar.m_steps(1n, Tar.m_turn(g, {MW})), {LHS}, Tar.pl_go(f, o, Tar.hd_fit({BADH}, t, n, {SRC}, f, o, x, v), x, v), XF13.LV_RF({LA_}, he, hr, {BADH}, hb))
   +p1 = Equal.cong(Bool, Tar.Mt, y => {HIN('y', FAR)}, {Y}, False{{}}, RP2.ANDF(U32.is_lt(nx, 4294966784), U32.is_le((nx + 512 : U32), n), hnf))
   +p2 = Equal.cong(Bool, Tar.Mt, y => {HIN('False{}', 'y')}, {FAR}, True{{}}, hfar)
-  +p3 = XF2.STEP18F(f, o, Tar.WHead{{t}}, t, T, hp, n, base, sz, ip, x, v, {MWA}, B, hF)
+  +p3 = XF2.STEP18F(f, o, Tar.WHead{{t}}, t, T, hp, n, base, sz, ip, x, v, {MWA}, B, hI, hR)
   Equal.trans(Tar.Mt, {L0}, {HIN(Y, FAR)}, {RHS}, p0,
     Equal.trans(Tar.Mt, {HIN(Y, FAR)}, {HIN('False{}', FAR)}, {RHS}, p1,
       Equal.trans(Tar.Mt, {HIN('False{}', FAR)}, {HIN('False{}', 'True{}')}, {RHS}, p2, p3)))
@@ -153,7 +153,7 @@ def MX1F({LP}, +hr: {{RL48.hroom(t, n) == True{{}} : Bool}}, +hf: {{RP1.fitx(t, 
 # ---- FK1F / FRONT1F
 MWPF = MWP
 P(f"""# rp2 HXM's two cases over a file, the stream one at the Go level
-def FK1F({LP}, {MWP}, {HFP}, +h: Hd.Mh, +hp: {{Arr.AR.perf(18n, T) == True{{}} : Bool}}, +hN: {HN}, +he: {HE},
+def FK1F({LP}, {MWP}, {HFP}, +hR: {{Tar.rd_ok(0, Tar.llen(XF2.bsf(Tar.wcap(), B, sz, base, t), 0), XF2.kf(Tar.wcap(), sz, base, t)) == True{{}} : Bool}}, +h: Hd.Mh, +hp: {{Arr.AR.perf(18n, T) == True{{}} : Bool}}, +hN: {HN}, +he: {HE},
     +hr: {{RL48.hroom(t, n) == True{{}} : Bool}}, +hf: {HF},
     +hle: {{U32.is_le(({NX} + 512 : U32), n) == False{{}} : Bool}}, +hfar: {{{FAR} == True{{}} : Bool}},
     r: Either<&1, &1, {{{HXA} == {MORE} : Ustar.Hdr}}, {{{HXA} == {BADHh} : Ustar.Hdr}}>) -> Either<&1, &1, {STREAMQ}, {BADQ}>:
@@ -161,17 +161,17 @@ def FK1F({LP}, {MWP}, {HFP}, +h: Hd.Mh, +hp: {{Arr.AR.perf(18n, T) == True{{}} :
     case Inl{{+hm}}:
       Inl{{MOREF({LA_}, he, hr, hm, RP2.FITT(t, n, hf, hN, 4294966784, {{==}}, {{==}}))}}
     case Inr{{+hb}}:
-      Inr{{BADF({LA_}, {MWA}, B, hF, hp, he, hr, {NX}, hb, hle, hfar)}}
+      Inr{{BADF({LA_}, {MWA}, B, hI, hR, hp, he, hr, {NX}, hb, hle, hfar)}}
 
 # the ready look over a file on a pax head past the full window: the two cases
-def FRONT1F({LP}, {MWP}, {HFP}, +h: Hd.Mh, +Q: List<&2, U32>, +hp: {{Arr.AR.perf(18n, T) == True{{}} : Bool}},
+def FRONT1F({LP}, {MWP}, {HFP}, +hR: {{Tar.rd_ok(0, Tar.llen(XF2.bsf(Tar.wcap(), B, sz, base, t), 0), XF2.kf(Tar.wcap(), sz, base, t)) == True{{}} : Bool}}, +h: Hd.Mh, +Q: List<&2, U32>, +hp: {{Arr.AR.perf(18n, T) == True{{}} : Bool}},
     +hJ: {{List.drop(&2, U32, List.append(&2, U32, SK1.LA(T, U32.to_nat(n), 0n), RL43.bin(B, base, n)), U32.to_nat(t)) == {S} : List<&2, U32>}},
     +hN: {HN}, +he: {HE}, +hr: {{RL48.hroom(t, n) == True{{}} : Bool}}, +q: Nat, +eq: {{U32.to_nat(t) == RL41.dd(q) : Nat}},
     {HEADP}, +na: {{U32.is_eq(n, Tar.wcap()) == True{{}} : Bool}}, +nf: {NF}) -> Either<&1, &1, {STREAMQ}, {BADQ}>:
   +hf = RL49.FITLE(U32.to_nat(t), U32.to_nat(n), 512n, U32.to_nat(32768), RL49.FIT_ROOM(t, n, hr), {{==}})
   +hnf = RP8.HNF(t, n, h, {HEADA}, hf, nf)
   +eH1 = RP3.XH1(T, t, n, RL43.bin(B, base, n), {S}, Q, hJ, h, {{==}}, hf, hN, q, eq, {HEADA}, RP8.HE(t, n, h, {HEADA}, hf, nf))
-  FK1F({LA_}, {MWA}, B, hF, h, hp, hN, he, hr, hf, RP3.HPLE(t, n, {XLh}, hf, hN, hnf), RP8.HFAR(t, n, {XLh}, hnf, na, RP8.XLB(h, {HEADA})),
+  FK1F({LA_}, {MWA}, B, hI, hR, h, hp, hN, he, hr, hf, RP3.HPLE(t, n, {XLh}, hf, hN, hnf), RP8.HFAR(t, n, {XLh}, hnf, na, RP8.XLB(h, {HEADA})),
     RP2.HXM(T, t, n, RP3.XN(h), {XLh}, eH1, RP3.HPAST(t, n, {XLh}, hf, hN, hnf)))
 
 # the stream case's next look: rp10 FRONT1F's Inl then MX1F (2 fuel steps to the records)

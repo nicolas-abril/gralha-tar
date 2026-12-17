@@ -6,9 +6,9 @@ MW = "Tar.Mw{os, ps, inp, mo, th, tr, ms, log}"
 BM = "Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)"
 AB = "Nat.add(Nat.add(%s, %s), 1n+%s)" % (BM, BM, BM)
 LW = "RL29.lw"
-CTX = "+kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
+CTX = "+kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
 CTA = "kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log"
-PRE = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, +hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}"
+PRE = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, +hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}"
 PRA = "gzv, hz, hn, hF, hI"
 PR4 = "gzv, hz, hn, hF"
 
@@ -54,9 +54,9 @@ XC = "+on: Bool, +stk: List<&2, Tar.Pd>, +defer: List<&2, Tar.Dm>, +R: Bool, +ba
 XA = "on, stk, defer, R, bad, slash, at, kv, cu, cg, uw, gw, gk"
 HRX = "{Bool.and(Bool.and(Bool.and(on, RL4.b_eq(R, M.is_root(w))), Bool.and(Bool.and(Maybe.is_some(&2, Nat, RL4.stk_d(stk, fds, Fs.nodes(w), Fs.cwd(w))), RL4.sdec(stk, M.flen(fds))), RL4.dfr(defer, dfs, Fs.nodes(w), Fs.cwd(w), M.is_root(w), Fs.users(w), Fs.groups(w)))), Bool.and(RL4.ic_ok(cu, Fs.users(w)), RL4.ic_ok(cg, Fs.groups(w)))) == True{} : Bool}"
 XW = "RL53.xw([], M.Xs{M.Ps{w, fdsX}, dfs})"
-GX = "+kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32"
+GX = "+kb: Bool, +ip: U32, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32"
 GXA = "kb, ip, v, inp, z, D, out, th"
-GPRE = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(kb) : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}"
+GPRE = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}"
 GPRA = "gzv, hz, hn, hI"
 EU = "+U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}"
 GCTA = "kb, ip, %s, v, Tar.OqM{}, M.Ps{w, fds}, inp, z, D, out, th, tr, ms, log" % XO

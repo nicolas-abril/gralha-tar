@@ -19,7 +19,7 @@ SRC = "Tar.CGz{gs, n, eof, ip}"
 for k in list(M):
     M[k] = re.sub(r"(?<![\w.])src(?![\w])", SRC, M[k])
 M["E2"] = M["E2"].replace("hw, hz, hk, hb", "{==}, hz, hk, hb")
-d('WKP2', '+left: U64.U64, +t: U32, +pad: U32, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool')
+d('WKP2', '+left: U64.U64, +t: U32, +pad: U32, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool')
 d('WKA2', 'left, t, pad, gs, n, eof, ip, x, v')
 d('PW', '$WKP, +m: Hd.Mh, $WKP2, $LDP, $MWP, $HL')
 d('AW', 'T, f, o, fd, m, $WKA2, $LDA, $MW, hL')
@@ -110,13 +110,13 @@ import ../../bend2-libs/u64/u64.bend as U64
 # Left 0: the member done
 # -----------------------
 
-def WDZ(+f: Nat, +o: U64.U64, +fd: U32, $HDP, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, $GMW) -> Type:
+def WDZ(+f: Nat, +o: U64.U64, +fd: U32, $HDP, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, $GMW) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WData{fd, $MH, left, t, pad}, $A, $SRCX}, x, v), $GY),
       Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(t + pad : U32)}, $A, $SRCX}, x, v), $GY)),
     e => {Nat.is_lt(RL29.lw(f, o), 5n+RL29.lw(f2, o2)) == True{} : Bool}>>>>
 
-def WIN_DONE_Z.a(+f: Nat, +o: U64.U64, +fd: U32, $HDP, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, $GMW,
+def WIN_DONE_Z.a(+f: Nat, +o: U64.U64, +fd: U32, $HDP, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, $GMW,
     +hz: {U64.is_zero(left) == True{} : Bool},
     r: $RDW(f, o, Tar.WData{fd, $MH, left, t, pad}, $A, $SRCX, x, v, Tar.OqY{k}, ps, inp, out, th, tr, ms, log)) -> WDZ(f, o, fd, $HDA, left, t, pad, T, gs, n, eof, ip, x, v, $GMA):
   match r:
@@ -132,7 +132,7 @@ def WIN_DONE_Z.a(+f: Nat, +o: U64.U64, +fd: U32, $HDP, +left: U64.U64, +t: U32, 
                   (Nat.add(c1, 2n), (f2, (o2, (XG4.SEC(c1, 2n, $X0D, $X1D, $X2D, e1, $SE2D), B))))
 
 # Exported: left 0
-def WIN_DONE_Z(+f: Nat, +o: U64.U64, +fd: U32, $HDP, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, $GMW, $HL,
+def WIN_DONE_Z(+f: Nat, +o: U64.U64, +fd: U32, $HDP, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, $GMW, $HL,
     +hz: {U64.is_zero(left) == True{} : Bool}) -> WDZ(f, o, fd, $HDA, left, t, pad, T, gs, n, eof, ip, x, v, $GMA):
   WIN_DONE_Z.a(f, o, fd, $HDA, left, t, pad, T, gs, n, eof, ip, x, v, $GMA, hz, $RDY(f, o, Tar.WData{fd, $MH, left, t, pad}, $A, $SRCX, x, v, Tar.OqY{k}, ps, inp, out, th, tr, ms, log, RL29.KZF(f, o, 2n, hL)))
 ''')
@@ -141,13 +141,13 @@ P("""
 # No room: the refill, nothing written
 # ------------------------------------
 
-def WEZ(+f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, $GMW) -> Type:
+def WEZ(+f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, $GMW) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{$WD0, $A, $SRCX}, x, v), $GY),
       Tar.m_turn(Tar.pl_go(f2, o2, Tar.refill(f2, o2, $WD0, t, $A, $SRCX, x, v), x, v), $GY)),
     e => {Nat.is_lt(RL29.lw(f, o), 5n+RL29.lw(f2, o2)) == True{} : Bool}>>>>
 
-def WIN_EMPTY_Z.a(+f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, $GMW,
+def WIN_EMPTY_Z.a(+f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, $GMW,
     +hz: {U64.is_zero(left) == False{} : Bool},
     +hlt: {U32.is_lt(t, n) == False{} : Bool},
     +he: {eof == False{} : Bool},
@@ -169,7 +169,7 @@ def WIN_EMPTY_Z.a(+f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t:
                     Tar.m_turn(Tar.pl_go(f2, o2, Tar.refill(f2, o2, $WD0, t, $A, $SRCX, x, v), x, v), $GY), eM, e1), B))))
 
 # Exported: no room, not at the end
-def WIN_EMPTY_Z(+f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, $GMW, $HL,
+def WIN_EMPTY_Z(+f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, $GMW, $HL,
     +hz: {U64.is_zero(left) == False{} : Bool},
     +hlt: {U32.is_lt(t, n) == False{} : Bool},
     +he: {eof == False{} : Bool}) -> WEZ(f, o, fd, m, left, t, pad, T, gs, n, eof, ip, x, v, $GMA):
@@ -200,7 +200,7 @@ P("""
 # Room < left: the window filled, then the refill
 # -----------------------------------------------
 
-def WPZ(+T: Arr.D.BT, +f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, $LDP, $MWP) -> Type:
+def WPZ(+T: Arr.D.BT, +f: Nat, +o: U64.U64, +fd: U32, +m: Hd.Mh, +left: U64.U64, +t: U32, +pad: U32, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, $LDP, $MWP) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f3 => Sigma<&1, &1, U64.U64, o3 =>
   Sigma<&1, &1, XG4.SE(C, $S0, $SFP),
     e => {Nat.is_lt(RL29.lw(f, o), 5n+RL29.lw(f3, o3)) == True{} : Bool}>>>>
@@ -230,7 +230,7 @@ P("""
 # 0 < left <= room: all written, then the member done
 # ---------------------------------------------------
 
-def WAZ(+T: Arr.D.BT, +f: Nat, +o: U64.U64, +fd: U32, $HDP, +left: U64.U64, +t: U32, +pad: U32, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, $LDP, $MWP) -> Type:
+def WAZ(+T: Arr.D.BT, +f: Nat, +o: U64.U64, +fd: U32, $HDP, +left: U64.U64, +t: U32, +pad: U32, -gs: Rr.Gs, +n: U32, +eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, $LDP, $MWP) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f3 => Sigma<&1, &1, U64.U64, o3 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WData{fd, $MH, left, t, pad}, $A, $SRCX}, x, v), $MY0), $SFA),
     e => {Nat.is_lt(RL29.lw(f, o), 5n+RL29.lw(f3, o3)) == True{} : Bool}>>>>

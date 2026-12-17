@@ -25,7 +25,7 @@ PARG = (f"{MHS}, +todo: List<&2, String>, +last: String, +cs: List<&2, String>, 
         f"+inp: {LU}, +out: {LU}, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>")
 PAG = "path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, src, ky, ps, inp, out, th, tr, ms, log"
 PARZ = (f"{MHS}, +todo: List<&2, String>, +last: String, +cs: List<&2, String>, +p: Nat, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, "
-        f"+x: Tar.Xs, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +ip: String, +ky: U32, +ps: M.Ps, "
+        f"+x: Tar.Xs, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +ip: U32, +ky: U32, +ps: M.Ps, "
         f"+inp: {LU}, +out: {LU}, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>")
 PAZ = "path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, eof, gs, ip, ky, ps, inp, out, th, tr, ms, log"
 PAZG = PAZ.replace("n, eof, gs, ip,", "n, " + SRC + ",")
@@ -70,7 +70,7 @@ import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/u64/u64.bend as U64
 
 # Exported: a size-0 skip over the gzip source is the next head's look
-def SKZ(+f2: Nat, +o2: U64.U64, +size: U64.U64, +s0: U32, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, -mw: Tar.Mw,
+def SKZ(+f2: Nat, +o2: U64.U64, +size: U64.U64, +s0: U32, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, -mw: Tar.Mw,
     +hz: {{U64.is_zero(size) == True{{}} : Bool}})
     -> {{Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{{Tar.WSkip{{size, s0, Ustar.padding(size)}}, Arr.AR.toArr(T), {SRC}}}, x, False{{}}), mw)
         == Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{{Tar.WHead{{(s0 + Ustar.padding(size) : U32)}}, Arr.AR.toArr(T), {SRC}}}, x, False{{}}), mw) : Tar.Mt}}:

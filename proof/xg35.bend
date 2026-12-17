@@ -1,7 +1,7 @@
 # bridge-xgz 11, layer 35: xg24 LGHYPS from the per-member streamed heads
 # (xg26 PXZ, one typed value PXZA: bridge-pax's open case) -- light imports
 # (no xg24: LGHYPZ is LGHYPS's text, equal by unfolding).
-#   LGHYPSP(px: PXZA()) : LGHYPZ() at cs = ls24b csl(ms, bmx ms), Bp = bmx ms:
+#   LGHYPSP(xt, px: PXZA(xt)) : LGHYPZ(xt) at cs = ls24b csl(ms, bmx ms), Bp = bmx ms:
 #     xg33 HYPZ (ls24b ALLB) and xg34 FUELZ.
 import Base
 import ../core.bend as Tar
@@ -21,12 +21,12 @@ import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/u64/PROOF.bend as UP
 
 # Exported: the streamed heads of every msok ms over a gzip'd b
-def PXZA() -> Type:
+def PXZA(+xt: U32) -> Type:
   @+ms: List<&2, CE1.Mm> -> @+b: List<&2, U32> -> @+hms: {CE21.msok(ms) == True{} : Bool} ->
-  XG33.PXZL(ms, 1024n, b, CE2.plain(ms, 1024n), [], 1)
+  XG33.PXZL(ms, 1024n, b, CE2.plain(ms, 1024n), [], xt)
 
 # xg24 LGHYPS's text
-def LGHYPZ() -> Type:
+def LGHYPZ(+xt: U32) -> Type:
   @+ms: List<&2, CE1.Mm> -> @+b: List<&2, U32> -> @+gzv: Gz.Gzip<b, CE2.plain(ms, 1024n)> ->
   @+hms: {CE21.msok(ms) == True{} : Bool} ->
   @+Tp: U64.U64 -> @+hTp: {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(Tp)) == True{} : Bool} ->
@@ -34,7 +34,7 @@ def LGHYPZ() -> Type:
   @+A: Nat -> @+eA: {A == Nat.add(Nat.add(Nat.add(Nat.add(Pk.lenn(b), Pk.lenn(CE2.plain(ms, 1024n))), 2n), Nat.add(Nat.add(Pk.lenn(b), Pk.lenn(CE2.plain(ms, 1024n))), 2n)), 1n+Nat.add(Nat.add(Pk.lenn(b), Pk.lenn(CE2.plain(ms, 1024n))), 2n)) : Nat} ->
   @+o: U64.U64 -> @+ho: {o == Tar.u64_max() : U64.U64} ->
   Sigma<&1, &1, List<&2, Nat>, cs => Sigma<&1, &1, Nat, Bp =>
-  Sigma<&1, &1, XG21.LGHYP(ms, cs, 1024n, A, Bp, b, CE2.plain(ms, 1024n), [], 1, [], []), H =>
+  Sigma<&1, &1, XG21.LGHYP(ms, cs, 1024n, A, Bp, b, CE2.plain(ms, 1024n), [], xt, [], []), H =>
     {Nat.is_lt(2n+RL53.fs(cs, Nat.add(A, 8n)), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}>>>
 
 # |B| < 2^64 from |B| < 1 + T (xg24 HZB / LLN / HI)
@@ -53,9 +53,9 @@ def HI(+B: List<&2, U32>, +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(B), 1n+U64.to_nat
   Nt.lelt(Pk.lenn(B), U64.to_nat(T), U64.up(64n, 1n), hT, UP.VAL(T))
 
 # Exported: xg24 LGHYPS (as LGHYPZ) from the streamed heads
-def LGHYPSP(px: PXZA()) -> LGHYPZ():
+def LGHYPSP(+xt: U32, px: PXZA(xt)) -> LGHYPZ(xt):
   ms => b => gzv => hms => Tp => hTp => Tb => hTb => A => eA => o => ho =>
     (L24B.csl(ms, L24B.bmx(ms)), (L24B.bmx(ms),
-      (XG33.HYPZ(ms, 1024n, L24B.bmx(ms), b, CE2.plain(ms, 1024n), [], 1, [], [], hms, L24B.ALLB(ms, L24B.bmx(ms), Nt.le.refl(L24B.bmx(ms))),
+      (XG33.HYPZ(ms, 1024n, L24B.bmx(ms), b, CE2.plain(ms, 1024n), [], xt, [], [], hms, L24B.ALLB(ms, L24B.bmx(ms), Nt.le.refl(L24B.bmx(ms))),
          HI(CE2.plain(ms, 1024n), Tp, hTp), HZB(b, Tb, hTb), gzv, A, eA, px(ms, b, hms)),
        XG34.FUELZ(ms, b, hms, Tp, hTp, Tb, hTb, A, eA, o, ho))))

@@ -226,7 +226,7 @@ P('''    case Tar.QClose{+z0}:
       %hu0 : AR2(Tar.m_answer(Tar.QAppend{Fo, z1, z2, z3}, C18.MWF(@W@, _, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(Tar.QAppend{"/dev/stdout", z1, z2, z3}, @MS@), @W@, _, m0, inp, th)
       ARC(Tar.m_answer(Tar.QAppend{Fo, z1, z2, z3}, C18.MWF(@W@, Hs.utf8(Fo), m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(Tar.QAppend{"/dev/stdout", z1, z2, z3}, @MS@), @W@, Hs.utf8(Fo), m0, fds, inp, th, tr, ms, log,
         C18.QA(Fo, z1, z2, z3, @WA@, m0, @MA@, hne, hc2, hf2, hd))''')
-for c in ['QArgs{}', 'QEnv{z0}', 'QSize{z0}', 'QFill{z0, z1, z2, z3, z4}', 'QFillIn{z0, z1, z2, z3, z4}', 'QPut{z0, z1, z2, z3}',
+for c in ['QArgs{}', 'QEnv{z0}', 'QSize{z0}', 'QFill{z0, z1, z2, z3, z4}', 'QFillIn{z0, z1, z2, z3, z4}', 'QOpenIn{z0}', 'QStatIn{z0}', 'QPreadIn{z0, z1, z2, z3, z4}', 'QPut{z0, z1, z2, z3}',
           'QWrite{z0, z1, z2, z3}', 'QMkdirAt{z0, z1, z2}', 'QUnlinkAt{z0, z1, z2}', 'QSymlinkAt{z0, z1, z2}', 'QLinkAt{z0, z1, z2, z3}',
           'QMknodAt{z0, z1, z2, z3, z4, z5}', 'QFMeta{z0, z1, z2, z3, z4, z5, z6}', 'QLMetaAt{z0, z1, z2, z3, z4, z5, z6, z7, z8}',
           'QWho{}', 'QUserId{z0}', 'QGroupId{z0}', 'QLTime{z0}', 'QEntry{z0}']:

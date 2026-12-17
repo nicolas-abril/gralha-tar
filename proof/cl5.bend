@@ -1704,6 +1704,10 @@ def STEP(st: Tar.St, ans: Tar.Ans, o: String, hs: SOK(st, o)) -> OKG(Tar.step(st
       Empty.absurd(OKG(Tar.step(Tar.SOWin{z0, z1, z2, z3, z4, z5}, ans), o), hs)
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
       Empty.absurd(OKG(Tar.step(Tar.SORd{z0, z1, z2, z3, z4, z5}, ans), o), hs)
+    case Tar.SXOpen{z0, z1, z2}:
+      Empty.absurd(OKG(Tar.step(Tar.SXOpen{z0, z1, z2}, ans), o), hs)
+    case Tar.SLOpen{}:
+      Empty.absurd(OKG(Tar.step(Tar.SLOpen{}, ans), o), hs)
     case Tar.SCrOut{z0, z1}:
       Empty.absurd(OKG(Tar.step(Tar.SCrOut{z0, z1}, ans), o), hs)
     case Tar.SCrId{z0, z1}:

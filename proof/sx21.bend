@@ -79,10 +79,10 @@ def FEDIN(r: Array<U32> & U32, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32
     +h: {B.rdb(w, x, xr) == True{} : Bool}) -> X11.GQ(Tar.fed_in(r, w, s, off, start, k, path, f, o, x, v), xr):
   match r:
     case (a, +got):
-      R2.PLG(f, o, Tar.AcRd{w, Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), path}, x, v, xr,
-        (R1.KRd{}, (w, (Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), (path, ({==}, h))))), R2.SUP(f))
+      R2.PLG(f, o, Tar.AcRd{w, Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), Tar.in_fd()}, x, v, xr,
+        (R1.KRd{}, (w, (Tar.gz_fed(a, start, got, Tar.gs_sized(U32.is_lt(got, k), s, U64.add_u32(off, got))), (Tar.in_fd(), ({==}, h))))), R2.SUP(f))
 
-def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +xr: T.Xr, +h: {B.xrb(x, xr) == True{} : Bool})
+def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: U32, +size: U64.U64, +k: U32, +xr: T.Xr, +h: {B.xrb(x, xr) == True{} : Bool})
     -> X11.GQ(Tar.x_gz(z, a, x, v, path, size, k), xr):
   match z:
     case True{}:
@@ -92,7 +92,7 @@ def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.
       R2.PLG(Tar.xinner(size), Tar.u64_max(), Tar.AcWin{Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, path}}, x, v, xr,
         (R1.KWin{}, (Tar.WHead{0}, (a, (Tar.CFile{k, U64.zero(), size, path}, ({==}, h))))), R2.SUP(Tar.xinner(size)))
 
-def XFIRST(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, +xr: T.Xr, +h: {B.xrb(x, xr) == True{} : Bool})
+def XFIRST(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: U32, +size: U64.U64, +k: U32, +xr: T.Xr, +h: {B.xrb(x, xr) == True{} : Bool})
     -> X11.GQ(Tar.x_first(r, gz, x, v, path, size, k), xr):
   match r:
     case (a, +magic):
@@ -104,9 +104,9 @@ def XFIRST(r: Array<U32> & Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +path: String,
 # parameter (it does since c916687): STEP_SXIN = INFIRST -> INPEEK ->
 # INGO(z, short, a, got, u64_max(), ..) with z = gz || magic stuck
 def INGOR(+short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.Xs, +v: Bool, +xr: T.Xr, +h: {B.xrb(x, xr) == True{} : Bool})
-    -> X11.GQ(Tar.pl_go(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), "/dev/stdin"}, x, v), xr):
-  R2.PLG(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), "/dev/stdin"}, x, v, xr,
-    (R1.KRd{}, (Tar.WHead{0}, (Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), ("/dev/stdin", ({==}, h))))), R2.SUP(Tar.xinner(O)))
+    -> X11.GQ(Tar.pl_go(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), Tar.in_fd()}, x, v), xr):
+  R2.PLG(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), Tar.in_fd()}, x, v, xr,
+    (R1.KRd{}, (Tar.WHead{0}, (Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), (Tar.in_fd(), ({==}, h))))), R2.SUP(Tar.xinner(O)))
 
 def INGOW(+short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.Xs, +v: Bool, +xr: T.Xr, +h: {B.xrb(x, xr) == True{} : Bool})
     -> X11.GQ(Tar.pl_go(Tar.xinner(O), O, Tar.AcWin{Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}}, x, v), xr):
@@ -135,6 +135,60 @@ def INFIRST(r: Array<U32> & U32, +gz: Bool, +x: Tar.Xs, +v: Bool, +xr: T.Xr, +h:
     case (a, +got):
       INPEEK(Gzip.is_gzip(a), got, gz, x, v, xr, h)
 
+# A read of the archive file: all of it, or death (rd_full)
+def RDFULL(ok: Bool, -g: Tar.Go, +xr: T.Xr, +hai: {T.all_inside(X6.xms(xr)) == True{} : Bool}, c: X11.GQ(g, xr)) -> X11.GQ(Tar.rd_full(ok, g), xr):
+  match ok:
+    case True{}:
+      c
+    case False{}:
+      X17.DIEQ("tar: error reading the archive", xr, hai)
+
+# the read whole: the walk; else death (w used once per branch)
+def SOREADB(ok: Bool, w: Tar.Want, a: Array<U32>, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +xr: T.Xr,
+    +h: {B.rdb(w, x, xr) == True{} : Bool}) -> X11.GQ(Tar.rd_full(ok, Tar.pl_go(f, o, Tar.AcWin{w, a, src}, x, v)), xr):
+  match ok:
+    case True{}:
+      R2.PLG(f, o, Tar.AcWin{w, a, src}, x, v, xr, (R1.KWin{}, (w, (a, (src, ({==}, h))))), R2.SUP(f))
+    case False{}:
+      X17.DIEQ("tar: error reading the archive", xr, B.RDB_AI(w, x, xr, h))
+
+# the archive's pread answered (SOFeed): the walk if whole, else death
+def SOFEEDB(ok: Bool, w: Tar.Want, a: Array<U32>, s: Rr.Gs, +start: U32, +k: U32, +path: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +xr: T.Xr,
+    +h: {B.rdb(w, x, xr) == True{} : Bool}) -> X11.GQ(Tar.rd_full(ok, Tar.pl_go(f, o, Tar.AcRd{w, Tar.gz_fed(a, start, k, s), path}, x, v)), xr):
+  match ok:
+    case True{}:
+      R2.PLG(f, o, Tar.AcRd{w, Tar.gz_fed(a, start, k, s), path}, x, v, xr, (R1.KRd{}, (w, (Tar.gz_fed(a, start, k, s), (path, ({==}, h))))), R2.SUP(f))
+    case False{}:
+      X17.DIEQ("tar: error reading the archive", xr, B.RDB_AI(w, x, xr, h))
+
+# a file window read: so_read's count, then the walk
+def SOREAD(r: Tar.Src & U32, +err: U32, +got: U32, w: Tar.Want, a: Array<U32>, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +xr: T.Xr,
+    +h: {B.rdb(w, x, xr) == True{} : Bool}) -> X11.GQ(Tar.so_read(r, err, got, w, a, f, o, x, v), xr):
+  match r:
+    case (src, +n):
+      SOREADB(Tar.rd_ok(err, got, n), w, a, src, f, o, x, v, xr, h)
+
+# the archive opened: its fstat (no fs call), the size's state reads as
+# the open's; else death
+def XOPENED(ok: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, +xr: T.Xr, +h: {B.rdb(Tar.WEnd{}, x, xr) == True{} : Bool})
+    -> X11.GQ(Tar.x_opened(ok, gz, x, v, fd), xr):
+  match ok:
+    case True{}:
+      (Tar.x_opened(True{}, gz, x, v, fd), ({==}, (Unit{}, +u => ga => h)))
+    case False{}:
+      X17.DIEQ("tar: cannot open the archive", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+
+# the size known: the first window's read (no fs call); else death
+def XSIZED(ok: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, st: Tar.Stt, +xr: T.Xr, +h: {B.rdb(Tar.WEnd{}, x, xr) == True{} : Bool})
+    -> X11.GQ(Tar.x_sized(ok, gz, x, v, fd, st), xr):
+  match ok:
+    case True{}:
+      match st:
+        case Tar.Stt{t, mode, uid, gid, +size, mtime, ns, dev, ino, nlink, maj, min}:
+          (Tar.x_size(gz, x, v, fd, size), ({==}, (Unit{}, +u => ga => h)))
+    case False{}:
+      X17.DIEQ("tar: cannot read the archive's size", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+
 def XDASH(dash: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +file: String, +xr: T.Xr, +h: {B.xrb(x, xr) == True{} : Bool})
     -> X11.GQ(Tar.x_dash(dash, gz, x, v, file), xr):
   match dash:
@@ -159,7 +213,7 @@ def STEP_SOARR(w: Tar.Want, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: 
     case Tar.AData{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
     case Tar.AArr{a1}:
-      R2.PLG(f, o, Tar.AcWin{w, a1, src}, x, v, xr, (R1.KWin{}, (w, (a1, (src, ({==}, h))))), R2.SUP(f))
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
     case Tar.AKv{a1, a2}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
     case Tar.AStat{a1, a2, a3}:
@@ -168,8 +222,8 @@ def STEP_SOARR(w: Tar.Want, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: 
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
     case Tar.AStr{a1, a2}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
-    case Tar.ARead{a1, a2, a3}:
-      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
+    case Tar.ARead{a1, +a2, +a3}:
+      SOREAD(Tar.src_wn(src), a2, a3, w, a1, f, o, x, v, xr, h)
     case Tar.AWr{a1, +a2}:
       R2.XWROTE(U32.is_eq(a2, 0), a2, w, a1, src, f, o, x, v, xr, h, R2.SUP(f))
     case Tar.AWho{a1, a2, a3}:
@@ -279,7 +333,7 @@ def STEP_SOIN2(w: Tar.Want, +base: U64.U64, +keep: U32, +want: U32, +path: Strin
     case Tar.AWords{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
 
-def STEP_SOFEED(w: Tar.Want, s: Rr.Gs, +start: U32, +k: U32, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool})
+def STEP_SOFEED(w: Tar.Want, s: Rr.Gs, +start: U32, +k: U32, +path: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool})
     -> X11.GQ(Tar.step(Tar.SOFeed{w, s, start, k, path, f, o, x, v}, ans), xr):
   match ans:
     case Tar.AGo{}:
@@ -295,7 +349,7 @@ def STEP_SOFEED(w: Tar.Want, s: Rr.Gs, +start: U32, +k: U32, +path: String, +f: 
     case Tar.AData{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
     case Tar.AArr{a1}:
-      R2.PLG(f, o, Tar.AcRd{w, Tar.gz_fed(a1, start, k, s), path}, x, v, xr, (R1.KRd{}, (w, (Tar.gz_fed(a1, start, k, s), (path, ({==}, h))))), R2.SUP(f))
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
     case Tar.AKv{a1, a2}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
     case Tar.AStat{a1, a2, a3}:
@@ -304,8 +358,8 @@ def STEP_SOFEED(w: Tar.Want, s: Rr.Gs, +start: U32, +k: U32, +path: String, +f: 
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
     case Tar.AStr{a1, a2}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
-    case Tar.ARead{a1, a2, a3}:
-      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
+    case Tar.ARead{a1, +a2, +a3}:
+      SOFEEDB(Tar.rd_ok(a2, a3, k), w, a1, s, start, k, path, f, o, x, v, xr, h)
     case Tar.AWr{a1, a2}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
     case Tar.AWho{a1, a2, a3}:
@@ -347,7 +401,7 @@ def STEP_SOFEEDIN(w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +p
     case Tar.AWords{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
 
-def STEP_SOYIELD(w: Tar.Want, s: Rr.Gs, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool})
+def STEP_SOYIELD(w: Tar.Want, s: Rr.Gs, +path: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool})
     -> X11.GQ(Tar.step(Tar.SOYield{w, s, path, f, o, x, v}, ans), xr):
   match ans:
     case Tar.AGo{}:
@@ -415,7 +469,7 @@ def STEP_SOWIN(w: Tar.Want, a: Array<U32>, src: Tar.Src, +o: U64.U64, +x: Tar.Xs
     case Tar.AWords{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
 
-def STEP_SORD(w: Tar.Want, q: Rr.Gq, +path: String, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool})
+def STEP_SORD(w: Tar.Want, q: Rr.Gq, +path: U32, +o: U64.U64, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(w, x, xr) == True{} : Bool})
     -> X11.GQ(Tar.step(Tar.SORd{w, q, path, o, x, v}, ans), xr):
   match ans:
     case Tar.AGo{}:
@@ -449,8 +503,8 @@ def STEP_SORD(w: Tar.Want, q: Rr.Gq, +path: String, +o: U64.U64, +x: Tar.Xs, +v:
     case Tar.AWords{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(w, x, xr, h))
 
-def STEP_SXSIZE(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(Tar.WEnd{}, x, xr) == True{} : Bool})
-    -> X11.GQ(Tar.step(Tar.SXSize{gz, x, v, path}, ans), xr):
+def STEP_SXOPEN(+gz: Bool, +x: Tar.Xs, +v: Bool, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(Tar.WEnd{}, x, xr) == True{} : Bool})
+    -> X11.GQ(Tar.step(Tar.SXOpen{gz, x, v}, ans), xr):
   match ans:
     case Tar.AGo{}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
@@ -461,13 +515,13 @@ def STEP_SXSIZE(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, ans: Tar.Ans, +x
     case Tar.ANum{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
     case Tar.ASize{a1}:
-      (Tar.step(Tar.SXSize{gz, x, v, path}, Tar.ASize{a1}), ({==}, (Unit{}, +u => ga => h)))
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
     case Tar.AData{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
     case Tar.AArr{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
-    case Tar.AKv{a1, a2}:
-      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AKv{+a1, +a2}:
+      XOPENED(U32.is_eq(a1, 0), gz, x, v, a2, xr, h)
     case Tar.AStat{a1, a2, a3}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
     case Tar.ANames{a1, a2}:
@@ -483,7 +537,41 @@ def STEP_SXSIZE(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, ans: Tar.Ans, +x
     case Tar.AWords{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
 
-def STEP_SXFIRST(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64, +k: U32, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(Tar.WEnd{}, x, xr) == True{} : Bool})
+def STEP_SXSIZE(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: U32, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(Tar.WEnd{}, x, xr) == True{} : Bool})
+    -> X11.GQ(Tar.step(Tar.SXSize{gz, x, v, path}, ans), xr):
+  match ans:
+    case Tar.AGo{}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AArgs{a1}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AEnv{a1}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.ANum{a1}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.ASize{a1}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AData{a1}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AArr{a1}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AKv{a1, a2}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AStat{a1, a2, a3}:
+      XSIZED(U32.is_eq(a1, 0), gz, x, v, path, Tar.stt_of(a3), xr, h)
+    case Tar.ANames{a1, a2}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AStr{a1, a2}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.ARead{a1, a2, a3}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AWr{a1, a2}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AWho{a1, a2, a3}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.AWords{a1}:
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+
+def STEP_SXFIRST(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: U32, +size: U64.U64, +k: U32, ans: Tar.Ans, +xr: T.Xr, +h: {B.rdb(Tar.WEnd{}, x, xr) == True{} : Bool})
     -> X11.GQ(Tar.step(Tar.SXFirst{gz, x, v, path, size, k}, ans), xr):
   match ans:
     case Tar.AGo{}:
@@ -499,7 +587,7 @@ def STEP_SXFIRST(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64,
     case Tar.AData{a1}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
     case Tar.AArr{a1}:
-      XFIRST(Gzip.is_gzip(a1), gz, x, v, path, size, k, xr, h)
+      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
     case Tar.AKv{a1, a2}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
     case Tar.AStat{a1, a2, a3}:
@@ -508,8 +596,8 @@ def STEP_SXFIRST(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +size: U64.U64,
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
     case Tar.AStr{a1, a2}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
-    case Tar.ARead{a1, a2, a3}:
-      X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
+    case Tar.ARead{a1, +a2, +a3}:
+      RDFULL(Tar.rd_ok(a2, a3, k), Tar.x_first(Gzip.is_gzip(a1), gz, x, v, path, size, k), xr, B.RDB_AI(Tar.WEnd{}, x, xr, h), XFIRST(Gzip.is_gzip(a1), gz, x, v, path, size, k, xr, h))
     case Tar.AWr{a1, a2}:
       X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
     case Tar.AWho{a1, a2, a3}:

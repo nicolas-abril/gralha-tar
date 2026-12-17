@@ -86,6 +86,8 @@ def one(q: Tar.Req, st: Tar.St, k: Tar.Go -> IO(Unit)) -> IO(Unit):
       IO.bind(Array<U32>, Unit, WIO.fill_at64(name, U64.high(off), U64.low(off), a, start, n), x => k(Tar.step(st, Tar.AArr{x})))
     case Tar.QFillIn{name, off, a, start, n}:
       IO.bind(Array<U32> & U32, Unit, WIO.fill_in(a, start, n), x => k(Tar.step(st, Tar.AData{x})))
+    case Tar.QOpenIn{name}:
+      IO.bind(U32 & U32, Unit, At.open_raw(4294967295, name, 1, 0), x => k(Tar.step(st, Tar.ans_kv(x))))
     case Tar.QPut{name, a, start, n}:
       check_output(st, s => same => put_checked(same, s, name, a, start, n, k))
     case Tar.QAppend{name, a, start, n}:
@@ -100,6 +102,10 @@ def one(q: Tar.Req, st: Tar.St, k: Tar.Go -> IO(Unit)) -> IO(Unit):
       IO.die(Unit, code, line)
     case Tar.QOpenAt{d, name, fl, mode}:
       IO.bind(U32 & U32, Unit, At.open_raw(d, name, fl, mode), x => k(Tar.step(st, Tar.ans_kv(x))))
+    case Tar.QStatIn{fd}:
+      IO.bind(U32 & U32 & List<U32>, Unit, At.stat_raw(fd, "", 1), x => k(Tar.step(st, Tar.ans_stat(x))))
+    case Tar.QPreadIn{fd, +off, a, start, n}:
+      IO.bind(Array<U32> & U32 & U32, Unit, At.pread_raw(fd, U64.high(off), U64.low(off), a, start, n), x => k(Tar.step(st, Tar.ans_read(x))))
     case Tar.QStatAt{d, name, follow}:
       IO.bind(U32 & U32 & List<U32>, Unit, At.stat_raw(d, name, follow), x => k(Tar.step(st, Tar.ans_stat(x))))
     case Tar.QReadDir{fd}:

@@ -48,29 +48,29 @@ import ../../bend2-libs/u64/u64.bend as U64
 # The source holds no damage at a window
 # --------------------------------------
 
-def hsx(+ip: String) -> Tar.Src & Bool:
-  (Tar.CIn{0, U64.zero(), False{}, ip}, True{})
+def hsx(+ip: U32) -> Tar.Src & Bool:
+  (Tar.CIn{0, U64.zero(), False{}, ""}, True{})
 
-def hsf(q: Rr.Gq, +n: U32, +eof: Bool, +ip: String) -> Tar.Src & Bool:
+def hsf(q: Rr.Gq, +n: U32, +eof: Bool, +ip: U32) -> Tar.Src & Bool:
   match q:
     case Rr.GWin{a, nn, e, s}:
       Tar.src_held(Tar.CGz{s, n, eof, ip})
     case _:
       hsx(ip)
 
-def hsg(q: Rr.Gq, +n: U32, +eof: Bool, +ip: String) -> Tar.Src & Bool:
+def hsg(q: Rr.Gq, +n: U32, +eof: Bool, +ip: U32) -> Tar.Src & Bool:
   match q:
     case Rr.GWin{a, nn, e, s}:
       (Tar.CGz{s, n, eof, ip}, False{})
     case _:
       hsx(ip)
 
-def HL2(-q: Rr.Gq, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +ip: String, +ee: {hsf(q, n, eof, ip) == hsg(q, n, eof, ip) : Tar.Src & Bool}, +hh: {q == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}) -> {Tar.src_held(Tar.CGz{gs, n, eof, ip}) == (Tar.CGz{gs, n, eof, ip}, False{}) : Tar.Src & Bool}:
+def HL2(-q: Rr.Gq, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +ip: U32, +ee: {hsf(q, n, eof, ip) == hsg(q, n, eof, ip) : Tar.Src & Bool}, +hh: {q == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}) -> {Tar.src_held(Tar.CGz{gs, n, eof, ip}) == (Tar.CGz{gs, n, eof, ip}, False{}) : Tar.Src & Bool}:
   Equal.trans(Tar.Src & Bool, Tar.src_held(Tar.CGz{gs, n, eof, ip}), hsf(q, n, eof, ip), (Tar.CGz{gs, n, eof, ip}, False{}),
     Equal.sym(Tar.Src & Bool, hsf(q, n, eof, ip), Tar.src_held(Tar.CGz{gs, n, eof, ip}), Equal.cong(Rr.Gq, Tar.Src & Bool, y => hsf(y, n, eof, ip), q, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, hh)),
     Equal.trans(Tar.Src & Bool, hsf(q, n, eof, ip), hsg(q, n, eof, ip), (Tar.CGz{gs, n, eof, ip}, False{}), ee, Equal.cong(Rr.Gq, Tar.Src & Bool, y => hsg(y, n, eof, ip), q, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, hh)))
 
-def HLDV(+D: List<&2, U32>, v: Sc.Sv, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +ip: String,
+def HLDV(+D: List<&2, U32>, v: Sc.Sv, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +ip: U32,
     +hh: {GZR1.ga(v) == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}, +sh: {Sc.shows(D, v, b, Rr.out_lim()) == True{} : Bool}) -> {Tar.src_held(Tar.CGz{gs, n, eof, ip}) == (Tar.CGz{gs, n, eof, ip}, False{}) : Tar.Src & Bool}:
   match v:
     case Sc.Sv{r, +g}:
@@ -97,7 +97,7 @@ def HLDV(+D: List<&2, U32>, v: Sc.Sv, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr
                       Arr.C1.Bool.clash.ft({Tar.src_held(Tar.CGz{gs, n, eof, ip}) == (Tar.CGz{gs, n, eof, ip}, False{}) : Tar.Src & Bool}, sh)
 
 def GQH.c(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out>, -v: Sc.Sv, cp: XF18.C6<v>, +b: U64.U64, +c: Nat, +j: Gq2.J(R4.KOk{}, z, out, Rr.out_lim(), v, b, c), -q: Rr.Gq, +e: {q == GZR1.ga(v) : Rr.Gq}, hs: XG3.szk(k, v, z),
-    +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +h: {q == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}, +ip: String)
+    +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +h: {q == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}, +ip: U32)
     -> Pair({Tar.src_held(Tar.CGz{gs, n, eof, ip}) == (Tar.CGz{gs, n, eof, ip}, False{}) : Tar.Src & Bool}, XG3.GQ<k, z, out, q, b, c>):
   match cp:
     case XF18.C6{w1, w2, w3, w4, w5, w6, +e1, +e2, +e3, +e4, +e5, +e6}:
@@ -111,7 +111,7 @@ def GQH.c(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out
 
 # Exported: no damage held at a window request, and GQ back
 def GQH(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out>, -q: Rr.Gq, +b: U64.U64, +c: Nat, g: XG3.GQ<k, z, out, q, b, c>,
-    +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +h: {q == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}, +ip: String)
+    +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +h: {q == Rr.GWin{Arr.AR.toArr(T), n, eof, gs} : Rr.Gq}, +ip: U32)
     -> Pair({Tar.src_held(Tar.CGz{gs, n, eof, ip}) == (Tar.CGz{gs, n, eof, ip}, False{}) : Tar.Src & Bool}, XG3.GQ<k, z, out, q, b, c>):
   match g:
     case XG3.GQ{v, +j, +e, hs}:
@@ -225,7 +225,7 @@ def RDYW(f: Nat, +o: U64.U64, -w: Tar.Want, -a: Array<U32>, -src: Tar.Src, +x: T
 # ----------------------------------
 
 # Exported: the outcome
-def HRT(+f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
+def HRT(+f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f2 => Sigma<&1, &1, U64.U64, o2 => Sigma<&1, &1, Arr.D.BT, T2 => Sigma<&1, &1, U32, n2 => Sigma<&1, &1, Bool, e2 => Sigma<&1, &1, Rr.Gs, gs2 => Sigma<&1, &1, Nat, c2 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.w_shift(Tar.WHead{t}, Rr.drop_for(n, t)), Arr.AR.toArr(T2), Tar.CGz{gs2, n2, e2, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log})), _ =>
   Sigma<&1, &1, XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T2), n2, e2, gs2}, U64.add_u32(b, Rr.drop_for(n, t)), c2>, _ =>
@@ -233,13 +233,13 @@ def HRT(+f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U6
   {Nat.is_lt(c, c2) == True{} : Bool}>>>>>>>>>>>
 
 # the look made ready is the source's look after the refill
-def E0(+f1: Nat, +o1: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hr: {RL48.hroom(t, n) == False{} : Bool},
+def E0(+f1: Nat, +o1: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hr: {RL48.hroom(t, n) == False{} : Bool},
     +hd: {Tar.src_held(Tar.CGz{gs, n, False{}, ip}) == (Tar.CGz{gs, n, False{}, ip}, False{}) : Tar.Src & Bool}) -> {Tar.m_turn(Tar.pl_go(1n+f1, o1, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}) == Tar.m_turn(Tar.pl_go(f1, o1, Tar.AcRd{Tar.w_shift(Tar.WHead{t}, Rr.drop_for(n, t)), Tar.gz_next(Arr.AR.toArr(T), gs, Rr.drop_for(n, t)), ip}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}) : Tar.Mt}:
   Equal.trans(Tar.Mt, Tar.m_turn(Tar.pl_go(1n+f1, o1, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f1, o1, Tar.hd_go(False{}, False{}, Arr.AR.toArr(T), t, n, Tar.CGz{gs, n, False{}, ip}, f1, o1, x, v), x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f1, o1, Tar.AcRd{Tar.w_shift(Tar.WHead{t}, Rr.drop_for(n, t)), Tar.gz_next(Arr.AR.toArr(T), gs, Rr.drop_for(n, t)), ip}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}),
     Equal.cong(Bool, Tar.Mt, r => Tar.m_turn(Tar.pl_go(f1, o1, Tar.hd_go(False{}, r, Arr.AR.toArr(T), t, n, Tar.CGz{gs, n, False{}, ip}, f1, o1, x, v), x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), RL48.hroom(t, n), False{}, hr),
     Equal.cong(Tar.Src & Bool, Tar.Mt, p => Tar.m_turn(Tar.pl_go(f1, o1, Tar.hd_held(p, Arr.AR.toArr(T), t, n, f1, o1, x, v), x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.src_held(Tar.CGz{gs, n, False{}, ip}), (Tar.CGz{gs, n, False{}, ip}, False{}), hd))
 
-def REFH.r(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
+def REFH.r(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
     +hl: {U32.is_lt(65539, n) == True{} : Bool}, +hr: {RL48.hroom(t, n) == False{} : Bool},
     +C1: Nat, +f1: Nat, +o1: U64.U64, e1: XG4.SE(C1, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f1, o1, Tar.AcRd{Tar.w_shift(Tar.WHead{t}, Rr.drop_for(n, t)), Tar.gz_next(Arr.AR.toArr(T), gs, Rr.drop_for(n, t)), ip}, x, v), Tar.Mw{os, ps, inp, mo, th, tr, ms, log})), +bd: {Nat.is_lt(RL29.lw(f, o), 1n+RL29.lw(1n+f1, o1)) == True{} : Bool},
     r: XG6.GRF(f1, o1, Tar.w_shift(Tar.WHead{t}, Rr.drop_for(n, t)), Tar.gz_next(Arr.AR.toArr(T), gs, Rr.drop_for(n, t)), U64.add_u32(b, Rr.drop_for(n, t)), Nat.add(c, Sc.moved(U32.is_eq(Rr.drop_for(n, t), 0))), kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log)) -> HRT(f, o, t, T, n, gs, b, c, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
@@ -276,7 +276,7 @@ def REFH.r(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: 
                                               +mC2 = Equal.trans(Bool, Nat.is_lt(1n+c, 1n+c2), Nat.is_lt(Nat.add(c, Sc.moved(U32.is_eq(Rr.drop_for(n, t), 0))), 1n+c2), True{}, Equal.cong(Nat, Bool, y => Nat.is_lt(y, 1n+c2), 1n+c, Nat.add(c, Sc.moved(U32.is_eq(Rr.drop_for(n, t), 0))), Equal.sym(Nat, Nat.add(c, Sc.moved(U32.is_eq(Rr.drop_for(n, t), 0))), 1n+c, em)), mC)
                                               (Nat.add(C1, C2), (f2, (o2, (T2, (n2, (e2, (gs2, (c2, (eT, (g2, (hB, mC2)))))))))))
 
-def REFH.b(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
+def REFH.b(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
     +hl: {U32.is_lt(65539, n) == True{} : Bool}, +hr: {RL48.hroom(t, n) == False{} : Bool},
     +hK: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), 1n+Nat.add(Kf, c)) == True{} : Bool}, +hL: {Nat.is_lt(1n+Kf, RL29.lw(f, o)) == True{} : Bool},
     +hd: {Tar.src_held(Tar.CGz{gs, n, False{}, ip}) == (Tar.CGz{gs, n, False{}, ip}, False{}) : Tar.Src & Bool}, g1: XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, False{}, gs}, b, c>,
@@ -294,7 +294,7 @@ def REFH.b(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: 
                   REFH.r(Kf, f, o, t, T, n, gs, b, c, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, gzv, hz, hn, hF, hl, hr, C1, f1, o1, eA, bd,
                     XG6.REF(Kf, f1, o1, Tar.WHead{t}, t, T, n, gs, b, c, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, gzv, hz, hn, hF, g1, hK, hL1))
 
-def REFH.a(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
+def REFH.a(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
     +hl: {U32.is_lt(65539, n) == True{} : Bool}, +hr: {RL48.hroom(t, n) == False{} : Bool}, +hk: {RL28.kz(f, o) == False{} : Bool},
     +hK: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), 1n+Nat.add(Kf, c)) == True{} : Bool}, +hL: {Nat.is_lt(1n+Kf, RL29.lw(f, o)) == True{} : Bool},
     p: Pair({Tar.src_held(Tar.CGz{gs, n, False{}, ip}) == (Tar.CGz{gs, n, False{}, ip}, False{}) : Tar.Src & Bool}, XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, False{}, gs}, b, c>)) -> HRT(f, o, t, T, n, gs, b, c, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
@@ -305,7 +305,7 @@ def REFH.a(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: 
 # Exported: a header look on the gzip source with no room (and 65539 < n)
 # refills: xg6 REF after the look is made ready (RDYW) and its src_held
 # seen to hold nothing (GQH)
-def REFH(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
+def REFH(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
     g: XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, False{}, gs}, b, c>, +hl: {U32.is_lt(65539, n) == True{} : Bool}, +hr: {RL48.hroom(t, n) == False{} : Bool}, +hk: {RL28.kz(f, o) == False{} : Bool},
     +hK: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), 1n+Nat.add(Kf, c)) == True{} : Bool}, +hL: {Nat.is_lt(1n+Kf, RL29.lw(f, o)) == True{} : Bool}) -> HRT(f, o, t, T, n, gs, b, c, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):
   REFH.a(Kf, f, o, t, T, n, gs, b, c, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log, gzv, hz, hn, hF, hl, hr, hk, hK, hL, GQH(kb, z, D, gzv, Rr.GWin{Arr.AR.toArr(T), n, False{}, gs}, b, c, g, T, n, False{}, gs, {==}, ip))

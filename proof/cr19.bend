@@ -130,6 +130,10 @@ def STEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: N
       Empty.absurd(C8.G(w, roots0, U, B40, B64, Tar.step(Tar.SOWin{f0, f1, f2, f3, f4, f5}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), js)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Empty.absurd(C8.G(w, roots0, U, B40, B64, Tar.step(Tar.SORd{f0, f1, f2, f3, f4, f5}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), js)
+    case Tar.SXOpen{f0, f1, f2}:
+      Empty.absurd(C8.G(w, roots0, U, B40, B64, Tar.step(Tar.SXOpen{f0, f1, f2}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), js)
+    case Tar.SLOpen{}:
+      Empty.absurd(C8.G(w, roots0, U, B40, B64, Tar.step(Tar.SLOpen{}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), js)
     case Tar.SCrOut{f0, f1}:
       Empty.absurd(C8.G(w, roots0, U, B40, B64, Tar.step(Tar.SCrOut{f0, f1}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}), js)
     case Tar.SCrId{f0, f1}:

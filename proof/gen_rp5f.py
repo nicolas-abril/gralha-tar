@@ -44,7 +44,7 @@ import ./xf4.bend as XF4
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/proof-kit/array.bend as Arr
 
-def LKTTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat) -> Type:
+def LKTTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat) -> Type:
   Sigma<&1, &1, Nat, J => Sigma<&1, &1, U32, tJ =>
   Sigma<&1, &1, {{{LK0} == {LOOK("f", "R15.mf(m, R15.bstr(T, J, t))", "tJ")} : Tar.Go}}, e =>
   Sigma<&1, &1, {{U32.to_nat(tJ) == Nat.add({TN}, J) : Nat}}, et =>
@@ -52,7 +52,7 @@ def LKTTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U
   Sigma<&1, &1, {{Nat.is_lt(L, J) == False{{}} : Bool}}, jl =>
   {{Nat.is_lt({NT}, J) == False{{}} : Bool}}>>>>>>
 
-def LKTF.a(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
+def LKTF.a(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
     +e0: {{{LK0} == {MD("False{}", "False{}", ROOM)} : Tar.Go}}, r: RP5.TKT(m, T, {SRC}, t, n, L)) -> LKTTF(m, T, t, n, base, sz, ip, f, o, x, v, L):
   match r:
     case (+J, r1):
@@ -69,7 +69,7 @@ def LKTF.a(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.
                           +E = {tr('Tar.Go', LK0, MD("False{}", "False{}", ROOM), LOOK("f", "R15.mf(m, R15.bstr(T, J, t))", "tJ"), 'e0', cong('Tar.Act', 'Tar.Go', 'z => Tar.pl_go(f, o, z, x, v)', f"Tar.mt_take(Tar.mx_md_of(m), m, {A}, {SRC}, t, {ROOM})", f"Tar.AcWin{{Tar.WMeta{{R15.mf(m, R15.bstr(T, J, t)), tJ}}, {A}, {SRC}}}", 'e'))}
                           (J, (tJ, (E, (et, (jp, (jl, jn))))))
 
-def LKTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
+def LKTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
     {OB}, +hi: {{R22.inv(m) == True{{}} : Bool}}, +hL: {{Nat.is_lt(0n, L) == True{{}} : Bool}},
     +hr: {{U32.is_lt(t, n) == True{{}} : Bool}}, +hN: {{Nat.is_lt({NN}, 1n+{WC}) == True{{}} : Bool}}) -> LKTTF(m, T, t, n, base, sz, ip, f, o, x, v, L):
   +e1 = Equal.cong(Tar.Act, Tar.Go, z => Tar.pl_go(f, o, z, x, v), {MTGo}, Tar.mt_data({ZM}, {RZ}, {EOF_}, m, {A}, {SRC}, t, {ROOM}, f, o, x, v), RP5.MTG(m, {A}, {SRC}, t, n, {EOF_}, f, o, x, v, L, hob))
@@ -81,7 +81,7 @@ def LKTF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U6
 PK0 = "Tar.pick(z, (n - t : U32), 0)"
 REF = f"Tar.pl_go(f, o, Tar.refill(f, o, Tar.WMeta{{m, t}}, t, {A}, {SRC}, x, v), x, v)"
 P.append(f"""# no room, not at the file's end: the refill
-def LKEF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
+def LKEF(+m: Tar.Mx, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +L: Nat,
     {OB}, +hL: {{Nat.is_lt(0n, L) == True{{}} : Bool}},
     +hr: {{U32.is_lt(t, n) == False{{}} : Bool}}, +he: {{{EOF_} == False{{}} : Bool}}) -> {{{LK0} == {REF} : Tar.Go}}:
   +e1 = Equal.cong(Tar.Act, Tar.Go, z => Tar.pl_go(f, o, z, x, v), {MTGo}, Tar.mt_data({ZM}, {RZ}, {EOF_}, m, {A}, {SRC}, t, {ROOM}, f, o, x, v), RP5.MTG(m, {A}, {SRC}, t, n, {EOF_}, f, o, x, v, L, hob))
@@ -95,7 +95,7 @@ XH = "R23.xhead(h, pad)"
 XE = "R23.xend(h, pad)"
 P.append(f"""# at D2 = "" the records end (rx20 XREAD, rx23 XDONE)
 def DNF(+h: Hd.Mh, +D1: String, +l: U64.U64, +pad: U32, +ok: {{RX0.mok(h) == True{{}} : Bool}}, +hl: {{U64.to_nat(l) == String.length(Hd.recs(h)) : Nat}},
-    +hs: {{Hd.recs(h) == String.append(D1, "") : String}}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool)
+    +hs: {{Hd.recs(h) == String.append(D1, "") : String}}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool)
     -> {{{LOOK("1n+f", f"R15.mf({M0LP}, D1)", "t")} == {LOOK("f", XH, "(t + pad : U32)")} : Tar.Go}}:
   +eD = {tr('String', 'D1', 'String.append(D1, "")', 'Hd.recs(h)', sym('String', 'String.append(D1, "")', 'D1', 'RP5.SAPN(D1)'), sym('String', 'Hd.recs(h)', 'String.append(D1, "")', 'hs'))}
   +em = {tr('Tar.Mx', f"R15.mf({M0LP}, D1)", f"R15.mf({M0LP}, Hd.recs(h))", XE, cong('String', 'Tar.Mx', f'z => R15.mf({M0LP}, z)', 'D1', 'Hd.recs(h)', 'eD'), 'R20.XREAD(h, l, pad, ok, hl)')}

@@ -16,9 +16,9 @@ def RTW(+w: Fs.World, +roots: List<&2, String>, h: {M.view(M.fs_apply(M.entries(
   h
 
 # tar_real from EXT, tar_entries and the model's round trip
-def TOP(+w: Fs.World, +roots: List<&2, String>, +gz: Bool, +level: U32, +threads: U32, ex: {Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, Wo.clear(w, roots)) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz), Wo.clear(w, roots)) : Fs.World}, en: {Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz) == Wo.entries(w, roots) : List<&2, Fs.Xe>}, rt: {Wo.view(M.fs_apply(Wo.entries(w, roots), Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}) -> {Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
-  %Equal.sym(Fs.World, Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, Wo.clear(w, roots)), M.fs_apply(Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz), Wo.clear(w, roots)), ex) : {Wo.view(_, roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}
-  %Equal.sym(List<&2, Fs.Xe>, Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz), Wo.entries(w, roots), en) : {Wo.view(M.fs_apply(_, Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}
+def TOP(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +gz: Bool, +level: U32, +threads: U32, ex: {Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, "-", xt, Wo.clear(w, roots)) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz, "-", xt), Wo.clear(w, roots)) : Fs.World}, en: {Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz, "-", xt) == Wo.entries(w, roots) : List<&2, Fs.Xe>}, rt: {Wo.view(M.fs_apply(Wo.entries(w, roots), Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}) -> {Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, "-", xt, Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
+  %Equal.sym(Fs.World, Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, "-", xt, Wo.clear(w, roots)), M.fs_apply(Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz, "-", xt), Wo.clear(w, roots)), ex) : {Wo.view(_, roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}
+  %Equal.sym(List<&2, Fs.Xe>, Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz, "-", xt), Wo.entries(w, roots), en) : {Wo.view(M.fs_apply(_, Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}
   rt
 
 # a U64 is its two words

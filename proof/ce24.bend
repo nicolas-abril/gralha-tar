@@ -38,31 +38,31 @@ def CGZ() -> Type:
   CEZ(w, roots0, Tar.run_create(w, roots0, True{}, level, threads))
 
 # LS_PLAIN (CL27.PLS)
-def PLS() -> Type:
+def PLS(+xt: U32) -> Type:
   @+ms: List<&2, CE1.Mm> -> @+z: Nat -> @+hms: {CE21.msok(ms) == True{} : Bool} ->
   @+T: U64.U64 -> @+hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, z)), 1n+U64.to_nat(T)) == True{} : Bool} ->
   @+e: Nat -> @+hz: {z == Nat.add(U32.to_nat(1024), e) : Nat} ->
-  {Tar.run_list(CE2.plain(ms, z), False{}) == CE2.rdall(ms) : List<&2, Fs.Xe>}
+  {Tar.run_list(CE2.plain(ms, z), False{}, "-", xt) == CE2.rdall(ms) : List<&2, Fs.Xe>}
 
 # LS_GZ
-def LGZ() -> Type:
+def LGZ(+xt: U32) -> Type:
   @+ms: List<&2, CE1.Mm> -> @+b: List<&2, U32> -> @v: G.Gzip<b, CE2.plain(ms, 1024n)> ->
   @+hms: {CE21.msok(ms) == True{} : Bool} ->
   @+Tp: U64.U64 -> @+hTp: {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(Tp)) == True{} : Bool} ->
   @+Tb: U64.U64 -> @+hTb: {Nat.is_lt(Pk.lenn(b), 1n+U64.to_nat(Tb)) == True{} : Bool} ->
-  {Tar.run_list(b, True{}) == CE2.rdall(ms) : List<&2, Fs.Xe>}
+  {Tar.run_list(b, True{}, "-", xt) == CE2.rdall(ms) : List<&2, Fs.Xe>}
 
 # run_list(X) == rdall(ms) == entries, X == the run's output
-def FIN(+gz: Bool, -X: List<&2, U32>, -Y: List<&2, U32>, -ms: List<&2, CE1.Mm>, -E: List<&2, Fs.Xe>,
-    e1: {X == Y : List<&2, U32>}, e2: {Tar.run_list(Y, gz) == CE2.rdall(ms) : List<&2, Fs.Xe>},
-    e3: {CE2.rdall(ms) == E : List<&2, Fs.Xe>}) -> {Tar.run_list(X, gz) == E : List<&2, Fs.Xe>}:
-  Equal.trans(List<&2, Fs.Xe>, Tar.run_list(X, gz), Tar.run_list(Y, gz), E,
-    Equal.cong(List<&2, U32>, List<&2, Fs.Xe>, b => Tar.run_list(b, gz), X, Y, e1),
-    Equal.trans(List<&2, Fs.Xe>, Tar.run_list(Y, gz), CE2.rdall(ms), E, e2, e3))
+def FIN(+xt: U32, +gz: Bool, -X: List<&2, U32>, -Y: List<&2, U32>, -ms: List<&2, CE1.Mm>, -E: List<&2, Fs.Xe>,
+    e1: {X == Y : List<&2, U32>}, e2: {Tar.run_list(Y, gz, "-", xt) == CE2.rdall(ms) : List<&2, Fs.Xe>},
+    e3: {CE2.rdall(ms) == E : List<&2, Fs.Xe>}) -> {Tar.run_list(X, gz, "-", xt) == E : List<&2, Fs.Xe>}:
+  Equal.trans(List<&2, Fs.Xe>, Tar.run_list(X, gz, "-", xt), Tar.run_list(Y, gz, "-", xt), E,
+    Equal.cong(List<&2, U32>, List<&2, Fs.Xe>, b => Tar.run_list(b, gz, "-", xt), X, Y, e1),
+    Equal.trans(List<&2, Fs.Xe>, Tar.run_list(Y, gz, "-", xt), CE2.rdall(ms), E, e2, e3))
 
 # plain mode
-def EPL(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, c: CE18.CEN(w, roots, Tar.run_create(w, roots, False{}, level, threads)),
-    pls: PLS()) -> {Tar.run_list(Tar.run_create(w, roots, False{}, level, threads), False{}) == Wo.entries(w, roots) : List<&2, Fs.Xe>}:
+def EPL(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, c: CE18.CEN(w, roots, Tar.run_create(w, roots, False{}, level, threads)),
+    pls: PLS(xt)) -> {Tar.run_list(Tar.run_create(w, roots, False{}, level, threads), False{}, "-", xt) == Wo.entries(w, roots) : List<&2, Fs.Xe>}:
   match c:
     case (ms, c1):
       match c1:
@@ -79,12 +79,12 @@ def EPL(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, c: C
                             case (hT, c7):
                               match c7:
                                 case (e, hz):
-                                  FIN(False{}, Tar.run_create(w, roots, False{}, level, threads), CE2.plain(ms, z), ms, M.entries(w, roots),
+                                  FIN(xt, False{}, Tar.run_create(w, roots, False{}, level, threads), CE2.plain(ms, z), ms, M.entries(w, roots),
                                     e1, pls(ms, z, hms, T, hT, e, hz), e2)
 
 # gzip mode
-def EGZ(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, c: CEZ(w, roots, Tar.run_create(w, roots, True{}, level, threads)),
-    lgz: LGZ()) -> {Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}) == Wo.entries(w, roots) : List<&2, Fs.Xe>}:
+def EGZ(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, c: CEZ(w, roots, Tar.run_create(w, roots, True{}, level, threads)),
+    lgz: LGZ(xt)) -> {Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}, "-", xt) == Wo.entries(w, roots) : List<&2, Fs.Xe>}:
   match c:
     case (ms, c1):
       match c1:
@@ -99,17 +99,17 @@ def EGZ(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, c: C
                         case (hTp, c6):
                           match c6:
                             case (Tb, hTb):
-                              FIN(True{}, Tar.run_create(w, roots, True{}, level, threads), Tar.run_create(w, roots, True{}, level, threads), ms, M.entries(w, roots),
+                              FIN(xt, True{}, Tar.run_create(w, roots, True{}, level, threads), Tar.run_create(w, roots, True{}, level, threads), ms, M.entries(w, roots),
                                 {==}, lgz(ms, Tar.run_create(w, roots, True{}, level, threads), v, hms, Tp, hTp, Tb, hTb), e2)
 
 # Laws.tar_entries, with CE_GZ / LS_PLAIN / LS_GZ as parameters
-def TAR_ENTRIES(+w: Fs.World, +roots: List<&2, String>, gz: Bool, +level: U32, +threads: U32,
+def TAR_ENTRIES(+xt: U32, +w: Fs.World, +roots: List<&2, String>, gz: Bool, +level: U32, +threads: U32,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +alive: {Tar.create_died(w, roots, gz, level, threads) == False{} : Bool},
     +sm: {Sm.small_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
-    cgz: CGZ(), pls: PLS(), lgz: LGZ())
-    -> {Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz) == Wo.entries(w, roots) : List<&2, Fs.Xe>}:
+    cgz: CGZ(), pls: PLS(xt), lgz: LGZ(xt))
+    -> {Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz, "-", xt) == Wo.entries(w, roots) : List<&2, Fs.Xe>}:
   match gz:
     case False{}:
-      EPL(w, roots, level, threads, CE23.CE_PLAIN(w, roots, level, threads, ok, alive, sm), pls)
+      EPL(xt, w, roots, level, threads, CE23.CE_PLAIN(w, roots, level, threads, ok, alive, sm), pls)
     case True{}:
-      EGZ(w, roots, level, threads, cgz(w, roots, level, threads, ok, alive, sm), lgz)
+      EGZ(xt, w, roots, level, threads, cgz(w, roots, level, threads, ok, alive, sm), lgz)

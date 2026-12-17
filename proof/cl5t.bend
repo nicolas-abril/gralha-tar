@@ -300,6 +300,31 @@ def SZ(f: Maybe<&2, List<&2, U32>>, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&
     case None{}:
       (Tar.m_size(None{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, ({==}, {==})))
 
+def GT(full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> PKR(Tar.m_got(full, bs, a, start, Tar.OqM{}, ps, inp, out, th, tr, ms, log), M.ps_w(ps)):
+  match full:
+    case True{}:
+      (Tar.m_got(True{}, bs, a, start, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, ({==}, {==})))
+    case False{}:
+      (Tar.m_got(False{}, bs, a, start, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, ({==}, {==})))
+
+def FL(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> PKR(Tar.m_fill(f, off, a, start, n, Tar.OqM{}, ps, inp, out, th, tr, ms, log), M.ps_w(ps)):
+  match f:
+    case Some{+d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      GT(U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, ps, inp, out, th, tr, ms, log)
+    case None{}:
+      (Tar.m_fill(None{}, off, a, start, n, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, ({==}, {==})))
+
+# the archive's open (outside the descriptor table: the process stays)
+def OI(p: M.Pr, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, hp: {pw(p) == M.ps_w(ps) : Fs.World}) -> PKR(Tar.m_open_in(p, Tar.OqM{}, ps, inp, out, th, tr, ms, log), M.ps_w(ps)):
+  match p:
+    case M.Pr{+ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          (Tar.m_open_in(M.Pr{ps2, M.ROk{fd}}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, ({==}, {==})))
+        case M.RErr{+e}:
+          (Tar.m_open_in(M.Pr{ps2, M.RErr{e}}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, ({==}, {==})))
+
 def WR(app: Bool, +nm: String, r: Tar.Rb, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> PKR(Tar.m_wr(True{}, app, nm, r, Tar.OqM{}, ps, inp, out, th, tr, ms, log), M.ps_w(ps)):
   match r:
     case Tar.Rb{a, o}:
@@ -316,9 +341,15 @@ def ANS(q: Tar.Req, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U3
     case Tar.QSize{z0}:
       SZ(Tar.wfile(M.ps_w(ps), Hs.utf8(z0)), ps, inp, out, th, tr, ms, log)
     case Tar.QFill{z0, z1, z2, z3, z4}:
-      (Tar.m_answer(Tar.QFill{z0, z1, z2, z3, z4}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ({==}, ({==}, {==})))
+      FL(Tar.wfile(M.ps_w(ps), Hs.utf8(z0)), z1, z2, z3, z4, ps, inp, out, th, tr, ms, log)
     case Tar.QFillIn{z0, z1, z2, z3, z4}:
       (Tar.m_answer(Tar.QFillIn{z0, z1, z2, z3, z4}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ({==}, ({==}, {==})))
+    case Tar.QOpenIn{+z0}:
+      OI(M.openat(ps, M.DCwd{}, z0, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0), ps, inp, out, th, tr, ms, log, OPEN(ps, M.DCwd{}, z0, True{}, False{}, False{}, False{}, False{}, False{}, 0, {==}))
+    case Tar.QStatIn{z0}:
+      (Tar.m_answer(Tar.QStatIn{z0}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ({==}, ({==}, {==})))
+    case Tar.QPreadIn{z0, z1, z2, z3, z4}:
+      (Tar.m_answer(Tar.QPreadIn{z0, z1, z2, z3, z4}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ({==}, ({==}, {==})))
     case Tar.QPut{z0, z1, +z2, +z3}:
       %Equal.sym(String, z0, "/dev/stdout", hq) : PKR(Tar.m_answer(Tar.QPut{_, z1, z2, z3}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), M.ps_w(ps))
       WR(False{}, Hs.utf8("/dev/stdout"), Tar.rb_go(U32.to_nat(z3), Tar.Rb{z1, []}, z2), ps, inp, out, th, tr, ms, log)

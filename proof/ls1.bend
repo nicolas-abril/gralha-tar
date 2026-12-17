@@ -1,13 +1,14 @@
 # tar t (run_list), part 1: the run's glue, for any oracle. run_list's
-# run starts at S0(B, gz) (QWho, SXWho{gz, False, "-"}, OqY, w_empty, stdin
-# B). LSTOP: it stops within its depth (tm3's STOPS: the potential reads
-# the state only, so tar_total's step lemma covers OqY's answers too;
-# SXWho's potential 2 + 4 yq(gz) is below 4 + 4 yq(gz) < 2^xdepth). RUNEQ:
-# a run that stops within depth d ends at any stopped state some number
-# of single steps reaches (cl2's REC: 2^d + C steps are C steps after the
-# run's end, a stopped state stays). LIST: so run_list(B, gz) is the log
-# of any stopped T with m_steps(C, S0(B, gz)) == T: the lockstep proofs
-# name C, never 2^112.
+# run starts at S0F(B, gz, f, th) (QWho, SXWho{gz, False, f}, OqY,
+# arch_put(w_empty, f, B), stdin B, th threads; S0 is the standard
+# input's, one thread). LSTOP: it stops within its depth (tm3's STOPS: the
+# potential reads the state only, so tar_total's step lemma covers OqY's
+# answers too). RUNEQ: a run that stops within depth d ends at any stopped
+# state some number of single steps reaches (cl2's REC: 2^d + C steps are
+# C steps after the run's end, a stopped state stays). LISTF / LIST: so
+# run_list(B, gz, f, th) is the log of any stopped T with
+# m_steps(C, S0F(B, gz, f, th)) == T: the lockstep proofs name C, never
+# 2^112.
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -19,16 +20,20 @@ import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 
 # run_list's first state
-def S0(+B: List<&2, U32>, +gz: Bool) -> Tar.Mt:
-  Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqY{0}, Tar.w_empty(), B, 1))
+def S0F(+B: List<&2, U32>, +gz: Bool, +f: String, +th: U32) -> Tar.Mt:
+  Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, f}}, Tar.mw_new(Tar.OqY{0}, Tar.arch_put(Tar.w_empty(), f, B), B, th))
+
+# the standard input's, one thread
+def S0(+xt: U32, +B: List<&2, U32>, +gz: Bool) -> Tar.Mt:
+  S0F(B, gz, "-", xt)
 
 # it stops within xdepth_in(B)
-def LSTOP(+B: List<&2, U32>, +gz: Bool) -> {Tar.mt_stop(Tar.m_run(Tar.xdepth_in(B), S0(B, gz))) == True{} : Bool}:
+def LSTOP(+B: List<&2, U32>, +gz: Bool, +f: String, +th: U32) -> {Tar.mt_stop(Tar.m_run(Tar.xdepth_in(B), S0F(B, gz, f, th))) == True{} : Bool}:
   +G = T1.pw(Tar.xdepth_in(B))
-  +h4 = Tm.HB(B, gz)
+  +h5 = Tm.HB(B, gz)
+  +h4 = W.LTP(4n+W.qd(W.yq(gz)), G, h5)
   +h3 = W.LTP(3n+W.qd(W.yq(gz)), G, h4)
-  +h2 = W.LTP(2n+W.qd(W.yq(gz)), G, h3)
-  Tm.STOPS(Tar.xdepth_in(B), S0(B, gz), 2n+W.qd(W.yq(gz)), {==}, {==}, h2)
+  Tm.STOPS(Tar.xdepth_in(B), S0F(B, gz, f, th), 3n+W.qd(W.yq(gz)), {==}, {==}, h3)
 
 # a stopped state stays, any number of steps
 def MSY(n: Nat, y: Tar.Mt, h: {Tar.mt_stop(y) == True{} : Bool}) -> {Tar.m_steps(n, y) == y : Tar.Mt}:
@@ -87,7 +92,12 @@ def LOGEQ(-a: Tar.Mt, -b: Tar.Mt, e: {a == b : Tar.Mt}) -> {Tar.mt_log(a) == Tar
   %Equal.sym(Tar.Mt, a, b, e) : {Tar.mt_log(_) == Tar.mt_log(b) : List<&2, Fs.Xe>}
   {==}
 
-# tar t's list is the log of any stopped state its run reaches
-def LIST(+B: List<&2, U32>, +gz: Bool, +C: Nat, T: Tar.Mt, +e: {Tar.m_steps(C, S0(B, gz)) == T : Tar.Mt}, hT: {Tar.mt_stop(T) == True{} : Bool}) -> {Tar.run_list(B, gz) == Tar.mt_log(T) : List<&2, Fs.Xe>}:
+# tar t's list is the log of any stopped state its run reaches (any
+# archive name f, any thread count th)
+def LISTF(+B: List<&2, U32>, +gz: Bool, +f: String, +th: U32, +C: Nat, T: Tar.Mt, +e: {Tar.m_steps(C, S0F(B, gz, f, th)) == T : Tar.Mt}, hT: {Tar.mt_stop(T) == True{} : Bool}) -> {Tar.run_list(B, gz, f, th) == Tar.mt_log(T) : List<&2, Fs.Xe>}:
   +d = Tar.xdepth_in(B)
-  LOGEQ(Tar.m_run(d, S0(B, gz)), T, RUNEQ(d, S0(B, gz), C, T, C2.REC(d, S0(B, gz)), MS_ADD(C, C2.pw(d), S0(B, gz)), e, hT, LSTOP(B, gz)))
+  LOGEQ(Tar.m_run(d, S0F(B, gz, f, th)), T, RUNEQ(d, S0F(B, gz, f, th), C, T, C2.REC(d, S0F(B, gz, f, th)), MS_ADD(C, C2.pw(d), S0F(B, gz, f, th)), e, hT, LSTOP(B, gz, f, th)))
+
+# the standard input's, one thread
+def LIST(+xt: U32, +B: List<&2, U32>, +gz: Bool, +C: Nat, T: Tar.Mt, +e: {Tar.m_steps(C, S0(xt, B, gz)) == T : Tar.Mt}, hT: {Tar.mt_stop(T) == True{} : Bool}) -> {Tar.run_list(B, gz, "-", xt) == Tar.mt_log(T) : List<&2, Fs.Xe>}:
+  LISTF(B, gz, "-", xt, C, T, e, hT)

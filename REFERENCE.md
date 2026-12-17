@@ -224,18 +224,27 @@ archive format and compression. [tar.bend](tar.bend) performs the I/O.
 - The `Req` and `Ans` types in [core.bend](core.bend) define the full
   interface. For example, `QOpenAt` opens a path relative to a
   directory descriptor, `QPread` reads into an array, and `ARead`
-  returns the array, error status and byte count.
+  returns the array, error status and byte count. tar x and tar t open
+  their archive once with `QOpenIn` (by name, read-only) and read it only
+  through that descriptor with `QStatIn` (fstat: its size) and `QPreadIn`
+  (pread); a failed or short read kills tar. The model answers `QOpenIn`
+  with the fixed descriptor `afd() = 4294967294`, outside its descriptor
+  table, and serves `QStatIn`/`QPreadIn` from the file's bytes as they
+  were when it was opened.
 - `run_create(w, roots, gz, level, threads)`: the same step against a
   model filesystem (`fs.bend`'s `World`: inodes with metadata, directories,
   symlinks, hard links, FIFOs, devices, users and groups; `fsm.bend` gives
   the *at() calls' meaning over it), answering tar c's standard output.
   `create_died` says whether it died; `create_stream` is the same run with
   tar c's limits off.
-- `run_extract(bytes, gz, w)`: tar x of an archive's bytes on the standard
-  input into the world `w`, answering the world it leaves; `extract_died`,
-  `extract_done`, `extract_muts` (the names it changed), `x_trace` and
-  `x_trace_w` (its requests and their answers) and `run_list` (tar t)
-  look at the same run. `cli_create` and `cli_extract` run from a command
+- `run_extract(bytes, gz, file, threads, w)`: `tar x -f file` (with
+  `threads` threads) into the world `w`, answering the world it leaves;
+  `bytes` are on the standard input, read when `file` is `-`; otherwise
+  tar x reads `w`'s file of that name. `arch_put(w, file, bytes)` puts the
+  bytes there (`arch_has` says they are). `extract_died`, `extract_done`,
+  `extract_muts` (the names it changed), `x_trace` and `x_trace_w` (its
+  requests and their answers) take the same arguments and look at the
+  same run; `run_list(bytes, gz, file, threads)` is tar t. `cli_create` and `cli_extract` run from a command
   line instead.
 
 `world.bend` holds the filesystem views and checks used by the laws (`view`,
@@ -259,10 +268,15 @@ The native CLI can report a missing root and continue with the other inputs.
 - `tar_real`: tar c (cf, or czf at any level and thread count) of roots
   that did not die, then tar x into the world with the roots removed,
   gives the roots' trees back as `Wo.expect` sees them (as non-root: owned
-  by the runner, devices dropped):
-  `{Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, Wo.clear(w, roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}`.
+  by the runner, devices dropped), from the standard input (`f` is `-`)
+  or from a file `f` written with tar c's output (`Wo.in_ok`: a fresh
+  single component of the current directory, as typed), with any thread
+  count `xthreads` for tar x:
+  `{Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, level, threads), gz, Wo.typed(f), xthreads, Wo.clear(Tar.arch_put(w, Wo.typed(f), Tar.run_create(w, roots, gz, level, threads)), roots)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}`.
 - `tar_entries`: tar t lists the entries tar c saw, with their owner names:
-  `{Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz) == Wo.entries(w, roots) : List<&2, Fs.Xe>}`.
+  from the standard input or a file `f` (`Wo.in_ok(Tar.w_empty(), [], f)`),
+  any `xthreads`:
+  `{Tar.run_list(Tar.run_create(w, roots, gz, level, threads), gz, Wo.typed(f), xthreads) == Wo.entries(w, roots) : List<&2, Fs.Xe>}`.
 - `tar_dies`: on a well-formed world whose walks end, tar c dies exactly
   when the check fails:
   `{Tar.create_died(w, roots, gz, level, threads) == Bool.not(Wo.create_ok(w, roots)) : Bool}`.
@@ -271,26 +285,28 @@ The native CLI can report a missing root and continue with the other inputs.
 - `tar_dead_prefix`: for any world and names, a tar c that died left a
   prefix of the stream it was writing (the same run with the checks off):
   `{Wo.is_prefix(Tar.run_create(w, roots, gz, level, threads), Tar.create_stream(w, roots, gz, level, threads)) == True{} : Bool}`.
-- `tar_total`: tar x of any bytes, plain or gzip'd, into any world stops
-  within its requests' bound: `{Tar.extract_done(bytes, gz, w) == True{} : Bool}`.
+- `tar_total`: tar x of any bytes, plain or gzip'd, from any file name and
+  with any thread count, into any world stops within its requests' bound:
+  `{Tar.extract_done(bytes, gz, file, threads, w) == True{} : Bool}`.
 - `tar_safe`: every change tar x makes, in any world, is inside the current
   directory and never through a symlink:
-  `{Wo.all_inside(Tar.extract_muts(bytes, gz, w)) == True{} : Bool}`.
+  `{Wo.all_inside(Tar.extract_muts(bytes, gz, file, threads, w)) == True{} : Bool}`.
 - `tar_safe_any`: whatever the filesystem answers (races, any system),
   every request tar x makes is relative to the current directory or to a
   descriptor from an `O_DIRECTORY|O_NOFOLLOW` open of a safe component,
   opens never follow a symlink, `linkat` never follows, and writes go only
   to descriptors of `O_CREAT|O_EXCL` opens:
-  `{Wo.trace_ok(Tar.x_trace(bytes, gz, answers)) == True{} : Bool}`.
+  `{Wo.trace_ok(Tar.x_trace(bytes, gz, file, threads, w, answers)) == True{} : Bool}`.
 - `tar_unprivileged`: run as non-root, tar x makes no device and changes no
-  owner: `{Wo.unpriv(Tar.x_trace_w(bytes, gz, w)) == True{} : Bool}`.
+  owner: `{Wo.unpriv(Tar.x_trace_w(bytes, gz, file, threads, w)) == True{} : Bool}`.
 - `tar_gz_bad`: gzip'd input that gralha-gzip-frame's SPEC calls damaged
   (`G.Damaged`: a member whose CRC-32 or ISIZE disagrees with its data,
   bytes that cannot begin a member, a CM that is not 8, a reserved FLG
   bit, an FHCRC header CRC16 that is not its header's; a truncated or
   malformed stream) makes tar x die, in any world:
-  `{Tar.extract_died(bytes, gz, w) == True{} : Bool}` (bytes and out
-  shorter than 2^64, bytes are bytes, `Wo.gz_in(bytes, gz)`). Changes made
+  `{Tar.extract_died(bytes, gz, file, threads, w) == True{} : Bool}` (bytes
+  and out shorter than 2^64, bytes are bytes, `Wo.gz_in(bytes, gz)`, and
+  tar x finds the bytes where it reads: `Tar.arch_has(bytes, file, w)`). Changes made
   before the damage was read may remain.
 - `tar_bad_header`: a header whose checksum fails (read as kind
   `Ustar.bad_kind()`) stops the walk there: nothing more is listed or
@@ -301,8 +317,9 @@ The native CLI can report a missing root and continue with the other inputs.
   the roots back as `tar_real` does. F is a fresh single component of the
   current directory (it takes a new inode, so the world has fewer than
   2^64 nodes), or `-`: the archive then goes to the standard output and
-  comes back on the standard input:
-  `{Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}`.
+  comes back on the standard input. tar x runs with any thread count
+  `xthreads`:
+  `{Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), threads)), Wo.x_args(z, xv, f), xthreads), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}`.
 
 The libraries are reached mostly through their laws (their `LAWS.bend`,
 filled by their `PROOF.bend`): gralha-crc32's `segment_any` and `append`

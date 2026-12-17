@@ -46,7 +46,7 @@ import ../../bend2-libs/ustar/tar.bend as UT
 import ../../bend2-libs/u64/u64.bend as U64
 
 # a cost bound c is one for any c2 >= c
-def HXWF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +h: Hd.Mh, +Q: List<&2, U32>, +c: Nat, +c2: Nat,
+def HXWF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +h: Hd.Mh, +Q: List<&2, U32>, +c: Nat, +c2: Nat,
     +hc: {Nat.is_lt(c, 1n+c2) == True{} : Bool}, r: RP7H.HXF(f, o, T, t, n, base, sz, ip, x, v, os, ps, inp, out, th, tr, ms, log, B, h, Q, c))
     -> RP7H.HXF(f, o, T, t, n, base, sz, ip, x, v, os, ps, inp, out, th, tr, ms, log, B, h, Q, c2):
   match r:
@@ -87,7 +87,7 @@ def HXWF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +
                                                                       RP7H.MKHXF(f, o, T, t, n, base, sz, ip, x, v, os, ps, inp, out, th, tr, ms, log, B, h, Q, c2, C, f2, o2, T2, n2, base2, off, g, kv, e, w, ho, na2, q, eq, qo, eqo, hl2)
 
 # steps before an HXF (os relevant: the steps are composed)
-def HXPF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +h: Hd.Mh, +Q: List<&2, U32>, +c: Nat,
+def HXPF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +h: Hd.Mh, +Q: List<&2, U32>, +c: Nat,
     +k: Nat, +a: Nat, +b: Nat, +fm: Nat, +om: U64.U64, +Tm: Arr.D.BT, +tm: U32, +nm: U32, +basem: U64.U64,
     +f1: Nat, +o1: U64.U64, +T1: Arr.D.BT, +t1: U32, +n1: U32, +base1: U64.U64,
     +ea: {Tar.m_steps(a, Tar.m_turn(Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})) == Tar.m_turn(Tar.pl_go(fm, om, Tar.AcWin{Tar.WHead{tm}, Arr.AR.toArr(Tm), Tar.CFile{nm, basem, sz, ip}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}) : Tar.Mt}, +eb: {Tar.m_steps(b, Tar.m_turn(Tar.pl_go(fm, om, Tar.AcWin{Tar.WHead{tm}, Arr.AR.toArr(Tm), Tar.CFile{nm, basem, sz, ip}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})) == Tar.m_turn(Tar.pl_go(1n+f1, o1, Tar.AcWin{Tar.WHead{t1}, Arr.AR.toArr(T1), Tar.CFile{n1, base1, sz, ip}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log}) : Tar.Mt},
@@ -148,7 +148,7 @@ def FITF(e: Bool, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, 
       fq
 
 # DIRC over the file: the look unfolds to walk_next (xf13 HLIVEF), x_begin, XQE
-def DIRCF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>,
+def DIRCF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>,
     +hp: {Arr.AR.perf(18n, T) == True{} : Bool}, +hJ: {List.drop(&2, U32, List.append(&2, U32, SK1.LA(T, U32.to_nat(n), 0n), RL43.bin(B, base, n)), U32.to_nat(t)) == S : List<&2, U32>},
     +hN: {Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool},
     +hfw: {SK1.LA(T, U32.to_nat(n), 0n) == List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(base)), U32.to_nat(n)) : List<&2, U32>},
@@ -186,7 +186,7 @@ def DIRCF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, 
   RP7H.MKHXF(f, o, T, t, n, base, sz, ip, x, v, os, ps, inp, out, th, tr, ms, log, B, h, Q, 1n, 0n, f, o, T, n, base, (t + Hd.head_len(h) - 512 : U32), t, [], eM, XF7.MKWJF(T, ((t + Hd.head_len(h) - 512 : U32) + 512 : U32), n, base, sz, B, Q, hp, hJW, htn, hN, hfw, hlw, hbs), ho, hna, qb, eqb, Nat.add(q, Nat.sub(Pk.q4(HN), 128n)), eqo, Nt.lt.self(RL29.lw(f, o)))
 
 # DIRECT over the file: a ready look holding the head whole is XQE at once (cost 1)
-def DIRECTF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>, +hSz: {U64.to_nat(sz) == List.length(&2, U32, B) : Nat},
+def DIRECTF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>, +hSz: {U64.to_nat(sz) == List.length(&2, U32, B) : Nat},
     +h: Hd.Mh, +hS: {S == BL.app(BL.str_bytes(Hd.head(h)), Q) : List<&2, U32>}, +q: Nat, +eq: {U32.to_nat(t) == RL41.dd(q) : Nat}, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} : Bool}, +mok: {RX0.mok(h) == True{} : Bool}, +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hl: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool}, +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat},
     +e: Bool, +he: {XF4.eof(sz, base, n) == e : Bool}, j: XF12.SJF(T, t, n, base, sz, B, S), rd: RL48.RDYH(e, t, n), fq: RL49.FITQ(e, t, n, Pk.lenn(BL.str_bytes(Hd.head(h))))) -> RP7H.HXF(f, o, T, t, n, base, sz, ip, x, v, os, ps, inp, out, th, tr, ms, log, B, h, Q, 1n):
   match j:
@@ -211,7 +211,7 @@ def DIRECTF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64
                                       DIRCF(f, o, T, t, n, base, sz, ip, x, v, os, ps, inp, out, th, tr, ms, log, B, S, Q, hp, hJ, hN, hfw, hlw, hbs, hna, qb, eqb, e, he, rd, h, hS, q, eq, N, eN, ok, mok, hm, hl, kb, hon, hg, U, eU, hf)
 
 # DIRECT from rp11 RDF (rp11 BADXF's result): eof is the window's flag
-def DIRECTR(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +Q: List<&2, U32>, +hSz: {U64.to_nat(sz) == List.length(&2, U32, B) : Nat},
+def DIRECTR(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +Q: List<&2, U32>, +hSz: {U64.to_nat(sz) == List.length(&2, U32, B) : Nat},
     +h: Hd.Mh, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} : Bool}, +mok: {RX0.mok(h) == True{} : Bool},
     +hm: {Tar.meta_kind(UT.mh_kind(h)) == False{} : Bool}, +hl: {U32.is_lt(65536, Ustar.slen(UT.mh_path(h), 0)) == False{} : Bool},
     +kb: {U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool},

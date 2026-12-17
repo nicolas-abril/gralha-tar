@@ -171,6 +171,10 @@ def FSTEPB(+D: Nat, +T0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +B: Tar.Bx, +eU: 
       Arr.C1.Bool.clash.ft(Sigma<&1, &1, CG3F.FG(Tar.step(CG3.cs(Tar.SOWin{f0, f1, f2, f3, f4, f5}), a), D, T0, w0, L, B, U), _ => CG5D.lim(Tar.SOWin{f0, f1, f2, f3, f4, f5}, L)>, hs)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Arr.C1.Bool.clash.ft(Sigma<&1, &1, CG3F.FG(Tar.step(CG3.cs(Tar.SORd{f0, f1, f2, f3, f4, f5}), a), D, T0, w0, L, B, U), _ => CG5D.lim(Tar.SORd{f0, f1, f2, f3, f4, f5}, L)>, hs)
+    case Tar.SXOpen{f0, f1, f2}:
+      Arr.C1.Bool.clash.ft(Sigma<&1, &1, CG3F.FG(Tar.step(CG3.cs(Tar.SXOpen{f0, f1, f2}), a), D, T0, w0, L, B, U), _ => CG5D.lim(Tar.SXOpen{f0, f1, f2}, L)>, hs)
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft(Sigma<&1, &1, CG3F.FG(Tar.step(CG3.cs(Tar.SLOpen{}), a), D, T0, w0, L, B, U), _ => CG5D.lim(Tar.SLOpen{}, L)>, hs)
     case Tar.SCrOut{f0, f1}:
       Arr.C1.Bool.clash.ft(Sigma<&1, &1, CG3F.FG(Tar.step(CG3.cs(Tar.SCrOut{f0, f1}), a), D, T0, w0, L, B, U), _ => CG5D.lim(Tar.SCrOut{f0, f1}, L)>, hs)
     case Tar.SCrId{f0, f1}:

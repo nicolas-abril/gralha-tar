@@ -18,15 +18,15 @@ def R(a, b, cnt=1):
     S = S.replace(a, b)
 
 R('IO = "+inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32"\nIOA = "inp, z, D, out, th"',
-  'IO = "+ip: String, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32"\nIOA = "ip, inp, z, D, out, th"\n'
-  'HN = "{String.eq(ip, \\"/dev/stdin\\") == False{} : Bool}"\nHC = "{M.cname_ok(Hs.utf8(ip)) == True{} : Bool}"')
+  'IO = "+ip: U32, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32"\nIOA = "ip, inp, z, D, out, th"\n'
+  'HN = "{U32.is_eq(ip, Tar.in_fd()) == False{} : Bool}"')
 R('f"+gzv: {GZV}, +hz: {HZ}, +hI: {HI}, +eA: {EA}, +hu0: {HU0}, +hg0: {HG0}, k48: K48Z(v)")',
-  'f"+gzv: {GZV}, +hz: {HZ}, +hI: {HI}, +eA: {EA}, +hu0: {HU0}, +hg0: {HG0}, +hn: {HN}, +hc: {HC}")')
+  'f"+gzv: {GZV}, +hz: {HZ}, +hI: {HI}, +eA: {EA}, +hu0: {HU0}, +hg0: {HG0}, +hn: {HN}")')
 R('CARGS = "v, t, zz, U, eU, eU2, A, F0, inp, z, D, out, th, gzv, hz, hI, eA, hu0, hg0, k48"',
-  'CARGS = "v, t, zz, U, eU, eU2, A, F0, ip, inp, z, D, out, th, gzv, hz, hI, eA, hu0, hg0, hn, hc"')
-R('False{{}}, \\"/dev/stdin\\", inp, z, D, out, th)"', 'True{{}}, ip, inp, z, D, out, th)"')
-R('False{{}}, \\"/dev/stdin\\", v, inp, z, D, out, th)"', 'True{{}}, ip, v, inp, z, D, out, th)"')
-R('False{{}}, "/dev/stdin", v, {IOA}', 'True{{}}, ip, v, inp, z, D, out, th', 7)
+  'CARGS = "v, t, zz, U, eU, eU2, A, F0, ip, inp, z, D, out, th, gzv, hz, hI, eA, hu0, hg0, hn"')
+R('False{{}}, Tar.in_fd(), inp, z, D, out, th)"', 'True{{}}, ip, inp, z, D, out, th)"')
+R('False{{}}, Tar.in_fd(), v, inp, z, D, out, th)"', 'True{{}}, ip, v, inp, z, D, out, th)"')
+R('False{{}}, Tar.in_fd(), v, {IOA}', 'True{{}}, ip, v, inp, z, D, out, th', 7)
 # header
 i0 = S.index('p("""# bridge-xgx 3, layer 51')
 i1 = S.index('p("""import Base')
@@ -40,7 +40,7 @@ S = S[:i0] + '''p("""# bridge-xfile 16, layer 48: the member dispatch of tar x o
 # from hcc / hcn (XCN<k>, xf36's text); the regular member's is xf47 GMS48ZF.
 #   PXL(ms, zz, ip, inp, z, D, out, th): the per-member xg26 PXZ (kb True, ip).
 #   HYPXZF(ms, zz, U, eU, eU2, A, F0, v, ip, inp, z, D, out, th, gzv, hz, hI,
-#     eA, hu0, hg0, hn, hc, px: PXL(ms, ..), hms, hax)
+#     eA, hu0, hg0, hn, px: PXL(ms, ..), hms, hax)
 #     : XG15.GHYP(ms, RL95.csx(ms, U), zz, U, A, F0, True, ip, v, inp, z, D, out, th).""")
 ''' + S[i1:]
 R("import ./xg42.bend as XG42\n", "import ./xf44.bend as XF44\nimport ./xf47.bend as XF47\nimport ./xf32.bend as XF32\nimport ./rl132.bend as RL132\nimport ./rl133.bend as RL133\nimport ./rl134.bend as RL134\nimport ./rl135.bend as RL135\nimport ./rl139.bend as RL139\nimport ../hdr.bend as Hs\n")
@@ -68,7 +68,7 @@ R('''    # the kind's step at its own cost (a separate def, as xg33 BZS<K>)''',
     GK = "RL90.G53(U, Tar.comps(path))" if K == 53 else "RL70.fcq(U, Tar.ini(Tar.comps(path)))"
     prov = {54: "RL132.FKW54", 50: "RL133.FKW50", 51: "RL134.FKW51", 52: "RL134.FKW52", 53: "RL135.FKW53", 49: "RL139.FKW49"}[K]
     gm = (f"XF44.GMSZF(path, {K}, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, t, zz, U, eU, A, F0, ip, v, inp, z, D, out, th, N0, {{==}}, CGH.HOKM(N0, {{==}}, {Hk}, [], mk), mok,\\n"
-          f"    LS25.MHF({K}, {{==}}), hl0, LS25.KBF({K}, {{==}}), gzv, hz, hI, eA, {FkK}, {GK}, hn, hc, ")
+          f"    LS25.MHF({K}, {{==}}), hl0, LS25.KBF({K}, {{==}}), gzv, hz, hI, eA, {FkK}, {GK}, hn, ")
     if K == 49:
         HT = "RL95.HTCM(path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min, mok, F6.xw(%s), %s)"
         bsbody = ("  +q => gs => +X => i => +tm => +fb => +hf => +hw =>\\n    " + gm.replace("\\n", "\\n    ")
@@ -82,12 +82,12 @@ R('''    # the kind's step at its own cost (a separate def, as xg33 BZS<K>)''',
 R('''  k48(path, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min, d, hd, t, zz, U, eU, eU2, F0, {IOA}, N0, {{==}}, CGH.HOKM(N0, {{==}}, {H48v}, d, mk), mok,
     LS25.MHF(48, {{==}}), hl0, LS25.KBF(48, {{==}}), gzv, hz, hI, A, eA, hcc, hcn, hu0, hg0, px)''',
   '''  XF47.GMS48ZF(v, path, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min, d, hd, t, zz, U, eU, eU2, F0, {IOA}, N0, {{==}}, CGH.HOKM(N0, {{==}}, {H48v}, d, mk), mok,
-    LS25.MHF(48, {{==}}), hl0, LS25.KBF(48, {{==}}), gzv, hz, hI, A, eA, hcc, hcn, hu0, hg0, hn, hc, XCN48(path, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min, d, hcc, hcn), px)''')
+    LS25.MHF(48, {{==}}), hl0, LS25.KBF(48, {{==}}), gzv, hz, hI, A, eA, hcc, hcn, hu0, hg0, hn, XCN48(path, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min, d, hcc, hcn), px)''')
 # the list: no kp
 i0 = S.index("# Exported: the regular member's step, one copy per member (a Pi value is used once)")
 i1 = S.index("# Exported: the streamed heads, one per member")
 S = S[:i0] + S[i1:]
-R("+hu0: {HU0}, +hg0: {HG0}, kp: KPZ(ms, v), px: PXL(ms, zz, {IOA}),", "+hu0: {HU0}, +hg0: {HG0}, +hn: {HN}, +hc: {HC}, px: PXL(ms, zz, {IOA}),")
+R("+hu0: {HU0}, +hg0: {HG0}, kp: KPZ(ms, v), px: PXL(ms, zz, {IOA}),", "+hu0: {HU0}, +hg0: {HG0}, +hn: {HN}, px: PXL(ms, zz, {IOA}),")
 R('''              match kp:
                 case (k48, kt):
                   match px:
@@ -102,7 +102,7 @@ R('''              match kp:
                   +M0 : CE1.Mm = {MM('k', 'sz', 'd')}
                   HYPX.p(M0, t, {CX('k', 'sz')}, RL95.csx(t, U), zz, U, A, F0, v, {IOA},
                     HYPM({FARGS}, {CARGS}, hms, hax, p1),
-                    HYPXZF(t, zz, U, eU, eU2, A, F0, v, {IOA}, gzv, hz, hI, eA, hu0, hg0, hn, hc, pr,
+                    HYPXZF(t, zz, U, eU, eU2, A, F0, v, {IOA}, gzv, hz, hI, eA, hu0, hg0, hn, pr,
                       Arr.BP.and.r(CE21.mokm(M0), CE21.msok(t), hms), Arr.BP.and.r(KE8.xq(CE1.rd(M0)), KE8.allx(CE2.rdall(t)), hax)))''')
 R("# Exported: xg15 GHYP at RL95.csx(ms, U)\ndef HYPXZ(", "# Exported: xg15 GHYP at RL95.csx(ms, U)\ndef HYPXZF(")
 S = S.replace('p("# GENERATED by proof/gen_xg51.py (python3 proof/gen_xg51.py > proof/xg51.bend)")',

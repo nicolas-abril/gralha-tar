@@ -19,12 +19,11 @@ import ./proof/cr3.bend as Cr
 import ./proof/cr20.bend as Cr20
 import ./proof/cr38.bend as Cr38
 import ./proof/tm3.bend as Tm
-import ./proof/gzr8.bend as Gzb
-import ./proof/wr1.bend as WR1
+import ./proof/gzr8f.bend as Gzb
 import ./proof/wr2.bend as WR2
 import ./proof/wr3.bend as WR3
-import ./proof/cg9c1.bend as CG9C1
-import ./proof/pz8x.bend as PZ8X
+import ./proof/wr4.bend as WR4
+import ./proof/wr5.bend as WR5
 import ./proof/hl1.bend as HL1
 
 # A header whose checksum fails stops the walk there: proof/bh.bend. The
@@ -39,8 +38,8 @@ def Laws.tar_bad_header(fuel, f, a, name, size, off, n, extract, verbose, files)
 # non-root (su1); the walk and the input's start hand on only such
 # requests (su3, su4); each step keeps the run fine (su5's STEP), so does
 # the run at any depth (RUN), and a fine run's trace is unprivileged (FIN).
-def Laws.tar_unprivileged(bytes, gz, w, nr):
-  Su.UNPRIV(bytes, gz, w, nr)
+def Laws.tar_unprivileged(bytes, gz, file, threads, w, nr):
+  Su.UNPRIV(bytes, gz, file, threads, w, nr)
 
 # Safe extraction whatever the filesystem answers: proof/sx1-sx7.bend and
 # sxr1-sxr4.bend. Each state of tar x tracks the handles it will hold
@@ -49,8 +48,8 @@ def Laws.tar_unprivileged(bytes, gz, w, nr):
 # hands on its Go with that invariant (STEP), any answer from the list keeps
 # the run fine (TURN), so does the run at any depth (RUN), and a fine run's
 # trace is safe (FIN).
-def Laws.tar_safe_any(bytes, gz, answers):
-  Sa.SAFEANY(bytes, gz, answers)
+def Laws.tar_safe_any(bytes, gz, file, threads, w, answers):
+  Sa.SAFEANY(bytes, gz, file, threads, w, answers)
 
 # Safe extraction on the model: proof/sx8-sx23.bend. The model's run is
 # replayed from w (fst.bend's xrun: the names each call changed, Fs.Mut);
@@ -61,8 +60,8 @@ def Laws.tar_safe_any(bytes, gz, answers):
 # sx19-sx21); each step hands on its Go with that invariant (sx22's STEP),
 # the model's answer keeps the run fine (sx12-sx13's TURN), so does the run
 # at any depth (sx23's RUN), and a fine run's replay is inside (FIN).
-def Laws.tar_safe(bytes, gz, w):
-  Sf.SAFE(bytes, gz, w)
+def Laws.tar_safe(bytes, gz, file, threads, w):
+  Sf.SAFE(bytes, gz, file, threads, w)
 
 # A dead tar c left a prefix of its stream: proof/cr1-cr3.bend. The run with
 # its limits checked and the run with them off (create_stream) move in
@@ -100,8 +99,8 @@ def Laws.tar_dies(w, roots, gz, level, threads, ok, we, sm):
 # step hands on a fine state of lower potential or a request that ends the
 # run (tm3's STEP, TURN), and tm1's run lemma stops a run whose potential
 # is below 2^depth (R, STOPS).
-def Laws.tar_total(bytes, gz, w):
-  Tm.TOTAL(bytes, gz, w)
+def Laws.tar_total(bytes, gz, file, threads, w):
+  Tm.TOTAL(bytes, gz, file, threads, w)
 
 # tar x of damaged gzip input dies: proof/gzr1-gzr8.bend. The reader's
 # reachable states (gzr1) never finish on damaged input (gzr2: DM, from
@@ -111,24 +110,32 @@ def Laws.tar_total(bytes, gz, w):
 # (gzr7's Q, TURN), every step keeps Q (gzr8's STEP; the start's first
 # fill passes gin's magic test, MTWk), and the run, which stops (tm3's
 # TOTAL), stops dead (FIN, LAW).
-def Laws.tar_gz_bad(bytes, gz, out, v, isb, hz, ho, gin, w):
-  Gzb.LAW(bytes, gz, out, v, isb, hz, ho, gin, w)
+def Laws.tar_gz_bad(bytes, gz, out, v, isb, hz, ho, gin, file, threads, w, has):
+  Gzb.LAW(bytes, gz, out, v, isb, hz, ho, gin, file, threads, w, has)
 
-# tar t lists the entries tar c saw: proof/wr1.bend (TENTW) over the
-# create run's entry log (cl27's PEN, ce24's TAR_ENTRIES) with the gzip
-# frame's encoder (cg9c1's CE_GZ) and its plain walk (pz8x's PXZL0).
-def Laws.tar_entries(w, roots, gz, level, threads, ok, alive, sm):
-  WR1.TENTW(CG9C1.CE_GZ(), PZ8X.PXZL0())(w, roots, gz, level, threads, ok, alive, sm)
+# tar t lists the entries tar c saw, from standard input or an archive
+# file: proof/wr5.bend (TENT) splits on f == "-". Standard input is wr1's
+# TENTW over the create run's entry log (cl27's PEN, ce24's TAR_ENTRIES)
+# with the gzip frame's encoder (cg9c1's CE_GZ) and its plain walk (pz8x's
+# PXZL0); a file is wr5's TAR_ENTRIESF with the file walks under the same
+# oracle: plain lf5-lf25 (LS_FILEP), gzip lz5-lz35 and lzp (LZ_GZP).
+def Laws.tar_entries(w, roots, gz, level, threads, ok, alive, sm, xthreads, f, fo):
+  WR5.TENT(w, roots, gz, level, threads, ok, alive, sm, xthreads, f, fo)
 
-# tar c then tar x gives the roots back: proof/wr2.bend (TREALW, rl67's
-# TREAL) from the entry log (wr1's PENW) and tar x's replay of the stream
-# (wr2's PXSW: the gzip reader over CE_GZ, pz8x's PXZL0 and PXAL0).
-def Laws.tar_real(w, roots, gz, level, threads, ok, alive, sm):
-  WR2.TREALW(CG9C1.CE_GZ(), CG9C1.CE_GZ(), PZ8X.PXZL0(), PZ8X.PXZL0(), PZ8X.PXAL0())(w, roots, gz, level, threads, ok, alive, sm)
+# tar c then tar x gives the roots back: proof/wr4.bend (TREALP, TREALD). From
+# the standard input (f "-"): wr2's parts (rl67's TREAL) from the entry log
+# (wr1's PENW) and tar x's replay of the stream (wr2's PXSW: the gzip
+# reader over CE_GZ, pz8x's PXZL0 and PXAL0). From a file f: tar c's
+# output written as f (wr4's APW), tar x -f f's replay (wr4's PXRW, rl66's
+# PXR_MK, pz8x's PXFL0) and the round trip at that world. Any thread count
+# xthreads for tar x (it only rides along in the machine's state).
+def Laws.tar_real(w, roots, gz, level, threads, ok, alive, sm, xthreads, f, fo):
+  WR4.TREALP(w, roots, gz, level, threads, ok, alive, sm, xthreads, f, fo)
 
-# The command line: proof/wr3.bend (TCLID, cl33's TCLIZ) from the entry
+# The command line: proof/wr4.bend TCLIP: wr3 TCLID, cl33 TCLIZ, from the entry
 # log, tar x's replay over the stream and over the archive file (wr3's
-# PXFW, pz8x's PXFL0), and the archive file's fresh inode (hl1's PTQA_MK).
+# PXFW, pz8x's PXFL0), and the archive file's fresh inode (hl1's PTQA_MK),
+# for any thread count xthreads of tar x.
 # Direct-call form: the applied-lambda form overflows the checker here.
-def Laws.tar_cli(z, cv, k, xv, w, roots, threads, f, ok, fo, sm, hL, alive):
-  WR3.TCLID(CG9C1.CE_GZ(), CG9C1.CE_GZ(), CG9C1.CE_GZ(), PZ8X.PXZL0(), PZ8X.PXZL0(), PZ8X.PXZL0(), PZ8X.PXAL0(), PZ8X.PXFL0(), HL1.PTQA_MK(), z, cv, k, xv, w, roots, threads, f, ok, fo, sm, hL, alive)
+def Laws.tar_cli(z, cv, k, xv, w, roots, threads, f, ok, fo, sm, hL, alive, xthreads):
+  WR4.TCLIP(z, cv, k, xv, w, roots, threads, f, ok, fo, sm, hL, alive, xthreads)

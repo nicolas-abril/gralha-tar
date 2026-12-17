@@ -138,6 +138,10 @@ def OSTEP3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +C: 
       Empty.absurd(CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, Tar.m_turn(Tar.step(Tar.SOWin{f0, f1, f2, f3, f4, f5}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), o)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Empty.absurd(CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, Tar.m_turn(Tar.step(Tar.SORd{f0, f1, f2, f3, f4, f5}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), o)
+    case Tar.SXOpen{f0, f1, f2}:
+      Empty.absurd(CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, Tar.m_turn(Tar.step(Tar.SXOpen{f0, f1, f2}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), o)
+    case Tar.SLOpen{}:
+      Empty.absurd(CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, Tar.m_turn(Tar.step(Tar.SLOpen{}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), o)
     case Tar.SCrOut{f0, f1}:
       Empty.absurd(CE9.OM(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, Tar.m_turn(Tar.step(Tar.SCrOut{f0, f1}, a), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), o)
     case Tar.SCrId{f0, f1}:

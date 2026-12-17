@@ -74,10 +74,10 @@ def HCW(+w: Fs.World, roots: List<&2, String>, +ok: {Wo.rt_ok(w, roots) == True{
   F1.andr(M.is_dir(nr), M.is_dir(nc), hd)
 
 # arch_ok of a file name: its model part
-def HMA(+w: Fs.World, +roots: List<&2, String>, +f: String, +hd0: {String.eq(f, "-") == False{} : Bool}, +h: {Wo.arch_ok(w, roots, f) == True{} : Bool})
+def HMA(+w: Fs.World, +roots: List<&2, String>, +f: String, +hd0: {String.eq(f, "-") == False{} : Bool}, +h: {Wo.in_ok(w, roots, f) == True{} : Bool})
     -> {Bool.and(Bool.and(M.cname_ok(f), Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w))), f))), M.sfresh(roots, f)) == True{} : Bool}:
   ORF(String.eq(f, "-"), Bool.and(Bool.and(M.cname_ok(f), Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(Fs.nodes(w), Fs.cwd(w))), f))), M.sfresh(roots, f)),
-    F1.andl(M.arch_ok(w, roots, f), Bool.and(Bool.and(Hd.utf8_ok(f), Tar.fits(65536n, f)), Wo.u8_all(roots)), h), hd0)
+    F1.andl(M.arch_ok(w, roots, f), Bool.and(Hd.utf8_ok(f), Tar.fits(65536n, f)), h), hd0)
 
 # Kid lists
 # ---------
@@ -143,7 +143,7 @@ def CLR(roots: List<&2, String>, +w: Fs.World, +F: String, +iF: Nat, +B: List<&2
 
 # RL66.FX0T's body
 def FX0(+w: Fs.World, +roots: List<&2, String>, +f: String, +B: List<&2, U32>, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
-    +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool}, +hdk: {M.data_ok(B) == True{} : Bool})
+    +fo: {Wo.in_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool}, +hdk: {M.data_ok(B) == True{} : Bool})
     -> Sigma<&1, &1, Nat, iF => XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), [M.FdNone{}]}, f, iF, B)>:
   +iF = M.nlen(Fs.nodes(w))
   +ha = HMA(w, roots, f, hd0, fo)

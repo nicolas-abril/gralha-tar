@@ -116,6 +116,30 @@ def MS(st: Tar.St, f: Maybe<&2, List<&2, U32>>, oq: Tar.Oq, +ps: M.Ps, +inp: Lis
     case None{}:
       (Tar.Mt{st, Tar.m_size(None{}, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
 
+def MG(st: Tar.St, full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, oq: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> MK(Tar.Mt{st, Tar.m_got(full, bs, a, start, oq, ps, inp, out, th, tr, ms, log)}, out):
+  match full:
+    case True{}:
+      (Tar.Mt{st, Tar.m_got(True{}, bs, a, start, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
+    case False{}:
+      (Tar.Mt{st, Tar.m_got(False{}, bs, a, start, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
+
+def MF(st: Tar.St, f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, oq: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> MK(Tar.Mt{st, Tar.m_fill(f, off, a, start, n, oq, ps, inp, out, th, tr, ms, log)}, out):
+  match f:
+    case Some{+d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      MG(st, U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, oq, ps, inp, out, th, tr, ms, log)
+    case None{}:
+      (Tar.Mt{st, Tar.m_fill(None{}, off, a, start, n, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
+
+def MO(st: Tar.St, p: M.Pr, oq: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> MK(Tar.Mt{st, Tar.m_open_in(p, oq, ps, inp, out, th, tr, ms, log)}, out):
+  match p:
+    case M.Pr{ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          (Tar.Mt{st, Tar.m_open_in(M.Pr{ps2, M.ROk{fd}}, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
+        case M.RErr{+e}:
+          (Tar.Mt{st, Tar.m_open_in(M.Pr{ps2, M.RErr{e}}, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
+
 def WR(st: Tar.St, so: Bool, app: Bool, +nm: String, r: Tar.Rb, oq: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> MK(Tar.Mt{st, Tar.m_wr(so, app, nm, r, oq, ps, inp, out, th, tr, ms, log)}, out):
   match so, r:
     case True{}, Tar.Rb{a, +o2}:
@@ -133,10 +157,16 @@ def OTH(st: Tar.St, q: Tar.Req, oq: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out
       (Tar.Mt{st, Tar.m_other(Tar.QThreads{}, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
     case Tar.QSize{+name}:
       MS(st, Tar.wfile(M.ps_w(ps), Hs.utf8(name)), oq, ps, inp, out, th, tr, ms, log)
-    case Tar.QFill{z0, z1, z2, z3, z4}:
-      (Tar.Mt{st, Tar.m_other(Tar.QFill{z0, z1, z2, z3, z4}, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
+    case Tar.QFill{+name, +off, a, +start, +n}:
+      MF(st, Tar.wfile(M.ps_w(ps), Hs.utf8(name)), off, a, start, n, oq, ps, inp, out, th, tr, ms, log)
     case Tar.QFillIn{z0, z1, z2, z3, z4}:
       (Tar.Mt{st, Tar.m_other(Tar.QFillIn{z0, z1, z2, z3, z4}, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
+    case Tar.QOpenIn{+name}:
+      MO(st, M.openat(ps, M.DCwd{}, name, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0), oq, ps, inp, out, th, tr, ms, log)
+    case Tar.QStatIn{z0}:
+      (Tar.Mt{st, Tar.m_other(Tar.QStatIn{z0}, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
+    case Tar.QPreadIn{z0, z1, z2, z3, z4}:
+      (Tar.Mt{st, Tar.m_other(Tar.QPreadIn{z0, z1, z2, z3, z4}, oq, ps, inp, out, th, tr, ms, log)}, ({==}, ([], {==})))
     case Tar.QPut{+name, a, start, n}:
       WR(st, String.eq(name, "/dev/stdout"), False{}, Hs.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), oq, ps, inp, out, th, tr, ms, log)
     case Tar.QAppend{+name, a, start, n}:
@@ -241,6 +271,30 @@ def IMS(f: Maybe<&2, List<&2, U32>>, +ps: M.Ps, +inp: List<&2, U32>, +out: List<
     case None{}:
       (Tar.m_size(None{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
 
+def IMG(full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> IP(Tar.m_got(full, bs, a, start, Tar.OqM{}, ps, inp, out, th, tr, ms, log)):
+  match full:
+    case True{}:
+      (Tar.m_got(True{}, bs, a, start, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
+    case False{}:
+      (Tar.m_got(False{}, bs, a, start, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
+
+def IMF(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> IP(Tar.m_fill(f, off, a, start, n, Tar.OqM{}, ps, inp, out, th, tr, ms, log)):
+  match f:
+    case Some{+d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      IMG(U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, ps, inp, out, th, tr, ms, log)
+    case None{}:
+      (Tar.m_fill(None{}, off, a, start, n, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
+
+def IMO(p: M.Pr, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> IP(Tar.m_open_in(p, Tar.OqM{}, ps, inp, out, th, tr, ms, log)):
+  match p:
+    case M.Pr{ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          (Tar.m_open_in(M.Pr{ps2, M.ROk{fd}}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
+        case M.RErr{+e}:
+          (Tar.m_open_in(M.Pr{ps2, M.RErr{e}}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
+
 def IWR(so: Bool, app: Bool, +nm: String, r: Tar.Rb, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> IP(Tar.m_wr(so, app, nm, r, Tar.OqM{}, ps, inp, out, th, tr, ms, log)):
   match so, r:
     case True{}, Tar.Rb{a, o2}:
@@ -258,10 +312,16 @@ def IOTH(q: Tar.Req, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U
       (Tar.m_other(Tar.QThreads{}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
     case Tar.QSize{+name}:
       IMS(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), ps, inp, out, th, tr, ms, log)
-    case Tar.QFill{z0, z1, z2, z3, z4}:
-      (Tar.m_other(Tar.QFill{z0, z1, z2, z3, z4}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
+    case Tar.QFill{+name, +off, a, +start, +n}:
+      IMF(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), off, a, start, n, ps, inp, out, th, tr, ms, log)
     case Tar.QFillIn{z0, z1, z2, z3, z4}:
       (Tar.m_other(Tar.QFillIn{z0, z1, z2, z3, z4}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
+    case Tar.QOpenIn{+name}:
+      IMO(M.openat(ps, M.DCwd{}, name, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0), ps, inp, out, th, tr, ms, log)
+    case Tar.QStatIn{z0}:
+      (Tar.m_other(Tar.QStatIn{z0}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
+    case Tar.QPreadIn{z0, z1, z2, z3, z4}:
+      (Tar.m_other(Tar.QPreadIn{z0, z1, z2, z3, z4}, Tar.OqM{}, ps, inp, out, th, tr, ms, log), ({==}, {==}))
     case Tar.QPut{+name, a, start, n}:
       IWR(String.eq(name, "/dev/stdout"), False{}, Hs.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), ps, inp, out, th, tr, ms, log)
     case Tar.QAppend{+name, a, start, n}:
@@ -385,6 +445,21 @@ def TURN1(y: Tar.Go, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U
             case (en, hc):
               %Equal.sym(Tar.Go, gn, Tar.Go{Tar.QFillIn{z0, z1, z2, z3, z4}, C1.cs(st)}, en) : RP(Tar.m_turn(Tar.Go{Tar.QFillIn{z0, z1, z2, z3, z4}, st}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), Tar.m_turn(_, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}))
               TRP(st, Tar.m_answer(Tar.QFillIn{z0, z1, z2, z3, z4}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), IFQ(Tar.fs_rq(Tar.QFillIn{z0, z1, z2, z3, z4}), ps, inp, out, th, tr, ms, log), hc)
+        case Tar.QOpenIn{z0}:
+          match r:
+            case (en, hc):
+              %Equal.sym(Tar.Go, gn, Tar.Go{Tar.QOpenIn{z0}, C1.cs(st)}, en) : RP(Tar.m_turn(Tar.Go{Tar.QOpenIn{z0}, st}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), Tar.m_turn(_, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}))
+              TRP(st, Tar.m_answer(Tar.QOpenIn{z0}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), IFQ(Tar.fs_rq(Tar.QOpenIn{z0}), ps, inp, out, th, tr, ms, log), hc)
+        case Tar.QStatIn{z0}:
+          match r:
+            case (en, hc):
+              %Equal.sym(Tar.Go, gn, Tar.Go{Tar.QStatIn{z0}, C1.cs(st)}, en) : RP(Tar.m_turn(Tar.Go{Tar.QStatIn{z0}, st}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), Tar.m_turn(_, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}))
+              TRP(st, Tar.m_answer(Tar.QStatIn{z0}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), IFQ(Tar.fs_rq(Tar.QStatIn{z0}), ps, inp, out, th, tr, ms, log), hc)
+        case Tar.QPreadIn{z0, z1, z2, z3, z4}:
+          match r:
+            case (en, hc):
+              %Equal.sym(Tar.Go, gn, Tar.Go{Tar.QPreadIn{z0, z1, z2, z3, z4}, C1.cs(st)}, en) : RP(Tar.m_turn(Tar.Go{Tar.QPreadIn{z0, z1, z2, z3, z4}, st}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), Tar.m_turn(_, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}))
+              TRP(st, Tar.m_answer(Tar.QPreadIn{z0, z1, z2, z3, z4}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), IFQ(Tar.fs_rq(Tar.QPreadIn{z0, z1, z2, z3, z4}), ps, inp, out, th, tr, ms, log), hc)
         case Tar.QPut{z0, z1, z2, z3}:
           match r:
             case (en, hc):
@@ -631,6 +706,10 @@ def STEP(st: Tar.St, ans: Tar.Ans, hc: {C1.crs(st) == True{} : Bool}) -> C1.RG(T
       Arr.C1.Bool.clash.ft(C1.RG(Tar.step(Tar.SOWin{z0, z1, z2, z3, z4, z5}, ans), Tar.step(C1.cs(Tar.SOWin{z0, z1, z2, z3, z4, z5}), ans)), hc)
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
       Arr.C1.Bool.clash.ft(C1.RG(Tar.step(Tar.SORd{z0, z1, z2, z3, z4, z5}, ans), Tar.step(C1.cs(Tar.SORd{z0, z1, z2, z3, z4, z5}), ans)), hc)
+    case Tar.SXOpen{z0, z1, z2}:
+      Arr.C1.Bool.clash.ft(C1.RG(Tar.step(Tar.SXOpen{z0, z1, z2}, ans), Tar.step(C1.cs(Tar.SXOpen{z0, z1, z2}), ans)), hc)
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft(C1.RG(Tar.step(Tar.SLOpen{}, ans), Tar.step(C1.cs(Tar.SLOpen{}), ans)), hc)
     case Tar.SCrOut{z0, z1}:
       Arr.C1.Bool.clash.ft(C1.RG(Tar.step(Tar.SCrOut{z0, z1}, ans), Tar.step(C1.cs(Tar.SCrOut{z0, z1}), ans)), hc)
     case Tar.SCrId{z0, z1}:

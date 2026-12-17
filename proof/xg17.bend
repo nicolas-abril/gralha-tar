@@ -31,7 +31,7 @@ import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ../../bend2-libs/u64/u64.bend as U64
 
 # Exported: the start's result
-def XGST(+f: Nat, +o: U64.U64, -q: Rr.Gq, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +X: M.Xs) -> Type:
+def XGST(+f: Nat, +o: U64.U64, -q: Rr.Gq, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +X: M.Xs) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, XG15.Gx, q0 => Sigma<&1, &1, Rr.Gs, gs0 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(f, o, Tar.AcRd{Tar.WHead{0}, q, ip}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(XG15.gf(q0), XG15.go(q0), Tar.AcWin{Tar.WHead{XG15.gt(q0)}, Arr.AR.toArr(XG15.gT(q0)), Tar.CGz{gs0, XG15.gn(q0), XG15.ge(q0), ip}}, XG15.gx(q0), v), Tar.Mw{Tar.OqM{}, XG15.gps(q0), inp, out, th, XG15.gtr(q0), XG15.gms(q0), XG15.glog(q0)})), _ =>
   Sigma<&1, &1, XG15.GINV(q0, gs0, kb, ip, inp, z, D, D, X), _ =>
@@ -55,7 +55,7 @@ def DR0(D: List<&2, U32>) -> {List.drop(&2, U32, D, 0n) == D : List<&2, U32>}:
       {==}
 
 # GREF's result as XGST
-def XS2(+f: Nat, +o: U64.U64, -q: Rr.Gq, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +X: M.Xs, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, rx: RL4.RX(x, ps, X), +hx: {RL53.xq(x) == True{} : Bool}, fx: XG15.gfx(kb, ps, ip, z), r: XG6.GRF(f, o, Tar.WHead{0}, q, U64.zero(), 0n, kb, ip, x, v, Tar.OqM{}, ps, inp, z, D, out, th, tr, ms, log)) -> XGST(f, o, q, kb, ip, x, v, ps, inp, z, D, out, th, tr, ms, log, X):
+def XS2(+f: Nat, +o: U64.U64, -q: Rr.Gq, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +X: M.Xs, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, rx: RL4.RX(x, ps, X), +hx: {RL53.xq(x) == True{} : Bool}, fx: XG15.gfx(kb, ps, ip, z), r: XG6.GRF(f, o, Tar.WHead{0}, q, U64.zero(), 0n, kb, ip, x, v, Tar.OqM{}, ps, inp, z, D, out, th, tr, ms, log)) -> XGST(f, o, q, kb, ip, x, v, ps, inp, z, D, out, th, tr, ms, log, X):
   match r:
     case (+C, r1):
       match r1:
@@ -82,7 +82,7 @@ def XS2(+f: Nat, +o: U64.U64, -q: Rr.Gq, +kb: Bool, +ip: String, +x: Tar.Xs, +v:
                                                 (POT(RL29.lw(f, o), RL29.lw(f2, o2), c2, hp), ({==}, {==})))))))
 
 # Exported: the start
-def XGS(+f: Nat, +o: U64.U64, -q: Rr.Gq, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +X: M.Xs, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, rx: RL4.RX(x, ps, X), +hx: {RL53.xq(x) == True{} : Bool}, fx: XG15.gfx(kb, ps, ip, z), g: XG3.GQ<kb, z, D, q, U64.zero(), 0n>,
+def XGS(+f: Nat, +o: U64.U64, -q: Rr.Gq, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +X: M.Xs, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, rx: RL4.RX(x, ps, X), +hx: {RL53.xq(x) == True{} : Bool}, fx: XG15.gfx(kb, ps, ip, z), g: XG3.GQ<kb, z, D, q, U64.zero(), 0n>,
     +hL: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), RL29.lw(f, o)) == True{} : Bool}) -> XGST(f, o, q, kb, ip, x, v, ps, inp, z, D, out, th, tr, ms, log, X):
   XS2(f, o, q, kb, ip, x, v, ps, inp, z, D, out, th, tr, ms, log, X, gzv, hz, hn, hF, rx, hx, fx,
     XG6.GREF(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), f, o, Tar.WHead{0}, q, U64.zero(), 0n, kb, ip, x, v, Tar.OqM{}, ps, inp, z, D, out, th, tr, ms, log, gzv, hz, hn, hF, g, Nt.le.addr(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), 0n), hL))

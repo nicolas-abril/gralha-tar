@@ -10,7 +10,8 @@
 #     b, c> (linear), drop(D, b + t) == S (so xg8 GLK gives rl48 SJ(T, t,
 #     n, b, eof, D, S) at the look), 4 | b, 4 | t, rl4 RX(x, ps, X), xq(x),
 #     the source still holds z (xg6 fsrc: the file's bytes in ps's
-#     world; stdin: inp == z), and gfx: for the file, xf8 FX(ps, utf8 ip, iF, z).
+#     inp == z: the archive's bytes as of its open), and gfx: for the
+#     file, xf8 FX(ps, F, iF, z) at some name F and node iF.
 #   gpot(q) = (c + c) + lw(f, o): the potential (xg11 FUEL: refills never
 #     lower it; a look needs it above A = 3 (|z| + |D| + 2) + 1).
 #   GMST's steps are xg4 SE (C steps, any K after).
@@ -139,16 +140,16 @@ def gqfc(q: Gx) -> Nat:
       RL31.fc(Tar.xs_take_defer(x), RL13.slen(Tar.xs_stk(x)))
 
 # Exported: the archive file's frame at the look's Ps (kb True: xf8 FX of z
-# at some node iF; kb False, the standard input: Unit)
-def gfx(kb: Bool, +ps: M.Ps, +ip: String, +z: List<&2, U32>) -> Type:
+# at some name F and node iF; kb False, the standard input: Unit)
+def gfx(kb: Bool, +ps: M.Ps, +ip: U32, +z: List<&2, U32>) -> Type:
   match kb:
     case True{}:
-      Sigma<&1, &1, Nat, iF => XF8.FX(ps, Hs.utf8(ip), iF, z)>
+      Sigma<&1, &1, Nat, iF => Sigma<&1, &1, String, F => XF8.FX(ps, F, iF, z)>>
     case False{}:
       Unit
 
 # Exported: the invariant at a look
-def GINV(q: Gx, gs: Rr.Gs, +kb: Bool, +ip: String, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +S: List<&2, U32>, +X: M.Xs) -> Type:
+def GINV(q: Gx, gs: Rr.Gs, +kb: Bool, +ip: U32, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +S: List<&2, U32>, +X: M.Xs) -> Type:
   match q:
     case Gx{+f, +o, +T, +t, +n, +b, +eof, +c, +x, +ps, +tr, +ms, +log}:
       Sigma<&1, &1, XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, b, c>, g =>
@@ -161,13 +162,13 @@ def GINV(q: Gx, gs: Rr.Gs, +kb: Bool, +ip: String, +inp: List<&2, U32>, +z: List
       gfx(kb, ps, ip, z)>>>>>>>
 
 # Exported: the run from a look
-def GRT(+ms: List<&2, CE1.Mm>, +q: Gx, -gs: Rr.Gs, +X: M.Xs, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+def GRT(+ms: List<&2, CE1.Mm>, +q: Gx, -gs: Rr.Gs, +X: M.Xs, +kb: Bool, +ip: U32, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
   Sigma<&1, &1, Nat, C =>
   Sigma<&1, &1, {Tar.mt_world(Tar.m_steps(C, Tar.m_turn(Tar.pl_go(gf(q), go(q), Tar.AcWin{Tar.WHead{gt(q)}, Arr.AR.toArr(gT(q)), Tar.CGz{gs, gn(q), ge(q), ip}}, gx(q), v), Tar.Mw{Tar.OqM{}, gps(q), inp, out, th, gtr(q), gms(q), glog(q)}))) == RL53.xw(CE2.rdall(ms), X) : Fs.World}, w =>
   {Tar.mt_stop(Tar.m_steps(C, Tar.m_turn(Tar.pl_go(gf(q), go(q), Tar.AcWin{Tar.WHead{gt(q)}, Arr.AR.toArr(gT(q)), Tar.CGz{gs, gn(q), ge(q), ip}}, gx(q), v), Tar.Mw{Tar.OqM{}, gps(q), inp, out, th, gtr(q), gms(q), glog(q)}))) == True{} : Bool}>>
 
 # Exported: one member's steps
-def GMST(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +q: Gx, -gs: Rr.Gs, +X: M.Xs, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+def GMST(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +q: Gx, -gs: Rr.Gs, +X: M.Xs, +kb: Bool, +ip: U32, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Gx, q2 => Sigma<&1, &1, Rr.Gs, gs2 =>
   Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(gf(q), go(q), Tar.AcWin{Tar.WHead{gt(q)}, Arr.AR.toArr(gT(q)), Tar.CGz{gs, gn(q), ge(q), ip}}, gx(q), v), Tar.Mw{Tar.OqM{}, gps(q), inp, out, th, gtr(q), gms(q), glog(q)}), Tar.m_turn(Tar.pl_go(gf(q2), go(q2), Tar.AcWin{Tar.WHead{gt(q2)}, Arr.AR.toArr(gT(q2)), Tar.CGz{gs2, gn(q2), ge(q2), ip}}, gx(q2), v), Tar.Mw{Tar.OqM{}, gps(q2), inp, out, th, gtr(q2), gms(q2), glog(q2)})), e =>
   Sigma<&1, &1, GINV(q2, gs2, kb, ip, inp, z, D, CE2.plain(t, zz), M.x_ent(CE1.rd(m), X)), i2 =>
@@ -175,7 +176,7 @@ def GMST(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +q: Gx, -gs: Rr.Gs
   {Nat.is_lt(Nat.add(gpot(q), gqfc(q2)), 1n+Nat.add(c, Nat.add(gpot(q2), gqfc(q)))) == True{} : Bool}>>>>>>
 
 # Exported: the member step (typed; bridge-real's rl57 MS on CGz)
-def GMS(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+def GMS(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +kb: Bool, +ip: U32, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
   @+q: Gx -> @gs: Rr.Gs -> @+X: M.Xs -> @i: GINV(q, gs, kb, ip, inp, z, D, CE2.plain(Con{m, t}, zz), X) ->
   @+tm: {F39.tame_e(CE1.rd(m), F6.xw(X)) == True{} : Bool} ->
   @+fb: {Nat.is_lt(Nat.add(gqfl(q), Nat.add(SM.x_one(CE1.rd(m)), RL53.dresX(X))), U) == True{} : Bool} ->
@@ -183,12 +184,12 @@ def GMS(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +U: Nat, +A: Nat, +
   @+hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr} -> GMST(m, t, zz, c, q, gs, X, kb, ip, v, inp, z, D, out, th)
 
 # Exported: the end (typed; xg16 GES_P proves it)
-def GES(+zz: Nat, +U: Nat, +A: Nat, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+def GES(+zz: Nat, +U: Nat, +A: Nat, +kb: Bool, +ip: U32, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
   @+q: Gx -> @gs: Rr.Gs -> @+X: M.Xs -> @i: GINV(q, gs, kb, ip, inp, z, D, CE2.plain([], zz), X) ->
   @+fb: {Nat.is_lt(Nat.add(gqfl(q), RL53.dresX(X)), U) == True{} : Bool} ->
   @+hf: {Nat.is_lt(Nat.add(Nat.add(A, 8n), gqfc(q)), gpot(q)) == True{} : Bool} -> GRT([], q, gs, X, kb, ip, v, inp, z, D, out, th)
 
-def GHYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
+def GHYP(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +kb: Bool, +ip: U32, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32) -> Type:
   match ms, cs:
     case Nil{}, Nil{}:
       Unit
@@ -222,7 +223,7 @@ def PW(-y1: Tar.Mt, -y2: Tar.Mt, +W: Fs.World, e: {y1 == y2 : Tar.Mt}, ew: {Tar.
   (ew, es)
 
 # the member's steps, then the rest's run
-def STEP2(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +q: Gx, -gs: Rr.Gs, +X: M.Xs, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+def STEP2(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +q: Gx, -gs: Rr.Gs, +X: M.Xs, +kb: Bool, +ip: U32, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     +C1: Nat, +q2: Gx, -gs2: Rr.Gs, e: XG4.SE(C1, Tar.m_turn(Tar.pl_go(gf(q), go(q), Tar.AcWin{Tar.WHead{gt(q)}, Arr.AR.toArr(gT(q)), Tar.CGz{gs, gn(q), ge(q), ip}}, gx(q), v), Tar.Mw{Tar.OqM{}, gps(q), inp, out, th, gtr(q), gms(q), glog(q)}), Tar.m_turn(Tar.pl_go(gf(q2), go(q2), Tar.AcWin{Tar.WHead{gt(q2)}, Arr.AR.toArr(gT(q2)), Tar.CGz{gs2, gn(q2), ge(q2), ip}}, gx(q2), v), Tar.Mw{Tar.OqM{}, gps(q2), inp, out, th, gtr(q2), gms(q2), glog(q2)})),
     r: GRT(t, q2, gs2, M.x_ent(CE1.rd(m), X), kb, ip, v, inp, z, D, out, th)) -> GRT(Con{m, t}, q, gs, X, kb, ip, v, inp, z, D, out, th):
   match r:
@@ -232,7 +233,7 @@ def STEP2(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +q: Gx, -gs: Rr.Gs, +X: M.Xs, +kb: B
           eS = e(C2)
           (Nat.add(C1, C2), PW(Tar.m_steps(Nat.add(C1, C2), Tar.m_turn(Tar.pl_go(gf(q), go(q), Tar.AcWin{Tar.WHead{gt(q)}, Arr.AR.toArr(gT(q)), Tar.CGz{gs, gn(q), ge(q), ip}}, gx(q), v), Tar.Mw{Tar.OqM{}, gps(q), inp, out, th, gtr(q), gms(q), glog(q)})), Tar.m_steps(C2, Tar.m_turn(Tar.pl_go(gf(q2), go(q2), Tar.AcWin{Tar.WHead{gt(q2)}, Arr.AR.toArr(gT(q2)), Tar.CGz{gs2, gn(q2), ge(q2), ip}}, gx(q2), v), Tar.Mw{Tar.OqM{}, gps(q2), inp, out, th, gtr(q2), gms(q2), glog(q2)})), RL53.xw(CE2.rdall(t), M.x_ent(CE1.rd(m), X)), eS, ew, es))
 
-def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +R: Nat, +U: Nat, +q: Gx, -gs: Rr.Gs, +X: M.Xs, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +R: Nat, +U: Nat, +q: Gx, -gs: Rr.Gs, +X: M.Xs, +kb: Bool, +ip: U32, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     mst: GMST(m, t, zz, c, q, gs, X, kb, ip, v, inp, z, D, out, th), +hf: {Nat.is_lt(Nat.add(Nat.add(c, R), gqfc(q)), gpot(q)) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(gqfl(q), Nat.add(Nat.add(SM.x_one(CE1.rd(m)), SM.xfd_go(CE2.rdall(t))), RL53.dresX(X))), U) == True{} : Bool},
     k: @+q2: Gx -> @gs2: Rr.Gs -> @i2: GINV(q2, gs2, kb, ip, inp, z, D, CE2.plain(t, zz), M.x_ent(CE1.rd(m), X)) -> @+fb2: {Nat.is_lt(Nat.add(gqfl(q2), Nat.add(SM.xfd_go(CE2.rdall(t)), RL53.dresX(M.x_ent(CE1.rd(m), X)))), U) == True{} : Bool} -> @+hf2: {Nat.is_lt(Nat.add(R, gqfc(q2)), gpot(q2)) == True{} : Bool} -> GRT(t, q2, gs2, M.x_ent(CE1.rd(m), X), kb, ip, v, inp, z, D, out, th))
@@ -254,7 +255,7 @@ def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +R: Nat, +U: Nat, 
                               RL53.FUEL(c, R, gqfc(q), gpot(q), gqfc(q2), gpot(q2), hf, d)))
 
 # Exported: the run over the members, then the end
-def GRUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+def GRUN(ms: List<&2, CE1.Mm>, cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +kb: Bool, +ip: U32, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     +q: Gx, gs: Rr.Gs, +X: M.Xs, H: GHYP(ms, cs, zz, U, A, F0, kb, ip, v, inp, z, D, out, th), es: GES(zz, U, A, kb, ip, v, inp, z, D, out, th),
     i: GINV(q, gs, kb, ip, inp, z, D, CE2.plain(ms, zz), X), +ta: {F39.tame_all(CE2.rdall(ms), X) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(gqfl(q), Nat.add(SM.xfd_go(CE2.rdall(ms)), RL53.dresX(X))), U) == True{} : Bool},

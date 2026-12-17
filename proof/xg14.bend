@@ -20,15 +20,15 @@ import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/u64/u64.bend as U64
 
-def LV_E(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, -HD: Ustar.Hdr, +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == HD : Ustar.Hdr}) -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}}, x, v) == Tar.pl_go(f, o, Tar.hd_live(HD, n, Tar.CGz{gs, n, True{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v) : Tar.Go}:
+def LV_E(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, -HD: Ustar.Hdr, +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == HD : Ustar.Hdr}) -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, True{}, ip}}, x, v) == Tar.pl_go(f, o, Tar.hd_live(HD, n, Tar.CGz{gs, n, True{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v) : Tar.Go}:
   Equal.cong(Ustar.Hdr, Tar.Go, z => Tar.pl_go(f, o, Tar.hd_live(z, n, Tar.CGz{gs, n, True{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Ustar.header_at_x(Arr.AR.toArr(T), t, n), HD, hd)
 
-def LV_R(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, +hr: {RL48.hroom(t, n) == True{} : Bool}, -HD: Ustar.Hdr, +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == HD : Ustar.Hdr}) -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v) == Tar.pl_go(f, o, Tar.hd_fit(HD, t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v) : Tar.Go}:
+def LV_R(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, +hr: {RL48.hroom(t, n) == True{} : Bool}, -HD: Ustar.Hdr, +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == HD : Ustar.Hdr}) -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v) == Tar.pl_go(f, o, Tar.hd_fit(HD, t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v) : Tar.Go}:
   Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_fit(Ustar.header_at_x(Arr.AR.toArr(T), t, n), t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v), Tar.pl_go(f, o, Tar.hd_fit(HD, t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v),
     Equal.cong(Bool, Tar.Go, b => Tar.pl_go(f, o, Tar.hd_go(False{}, b, Arr.AR.toArr(T), t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v), RL48.hroom(t, n), True{}, hr),
     Equal.cong(Ustar.Hdr, Tar.Go, z => Tar.pl_go(f, o, Tar.hd_fit(z, t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v), Ustar.header_at_x(Arr.AR.toArr(T), t, n), HD, hd))
 
-def HENDL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, eof: Bool, rd: RL48.RDYH(eof, t, n), +full: {U32.is_lt(n, (t + 512 : U32)) == False{} : Bool}, +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}} : Ustar.Hdr})
+def HENDL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, eof: Bool, rd: RL48.RDYH(eof, t, n), +full: {U32.is_lt(n, (t + 512 : U32)) == False{} : Bool}, +hd: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}} : Ustar.Hdr})
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v) : Tar.Go}:
   match eof:
     case True{}:
@@ -37,7 +37,7 @@ def HENDL(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, 
       Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, n, Tar.CGz{gs, n, False{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v), Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), LV_R(f, o, T, t, n, base, gs, ip, x, v, rd, Ustar.Hdr{Arr.AR.toArr(T), SNil{}, U64.zero(), 0, t, True{}}, hd), RL49.END_GO(f, o, T, t, n, Tar.CGz{gs, n, False{}, ip}, x, v, full))
 
 # Exported: the zero block at a ready look on the gzip source
-def HENDZ(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, eof: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +inp: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>, j: RL48.SJ(T, t, n, base, eof, inp, S), rd: RL48.RDYH(eof, t, n), +hS: {S == BL.app(BL.zeros(512n), Q) : List<&2, U32>}, +q: Nat, +eq: {U32.to_nat(t) == RL41.dd(q) : Nat})
+def HENDZ(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, -gs: Rr.Gs, eof: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, +inp: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>, j: RL48.SJ(T, t, n, base, eof, inp, S), rd: RL48.RDYH(eof, t, n), +hS: {S == BL.app(BL.zeros(512n), Q) : List<&2, U32>}, +q: Nat, +eq: {U32.to_nat(t) == RL41.dd(q) : Nat})
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v) : Tar.Go}:
   match eof:
     case True{}:

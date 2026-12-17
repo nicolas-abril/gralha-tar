@@ -55,6 +55,7 @@ import ../fst.bend as Ft
 import ../../bend2-libs/byte-words/words.bend as Words
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/u64/u64.bend as U64
 
 # Bools and lists of bytes
 # ------------------------
@@ -198,6 +199,30 @@ def MS(st: Tar.St, f: Maybe<&2, List<&2, U32>>, oq: Tar.Oq, {MWP}, {H}) -> DK(Ta
     case None{{}}:
       (Tar.Mt{{st, Tar.m_size(None{{}}, oq, {MWF})}}, ({{==}}, h))
 
+def MG(st: Tar.St, full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, oq: Tar.Oq, {MWP}, {H}) -> DK(Tar.Mt{{st, Tar.m_got(full, bs, a, start, oq, {MWF})}}):
+  match full:
+    case True{{}}:
+      (Tar.Mt{{st, Tar.m_got(True{{}}, bs, a, start, oq, {MWF})}}, ({{==}}, h))
+    case False{{}}:
+      (Tar.Mt{{st, Tar.m_got(False{{}}, bs, a, start, oq, {MWF})}}, ({{==}}, h))
+
+def MF(st: Tar.St, f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, oq: Tar.Oq, {MWP}, {H}) -> DK(Tar.Mt{{st, Tar.m_fill(f, off, a, start, n, oq, {MWF})}}):
+  match f:
+    case Some{{+d}}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      MG(st, U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, oq, {MWF}, h)
+    case None{{}}:
+      (Tar.Mt{{st, Tar.m_fill(None{{}}, off, a, start, n, oq, {MWF})}}, ({{==}}, h))
+
+def MO(st: Tar.St, p: M.Pr, oq: Tar.Oq, {MWP}, {H}) -> DK(Tar.Mt{{st, Tar.m_open_in(p, oq, {MWF})}}):
+  match p:
+    case M.Pr{{ps2, rs}}:
+      match rs:
+        case M.ROk{{+fd}}:
+          (Tar.Mt{{st, Tar.m_open_in(M.Pr{{ps2, M.ROk{{fd}}}}, oq, {MWF})}}, ({{==}}, h))
+        case M.RErr{{+e}}:
+          (Tar.Mt{{st, Tar.m_open_in(M.Pr{{ps2, M.RErr{{e}}}}, oq, {MWF})}}, ({{==}}, h))
+
 # m_wr: to the standard output, the words put in front (reversed order is
 # the output's); to a file, the output is untouched
 def WR(st: Tar.St, so: Bool, +app: Bool, +nm: String, r: Tar.Rb, hr: {{M.data_ok(rbo(r)) == True{{}} : Bool}}, oq: Tar.Oq, {MWP}, {H}) -> DK(Tar.Mt{{st, Tar.m_wr(so, app, nm, r, oq, {MWF})}}):
@@ -226,6 +251,10 @@ s = f"def OTH(st: Tar.St, q: Tar.Req, oq: Tar.Oq, {MWP}, {H}) -> DK(Tar.Mt{{st, 
 for c, n in REQ:
     if c == "QSize":
         s += f"    case Tar.QSize{{+name}}:\n      MS(st, Tar.wfile(M.ps_w(ps), Hs.utf8(name)), oq, {MWF}, h)\n"
+    elif c == "QFill":
+        s += f"    case Tar.QFill{{+name, +off, a, +start, +n}}:\n      MF(st, Tar.wfile(M.ps_w(ps), Hs.utf8(name)), off, a, start, n, oq, {MWF}, h)\n"
+    elif c == "QOpenIn":
+        s += f"    case Tar.QOpenIn{{+name}}:\n      MO(st, M.openat(ps, M.DCwd{{}}, name, M.Fl{{True{{}}, False{{}}, False{{}}, False{{}}, False{{}}, False{{}}}}, 0), oq, {MWF}, h)\n"
     elif c in ("QPut", "QAppend"):
         app = "False{}" if c == "QPut" else "True{}"
         s += (f"    case Tar.{c}{{+name, a, +start, +n}}:\n"

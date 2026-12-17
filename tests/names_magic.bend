@@ -105,7 +105,7 @@ def world(+fs: List<&2, F>) -> Fs.World:
 # did not die): 1 when it holds
 def rt_w(+w: Fs.World, +roots: List<&2, String>, +gz: Bool) -> U32:
   +ok = Wo.rt_ok(w, roots) && Bool.not(Tar.create_died(w, roots, gz, 6, 1))
-  b2u(ok && same(Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, 6, 1), gz, Wo.clear(w, roots)), roots), Wo.expect(w, roots), True{}))
+  b2u(ok && same(Wo.view(Tar.run_extract(Tar.run_create(w, roots, gz, 6, 1), gz, "-", 1, Wo.clear(w, roots)), roots), Wo.expect(w, roots), True{}))
 
 def rt(+fs: List<&2, F>, +gz: Bool) -> U32:
   rt_w(world(fs), names(fs), gz)

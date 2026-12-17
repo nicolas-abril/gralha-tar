@@ -1,8 +1,8 @@
-# bridge-real, layer 157 (bridge-real 33): RL65.XRV() -- tar x -[v]f - at EVERY
+# bridge-real, layer 157 (bridge-real 33): RL65.XRV(xt) -- tar x -[v]f - at EVERY
 # verbose flag v -- with NO parameters.
 #   K48V(v) : RL152.K48(v)  (the regular member's step at v: RL119.MSF48)
 #   K48LV(ms, v) : RL156.K48L(ms, v)  (one K48V(v) per member)
-#   XRV : RL65.XRV() = RL156.XRVK(v => ms => K48LV(ms, v)).
+#   XRV : RL65.XRV(xt) = RL156.XRVK(xt, v => ms => K48LV(ms, v)).
 import Base
 import ./rl65.bend as RL65
 import ./rl119.bend as RL119
@@ -22,5 +22,5 @@ def K48LV(ms: List<&2, CE1.Mm>, +v: Bool) -> RL156.K48L(ms, v):
     case Con{m, t}:
       (K48V(v), K48LV(t, v))
 
-def XRV() -> RL65.XRV():
-  RL156.XRVK(v => ms => K48LV(ms, v))
+def XRV(+xt: U32) -> RL65.XRV(xt):
+  RL156.XRVK(xt, v => ms => K48LV(ms, v))

@@ -31,7 +31,7 @@ DIE = 'X17.DIEQ("tar: internal: an answer the machine did not ask for", xr, %s)'
 # the reader states' steps (sx21), the positions their STEP_ takes with +
 sx21 = open('proof/sx21.bend').read()
 READ = {'SOArr': 'SOARR', 'SXMeta': 'SXMETA', 'SXClose': 'SXCLOSE', 'SOIn2': 'SOIN2', 'SOFeed': 'SOFEED', 'SOFeedIn': 'SOFEEDIN',
-        'SOYield': 'SOYIELD', 'SOWin': 'SOWIN', 'SORd': 'SORD', 'SXSize': 'SXSIZE', 'SXFirst': 'SXFIRST', 'SXWho': 'SXWHO', 'SXIn': 'SXIN'}
+        'SOYield': 'SOYIELD', 'SOWin': 'SOWIN', 'SORd': 'SORD', 'SXSize': 'SXSIZE', 'SXFirst': 'SXFIRST', 'SXWho': 'SXWHO', 'SXIn': 'SXIN', 'SXOpen': 'SXOPEN'}
 def plus_pos(name):
     m = re.search(r'def STEP_%s\((.*?), ans: Tar\.Ans' % name, sx21)
     ps = [p.strip() for p in re.split(r', (?=[+-]?\w+: )', m.group(1))]

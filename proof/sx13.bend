@@ -42,6 +42,12 @@ def GXQ(q: Tar.Req, +mc: Tar.Mc, xo: Tar.Xo, +x: Tar.Xs, k: Tar.Cx, +xr: T.Xr, h
       (Tar.Go{Tar.QFill{name, off, a, start, n}, Tar.SX{mc, xo, x, k}}, ({==}, h))
     case Tar.QFillIn{name, off, a, start, n}:
       (Tar.Go{Tar.QFillIn{name, off, a, start, n}, Tar.SX{mc, xo, x, k}}, ({==}, h))
+    case Tar.QOpenIn{name}:
+      (Tar.Go{Tar.QOpenIn{name}, Tar.SX{mc, xo, x, k}}, ({==}, h))
+    case Tar.QStatIn{fd}:
+      (Tar.Go{Tar.QStatIn{fd}, Tar.SX{mc, xo, x, k}}, ({==}, h))
+    case Tar.QPreadIn{fd, off, a, start, n}:
+      (Tar.Go{Tar.QPreadIn{fd, off, a, start, n}, Tar.SX{mc, xo, x, k}}, ({==}, h))
     case Tar.QPut{name, a, start, n}:
       (Tar.Go{Tar.QPut{name, a, start, n}, Tar.SX{mc, xo, x, k}}, ({==}, h))
     case Tar.QAppend{name, a, start, n}:
@@ -132,6 +138,17 @@ def TQO(+d: U32, +name: String, +fl: U32, +mode: U32, c: X11.qsh(Tar.QOpenAt{d, 
           h3 = S7.TR(U32, z => @+v: Tar.Av -> X11.aoko(T.QOpen{Tar.m_dir(d), name, Tar.m_fl(Bool.pick(U32, b, 49, 30)), z}, xr, v) -> X11.nxg(T.xstep(xr, T.QOpen{Tar.m_dir(d), name, Tar.m_fl(Bool.pick(U32, b, 49, 30)), z}), st, v), mode, Bool.pick(U32, b, 0, 384), emd, h2)
           TQO.b(b, d, name, os, w, fds, inp, out, th, tr, ms, log, st, w0, xr, ho, hm, ht, h3)
 
+# the archive's open answered: the model's ps, trace and log unchanged
+def MOI(r: M.Pr, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, st: Tar.St, +w0: Fs.World, +xr: T.Xr, +ho: {X12.oqm(os) == True{} : Bool}, hm: X12.md(M.Ps{w, fds}, xr),
+    +ht: {T.xrun(tr, w0) == xr : T.Xr}, h: @+v: Tar.Av -> Unit -> X11.nxg(xr, st, v)) -> MP(w0, Tar.Mt{st, Tar.m_open_in(r, os, M.Ps{w, fds}, inp, out, th, tr, ms, log)}):
+  match r:
+    case M.Pr{+ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          X12.PACK(v => Unit, Tar.m_open_in(M.Pr{ps2, M.ROk{fd}}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
+        case M.RErr{+e}:
+          X12.PACK(v => Unit, Tar.m_open_in(M.Pr{ps2, M.RErr{e}}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
+
 # a request of the machine's, answered
 def TQ(q: Tar.Req, st: Tar.St, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +w0: Fs.World, +xr: T.Xr, hs: X11.qsh(q),
     h: @+v: Tar.Av -> X11.aok(q, xr, v) -> X11.nq(q, xr, st, v), +ho: {X12.oqm(os) == True{} : Bool}, hm: X12.md(M.Ps{w, fds}, xr),
@@ -145,10 +162,16 @@ def TQ(q: Tar.Req, st: Tar.St, os: Tar.Oq, +w: Fs.World, +fds: List<&2, M.Fd>, +
       X12.PACK(v => Unit, Tar.m_other(Tar.QThreads{}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
     case Tar.QSize{+name}:
       X12.MSZ(Tar.wfile(M.ps_w(M.Ps{w, fds}), Hs.utf8(name)), os, w, fds, inp, out, th, tr, ms, log, st, w0, xr, ho, hm, ht, h)
-    case Tar.QFill{name, off, a, start, n}:
-      X12.PACK(v => Unit, Tar.m_other(Tar.QFill{name, off, a, start, n}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
+    case Tar.QFill{+name, +off, a, +start, +n}:
+      X12.MFL(Tar.wfile(M.ps_w(M.Ps{w, fds}), Hs.utf8(name)), off, a, start, n, os, w, fds, inp, out, th, tr, ms, log, st, w0, xr, ho, hm, ht, h)
     case Tar.QFillIn{name, off, a, start, n}:
       X12.PACK(v => Unit, Tar.m_other(Tar.QFillIn{name, off, a, start, n}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
+    case Tar.QOpenIn{+name}:
+      MOI(M.openat(M.Ps{w, fds}, M.DCwd{}, name, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0), os, w, fds, inp, out, th, tr, ms, log, st, w0, xr, ho, hm, ht, h)
+    case Tar.QStatIn{fd}:
+      X12.PACK(v => Unit, Tar.m_other(Tar.QStatIn{fd}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
+    case Tar.QPreadIn{fd, off, a, start, n}:
+      X12.PACK(v => Unit, Tar.m_other(Tar.QPreadIn{fd, off, a, start, n}, os, M.Ps{w, fds}, inp, out, th, tr, ms, log), st, w0, xr, ho, ht, hm, Unit{}, h)
     case Tar.QPut{name, a, start, n}:
       Empty.absurd(MP(w0, Tar.Mt{st, Tar.m_answer(Tar.QPut{name, a, start, n}, Tar.Mw{os, M.Ps{w, fds}, inp, out, th, tr, ms, log})}), hs)
     case Tar.QAppend{name, a, start, n}:
@@ -352,17 +375,17 @@ def FINS(st: Tar.St, v: Tar.Av, +xr: T.Xr, h: X11.nxg(xr, st, v)) -> X11.ai(xr):
       Empty.absurd(X11.ai(xr), h)
     case Tar.SXPut{fuel, off, size, n, extract, verbose}:
       Empty.absurd(X11.ai(xr), h)
-    case Tar.SLSize{path}:
+    case Tar.SLSize{fd}:
       Empty.absurd(X11.ai(xr), h)
-    case Tar.SLFirst{path, n, got}:
+    case Tar.SLFirst{fd, n, got}:
       Empty.absurd(X11.ai(xr), h)
-    case Tar.SLNext{o, off, path, n}:
+    case Tar.SLNext{o, off, fd, n}:
       Empty.absurd(X11.ai(xr), h)
-    case Tar.SLHdr{o, off, path, n, got}:
+    case Tar.SLHdr{o, off, fd, n, got}:
       Empty.absurd(X11.ai(xr), h)
-    case Tar.SXSize{gz, +extract, verbose, path}:
+    case Tar.SXSize{gz, +extract, verbose, fd}:
       B.RDB_AI(Tar.WEnd{}, extract, xr, h)
-    case Tar.SXFirst{gz, +extract, verbose, path, size, k}:
+    case Tar.SXFirst{gz, +extract, verbose, fd, size, k}:
       B.RDB_AI(Tar.WEnd{}, extract, xr, h)
     case Tar.SOIn{st, src, f, o}:
       Empty.absurd(X11.ai(xr), h)
@@ -396,16 +419,20 @@ def FINS(st: Tar.St, v: Tar.Av, +xr: T.Xr, h: X11.nxg(xr, st, v)) -> X11.ai(xr):
       h
     case Tar.SOIn2{w, base, keep, want, path, f, o, +extract, verbose}:
       B.RDB_AI(w, extract, xr, h)
-    case Tar.SOFeed{w, s, start, k, path, f, o, +extract, verbose}:
+    case Tar.SOFeed{w, s, start, k, fd, f, o, +extract, verbose}:
       B.RDB_AI(w, extract, xr, h)
     case Tar.SOFeedIn{w, s, off, start, k, path, f, o, +extract, verbose}:
       B.RDB_AI(w, extract, xr, h)
-    case Tar.SOYield{w, s, path, f, o, +extract, verbose}:
+    case Tar.SOYield{w, s, fd, f, o, +extract, verbose}:
       B.RDB_AI(w, extract, xr, h)
     case Tar.SOWin{w, a, src, o, +extract, verbose}:
       B.RDB_AI(w, extract, xr, h)
-    case Tar.SORd{w, q, path, o, +extract, verbose}:
+    case Tar.SORd{w, q, fd, o, +extract, verbose}:
       B.RDB_AI(w, extract, xr, h)
+    case Tar.SXOpen{gz, +extract, verbose}:
+      B.RDB_AI(Tar.WEnd{}, extract, xr, h)
+    case Tar.SLOpen{}:
+      Empty.absurd(X11.ai(xr), h)
     case Tar.SCrOut{rs, cfg}:
       Empty.absurd(X11.ai(xr), h)
     case Tar.SCrId{rs, cfg}:
@@ -457,10 +484,10 @@ def FINB(+w0: Fs.World, -t: Tar.Mt, c: MP(w0, t)) -> {T.all_inside(T.xr_ms(T.xru
           %Equal.sym(Tar.Mt, t, y, e) : {T.all_inside(T.xr_ms(T.xrun(Tar.mt_tr(_), w0))) == True{} : Bool}
           FIN(w0, y, hy)
 
-# the start: x_trace_w's QWho, answered by the model from w (mode A, no
+# the start: x_trace_w's QWho (any archive file, any thread count), answered by the model from w (mode A, no
 # change yet)
-def START(+bytes: List<&2, U32>, +gz: Bool, +w: Fs.World)
-    -> MP(w, Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1))):
-  TG(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, T.Xr{M.Ps{w, []}, [], []}, (Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, ({==}, (Unit{}, +v => u => {==}))),
-    Tar.mw_new(Tar.OqM{}, w, bytes, 1), w, {==}, {==}, (True{}, {==}))
+def START(+bytes: List<&2, U32>, +gz: Bool, +file: String, +threads: U32, +w: Fs.World)
+    -> MP(w, Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, Tar.mw_new(Tar.OqM{}, w, bytes, threads))):
+  TG(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, T.Xr{M.Ps{w, []}, [], []}, (Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, ({==}, (Unit{}, +v => u => {==}))),
+    Tar.mw_new(Tar.OqM{}, w, bytes, threads), w, {==}, {==}, (True{}, {==}))
 

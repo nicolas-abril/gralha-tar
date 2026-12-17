@@ -170,17 +170,17 @@ def JTS(st: Tar.St, -a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: Na
       Nt.clash.ft(R, ht)
     case Tar.SXPut{sfuel, soff, ssize, sn, sextract, sverbose}:
       Nt.clash.ft(R, ht)
-    case Tar.SLSize{spath}:
+    case Tar.SLSize{sfd}:
       Nt.clash.ft(R, ht)
-    case Tar.SLFirst{spath, sn, sgot}:
+    case Tar.SLFirst{sfd, sn, sgot}:
       Nt.clash.ft(R, ht)
-    case Tar.SLNext{so, soff, spath, sn}:
+    case Tar.SLNext{so, soff, sfd, sn}:
       Nt.clash.ft(R, ht)
-    case Tar.SLHdr{so, soff, spath, sn, sgot}:
+    case Tar.SLHdr{so, soff, sfd, sn, sgot}:
       Nt.clash.ft(R, ht)
-    case Tar.SXSize{sgz, sextract, sverbose, spath}:
+    case Tar.SXSize{sgz, sextract, sverbose, sfd}:
       Nt.clash.ft(R, ht)
-    case Tar.SXFirst{sgz, sextract, sverbose, spath, ssize, sk}:
+    case Tar.SXFirst{sgz, sextract, sverbose, sfd, ssize, sk}:
       Nt.clash.ft(R, ht)
     case Tar.SOIn{sst, ssrc, sf, so}:
       Nt.clash.ft(R, ht)
@@ -210,15 +210,19 @@ def JTS(st: Tar.St, -a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: Na
       Nt.clash.ft(R, ht)
     case Tar.SOIn2{sw, sbase, skeep, swant, spath, sf, so, sextract, sverbose}:
       Nt.clash.ft(R, ht)
-    case Tar.SOFeed{sw, ss, sstart, sk, spath, sf, so, sextract, sverbose}:
+    case Tar.SOFeed{sw, ss, sstart, sk, sfd, sf, so, sextract, sverbose}:
       Nt.clash.ft(R, ht)
     case Tar.SOFeedIn{sw, ss, soff, sstart, sk, spath, sf, so, sextract, sverbose}:
       Nt.clash.ft(R, ht)
-    case Tar.SOYield{sw, ss, spath, sf, so, sextract, sverbose}:
+    case Tar.SOYield{sw, ss, sfd, sf, so, sextract, sverbose}:
       Nt.clash.ft(R, ht)
     case Tar.SOWin{sw, sa, ssrc, so, sextract, sverbose}:
       Nt.clash.ft(R, ht)
-    case Tar.SORd{sw, sq, spath, so, sextract, sverbose}:
+    case Tar.SORd{sw, sq, sfd, so, sextract, sverbose}:
+      Nt.clash.ft(R, ht)
+    case Tar.SXOpen{sgz, sextract, sverbose}:
+      Nt.clash.ft(R, ht)
+    case Tar.SLOpen{}:
       Nt.clash.ft(R, ht)
     case Tar.SCrOut{srs, scfg}:
       Nt.clash.ft(R, ht)

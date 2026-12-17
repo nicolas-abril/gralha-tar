@@ -1,8 +1,8 @@
-# bridge-real, layer 156 (bridge-real 31): RL65.XRV() (tar x -[v]f - at EVERY v) with only the
+# bridge-real, layer 156 (bridge-real 31): RL65.XRV(xt) (tar x -[v]f - at EVERY v) with only the
 # regular member's step at v as a typed parameter.
 #   K48L(ms, v): one RL152.K48(v) per member (a Pi value is used once).
 #   KPV(ms, v, l) : RL152.KP(ms, v): K48 from l, P48 = RL110.PRS48, K49 = RL155.K49V(v).
-#   XRVK(k48: @+v -> @+ms -> K48L(ms, v)) : RL65.XRV()   (RL153.XRV_MK)
+#   XRVK(xt, k48: @+v -> @+ms -> K48L(ms, v)) : RL65.XRV(xt)   (RL153.XRV_MK)
 import Base
 import ./rl65.bend as RL65
 import ./rl110.bend as RL110
@@ -29,5 +29,5 @@ def KPV(ms: List<&2, CE1.Mm>, +v: Bool, l: K48L(ms, v)) -> RL152.KP(ms, v):
            (path => mode => uid => gid => size => mtime => ns => uname => gname => link => maj => min => d => hcc => hcn => RL110.PRS48(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hcc, hcn),
             (RL155.K49V(v), KPV(t, v, lt))))
 
-def XRVK(k48: @+v: Bool -> @+ms: List<&2, CE1.Mm> -> K48L(ms, v)) -> RL65.XRV():
-  RL153.XRV_MK(v => ms => KPV(ms, v, k48(v, ms)))
+def XRVK(+xt: U32, k48: @+v: Bool -> @+ms: List<&2, CE1.Mm> -> K48L(ms, v)) -> RL65.XRV(xt):
+  RL153.XRV_MK(xt, v => ms => KPV(ms, v, k48(v, ms)))

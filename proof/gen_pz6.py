@@ -70,12 +70,12 @@ import ../../bend2-libs/proof-kit/lists.bend as Lk
 import ../../bend2-libs/u64/u64.bend as U64
 
 # rp1 MRD_R on CGz: room
-def MRDZ_R(+f: Nat, +o: U64.U64, {MP}, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, +eof: Bool, +hr: {{RL48.hroom(t, n) == True{{}} : Bool}})
+def MRDZ_R(+f: Nat, +o: U64.U64, {MP}, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, +eof: Bool, +hr: {{RL48.hroom(t, n) == True{{}} : Bool}})
     -> {{{LHS('eof')} == {RHS('eof')} : Tar.Go}}:
   {cong('Bool', 'Tar.Go', f"z => Tar.pl_go(f, o, Tar.mt_head(z, eof, RP1.fitx(t, n), {MH}, Arr.AR.toArr(T), {SRCe('eof')}, t, n, f, o, x, v), x, v)", 'RL48.hroom(t, n)', 'True{}', 'hr')}
 
 # rp1 MRD_E.b on CGz: the input's end
-def MRDZ_E.b(b: Bool, +f: Nat, +o: U64.U64, {MP}, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, +hb: {{RL48.hroom(t, n) == b : Bool}}, +hf: {{RP1.fitx(t, n) == True{{}} : Bool}})
+def MRDZ_E.b(b: Bool, +f: Nat, +o: U64.U64, {MP}, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, +hb: {{RL48.hroom(t, n) == b : Bool}}, +hf: {{RP1.fitx(t, n) == True{{}} : Bool}})
     -> {{{LHS('True{}')} == {RHS('True{}')} : Tar.Go}}:
   match b:
     case True{{}}:
@@ -87,7 +87,7 @@ def MRDZ_E.b(b: Bool, +f: Nat, +o: U64.U64, {MP}, +T: Arr.D.BT, +t: U32, +n: U32
              cong('Bool', 'Tar.Go', f"z => Tar.pl_go(f, o, Tar.mt_head(False{{}}, True{{}}, z, {MH}, Arr.AR.toArr(T), {SRCe('True{}')}, t, n, f, o, x, v), x, v)", 'RP1.fitx(t, n)', 'True{}', 'hf'), '{==}'))}
 
 # Exported: rp1 MRD on CGz
-def MRDZ(e: Bool, +f: Nat, +o: U64.U64, {MP}, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, rd: RL48.RDYH(e, t, n), +hf: {{RP1.fitx(t, n) == True{{}} : Bool}})
+def MRDZ(e: Bool, +f: Nat, +o: U64.U64, {MP}, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, rd: RL48.RDYH(e, t, n), +hf: {{RP1.fitx(t, n) == True{{}} : Bool}})
     -> {{{LHS('e')} == {RHS('e')} : Tar.Go}}:
   match e:
     case True{{}}:
@@ -127,7 +127,7 @@ G5 = WR(XBG(PAIR, PATH, SIZE))
 G6 = WR(XBGM(XS))
 G7 = WR(XBGM(f"RL51.xk(x, {GK}, {KV})"))
 G8 = f"RL51.XQE(h, Arr.AR.toArr(T3), {SRC}, fc, oc2, x, v, t3, n3, {GK}, {KV})"
-GOP = f"""+h: Hd.Mh, +Q: {LU}, +T3: Arr.D.BT, +t3: U32, +n3: U32, +b3: U64.U64, e3: Bool, -gs3: Rr.Gs, +ip: String,
+GOP = f"""+h: Hd.Mh, +Q: {LU}, +T3: Arr.D.BT, +t3: U32, +n3: U32, +b3: U64.U64, e3: Bool, -gs3: Rr.Gs, +ip: U32,
     +x: Tar.Xs, +v: Bool, +fc: Nat, +oc2: U64.U64, +D: {LU},
     +N: Nat, +eN: {{1n+Lk.Bd(14n) == N : Nat}}, +ok: {{UT.h_okn(N, h) == True{{}} : Bool}}, +mok: {{RX0.mok(h) == True{{}} : Bool}}, +hm: {{Tar.meta_kind(UT.mh_kind(h)) == False{{}} : Bool}}, +kb: {{U32.is_eq(UT.mh_kind(h), Ustar.bad_kind()) == False{{}} : Bool}},
     +hon: {{Tar.xs_on(x) == True{{}} : Bool}}, +hg: {{Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}}, +U: Nat, +eU: {{Arr.C4.Nat.up(32n, 1n) == U : Nat}},

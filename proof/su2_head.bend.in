@@ -22,6 +22,7 @@ import ../fst.bend as Ft
 import ./su1.bend as S1
 import ./fst4.bend as G
 import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/u64/u64.bend as U64
 
 # Fine states
 # -----------
@@ -29,6 +30,8 @@ import ../../bend2-libs/proof-kit/array.bend as Arr
 def sok(st: Tar.St) -> Bool:
   match st:
     case Tar.SXIn{gz, x, v}:
+      S1.xok(x)
+    case Tar.SXOpen{gz, x, v}:
       S1.xok(x)
     case Tar.SXSize{gz, x, v, path}:
       S1.xok(x)
@@ -156,6 +159,30 @@ def MSIZE(f: Maybe<&2, List<&2, U32>>, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U3
       ht
     case None{}:
       ht
+
+def MGOT(full: Bool, +bs: List<&2, U32>, -a: Array<U32>, +start: U32, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +ht: {Ft.unpriv(tr) == True{} : Bool}) -> {Ft.unpriv(trof(Tar.m_got(full, bs, a, start, os, ps, inp, out, th, tr, ms, log))) == True{} : Bool}:
+  match full:
+    case True{}:
+      ht
+    case False{}:
+      ht
+
+def MFILL(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, -a: Array<U32>, +start: U32, +n: U32, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +ht: {Ft.unpriv(tr) == True{} : Bool}) -> {Ft.unpriv(trof(Tar.m_fill(f, off, a, start, n, os, ps, inp, out, th, tr, ms, log))) == True{} : Bool}:
+  match f:
+    case Some{+d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      MGOT(U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, os, ps, inp, out, th, tr, ms, log, ht)
+    case None{}:
+      ht
+
+def MOPEN(p: M.Pr, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +ht: {Ft.unpriv(tr) == True{} : Bool}) -> {Ft.unpriv(trof(Tar.m_open_in(p, os, ps, inp, out, th, tr, ms, log))) == True{} : Bool}:
+  match p:
+    case M.Pr{ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          ht
+        case M.RErr{+e}:
+          ht
 
 def MWR(so: Bool, app: Bool, +nm: String, r: Tar.Rb, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +ht: {Ft.unpriv(tr) == True{} : Bool}) -> RP(Tar.m_wr(so, app, nm, r, os, ps, inp, out, th, tr, ms, log)):
   match so, r:

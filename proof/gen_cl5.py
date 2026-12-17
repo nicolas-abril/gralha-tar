@@ -280,6 +280,31 @@ def SZ(f: Maybe<&2, List<&2, U32>>, MWP_) -> PKR(Tar.m_size(f, Tar.OqM{}, MWF_),
     case None{}:
       (Tar.m_size(None{}, Tar.OqM{}, MWF_), ({==}, ({==}, {==})))
 
+def GT(full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, MWP_) -> PKR(Tar.m_got(full, bs, a, start, Tar.OqM{}, MWF_), M.ps_w(ps)):
+  match full:
+    case True{}:
+      (Tar.m_got(True{}, bs, a, start, Tar.OqM{}, MWF_), ({==}, ({==}, {==})))
+    case False{}:
+      (Tar.m_got(False{}, bs, a, start, Tar.OqM{}, MWF_), ({==}, ({==}, {==})))
+
+def FL(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, MWP_) -> PKR(Tar.m_fill(f, off, a, start, n, Tar.OqM{}, MWF_), M.ps_w(ps)):
+  match f:
+    case Some{+d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      GT(U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, MWF_)
+    case None{}:
+      (Tar.m_fill(None{}, off, a, start, n, Tar.OqM{}, MWF_), ({==}, ({==}, {==})))
+
+# the archive's open (outside the descriptor table: the process stays)
+def OI(p: M.Pr, MWP_, hp: {pw(p) == M.ps_w(ps) : Fs.World}) -> PKR(Tar.m_open_in(p, Tar.OqM{}, MWF_), M.ps_w(ps)):
+  match p:
+    case M.Pr{+ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          (Tar.m_open_in(M.Pr{ps2, M.ROk{fd}}, Tar.OqM{}, MWF_), ({==}, ({==}, {==})))
+        case M.RErr{+e}:
+          (Tar.m_open_in(M.Pr{ps2, M.RErr{e}}, Tar.OqM{}, MWF_), ({==}, ({==}, {==})))
+
 def WR(app: Bool, +nm: String, r: Tar.Rb, MWP_) -> PKR(Tar.m_wr(True{}, app, nm, r, Tar.OqM{}, MWF_), M.ps_w(ps)):
   match r:
     case Tar.Rb{a, o}:
@@ -296,6 +321,8 @@ for c, n in REQ:
         p = f"Tar.{c}{{z0, z1, +z2, +z3}}"
     elif c == "QClose":
         p = "Tar.QClose{+z0}"
+    elif c == "QOpenIn":
+        p = "Tar.QOpenIn{+z0}"
     else:
         p = pat(c, n)
     v = val(c, n)
@@ -310,6 +337,11 @@ for c, n in REQ:
         s += f"      OMPC(M.close(ps, U32.to_nat(z0)), U32.to_nat(z0), {MWF}, CLO(ps, U32.to_nat(z0)))\n"
     elif c == "QSize":
         s += f"      SZ(Tar.wfile(M.ps_w(ps), Hs.utf8(z0)), {MWF})\n"
+    elif c == "QFill":
+        s += f"      FL(Tar.wfile(M.ps_w(ps), Hs.utf8(z0)), z1, z2, z3, z4, {MWF})\n"
+    elif c == "QOpenIn":
+        fl = "M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}"
+        s += f"      OI(M.openat(ps, M.DCwd{{}}, z0, {fl}, 0), {MWF}, OPEN(ps, M.DCwd{{}}, z0, True{{}}, False{{}}, False{{}}, False{{}}, False{{}}, False{{}}, 0, {{==}}))\n"
     elif c in ("QPut", "QAppend"):
         app = "False{}" if c == "QPut" else "True{}"
         s += f"      %Equal.sym(String, z0, {O}, hq) : PKR(Tar.m_answer(Tar.{c}{{_, z1, z2, z3}}, {MWM}), M.ps_w(ps))\n"

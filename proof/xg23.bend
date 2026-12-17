@@ -7,12 +7,12 @@
 #   the first window: q0 = Lz{f2, o2, T2, 0, n2, 0, e2, c2, xs_new(False),
 #   0} with LGINV(q0, gs0, B, D, D, Bp) (the stream is all of D; any Bp:
 #   no parent is open) and lw(xinner o, o) < 2 + lpot(q0).
-#   LSTT(B, D, Bp, k0, o) = Sigma t. {m_steps(2, ls1 S0(B, True)) == LZ(t)}
+#   LSTT(xt, B, D, Bp, k0, o) = Sigma t. {m_steps(2, ls1 S0(B, True)) == LZ(t)}
 #     (LZ(t): the gzip source's first look, xg22) . Sigma C q0 gs0. xg4
 #     SE(C, LZ(t), xg21's look at (q0, gs0, log [])) x LGINV(q0, gs0, B,
 #     D, D, Bp) x {lw(xinner o, o) < 2 + lpot(q0)} (the 2 steps kept an
 #     equation: SE at the closed start overflows the checker).
-#   LSTART(B, D, Bp, k0, ek, o, ho, gzv, hz, hD, hL) : LSTT(B, D, Bp, k0, o).
+#   LSTART(xt, B, D, Bp, k0, ek, o, ho, gzv, hz, hD, hL) : LSTT(xt, B, D, Bp, k0, o).
 import Base
 import ../core.bend as Tar
 import ./rl29.bend as RL29
@@ -37,17 +37,17 @@ import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ../../bend2-libs/u64/u64.bend as U64
 
 # Exported: the start's result
-def LSTT(+B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +o: U64.U64) -> Type:
-  Sigma<&1, &1, Arr.D.BT, t => Sigma<&1, &1, {Tar.m_steps(2n, L1.S0(B, True{})) == Tar.m_turn(Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), "/dev/stdin"}, Tar.xs_new(False{}), False{}), L2.MW0(B)) : Tar.Mt}, _ =>
+def LSTT(+xt: U32, +B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +o: U64.U64) -> Type:
+  Sigma<&1, &1, Arr.D.BT, t => Sigma<&1, &1, {Tar.m_steps(2n, L1.S0(xt, B, True{})) == Tar.m_turn(Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), Tar.in_fd()}, Tar.xs_new(False{}), False{}), L2.MW0(xt, B)) : Tar.Mt}, _ =>
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, XG21.Lz, q0 => Sigma<&1, &1, Rr.Gs, gs0 =>
-  Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), "/dev/stdin"}, Tar.xs_new(False{}), False{}), L2.MW0(B)), Tar.m_turn(Tar.pl_go(XG21.lf(q0), XG21.lo(q0), Tar.AcWin{Tar.WHead{XG21.lt(q0)}, Arr.AR.toArr(XG21.lT(q0)), Tar.CGz{gs0, XG21.ln(q0), XG21.le(q0), "/dev/stdin"}}, XG21.lx(q0), False{}), CE3.mwy(XG21.lk(q0), L12.ps0(), B, [], 1, [], [], []))), _ =>
+  Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), Tar.in_fd()}, Tar.xs_new(False{}), False{}), L2.MW0(xt, B)), Tar.m_turn(Tar.pl_go(XG21.lf(q0), XG21.lo(q0), Tar.AcWin{Tar.WHead{XG21.lt(q0)}, Arr.AR.toArr(XG21.lT(q0)), Tar.CGz{gs0, XG21.ln(q0), XG21.le(q0), Tar.in_fd()}}, XG21.lx(q0), False{}), CE3.mwy(XG21.lk(q0), L12.ps0(), B, [], xt, [], [], []))), _ =>
   Sigma<&1, &1, XG21.LGINV(q0, gs0, B, D, D, Bp), _ =>
   {Nat.is_lt(RL29.lw(Tar.xinner(o), o), 2n+XG21.lpot(q0)) == True{} : Bool}>>>>>>>
 
 # GREF's result as LSTT
-def LS2(+B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +gzv: Gz.Gzip<B, D>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hD: {Nat.is_lt(Pk.lenn(D), U64.up(64n, 1n)) == True{} : Bool}, +hL: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(D)), 2n), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}, +t: Arr.D.BT, +es: {Tar.m_steps(2n, L1.S0(B, True{})) == Tar.m_turn(Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), "/dev/stdin"}, Tar.xs_new(False{}), False{}), L2.MW0(B)) : Tar.Mt},
-    r: XG6.GRF(Tar.xinner(o), o, Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), U64.zero(), 0n, False{}, "/dev/stdin", Tar.xs_new(False{}), False{}, Tar.OqY{0}, L12.ps0(), B, B, D, [], 1, [], [], []))
-    -> LSTT(B, D, Bp, k0, o):
+def LS2(+xt: U32, +B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +gzv: Gz.Gzip<B, D>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hD: {Nat.is_lt(Pk.lenn(D), U64.up(64n, 1n)) == True{} : Bool}, +hL: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(D)), 2n), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}, +t: Arr.D.BT, +es: {Tar.m_steps(2n, L1.S0(xt, B, True{})) == Tar.m_turn(Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), Tar.in_fd()}, Tar.xs_new(False{}), False{}), L2.MW0(xt, B)) : Tar.Mt},
+    r: XG6.GRF(Tar.xinner(o), o, Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), U64.zero(), 0n, False{}, Tar.in_fd(), Tar.xs_new(False{}), False{}, Tar.OqY{0}, L12.ps0(), B, B, D, [], xt, [], [], []))
+    -> LSTT(xt, B, D, Bp, k0, o):
   match r:
     case (+C, r1):
       match r1:
@@ -76,18 +76,18 @@ def LS2(+B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +ek: {k0 == Ta
                                                   XG17.POT(RL29.lw(Tar.xinner(o), o), RL29.lw(f2, o2), c2, hp))))))))
 
 # the start's window taken apart, then GQ0I and GREF
-def LS1(+B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +gzv: Gz.Gzip<B, D>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hD: {Nat.is_lt(Pk.lenn(D), U64.up(64n, 1n)) == True{} : Bool}, +hL: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(D)), 2n), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}, s: XG22.STARTYT(B, k0, ek, o, ho)) -> LSTT(B, D, Bp, k0, o):
+def LS1(+xt: U32, +B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +gzv: Gz.Gzip<B, D>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hD: {Nat.is_lt(Pk.lenn(D), U64.up(64n, 1n)) == True{} : Bool}, +hL: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(D)), 2n), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}, s: XG22.STARTYT(xt, B, k0, ek, o, ho)) -> LSTT(xt, B, D, Bp, k0, o):
   match s:
     case (+t, s1):
       match s1:
         case (+es, +ea):
-          LS2(B, D, Bp, k0, ek, o, ho, gzv, hz, hD, hL, t, es,
-            XG6.GREF(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(D)), 2n), Tar.xinner(o), o, Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), U64.zero(), 0n, False{}, "/dev/stdin", Tar.xs_new(False{}), False{}, Tar.OqY{0}, L12.ps0(), B, B, D, [], 1, [], [], [],
+          LS2(xt, B, D, Bp, k0, ek, o, ho, gzv, hz, hD, hL, t, es,
+            XG6.GREF(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(D)), 2n), Tar.xinner(o), o, Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), U64.zero(), 0n, False{}, Tar.in_fd(), Tar.xs_new(False{}), False{}, Tar.OqY{0}, L12.ps0(), B, B, D, [], xt, [], [], [],
               gzv, hz, {==}, {==},
               XG3.GQT(False{}, B, D, GZR1.sq(B, Arr.AR.toArr(t), k0), Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), Equal.sym(Rr.Gq, Tar.gz_start(Arr.AR.toArr(t), Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(B, U64.zero(), k0), 0), Tar.wcap()), U64.from_u32(Tar.llen(Sc.fill(B, U64.zero(), k0), 0)), o), 1048576), GZR1.sq(B, Arr.AR.toArr(t), k0), XG22.EQY(B, k0, ek, o, ho, t)), U64.zero(), 0n,
                 XG13.GQ0I(B, D, gzv, hz, hD, k0, ek, Arr.AR.toArr(t), ea)),
               Nt.le.addr(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(D)), 2n), 0n), hL))
 
 # Exported: the start
-def LSTART(+B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +gzv: Gz.Gzip<B, D>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hD: {Nat.is_lt(Pk.lenn(D), U64.up(64n, 1n)) == True{} : Bool}, +hL: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(D)), 2n), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}) -> LSTT(B, D, Bp, k0, o):
-  LS1(B, D, Bp, k0, ek, o, ho, gzv, hz, hD, hL, XG22.STARTY(B, k0, ek, o, ho))
+def LSTART(+xt: U32, +B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +gzv: Gz.Gzip<B, D>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hD: {Nat.is_lt(Pk.lenn(D), U64.up(64n, 1n)) == True{} : Bool}, +hL: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(D)), 2n), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}) -> LSTT(xt, B, D, Bp, k0, o):
+  LS1(xt, B, D, Bp, k0, ek, o, ho, gzv, hz, hD, hL, XG22.STARTY(xt, B, k0, ek, o, ho))

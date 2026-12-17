@@ -95,7 +95,7 @@ import ../../bend2-libs/u64/u64.bend as U64
 """)
 
 # ---- HXZ, MKHXZ, HXZW ----
-HP = ("+F: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +ks: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, "
+HP = ("+F: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +ks: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, "
       "+inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +h: Hd.Mh, +Q: List<&2, U32>, +k: Nat")
 HA = "F, o, T, t, n, eof, gs, b, c, ks, ip, x, v, os, ps, inp, z, D, out, th, tr, ms, log, h, Q"
 ST0 = "Tar.m_turn(Tar.pl_go(F, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), Tar.Mw{os, ps, inp, out, th, tr, ms, log})"
@@ -192,6 +192,7 @@ for b in blocks:
 for name in ["FITS", "WALK", "HLIVE"]:
   b = defs[name]
   b = b.replace("Tar.CIn{n, base, ", "Tar.CGz{gs, n, ")
+  b = b.replace("+ip: String", "+ip: U32")
   b = b.replace("+base: U64.U64, ", "+base: U64.U64, -gs: Rr.Gs, ", 1)
   for h in ["LV_E", "LV_R"]:
     b = re.sub(r"(?<![A-Za-z0-9_.])%s\(f, o, T, t, n, base, " % h, "XG14.%s(f, o, T, t, n, base, gs, " % h, b)
@@ -204,7 +205,7 @@ for name in ["FITS", "WALK", "HLIVE"]:
   out.append(b + "\n")
 
 # ---- DIRCZ / DIRTZ / DIRECTZ ----
-PRM = ("+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof: Bool, gs: Rr.Gs, +c: Nat, +ks: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, "
+PRM = ("+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, eof: Bool, gs: Rr.Gs, +c: Nat, +ks: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, "
        "+inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +S: List<&2, U32>, +Q: List<&2, U32>")
 GQ = "XG3.GQ<ks, z, D, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, base, c>"
 HDS = f"+hDS: {{List.drop(&2, U32, D, Nat.add({bn}, {tn})) == S : List<&2, U32>}}"

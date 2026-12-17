@@ -399,6 +399,10 @@ def STK(st: Tar.St, a: Tar.Ans, +L: U32, hi: {C30.im(st) == True{} : Bool}, hL: 
       {==}
     case Tar.SORd{x0, x1, x2, x3, x4, x5}:
       {==}
+    case Tar.SXOpen{x0, x1, x2}:
+      {==}
+    case Tar.SLOpen{}:
+      {==}
     case Tar.SCrOut{x0, x1}:
       {==}
     case Tar.SCrId{x0, x1}:

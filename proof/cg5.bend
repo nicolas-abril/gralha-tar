@@ -129,6 +129,10 @@ def vs0b(st: Tar.St) -> Bool:
       False{}
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       False{}
+    case Tar.SXOpen{f0, f1, f2}:
+      False{}
+    case Tar.SLOpen{}:
+      False{}
     case Tar.SCrOut{f0, f1}:
       False{}
     case Tar.SCrId{f0, f1}:
@@ -233,6 +237,10 @@ def VB(st: Tar.St, hv: CG3.VS0(st)) -> {vs0b(st) == True{} : Bool}:
       Empty.absurd({vs0b(Tar.SOWin{f0, f1, f2, f3, f4, f5}) == True{} : Bool}, hv)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Empty.absurd({vs0b(Tar.SORd{f0, f1, f2, f3, f4, f5}) == True{} : Bool}, hv)
+    case Tar.SXOpen{f0, f1, f2}:
+      Empty.absurd({vs0b(Tar.SXOpen{f0, f1, f2}) == True{} : Bool}, hv)
+    case Tar.SLOpen{}:
+      Empty.absurd({vs0b(Tar.SLOpen{}) == True{} : Bool}, hv)
     case Tar.SCrOut{f0, f1}:
       Empty.absurd({vs0b(Tar.SCrOut{f0, f1}) == True{} : Bool}, hv)
     case Tar.SCrId{f0, f1}:
@@ -360,6 +368,10 @@ def JTB(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, 
       Arr.C1.Bool.clash.ft(C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SOWin{f0, f1, f2, f3, f4, f5}), a, CG4.vmw(mw, vo)), h)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Arr.C1.Bool.clash.ft(C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SORd{f0, f1, f2, f3, f4, f5}), a, CG4.vmw(mw, vo)), h)
+    case Tar.SXOpen{f0, f1, f2}:
+      Arr.C1.Bool.clash.ft(C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SXOpen{f0, f1, f2}), a, CG4.vmw(mw, vo)), h)
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft(C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SLOpen{}), a, CG4.vmw(mw, vo)), h)
     case Tar.SCrOut{f0, f1}:
       Arr.C1.Bool.clash.ft(C8.J(w, roots0, U, B40, B64, CG3.cs(Tar.SCrOut{f0, f1}), a, CG4.vmw(mw, vo)), h)
     case Tar.SCrId{f0, f1}:
@@ -399,6 +411,12 @@ def QD_QFillIn(+f0: String, +f1: U64.U64, -f2: Array<U32>, +f3: U32, +f4: U32, p
       %e : QDT(Tar.QFillIn{f0, f1, _, f3, f4})
       (Tar.QFillIn{f0, f1, Arr.AR.toArr(t), f3, f4}, (Tar.QFillIn{f0, f1, Arr.AR.toArr(t), f3, f4}, ({==}, {==})))
 
+def QD_QPreadIn(+f0: U32, +f1: U64.U64, -f2: Array<U32>, +f3: U32, +f4: U32, p: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == f2 : Array<U32>}>) -> QDT(Tar.QPreadIn{f0, f1, f2, f3, f4}):
+  match p:
+    case (+t, +e):
+      %e : QDT(Tar.QPreadIn{f0, f1, _, f3, f4})
+      (Tar.QPreadIn{f0, f1, Arr.AR.toArr(t), f3, f4}, (Tar.QPreadIn{f0, f1, Arr.AR.toArr(t), f3, f4}, ({==}, {==})))
+
 def QD_QPread(+f0: U32, +f1: U64.U64, -f2: Array<U32>, +f3: U32, +f4: U32, p: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == f2 : Array<U32>}>) -> QDT(Tar.QPread{f0, f1, f2, f3, f4}):
   match p:
     case (+t, +e):
@@ -425,6 +443,12 @@ def QD(q: Tar.Req, +h: {CG3.isw(q) == False{} : Bool}) -> QDT(q):
       QD_QFill(f0, f1, f2, f3, f4, GG.TOFS(f2))
     case Tar.QFillIn{+f0, +f1, f2, +f3, +f4}:
       QD_QFillIn(f0, f1, f2, f3, f4, GG.TOFS(f2))
+    case Tar.QOpenIn{+f0}:
+      (Tar.QOpenIn{f0}, (Tar.QOpenIn{f0}, ({==}, {==})))
+    case Tar.QStatIn{+f0}:
+      (Tar.QStatIn{f0}, (Tar.QStatIn{f0}, ({==}, {==})))
+    case Tar.QPreadIn{+f0, +f1, f2, +f3, +f4}:
+      QD_QPreadIn(f0, f1, f2, f3, f4, GG.TOFS(f2))
     case Tar.QPut{f0, f1, f2, f3}:
       Arr.C1.Bool.clash.ft(QDT(Tar.QPut{f0, f1, f2, f3}), Equal.sym(Bool, True{}, False{}, h))
     case Tar.QAppend{f0, f1, f2, f3}:
@@ -828,6 +852,10 @@ def PSTEP(st: Tar.St, a: Tar.Ans, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2,
       Arr.C1.Bool.clash.ft(PR(Tar.SOWin{f0, f1, f2, f3, f4, f5}, a, ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), hs)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Arr.C1.Bool.clash.ft(PR(Tar.SORd{f0, f1, f2, f3, f4, f5}, a, ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), hs)
+    case Tar.SXOpen{f0, f1, f2}:
+      Arr.C1.Bool.clash.ft(PR(Tar.SXOpen{f0, f1, f2}, a, ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), hs)
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft(PR(Tar.SLOpen{}, a, ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), hs)
     case Tar.SCrOut{f0, f1}:
       Arr.C1.Bool.clash.ft(PR(Tar.SCrOut{f0, f1}, a, ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), hs)
     case Tar.SCrId{f0, f1}:

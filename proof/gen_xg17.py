@@ -10,9 +10,9 @@ def GL(q, gs):
     return ("Tar.m_turn(Tar.pl_go(XG15.gf(%s), XG15.go(%s), Tar.AcWin{Tar.WHead{XG15.gt(%s)}, Arr.AR.toArr(XG15.gT(%s)), Tar.CGz{%s, XG15.gn(%s), XG15.ge(%s), ip}}, XG15.gx(%s), v), "
             "Tar.Mw{Tar.OqM{}, XG15.gps(%s), inp, out, th, XG15.gtr(%s), XG15.gms(%s), XG15.glog(%s)})") % (q, q, q, q, gs, q, q, q, q, q, q, q)
 
-CTX = "+kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +X: M.Xs"
+CTX = "+kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +X: M.Xs"
 CTA = "kb, ip, x, v, ps, inp, z, D, out, th, tr, ms, log, X"
-PRE = ("+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(kb) : Bool}, "
+PRE = ("+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, "
        "+hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, rx: RL4.RX(x, ps, X), +hx: {RL53.xq(x) == True{} : Bool}, fx: XG15.gfx(kb, ps, ip, z)")
 PRA = "gzv, hz, hn, hF, rx, hx, fx"
 

@@ -179,8 +179,8 @@ def devices() -> IO(Unit):
     Unit <- line(skipped(Tar.x_own(False{}, dmc(dmh("d/c", 51)), Tar.xs_new(False{}))) && skipped(Tar.x_own(False{}, dmc(dmh("d/c", 52)), Tar.xs_new(False{}))), "non-root: a char or block device is skipped at its start")
     Unit <- line(skipped(Tar.x_nod(dmh("d/c", 51), dmc(dmh("d/c", 51)), Tar.xs_new(False{}))), "non-root: the mknod guard skips a device")
     Unit <- line(mknods(Tar.x_nod(dmh("d/c", 54), dmc(dmh("d/c", 54)), Tar.xs_new(False{}))) && mknods(Tar.x_nod(dmh("d/c", 51), dmc(dmh("d/c", 51)), Tar.xs_new(True{}))), "a FIFO (any user), a device (root): mknod asked")
-    Unit <- line(Wo.unpriv(Tar.x_trace_w(dev_tar(), False{}, Tar.w_empty())), "non-root model run of a device archive: unpriv(x_trace_w)")
-    line(Tar.extract_died(dev_tar(), False{}, Tar.w_empty()) && U32.is_eq(Fs.euid(Tar.w_empty()), 1), "non-root model run of a device archive: exit status 2")
+    Unit <- line(Wo.unpriv(Tar.x_trace_w(dev_tar(), False{}, "-", 1, Tar.w_empty())), "non-root model run of a device archive: unpriv(x_trace_w)")
+    line(Tar.extract_died(dev_tar(), False{}, "-", 1, Tar.w_empty()) && U32.is_eq(Fs.euid(Tar.w_empty()), 1), "non-root model run of a device archive: exit status 2")
 
 # a cut archive
 # n copies of b before acc (tail calls: long lists)
@@ -293,12 +293,12 @@ def cin() -> Tar.Src:
 
 def cut() -> IO(Unit):
   do IO<Unit>:
-    Unit <- line(closed_ok(Ft.tstate(Tar.x_trace_w(cut_tar(300n), False{}, Tar.w_empty()))), "cut archive: the data descriptor closed before the deferred pass (trace ok, no write handle left)")
-    Unit <- line(Tar.extract_died(cut_tar(300n), False{}, Tar.w_empty()) && has_reg(Fs.nodes(Tar.run_extract(cut_tar(300n), False{}, Tar.w_empty())), 300n), "cut archive: its 300 data bytes written, exit status not 0")
+    Unit <- line(closed_ok(Ft.tstate(Tar.x_trace_w(cut_tar(300n), False{}, "-", 1, Tar.w_empty()))), "cut archive: the data descriptor closed before the deferred pass (trace ok, no write handle left)")
+    Unit <- line(Tar.extract_died(cut_tar(300n), False{}, "-", 1, Tar.w_empty()) && has_reg(Fs.nodes(Tar.run_extract(cut_tar(300n), False{}, "-", 1, Tar.w_empty())), 300n), "cut archive: its 300 data bytes written, exit status not 0")
     Unit <- line(closes(Tar.x_wrote(False{}, 28, wd(), Array.new(U32, 4n, 0), cin(), 0n, U64.zero(), Tar.xs_new(False{}), False{}), 7), "write error: the data descriptor closed first")
-    Unit <- line(ac_closes(Tar.rd_step(0n, U64.zero(), wd(), Rr.GBad{Rr.RBadCrc{}}, "-", Tar.xs_new(False{}), False{}), 7), "bad gzip data inside a member's data: its descriptor closed first")
-    Unit <- line(closed_ok(Ft.tstate(Tar.x_trace_w(cut_tgz(300n), True{}, Tar.w_empty()))), "cut tgz: the data descriptor closed before the deferred pass (trace ok, no write handle left)")
-    line(Tar.extract_died(cut_tgz(300n), True{}, Tar.w_empty()) && has_pre(Fs.nodes(Tar.run_extract(cut_tgz(300n), True{}, Tar.w_empty())), 300n, 65), "cut tgz: the 300 data bytes decoded before the cut written, exit status not 0")
+    Unit <- line(ac_closes(Tar.rd_step(0n, U64.zero(), wd(), Rr.GBad{Rr.RBadCrc{}}, Tar.in_fd(), Tar.xs_new(False{}), False{}), 7), "bad gzip data inside a member's data: its descriptor closed first")
+    Unit <- line(closed_ok(Ft.tstate(Tar.x_trace_w(cut_tgz(300n), True{}, "-", 1, Tar.w_empty()))), "cut tgz: the data descriptor closed before the deferred pass (trace ok, no write handle left)")
+    line(Tar.extract_died(cut_tgz(300n), True{}, "-", 1, Tar.w_empty()) && has_pre(Fs.nodes(Tar.run_extract(cut_tgz(300n), True{}, "-", 1, Tar.w_empty())), 300n, 65), "cut tgz: the 300 data bytes decoded before the cut written, exit status not 0")
 
 # walk fuel: an fs answer spends a unit (the deferred pass's too); with
 # none left (f = 0, o = 0) tar x dies "tar: step limit"; at f = 0 with o

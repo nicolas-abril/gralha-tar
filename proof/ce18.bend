@@ -114,6 +114,10 @@ def CENS(st: Tar.St, a: Tar.Ans, mw: Tar.Mw, +w: Fs.World, +roots0: List<&2, Str
       Arr.C1.Bool.clash.ft(CEN(w, roots0, Tar.mt_out(Tar.Mt{Tar.SOWin{f0, f1, f2, f3, f4, f5}, Tar.Mr{a, mw, True{}}})), h)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Arr.C1.Bool.clash.ft(CEN(w, roots0, Tar.mt_out(Tar.Mt{Tar.SORd{f0, f1, f2, f3, f4, f5}, Tar.Mr{a, mw, True{}}})), h)
+    case Tar.SXOpen{f0, f1, f2}:
+      Arr.C1.Bool.clash.ft(CEN(w, roots0, Tar.mt_out(Tar.Mt{Tar.SXOpen{f0, f1, f2}, Tar.Mr{a, mw, True{}}})), h)
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft(CEN(w, roots0, Tar.mt_out(Tar.Mt{Tar.SLOpen{}, Tar.Mr{a, mw, True{}}})), h)
     case Tar.SCrOut{f0, f1}:
       Arr.C1.Bool.clash.ft(CEN(w, roots0, Tar.mt_out(Tar.Mt{Tar.SCrOut{f0, f1}, Tar.Mr{a, mw, True{}}})), h)
     case Tar.SCrId{f0, f1}:

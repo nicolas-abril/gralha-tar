@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Generates proof/xg15.bend: the gzip walk's look invariant and its run
 # over the members (rl53's twin on CGz).  python3 proof/gen_xg15.py > proof/xg15.bend
-CX = "+kb: Bool, +ip: String, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32"
+CX = "+kb: Bool, +ip: U32, +v: Bool, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32"
 CA = "kb, ip, v, inp, z, D, out, th"
 def LK(q, gs):
     return "Tar.m_turn(Tar.pl_go(gf(%(q)s), go(%(q)s), Tar.AcWin{Tar.WHead{gt(%(q)s)}, Arr.AR.toArr(gT(%(q)s)), Tar.CGz{%(gs)s, gn(%(q)s), ge(%(q)s), ip}}, gx(%(q)s), v), Tar.Mw{Tar.OqM{}, gps(%(q)s), inp, out, th, gtr(%(q)s), gms(%(q)s), glog(%(q)s)})" % dict(q=q, gs=gs)
@@ -18,7 +18,8 @@ out = '''# bridge-xgz 5, layer 15: the gzip walk's look invariant GINV and the r
 #     b, c> (linear), drop(D, b + t) == S (so xg8 GLK gives rl48 SJ(T, t,
 #     n, b, eof, D, S) at the look), 4 | b, 4 | t, rl4 RX(x, ps, X), xq(x),
 #     the source still holds z (xg6 fsrc: the file's bytes in ps's
-#     world; stdin: inp == z), and gfx: for the file, xf8 FX(ps, utf8 ip, iF, z).
+#     inp == z: the archive's bytes as of its open), and gfx: for the
+#     file, xf8 FX(ps, F, iF, z) at some name F and node iF.
 #   gpot(q) = (c + c) + lw(f, o): the potential (xg11 FUEL: refills never
 #     lower it; a look needs it above A = 3 (|z| + |D| + 2) + 1).
 #   GMST's steps are xg4 SE (C steps, any K after).
@@ -147,16 +148,16 @@ def gqfc(q: Gx) -> Nat:
       RL31.fc(Tar.xs_take_defer(x), RL13.slen(Tar.xs_stk(x)))
 
 # Exported: the archive file's frame at the look's Ps (kb True: xf8 FX of z
-# at some node iF; kb False, the standard input: Unit)
-def gfx(kb: Bool, +ps: M.Ps, +ip: String, +z: List<&2, U32>) -> Type:
+# at some name F and node iF; kb False, the standard input: Unit)
+def gfx(kb: Bool, +ps: M.Ps, +ip: U32, +z: List<&2, U32>) -> Type:
   match kb:
     case True{}:
-      Sigma<&1, &1, Nat, iF => XF8.FX(ps, Hs.utf8(ip), iF, z)>
+      Sigma<&1, &1, Nat, iF => Sigma<&1, &1, String, F => XF8.FX(ps, F, iF, z)>>
     case False{}:
       Unit
 
 # Exported: the invariant at a look
-def GINV(q: Gx, gs: Rr.Gs, +kb: Bool, +ip: String, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +S: List<&2, U32>, +X: M.Xs) -> Type:
+def GINV(q: Gx, gs: Rr.Gs, +kb: Bool, +ip: U32, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +S: List<&2, U32>, +X: M.Xs) -> Type:
   match q:
     case Gx{+f, +o, +T, +t, +n, +b, +eof, +c, +x, +ps, +tr, +ms, +log}:
       Sigma<&1, &1, XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, eof, gs}, b, c>, g =>

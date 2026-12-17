@@ -17,9 +17,9 @@ IP = "ip"
 MW = "Tar.Mw{os, ps, inp, mo, th, tr, ms, log}"
 BM = "Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)"
 LW = "RL29.lw"
-CTX0 = "+kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
+CTX0 = "+kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
 CTA0 = "kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log"
-PRE4 = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}"
+PRE4 = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}"
 PRA4 = "gzv, hz, hn, hF"
 PRE5 = PRE4 + ", +hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}"
 PRA5 = PRA4 + ", hI"
@@ -160,6 +160,7 @@ m0 = rp1.index("# the ready look reads the block at t\n")
 mrd = rp1[m0:]
 mrd = mrd.replace("Tar.CIn{n, base, ", "Tar.CGz{gs, n, ").replace("+base: U64.U64", "-gs: Rr.Gs")
 mrd = mrd.replace("T, t, n, base, ip, x, v", "T, t, n, gs, ip, x, v")
+mrd = mrd.replace("+ip: String", "+ip: U32")
 mrd = re.sub(r"\bmhd\(", "RP1.mhd(", mrd)
 mrd = re.sub(r"\bfitx\(", "RP1.fitx(", mrd)
 mrd = re.sub(r"\bMRD_R\(", "MRDZ_R(", mrd)
@@ -291,7 +292,7 @@ def REFW(+Kf: Nat, +f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +T: Arr.D.BT, +n
 # -----------------------------------
 
 # mt_head -> mt_held -> refill at t
-def E0M(+f1: Nat, +o1: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, %(MF)s, +ip: String, +x: Tar.Xs, +v: Bool, +hr: {RL48.hroom(t, n) == False{} : Bool},
+def E0M(+f1: Nat, +o1: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, %(MF)s, +ip: U32, +x: Tar.Xs, +v: Bool, +hr: {RL48.hroom(t, n) == False{} : Bool},
     +hd: {Tar.src_held(%(SRC)s) == (%(SRC)s, False{}) : Tar.Src & Bool})
     -> {Tar.pl_go(1n+f1, o1, Tar.AcWin{%(WM)s, Arr.AR.toArr(T), %(SRC)s}, x, v) == Tar.pl_go(f1, o1, Tar.refill(f1, o1, %(WM)s, t, Arr.AR.toArr(T), %(SRC)s, x, v), x, v) : Tar.Go}:
   Equal.trans(Tar.Go, Tar.pl_go(1n+f1, o1, Tar.AcWin{%(WM)s, Arr.AR.toArr(T), %(SRC)s}, x, v), Tar.pl_go(f1, o1, Tar.mt_head(False{}, False{}, RP1.fitx(t, n), %(MM)s, Arr.AR.toArr(T), %(SRC)s, t, n, f1, o1, x, v), x, v), Tar.pl_go(f1, o1, Tar.refill(f1, o1, %(WM)s, t, Arr.AR.toArr(T), %(SRC)s, x, v), x, v),

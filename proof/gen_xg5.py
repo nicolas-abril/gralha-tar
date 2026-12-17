@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Generates proof/xg5.bend: GREF, the gzip source's refill loop on the
 # standard input at run level.   python3 proof/gen_xg5.py > proof/xg5.bend
-IP = '"/dev/stdin"'
+IP = 'Tar.in_fd()'
 MW = "Tar.Mw{os, ps, z, mo, th, tr, ms, log}"
 BM = "Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)"
 LW = "RL29.lw"
@@ -41,9 +41,9 @@ d = dict(CTX=CTX, CTA=CTA, PRE=PRE, PRA=PRA, BM=BM, LW=LW, HDR=HDR, HD0=HD0, HA0
 
 s = """# bridge-xgz 2, layer 5: GREF, the gzip source's refill loop on the
 # standard input at run level, any oracle. From a look at the source
-# (AcRd{w, q, "/dev/stdin"}) whose request q has xg3's GQ (k False: the
+# (AcRd{w, q, Tar.in_fd()}) whose request q has xg3's GQ (k False: the
 # standard input z, inflated D, base b, moves c), C model steps reach a
-# look at a window AcWin{w, toArr T2, CGz{gs2, n2, eof2, "/dev/stdin"}}
+# look at a window AcWin{w, toArr T2, CGz{gs2, n2, eof2, Tar.in_fd()}}
 # with GQ at the same base and moves c2, and lw(f, o) + c < 2 + lw(f2, o2)
 # + c2 (a fill spends one fuel unit and makes one move; a park does not
 # lower lw; the window's own step costs one unit).

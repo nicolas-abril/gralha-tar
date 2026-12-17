@@ -69,6 +69,18 @@ def TURNS(s: Bool, q: Tar.Req, st: Tar.St, mw: Tar.Mw, -gn: Tar.Go, e: {C7.say(s
           match hr:
             case (hq, p):
               Arr.C1.Bool.clash.ft(PKT(Tar.Go{Tar.QFillIn{z0, z1, z2, z3, z4}, st}, mw, gn), hq)
+        case Tar.QOpenIn{z0}:
+          match hr:
+            case (hq, p):
+              Arr.C1.Bool.clash.ft(PKT(Tar.Go{Tar.QOpenIn{z0}, st}, mw, gn), hq)
+        case Tar.QStatIn{z0}:
+          match hr:
+            case (hq, p):
+              Arr.C1.Bool.clash.ft(PKT(Tar.Go{Tar.QStatIn{z0}, st}, mw, gn), hq)
+        case Tar.QPreadIn{z0, z1, z2, z3, z4}:
+          match hr:
+            case (hq, p):
+              Arr.C1.Bool.clash.ft(PKT(Tar.Go{Tar.QPreadIn{z0, z1, z2, z3, z4}, st}, mw, gn), hq)
         case Tar.QPut{z0, z1, z2, z3}:
           match hr:
             case (hq, p):
@@ -279,6 +291,10 @@ def ENDS(st: Tar.St) -> {Tar.ended(True{}, C7.cs(st)) == Tar.ended(True{}, st) :
     case Tar.SOWin{z0, z1, z2, z3, z4, z5}:
       {==}
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
+      {==}
+    case Tar.SXOpen{z0, z1, z2}:
+      {==}
+    case Tar.SLOpen{}:
       {==}
     case Tar.SCrOut{z0, z1}:
       {==}

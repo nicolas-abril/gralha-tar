@@ -29,12 +29,68 @@ def pat(c, fs, pre='z_'):
 def val(c, fs, pre='z_'):
     return 'Tar.%s{%s}' % (c, ', '.join(pre + n for n, t in fs))
 
+# mode: the standard input (no argument) or the archive file ('f': gzr6f)
+FM = len(sys.argv) > 1 and sys.argv[1] == 'f'
 SD = '"/dev/stdin"'
-def CGZ(gs, n): return 'Tar.CGz{%s, %s, False{}, %s}' % (gs, n, SD)
+FD = 'Tar.afd()' if FM else 'Tar.in_fd()'
+FDE = '{fd == %s : U32}' % FD
+def CGZ(gs, n): return 'Tar.CGz{%s, %s, False{}, %s}' % (gs, n, FD)
+def RQ(q): return ('F1.FK<z, %s>' if FM else 'R1.RQ<z, %s>') % q
+def GB(q): return ('F1.FKO<z, %s>' if FM else 'R2.GB<z, %s>') % q
+BOK = 'F1.FKk' if FM else 'R2.BOk'
+BBAD = 'F1.FKb' if FM else 'R2.BBad'
+def modefix(t):
+    t = t.replace('R1.RQ<z, ', 'F1.FK<z, ' if FM else 'R1.RQ<z, ').replace('R2.GB<z, ', 'F1.FKO<z, ' if FM else 'R2.GB<z, ')
+    t = t.replace('R2.BOk{', BOK + '{').replace('R2.BBad{', BBAD + '{')
+    return t
 TA = 'Arr.AR.toArr(T)'
 def GW(a, n, gs, eof='False{}'): return 'Rr.GWin{%s, %s, %s, %s}' % (a, n, eof, gs)
 LN = lambda l: '{String.eq(%s, "") == False{} : Bool}' % l
 NS = '{R5.ns(q) == True{} : Bool}'
+
+F1IMP = '\nimport ./gzr1f.bend as F1' if FM else ''
+if FM:
+    RQTB = '''
+  F1.FKT(z, q1, q2, e, r)'''
+    GSCB = '''# a live copy of the source's state, from its request (gzr1f's FGS)
+def GSC(+z: List<&2, U32>, -a: Array<U32>, -n: U32, -eof: Bool, -gs: Rr.Gs, r: F1.FK<z, Rr.GWin{a, n, eof, gs}>) -> GC(z, a, n, eof, gs):
+  F1.FGS(z, a, n, eof, gs, r)'''
+else:
+    RQTB = '''
+  match r:
+    case R1.RQ{v, p, +e1}:
+      R1.RQ{v, p, Equal.trans(Rr.Gq, q2, q1, R1.ga(v), Equal.sym(Rr.Gq, q1, q2, e), e1)}'''
+    GSCB = '''def GS2(+z: List<&2, U32>, -a: Array<U32>, -n: U32, -eof: Bool, -gs: Rr.Gs, -v: Sc.Sv, +e: {Rr.GWin{a, n, eof, gs} == R1.ga(v) : Rr.Gq}, c: R1.C2<z, Rr.out_lim(), v>) -> GC(z, a, n, eof, gs):
+  match c:
+    case R1.C2{u, pu, u2, +eu, +eu2}:
+      +e2 = Equal.trans(Rr.Gq, R1.ga(u2), R1.ga(v), Rr.GWin{a, n, eof, gs}, Equal.cong(Sc.Sv, Rr.Gq, y => R1.ga(y), u2, v, eu2), Equal.sym(Rr.Gq, Rr.GWin{a, n, eof, gs}, R1.ga(v), e))
+      +e3 = Equal.trans(Rr.Gq, Rr.GWin{a, n, eof, gs}, R1.ga(v), R1.ga(u), e, Equal.cong(Sc.Sv, Rr.Gq, y => R1.ga(y), v, u, Equal.sym(Sc.Sv, u, v, eu)))
+      GS1(z, R1.ga(u2), a, n, eof, gs, e2, R1.RQ{u, pu, e3})
+
+# a live copy of the source's state, from its reached request
+def GSC(+z: List<&2, U32>, -a: Array<U32>, -n: U32, -eof: Bool, -gs: Rr.Gs, r: R1.RQ<z, Rr.GWin{a, n, eof, gs}>) -> GC(z, a, n, eof, gs):
+  match r:
+    case R1.RQ{v, p, +e}:
+      GS2(z, a, n, eof, gs, v, e, R1.CP2(z, Rr.out_lim(), v, p))'''
+# the states at the source's fill and at the start: the standard input's
+# (QFillIn; the checks and SXIn), or the file's (QPreadIn on the archive's
+# descriptor; the start is gzr8f's, outside the walk)
+if FM:
+    GIX = '''
+        case Tar.SOFeed{w, s, start, k, fd, f, o, x, v}:
+          Sigma<&1, &1, Arr.D.BT, t => Sigma<&1, &1, U64.U64, off => Pair({q == Tar.QPreadIn{fd, off, Arr.AR.toArr(t), start, k} : Tar.Req}, Pair(F1.FK<z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}>, {fd == Tar.afd() : U32}))>>'''
+else:
+    GIX = '''
+        case Tar.SOFeedIn{w, s, off, start, k, path, f, o, x, v}:
+          Sigma<&1, &1, Arr.D.BT, t => Pair({q == Tar.QFillIn{path, off, Arr.AR.toArr(t), start, k} : Tar.Req}, Pair(R1.RQ<z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}>, {path == %(SD)s : String}))>
+        case Tar.SXChk{gz, v, file}:
+          Pair(%(NS)s, Pair({String.eq(file, "-") == True{} : Bool}, gin(z, gz)))
+        case Tar.SXChk2{gz, v, file}:
+          Pair(%(NS)s, Pair({String.eq(file, "-") == True{} : Bool}, gin(z, gz)))
+        case Tar.SXWho{gz, v, file}:
+          Pair(%(NS)s, Pair({String.eq(file, "-") == True{} : Bool}, gin(z, gz)))
+        case Tar.SXIn{gz, x, v}:
+          Pair({q == Tar.QFillIn{%(SD)s, U64.zero(), Array.new(U32, 18n, 0), 0, Tar.wcap()} : Tar.Req}, gin(z, gz))'''
 
 o = []
 w = o.append
@@ -57,8 +113,8 @@ w('''# tar_gz_bad, layer 6: the walk at the run's level. A window tar holds
 import Base
 import ../core.bend as Tar
 import ./gzr1.bend as R1
-import ./gzr2.bend as R2
-import ./gzr4.bend as R4
+import ./gzr2.bend as R2%(F1IMP)s
+import ./gzr4%(MS)s.bend as R4
 import ./gzr5.bend as R5
 import ../../bend2-libs/gzip-frame/reader.bend as Rr
 import ../../bend2-libs/gzip-frame/sched.bend as Sc
@@ -128,20 +184,10 @@ def GI(+z: List<&2, U32>, g: Tar.Go) -> Type:
           Pair(%(NS)s, WS<z, a, src>)
         case Tar.SXStop{x, line, f, o}:
           Pair(%(NS)s, %(LNl)s)
-        case Tar.SORd{w, b, path, o, x, v}:
-          Pair(%(NS)s, Pair(R2.GB<z, b>, {path == %(SD)s : String}))
-        case Tar.SOYield{w, s, path, f, o, x, v}:
-          Pair(%(NS)s, Pair(R1.RQ<z, Rr.GYield{s}>, {path == %(SD)s : String}))
-        case Tar.SOFeedIn{w, s, off, start, k, path, f, o, x, v}:
-          Sigma<&1, &1, Arr.D.BT, t => Pair({q == Tar.QFillIn{path, off, Arr.AR.toArr(t), start, k} : Tar.Req}, Pair(R1.RQ<z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}>, {path == %(SD)s : String}))>
-        case Tar.SXChk{gz, v, file}:
-          Pair(%(NS)s, Pair({file == "-" : String}, gin(z, gz)))
-        case Tar.SXChk2{gz, v, file}:
-          Pair(%(NS)s, Pair({file == "-" : String}, gin(z, gz)))
-        case Tar.SXWho{gz, v, file}:
-          Pair(%(NS)s, Pair({file == "-" : String}, gin(z, gz)))
-        case Tar.SXIn{gz, x, v}:
-          Pair({q == Tar.QFillIn{%(SD)s, U64.zero(), Array.new(U32, 18n, 0), 0, Tar.wcap()} : Tar.Req}, gin(z, gz))
+        case Tar.SORd{w, b, fd, o, x, v}:
+          Pair(%(NS)s, Pair(R2.GB<z, b>, %(FDE)s))
+        case Tar.SOYield{w, s, fd, f, o, x, v}:
+          Pair(%(NS)s, Pair(R1.RQ<z, Rr.GYield{s}>, %(FDE)s))%(GIX)s
         case _:
           Empty
 
@@ -153,8 +199,8 @@ def A(+z: List<&2, U32>, act: Tar.Act) -> Type:
       GI(z, g)
     case Tar.AcWin{w, a, src}:
       WS<z, a, src>
-    case Tar.AcRd{w, q, path}:
-      Pair(R2.GB<z, q>, {path == %(SD)s : String})
+    case Tar.AcRd{w, q, fd}:
+      Pair(R2.GB<z, q>, %(FDE)s)
 
 def GZ(+z: List<&2, U32>, e: Tar.Go) -> Type:
   Sigma<&1, &1, Tar.Go, y => Pair({e == y : Tar.Go}, GI(z, y))>
@@ -172,10 +218,7 @@ def GA(+z: List<&2, U32>, -g: Tar.Go, r: GZ(z, g)) -> AZ(z, Tar.AcGo{g}):
 # Transports and copies
 # ---------------------
 
-def RQT(+z: List<&2, U32>, -q1: Rr.Gq, -q2: Rr.Gq, +e: {q1 == q2 : Rr.Gq}, r: R1.RQ<z, q1>) -> R1.RQ<z, q2>:
-  match r:
-    case R1.RQ{v, p, +e1}:
-      R1.RQ{v, p, Equal.trans(Rr.Gq, q2, q1, R1.ga(v), Equal.sym(Rr.Gq, q1, q2, e), e1)}
+def RQT(+z: List<&2, U32>, -q1: Rr.Gq, -q2: Rr.Gq, +e: {q1 == q2 : Rr.Gq}, r: R1.RQ<z, q1>) -> R1.RQ<z, q2>:%(RQTB)s
 
 def GBT(+z: List<&2, U32>, -q1: Rr.Gq, -q2: Rr.Gq, +e: {q1 == q2 : Rr.Gq}, g: R2.GB<z, q1>) -> R2.GB<z, q2>:
   match g:
@@ -226,19 +269,8 @@ def GS1(+z: List<&2, U32>, qq: Rr.Gq, -a: Array<U32>, -n: U32, -eof: Bool, -gs: 
     case Rr.GBad{st}:
       Arr.C1.Bool.clash.ft(GC(z, a, n, eof, gs), Equal.cong(Rr.Gq, Bool, y => R1.isw(y), Rr.GBad{st}, Rr.GWin{a, n, eof, gs}, e))
 
-def GS2(+z: List<&2, U32>, -a: Array<U32>, -n: U32, -eof: Bool, -gs: Rr.Gs, -v: Sc.Sv, +e: {Rr.GWin{a, n, eof, gs} == R1.ga(v) : Rr.Gq}, c: R1.C2<z, Rr.out_lim(), v>) -> GC(z, a, n, eof, gs):
-  match c:
-    case R1.C2{u, pu, u2, +eu, +eu2}:
-      +e2 = Equal.trans(Rr.Gq, R1.ga(u2), R1.ga(v), Rr.GWin{a, n, eof, gs}, Equal.cong(Sc.Sv, Rr.Gq, y => R1.ga(y), u2, v, eu2), Equal.sym(Rr.Gq, Rr.GWin{a, n, eof, gs}, R1.ga(v), e))
-      +e3 = Equal.trans(Rr.Gq, Rr.GWin{a, n, eof, gs}, R1.ga(v), R1.ga(u), e, Equal.cong(Sc.Sv, Rr.Gq, y => R1.ga(y), v, u, Equal.sym(Sc.Sv, u, v, eu)))
-      GS1(z, R1.ga(u2), a, n, eof, gs, e2, R1.RQ{u, pu, e3})
-
-# a live copy of the source's state, from its reached request
-def GSC(+z: List<&2, U32>, -a: Array<U32>, -n: U32, -eof: Bool, -gs: Rr.Gs, r: R1.RQ<z, Rr.GWin{a, n, eof, gs}>) -> GC(z, a, n, eof, gs):
-  match r:
-    case R1.RQ{v, p, +e}:
-      GS2(z, a, n, eof, gs, v, e, R1.CP2(z, Rr.out_lim(), v, p))
-''' % dict(TA=TA, CG=CGZ('gs', 'n0'), GWT=GW(TA, 'n0', 'gs'), LNl=LN('line'), NS=NS, SD=SD))
+%(GSCB)s
+''' % dict(TA=TA, CG=CGZ('gs', 'n0'), GWT=GW(TA, 'n0', 'gs'), LNl=LN('line'), NS=NS, SD=SD, FDE=FDE, F1IMP=F1IMP, MS=('f' if FM else ''), GIX=GIX % dict(NS=NS, SD=SD), RQTB=RQTB, GSCB=GSCB))
 
 # WSG: a WS from the walk's facts (gs erased), its state copied from rq
 CG = CGZ('gs', 'n0'); CGg = CGZ('g', 'n0')
@@ -343,6 +375,11 @@ for c, fs in ST:
     else:
         w('          Empty.absurd(GZ(z, Tar.Go{q, %s}), j)' % v)
 
+GNX = 'Tar.gz_next(%s, gs, Rr.drop_for(n0, s))' % TA
+if FM:
+    NGW = 'F1.FKW(z, %s, rq, T, n0, False{}, gs, {==}, s)' % GW(TA, 'n0', 'gs')
+else:
+    NGW = 'R2.NG(z, dm, %s, R1.WS1(z, %s, rq, T, n0, False{}, gs, {==}, s))' % (GNX, GW(TA, 'n0', 'gs'))
 w('''
 def CONV(+z: List<&2, U32>, +dm: R2.DM<z>, act: Tar.Act, %(WSP)s, j: R4.aj(act, T, gs, n0)) -> AZ(z, act):
   match act:
@@ -357,8 +394,8 @@ def CONV(+z: List<&2, U32>, +dm: R2.DM<z>, act: Tar.Act, %(WSP)s, j: R4.aj(act, 
         case (sd, ep):
           match sd:
             case (+s, eq):
-              (Tar.AcRd{w, q, path}, ({==}, (GBT(z, %(GN)s, q, Equal.sym(Rr.Gq, q, %(GN)s, eq), R2.NG(z, dm, %(GN)s, R1.WS1(z, %(GWT)s, rq, T, n0, False{}, gs, {==}, s))), ep)))
-''' % dict(WSP=WSP, WA=WA, WSGa=wsg('a', 'src'), GN='Tar.gz_next(%s, gs, Rr.drop_for(n0, s))' % TA, GWT=GW(TA, 'n0', 'gs')))
+              (Tar.AcRd{w, q, path}, ({==}, (GBT(z, %(GN)s, q, Equal.sym(Rr.Gq, q, %(GN)s, eq), %(NGW)s), ep)))
+''' % dict(WSP=WSP, WA=WA, WSGa=wsg('a', 'src'), GN='Tar.gz_next(%s, gs, Rr.drop_for(n0, s))' % TA, GWT=GW(TA, 'n0', 'gs'), NGW=NGW))
 
 
 # Part 2: deaths, the source's look, the walk (PL), the fs layer
@@ -408,7 +445,7 @@ def XSTZ(+z: List<&2, U32>, w: Tar.Want, +x: Tar.Xs, +line: String, +f: Nat, +o:
 def GBE(+z: List<&2, U32>, +dm: R2.DM<z>, -a: Array<U32>, -n: U32, -s: Rr.Gs, gb: R2.GB<z, Rr.GWin{a, n, True{}, s}>) -> Empty:
   match gb:
     case R2.BOk{rq}:
-      R2.EF.t(z, dm, Rr.GWin{a, n, True{}, s}, rq, a, n, s, {==})
+      %(EFT)s
     case R2.BBad{st, +hb, +e}:
       Arr.C1.Bool.clash.ft(Empty, Equal.cong(Rr.Gq, Bool, y => R1.isw(y), Rr.GBad{st}, Rr.GWin{a, n, True{}, s}, Equal.sym(Rr.Gq, Rr.GWin{a, n, True{}, s}, Rr.GBad{st}, e)))
 
@@ -422,12 +459,19 @@ def SHE(s: Rr.Gs, +n: U32) -> shr(s, n):
       match r:
         case Rr.Rd{zw, +crc, +cnt, +total, +from, at, +eof, st}:
           match st:
-''' % dict(LNl=LN('line'), CGs2=CGZ('s2', 'n')))
+''' % dict(LNl=LN('line'), CGs2=CGZ('s2', 'n'), EFT=('F1.FKE.t(z, Rr.GWin{a, n, True{}, s}, rq, a, n, s, {==})' if FM else 'R2.EF.t(z, dm, Rr.GWin{a, n, True{}, s}, rq, a, n, s, {==})')))
 for st, hb in [('RBadCrc', 'True'), ('RBadSize', 'True'), ('RBadData', 'True'), ('RGo', 'False'), ('RFull', 'False'), ('RIn', 'False'), ('RDone', 'False')]:
     w('            case Rr.%s{}:' % st)
     w('              (Rr.Gs{Rr.Rd{zw, crc, cnt, total, from, at, eof, Rr.%s{}}, g}, ({==}, (%s{}, {==})))' % (st, hb))
 
 GWa = GW('a', 'n', 's'); GWT_ = GW(TA, 'n', 's')
+# the source's fill: the standard input's (QFillIn), or a pread of the file
+def FILLGO(a):
+    if FM:
+        return 'Tar.AcGo{Tar.Go{Tar.QPreadIn{Tar.afd(), off, %s, start, k}, Tar.SOFeed{w, s, start, k, Tar.afd(), f, o, x, v}}}' % a
+    return 'Tar.AcGo{Tar.Go{Tar.QFillIn{%s, off, %s, start, k}, Tar.SOFeedIn{w, s, off, start, k, %s, f, o, x, v}}}' % (SD, a, SD)
+FGI = '(T, (off, ({==}, ' if FM else '(T, ({==}, '
+FGC = ')' if FM else ''
 w('''
 def RWH(+z: List<&2, U32>, w: Tar.Want, -a: Array<U32>, +n: U32, +T: Arr.D.BT, +eT: {%(TA)s == a : Array<U32>}, -s: Rr.Gs, sh: shr(s, n), c: GC(z, %(TA)s, n, False{}, s)) -> AZ(z, Tar.AcWin{w, a, %(CGs)s}):
   match sh:
@@ -457,54 +501,54 @@ def RWF(+z: List<&2, U32>, w: Tar.Want, a: Array<U32>, +n: U32, s: Rr.Gs, gb: R2
     case R2.BBad{st, +hb, +e}:
       Arr.C1.Bool.clash.ft(AZ(z, Tar.AcWin{w, a, %(CGs)s}), Equal.cong(Rr.Gq, Bool, y => R1.isw(y), Rr.GBad{st}, %(GWa)s, Equal.sym(Rr.Gq, %(GWa)s, Rr.GBad{st}, e)))
 
-def RFM(+z: List<&2, U32>, +f: Nat, +o: U64.U64, w: Tar.Want, -a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +x: Tar.Xs, +v: Bool, rq: R1.RQ<z, Rr.GFill{a, off, start, k, s}>, m: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == a : Array<U32>}>) -> AZ(z, Tar.AcGo{Tar.Go{Tar.QFillIn{%(SD)s, off, a, start, k}, Tar.SOFeedIn{w, s, off, start, k, %(SD)s, f, o, x, v}}}):
+def RFM(+z: List<&2, U32>, +f: Nat, +o: U64.U64, w: Tar.Want, -a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +x: Tar.Xs, +v: Bool, rq: R1.RQ<z, Rr.GFill{a, off, start, k, s}>, m: Sigma<&2, &2, Arr.D.BT, t => {Arr.AR.toArr(t) == a : Array<U32>}>) -> AZ(z, %(FGa)s):
   match m:
     case (+T, eT):
       +eb = Equal.sym(Array<U32>, %(TA)s, a, eT)
-      (Tar.AcGo{Tar.Go{Tar.QFillIn{%(SD)s, off, %(TA)s, start, k}, Tar.SOFeedIn{w, s, off, start, k, %(SD)s, f, o, x, v}}}, (Equal.cong(Array<U32>, Tar.Act, b => Tar.AcGo{Tar.Go{Tar.QFillIn{%(SD)s, off, b, start, k}, Tar.SOFeedIn{w, s, off, start, k, %(SD)s, f, o, x, v}}}, a, %(TA)s, eb), (T, ({==}, (RQT(z, Rr.GFill{a, off, start, k, s}, Rr.GFill{%(TA)s, off, start, k, s}, Equal.cong(Array<U32>, Rr.Gq, b => Rr.GFill{b, off, start, k, s}, a, %(TA)s, eb), rq), {==})))))
+      (%(FGT)s, (Equal.cong(Array<U32>, Tar.Act, b => %(FGb)s, a, %(TA)s, eb), %(FGI)s(RQT(z, Rr.GFill{a, off, start, k, s}, Rr.GFill{%(TA)s, off, start, k, s}, Equal.cong(Array<U32>, Rr.Gq, b => Rr.GFill{b, off, start, k, s}, a, %(TA)s, eb), rq), {==}))%(FGC)s)))
 
-def RFL(+z: List<&2, U32>, +f: Nat, +o: U64.U64, w: Tar.Want, a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +x: Tar.Xs, +v: Bool, gb: R2.GB<z, Rr.GFill{a, off, start, k, s}>) -> AZ(z, Tar.AcGo{Tar.Go{Tar.QFillIn{%(SD)s, off, a, start, k}, Tar.SOFeedIn{w, s, off, start, k, %(SD)s, f, o, x, v}}}):
+def RFL(+z: List<&2, U32>, +f: Nat, +o: U64.U64, w: Tar.Want, a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +x: Tar.Xs, +v: Bool, gb: R2.GB<z, Rr.GFill{a, off, start, k, s}>) -> AZ(z, %(FGa)s):
   match gb:
     case R2.BOk{rq}:
       RFM(z, f, o, w, a, off, start, k, s, x, v, rq, WB.MIR(a))
     case R2.BBad{st, +hb, +e}:
-      Arr.C1.Bool.clash.ft(AZ(z, Tar.AcGo{Tar.Go{Tar.QFillIn{%(SD)s, off, a, start, k}, Tar.SOFeedIn{w, s, off, start, k, %(SD)s, f, o, x, v}}}), Equal.cong(Rr.Gq, Bool, y => R1.isf(y), Rr.GBad{st}, Rr.GFill{a, off, start, k, s}, Equal.sym(Rr.Gq, Rr.GFill{a, off, start, k, s}, Rr.GBad{st}, e)))
+      Arr.C1.Bool.clash.ft(AZ(z, %(FGa)s), Equal.cong(Rr.Gq, Bool, y => R1.isf(y), Rr.GBad{st}, Rr.GFill{a, off, start, k, s}, Equal.sym(Rr.Gq, Rr.GFill{a, off, start, k, s}, Rr.GBad{st}, e)))
 
-def RYL(+z: List<&2, U32>, +f: Nat, +o: U64.U64, w: Tar.Want, s: Rr.Gs, +x: Tar.Xs, +v: Bool, gb: R2.GB<z, Rr.GYield{s}>) -> AZ(z, Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, %(SD)s, f, o, x, v}}}):
+def RYL(+z: List<&2, U32>, +f: Nat, +o: U64.U64, w: Tar.Want, s: Rr.Gs, +x: Tar.Xs, +v: Bool, gb: R2.GB<z, Rr.GYield{s}>) -> AZ(z, Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, %(FD)s, f, o, x, v}}}):
   match gb:
     case R2.BOk{rq}:
-      (Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, %(SD)s, f, o, x, v}}}, ({==}, ({==}, (rq, {==}))))
+      (Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, %(FD)s, f, o, x, v}}}, ({==}, ({==}, (rq, {==}))))
     case R2.BBad{st, +hb, +e}:
-      Arr.C1.Bool.clash.ft(AZ(z, Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, %(SD)s, f, o, x, v}}}), Equal.cong(Rr.Gq, Bool, y => R1.isy(y), Rr.GBad{st}, Rr.GYield{s}, Equal.sym(Rr.Gq, Rr.GYield{s}, Rr.GBad{st}, e)))
+      Arr.C1.Bool.clash.ft(AZ(z, Tar.AcGo{Tar.Go{Tar.QThreads{}, Tar.SOYield{w, s, %(FD)s, f, o, x, v}}}), Equal.cong(Rr.Gq, Bool, y => R1.isy(y), Rr.GBad{st}, Rr.GYield{s}, Equal.sym(Rr.Gq, Rr.GYield{s}, Rr.GBad{st}, e)))
 
-def RWE(+z: List<&2, U32>, +dm: R2.DM<z>, w: Tar.Want, a: Array<U32>, +n: U32, eof: Bool, s: Rr.Gs, gb: R2.GB<z, Rr.GWin{a, n, eof, s}>) -> AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, eof, %(SD)s}}):
+def RWE(+z: List<&2, U32>, +dm: R2.DM<z>, w: Tar.Want, a: Array<U32>, +n: U32, eof: Bool, s: Rr.Gs, gb: R2.GB<z, Rr.GWin{a, n, eof, s}>) -> AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, eof, %(FD)s}}):
   match eof:
     case True{}:
-      Empty.absurd(AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, True{}, %(SD)s}}), GBE(z, dm, a, n, s, gb))
+      Empty.absurd(AZ(z, Tar.AcWin{w, a, Tar.CGz{s, n, True{}, %(FD)s}}), GBE(z, dm, a, n, s, gb))
     case False{}:
       RWF(z, w, a, n, s, gb)
 
 # a look at the source: a window (eof False), a fill, a yield, or damage
-def RDJ(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {path == %(SD)s : String})) -> AZ(z, Tar.rd_step(f, o, w, q, path, x, v)):
+def RDJ(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +fd: U32, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, %(FDE)s)) -> AZ(z, Tar.rd_step(f, o, w, q, fd, x, v)):
   match q:
     case Rr.GWin{a, +n, eof, s}:
       match j:
         case (gb, hp):
-          %%Equal.sym(String, path, %(SD)s, hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GWin{a, n, eof, s}, _, x, v))
+          %%Equal.sym(U32, fd, %(FD)s, hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GWin{a, n, eof, s}, _, x, v))
           RWE(z, dm, w, a, n, eof, s, gb)
     case Rr.GFill{a, +off, +start, +k, s}:
       match j:
         case (gb, hp):
-          %%Equal.sym(String, path, %(SD)s, hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GFill{a, off, start, k, s}, _, x, v))
+          %%Equal.sym(U32, fd, %(FD)s, hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GFill{a, off, start, k, s}, _, x, v))
           RFL(z, f, o, w, a, off, start, k, s, x, v, gb)
     case Rr.GYield{s}:
       match j:
         case (gb, hp):
-          %%Equal.sym(String, path, %(SD)s, hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GYield{s}, _, x, v))
+          %%Equal.sym(U32, fd, %(FD)s, hp) : AZ(z, Tar.rd_step(f, o, w, Rr.GYield{s}, _, x, v))
           RYL(z, f, o, w, s, x, v, gb)
     case Rr.GBad{st}:
       match st:
-''' % dict(TA=TA, CGs=CGZ('s', 'n'), CGg=CGZ('g', 'n'), CGh=CGZ('h', 'n'), CGt='Tar.CGz{s, n, True{}, %s}' % SD, GWTs=GW(TA, 'n', 's'), GWTs2=GW(TA, 'n', 's2'), GWTh=GW(TA, 'n', 'h'), GWa=GWa, GWb=GW('b', 'n', 's'), SD=SD))
+''' % dict(TA=TA, CGs=CGZ('s', 'n'), CGg=CGZ('g', 'n'), CGh=CGZ('h', 'n'), CGt='Tar.CGz{s, n, True{}, %s}' % SD, GWTs=GW(TA, 'n', 's'), GWTs2=GW(TA, 'n', 's2'), GWTh=GW(TA, 'n', 'h'), GWa=GWa, GWb=GW('b', 'n', 's'), SD=SD, FD=FD, FDE=FDE, FGa=FILLGO('a'), FGT=FILLGO(TA), FGb=FILLGO('b'), FGI=FGI, FGC=FGC))
 for st in ['RGo', 'RFull', 'RIn', 'RDone', 'RBadCrc', 'RBadSize', 'RBadData']:
     line = STOP_LINES.get(st, 'tar: bad gzip data (not gzip, damaged or truncated)')
     w('        case Rr.%s{}:' % st)
@@ -521,7 +565,7 @@ def PKW(+z: List<&2, U32>, c: Bool, +o: U64.U64, w: Tar.Want, a: Array<U32>, src
     case False{}:
       (Tar.Go{Tar.QThreads{}, Tar.SOWin{w, a, src, U64.sub_u32(o, 1), x, v}}, ({==}, ({==}, ws)))
 
-def PKR(+z: List<&2, U32>, c: Bool, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {path == %(SD)s : String})) -> GZ(z, Tar.park_rd(c, o, w, q, path, x, v)):
+def PKR(+z: List<&2, U32>, c: Bool, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: U32, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {path == %(FD)s : U32})) -> GZ(z, Tar.park_rd(c, o, w, q, path, x, v)):
   match c:
     case True{}:
       (Tar.die("tar: step limit"), ({==}, {==}))
@@ -590,11 +634,19 @@ def PLW(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, w: Tar.Want, a: 
   PL(z, dm, f, o, Tar.AcWin{w, a, src}, (Tar.AcWin{w, a, src}, ({==}, ws)), x, v)
 
 # a look at the source
-def PLR(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {path == %(SD)s : String})) -> GZ(z, Tar.pl_go(f, o, Tar.AcRd{w, q, path}, x, v)):
+def PLR(+z: List<&2, U32>, +dm: R2.DM<z>, +f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: U32, +x: Tar.Xs, +v: Bool, j: Pair(R2.GB<z, q>, {path == %(FD)s : U32})) -> GZ(z, Tar.pl_go(f, o, Tar.AcRd{w, q, path}, x, v)):
   PL(z, dm, f, o, Tar.AcRd{w, q, path}, (Tar.AcRd{w, q, path}, ({==}, j)), x, v)
-''' % dict(SD=SD, TA=TA, CG=CG))
+''' % dict(SD=SD, FD=FD, TA=TA, CG=CG))
 
 # Part 3: the fs layer, the answers
+if FM:
+    FDZB = '''# the archive's pread answered in full: the source fed (gzr1f's FKF)
+def FDZ(+z: List<&2, U32>, +dm: R2.DM<z>, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +t: Arr.D.BT, rq: F1.FK<z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}>) -> GZ(z, Tar.pl_go(f, o, Tar.AcRd{w, Tar.gz_fed(Tar.wb_go(Sc.fill(z, off, k), Arr.AR.toArr(t), start), start, k, s), Tar.afd()}, x, v)):
+  PLR(z, dm, f, o, w, Tar.gz_fed(Tar.wb_go(Sc.fill(z, off, k), Arr.AR.toArr(t), start), start, k, s), Tar.afd(), x, v, (F1.FKk{F1.FKF(z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}, rq, t, off, start, k, s, {==})}, {==}))'''
+else:
+    FDZB = '''# the fill from the standard input answered
+def FDZ(+z: List<&2, U32>, +dm: R2.DM<z>, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +t: Arr.D.BT, rq: R1.RQ<z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}>, +hp: {path == "/dev/stdin" : String}) -> GZ(z, Tar.pl_go(f, o, Tar.AcRd{w, R1.fq(Arr.AR.toArr(t), off, start, k, s, z), Tar.in_fd()}, x, v)):
+  PLR(z, dm, f, o, w, R1.fq(Arr.AR.toArr(t), off, start, k, s, z), Tar.in_fd(), x, v, (R2.BOk{R1.FS1(z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}, rq, t, off, start, k, s, {==})}, {==}))'''
 w("""
 # The fs layer
 # ------------
@@ -665,13 +717,10 @@ def XWZ(+z: List<&2, U32>, +dm: R2.DM<z>, ok: Bool, +err: U32, w: Tar.Want, a: A
     case False{}:
       XSTZ(z, w, x, "tar: write error (errno " ++ Ustar.dec(err, "") ++ ")", f, o, {==})
 
-# the fill from the standard input answered
-def FDZ(+z: List<&2, U32>, +dm: R2.DM<z>, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, +k: U32, +path: String, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +t: Arr.D.BT, rq: R1.RQ<z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}>, +hp: {path == %(SD)s : String}) -> GZ(z, Tar.pl_go(f, o, Tar.AcRd{w, R1.fq(Arr.AR.toArr(t), off, start, k, s, z), path}, x, v)):
-  PLR(z, dm, f, o, w, R1.fq(Arr.AR.toArr(t), off, start, k, s, z), path, x, v, (R2.BOk{R1.FS1(z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}, rq, t, off, start, k, s, {==})}, hp))
-
+%(FDZB)s
 # a print answered
 def SOIZ(+z: List<&2, U32>, +dm: R2.DM<z>, st: Tar.St, src: Tar.Src, +f: Nat, +o: U64.U64, j: iz(z, st, src)) -> GZ(z, Tar.so_in(st, src, f, o)):
-  match st:""" % dict(LNl=LN('line'), SD=SD))
+  match st:""" % dict(LNl=LN('line'), SD=SD, FDZB=FDZB))
 for c, fs in ST:
     w('    case %s:' % pat(c, fs))
     if c == 'SWalk':
@@ -769,4 +818,4 @@ for l in body:
         w(l); continue
     w(ind + '(Tar.x_ans(mc, %s, x, %s), ({==}, %s))' % (xov, ansv or 'ans', re.sub(r'(?<![.\w])(X[A-Z0-9]+)\(', r'R5.\1(', st)))
 
-sys.stdout.write('\n'.join(o) + '\n')
+sys.stdout.write(modefix('\n'.join(o) + '\n'))

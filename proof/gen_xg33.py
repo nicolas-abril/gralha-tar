@@ -14,7 +14,7 @@ def H(k="k", sz="sz"): return "Hd.Mh{%s}" % flds(k, sz)
 def MM(k="k", sz="sz", d="d"): return "CE1.Mm{%s, %s}" % (H(k, sz), d)
 FP = ", ".join("+%s: %s" % (n, t) for n, t in FL)
 A13 = "path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min"
-IP = "\"/dev/stdin\""
+IP = "Tar.in_fd()"
 ENVP = ("+t: List<&2, CE1.Mm>, +zz: Nat, +B: Nat, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, "
         "+tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>")
 ENVA = "t, zz, B, z, D, out, th, tr, mss"

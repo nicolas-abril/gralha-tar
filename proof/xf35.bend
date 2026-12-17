@@ -7,7 +7,7 @@
 # descriptors before the data) -> xf30 DATAF (the data, the padding, the
 # look at the next head; 2 + k5(kd size)) with xf8's frame before the data
 # by xf38 FXR (tame, xcn, the fs layer's world fact, fdw_ok).
-#   MSZF48.k(h's fields, d, hd, .., the file facts hc/hS/h8, hxc, Fk, G, q, X,
+#   MSZF48.k(h's fields, d, hd, .., the file facts hS/h8, hxc, Fk, G, q, X,
 #     INVF, tm, fb, hf, fk: XF39.FKDW(.., d, X, U, v, Fk, G, iF))
 #     : XF24.MSTF(Mm{h48, d}, tl, z, RL100.cr(pc h48, vn(v, Fk), G, size), q, X, ..).
 #   MSZF48(.., F0, fkm: @X @tm @hw -> FKDW(..)) : XF24.MSF(Mm{h48, d}, tl, z,
@@ -95,20 +95,20 @@ def WJS(+T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +B: List<&
                         case (+hl, +hbs):
                           XF12.SJF_WJF(T, t, n, base, sz, B, S, q, eq, hna, (hp, (hJ, (htn, (hN, (hfw, (hl, hbs)))))))
 
-# FX with its descriptor fact, iF < nlen and the file's bytes out (xf34 FXD)
-def FXD(+ps: M.Ps, +F: String, +iF: Nat, +B: List<&2, U32>, +hc: {M.cname_ok(F) == True{} : Bool}, fx: XF8.FX(ps, F, iF, B))
+# FX with its descriptor fact and iF < nlen out, and inp == B (xf34 FXD)
+def FXD(+ps: M.Ps, +F: String, +iF: Nat, +B: List<&2, U32>, +inp: List<&2, U32>, +hI: {inp == B : List<&2, U32>}, fx: XF8.FX(ps, F, iF, B))
     -> Sigma<&1, &1, XF8.FX(ps, F, iF, B), r => Sigma<&1, &1, {XF8.fdw_ok(M.ps_fds(ps), iF) == True{} : Bool}, hw =>
        Sigma<&1, &1, {Nat.is_lt(iF, M.nlen(Fs.nodes(M.ps_w(ps)))) == True{} : Bool}, hu =>
-       {Tar.wfile(M.ps_w(ps), F) == Some{B} : Maybe<&2, List<&2, U32>>}>>>:
+       {inp == B : List<&2, U32>}>>>:
   match fx:
     case (+hk, r):
       match r:
         case (+hb, +hw):
-          ((hk, (hb, hw)), (hw, (XF33.NBL(Fs.nodes(M.ps_w(ps)), iF, B, hb), XF8.WFX(ps, F, iF, B, hc, (hk, (hb, hw))))))
+          ((hk, (hb, hw)), (hw, (XF33.NBL(Fs.nodes(M.ps_w(ps)), iF, B, hb), hI)))
 
 # lookF at a literal look, unfolded (xf34 LKE)
 def LKE(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +ps: M.Ps, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
-    +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32)
+    +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32)
     -> {XF24.lookF(RL53.Lx{f, o, T, t, n, base, eof, x, ps, tr, ms, log}, v, ip, B, iF, inp, out, th) == Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CFile{n, base, Tar.fsize(B), ip}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}) : Tar.Mt}:
   {==}
 
@@ -159,7 +159,7 @@ def HLY(+size: U64.U64, +L3: Nat, +L4: Nat, +h: {Nat.is_lt(L3, Nat.add(XF10.k5(R
 
 # xf30 S0F at a regular member, unfolded (stated once)
 def S0E(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
-    +fd: U32, +x2: Tar.Xs, +w: Fs.World, +fds: List<&2, M.Fd>, +v: Bool, +ip: String, +B: List<&2, U32>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+    +fd: U32, +x2: Tar.Xs, +w: Fs.World, +fds: List<&2, M.Fd>, +v: Bool, +ip: U32, +B: List<&2, U32>, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     +f: Nat, +o: U64.U64, +T: Arr.D.BT, +off: U32, +n: U32, +base: U64.U64, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
     -> {XF30.S0F(path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, fd, x2, w, fds, v, ip, B, inp, out, th, f, o, T, off, n, base, tr, ms, log)
        == Tar.m_turn(Tar.x_out(Tar.FxData{x2, fd, RL34.mh(path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min)}, Tar.CxWalk{Arr.AR.toArr(T), Tar.CFile{n, base, Tar.fsize(B), ip}, f, o, v, off, size, n}), Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, ms, log}) : Tar.Mt}:
@@ -170,10 +170,10 @@ def S0E(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime:
 
 def MSZF48.k3(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +d: List<&2, U32>, +hd: {List.length(&2, U32, d) == U64.to_nat(size) : Nat},
-    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     +N0: Nat, +eN: {1n+Lk.Bd(14n) == N0 : Nat}, +ok: {UT.h_okn(N0, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool}, +mok: {RX0.mok(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool},
     +hm: {Tar.meta_kind(48) == False{} : Bool}, +hl0: {U32.is_lt(65536, Ustar.slen(path, 0)) == False{} : Bool}, +kb: {U32.is_eq(48, Ustar.bad_kind()) == False{} : Bool},
-    +hc: {M.cname_ok(Hs.utf8(ip)) == True{} : Bool}, +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
+    +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
     +hxc: {XF32.xcn(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d})) == True{} : Bool}, +Fk: Nat, +G: Nat,
     +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +ps: M.Ps, +X: M.Xs, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +C1: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT, +n2: U32, +base2: U64.U64, +off: U32, +g: U32, +kv: List<&2, Tar.Kv>,
@@ -226,12 +226,12 @@ def MSZF48.k3(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +
 
 def MSZF48.k2(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +d: List<&2, U32>, +hd: {List.length(&2, U32, d) == U64.to_nat(size) : Nat},
-    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     +N0: Nat, +eN: {1n+Lk.Bd(14n) == N0 : Nat}, +ok: {UT.h_okn(N0, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool}, +mok: {RX0.mok(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool},
     +hm: {Tar.meta_kind(48) == False{} : Bool}, +hl0: {U32.is_lt(65536, Ustar.slen(path, 0)) == False{} : Bool}, +kb: {U32.is_eq(48, Ustar.bad_kind()) == False{} : Bool},
-    +hc: {M.cname_ok(Hs.utf8(ip)) == True{} : Bool}, +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
+    +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
     +hxc: {XF32.xcn(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d})) == True{} : Bool}, +Fk: Nat, +G: Nat,
-    +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +ps: M.Ps, +X: M.Xs, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}), F6.xw(X)) == True{} : Bool}, +ew: {M.ps_w(ps) == F6.xw(X) : Fs.World}, fx: XF8.FX(ps, Hs.utf8(ip), iF, B),
+    +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +ps: M.Ps, +X: M.Xs, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}), F6.xw(X)) == True{} : Bool}, +ew: {M.ps_w(ps) == F6.xw(X) : Fs.World}, +F: String, fx: XF8.FX(ps, F, iF, B), +hI: {inp == B : List<&2, U32>},
     +C1: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT, +n2: U32, +base2: U64.U64, +off: U32, +g: U32, +kv: List<&2, Tar.Kv>,
     +e1: {Tar.m_steps(C1, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CFile{n, base, Tar.fsize(B), ip}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log})) == Tar.m_turn(RL51.XQE(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CFile{n2, base2, Tar.fsize(B), ip}, f2, o2, x, v, off, n2, g, kv), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}) : Tar.Mt},
     +ho: {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool}, +qo: Nat, +eqo: {U32.to_nat(off) == RL41.dd(qo) : Nat},
@@ -293,22 +293,22 @@ def MSZF48.k2(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +
                                                                                                       match g4:
                                                                                                         case (+fu2, +fw):
                                                                                                           +hL = FUL(RL75.vn(v, Fk), G, (2n + RL46.k5(RL58.kd(size)) : Nat), RL29.lw(f2, o2), N, RL29.lw(RL28.ksf(N, f2, o2), RL28.kso(N, f2, o2)), hR, hN, fu2)
-                                                                                                          MSZF48.k3(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hc, hS, h8, hxc, Fk, G, f, o, T, t, n, base, eof, x, ps, X, tr, ms, log, C1, f2, o2, T2, n2, base2, off, g, kv, e1, ho, qo, eqo, fu1, N, x2, w2, fds2, fd, i, md, t0, x0, u0, g0, U2, G2, tr2, ms2, log2, e2, hx2, fb2, hc2, hN, fu2,
+                                                                                                          MSZF48.k3(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hS, h8, hxc, Fk, G, f, o, T, t, n, base, eof, x, ps, X, tr, ms, log, C1, f2, o2, T2, n2, base2, off, g, kv, e1, ho, qo, eqo, fu1, N, x2, w2, fds2, fd, i, md, t0, x0, u0, g0, U2, G2, tr2, ms2, log2, e2, hx2, fb2, hc2, hN, fu2,
                                                                                                             XF30.DATAF(path, 48, (mode .&. 4095 : U32), U2, G2, size, mtime, Hd.pick(M.needm(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), ns, 0), uname, gname, link, Hd.pick(Hd.is_dev(48), maj, 0), Hd.pick(Hd.is_dev(48), min, 0), fd, x2, w2, fds2, i, md, t0, x0, u0, g0, hfd, hn,
-                                                                                                              v, ip, B, iF, inp, out, th, hS, h8, hc,
-                                                                                                              XF38.FXR(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}), X, ps, w2, fds2, fd, d, x2, U2, G2, (mode .&. 4095 : U32), mtime, Hd.pick(M.needm(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), ns, 0), Hs.utf8(ip), iF, B, fx, ew, tm, hxc, ew2, fw),
+                                                                                                              v, ip, B, iF, inp, out, th, hS, h8, hI,
+                                                                                                              (F, XF38.FXR(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}), X, ps, w2, fds2, fd, d, x2, U2, G2, (mode .&. 4095 : U32), mtime, Hd.pick(M.needm(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), ns, 0), F, iF, B, fx, ew, tm, hxc, ew2, fw)),
                                                                                                               RL28.ksf(N, f2, o2), RL28.kso(N, f2, o2), T2, off, n2, base2, tr2, ms2, log2, d, CE2.plain(tl, z), M.x_ent(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}), X), hd,
                                                                                                               XF31.SJFR(T2, (off + 512 : U32), n2, base2, Tar.fsize(B), B, XF31.rest(d, size, tl, z), BL.app(d, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(tl, z))), j2, {==}), qo, eqo, ho, (ew2, rb2), hx2,
                                                                                                               HLX(size, RL29.lw(RL28.ksf(N, f2, o2), RL28.kso(N, f2, o2)), hL)))
 
 def MSZF48.k1(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +d: List<&2, U32>, +hd: {List.length(&2, U32, d) == U64.to_nat(size) : Nat},
-    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     +N0: Nat, +eN: {1n+Lk.Bd(14n) == N0 : Nat}, +ok: {UT.h_okn(N0, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool}, +mok: {RX0.mok(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool},
     +hm: {Tar.meta_kind(48) == False{} : Bool}, +hl0: {U32.is_lt(65536, Ustar.slen(path, 0)) == False{} : Bool}, +kb: {U32.is_eq(48, Ustar.bad_kind()) == False{} : Bool},
-    +hc: {M.cname_ok(Hs.utf8(ip)) == True{} : Bool}, +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
+    +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
     +hxc: {XF32.xcn(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d})) == True{} : Bool}, +Fk: Nat, +G: Nat,
-    +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +ps: M.Ps, +X: M.Xs, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}), F6.xw(X)) == True{} : Bool}, +a: {M.ps_w(ps) == F6.xw(X) : Fs.World}, +rb: {RL4.rx_b(x, ps, X) == True{} : Bool}, fx: XF8.FX(ps, Hs.utf8(ip), iF, B),
+    +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +ps: M.Ps, +X: M.Xs, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}), F6.xw(X)) == True{} : Bool}, +a: {M.ps_w(ps) == F6.xw(X) : Fs.World}, +rb: {RL4.rx_b(x, ps, X) == True{} : Bool}, +F: String, fx: XF8.FX(ps, F, iF, B), +hI: {inp == B : List<&2, U32>},
     +hw: {XF8.fdw_ok(M.ps_fds(ps), iF) == True{} : Bool}, +hu: {Nat.is_lt(iF, M.nlen(Fs.nodes(M.ps_w(ps)))) == True{} : Bool},
     +hx: {RL53.xq(x) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(M.flen(M.ps_fds(ps)), Nat.add(SM.x_one(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d})), RL53.dresX(X))), U) == True{} : Bool},
@@ -350,45 +350,45 @@ def MSZF48.k1(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +
                                                                   match hqo:
                                                                     case (+qo, +eqo):
                                                                       +hR = FUH(4n+(3n+RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min})), RL75.vn(v, Fk), G, (2n + RL46.k5(RL58.kd(size)) : Nat), RL29.lw(f, o), RL29.lw(f2, o2), hf, fu1)
-                                                                      +hF = Nt.lt.succ(RL75.vn(v, Fk), RL29.lw(f2, o2), Nt.le.lt(RL75.vn(v, Fk), Nat.add(RL75.vn(v, Fk), Nat.add(Nat.add(3n, G), (2n + RL46.k5(RL58.kd(size)) : Nat))), RL29.lw(f2, o2), Nt.le.addr(RL75.vn(v, Fk), Nat.add(Nat.add(3n, G), (2n + RL46.k5(RL58.kd(size)) : Nat))), hR))
-                                                                      MSZF48.k2(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hc, hS, h8, hxc, Fk, G, f, o, T, t, n, base, eof, x, ps, X, tr, ms, log, tm, a, fx, C1, f2, o2, T2, n2, base2, off, g, kv, e1, ho, qo, eqo, fu1,
+                                                                      +hIf = Nt.lt.succ(RL75.vn(v, Fk), RL29.lw(f2, o2), Nt.le.lt(RL75.vn(v, Fk), Nat.add(RL75.vn(v, Fk), Nat.add(Nat.add(3n, G), (2n + RL46.k5(RL58.kd(size)) : Nat))), RL29.lw(f2, o2), Nt.le.addr(RL75.vn(v, Fk), Nat.add(Nat.add(3n, G), (2n + RL46.k5(RL58.kd(size)) : Nat))), hR))
+                                                                      MSZF48.k2(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hS, h8, hxc, Fk, G, f, o, T, t, n, base, eof, x, ps, X, tr, ms, log, tm, a, F, fx, hI, C1, f2, o2, T2, n2, base2, off, g, kv, e1, ho, qo, eqo, fu1,
                                                                         WJS(T2, (off + 512 : U32), n2, base2, Tar.fsize(B), B, XF31.rest(d, size, tl, z), qb, eqb, na2, w1), hR,
-                                                                        fk(x, ps, (a, rb), hx, fb, hw, hu)(Arr.AR.toArr(T2), Tar.CFile{n2, base2, Tar.fsize(B), ip}, f2, o2, off, n2, g, kv, inp, out, th, tr, ms, log, hF))
+                                                                        fk(x, ps, (a, rb), hx, fb, hw, hu)(Arr.AR.toArr(T2), Tar.CFile{n2, base2, Tar.fsize(B), ip}, f2, o2, off, n2, g, kv, inp, out, th, tr, ms, log, hIf))
 
 def MSZF48.kd(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +d: List<&2, U32>, +hd: {List.length(&2, U32, d) == U64.to_nat(size) : Nat},
-    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     +N0: Nat, +eN: {1n+Lk.Bd(14n) == N0 : Nat}, +ok: {UT.h_okn(N0, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool}, +mok: {RX0.mok(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool},
     +hm: {Tar.meta_kind(48) == False{} : Bool}, +hl0: {U32.is_lt(65536, Ustar.slen(path, 0)) == False{} : Bool}, +kb: {U32.is_eq(48, Ustar.bad_kind()) == False{} : Bool},
-    +hc: {M.cname_ok(Hs.utf8(ip)) == True{} : Bool}, +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
+    +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
     +hxc: {XF32.xcn(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d})) == True{} : Bool}, +Fk: Nat, +G: Nat,
     +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +ps: M.Ps, +X: M.Xs, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}), F6.xw(X)) == True{} : Bool}, +a: {M.ps_w(ps) == F6.xw(X) : Fs.World}, +rb: {RL4.rx_b(x, ps, X) == True{} : Bool},
     +hx: {RL53.xq(x) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(M.flen(M.ps_fds(ps)), Nat.add(SM.x_one(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d})), RL53.dresX(X))), U) == True{} : Bool},
     +hf: {Nat.is_lt(RL100.cr(RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), RL75.vn(v, Fk), G, size), RL29.lw(f, o)) == True{} : Bool}, fk: XF39.FKDW(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, X, U, v, Fk, G, iF),
     j: XF12.SJF(T, t, n, base, Tar.fsize(B), B, CE2.plain(Con{CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}, tl}, z)), +qt: Nat, +eqt: {U32.to_nat(t) == RL41.dd(qt) : Nat},
-    fd: Sigma<&1, &1, XF8.FX(ps, Hs.utf8(ip), iF, B), r => Sigma<&1, &1, {XF8.fdw_ok(M.ps_fds(ps), iF) == True{} : Bool}, hw =>
+    +F: String, fd: Sigma<&1, &1, XF8.FX(ps, F, iF, B), r => Sigma<&1, &1, {XF8.fdw_ok(M.ps_fds(ps), iF) == True{} : Bool}, hw =>
        Sigma<&1, &1, {Nat.is_lt(iF, M.nlen(Fs.nodes(M.ps_w(ps)))) == True{} : Bool}, hu =>
-       {Tar.wfile(M.ps_w(ps), Hs.utf8(ip)) == Some{B} : Maybe<&2, List<&2, U32>>}>>>)
+       {inp == B : List<&2, U32>}>>>)
     -> XF24.MSTF(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}, tl, z, RL100.cr(RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), RL75.vn(v, Fk), G, size), RL53.Lx{f, o, T, t, n, base, eof, x, ps, tr, ms, log}, X, v, ip, B, iF, inp, out, th):
   match fd:
     case (fx, d1):
       match d1:
         case (+hw, d2):
           match d2:
-            case (+hu, +hF):
+            case (+hu, +hI):
               +hA = RL53.FST3(4n+(3n+RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min})), Nat.add(RL75.vn(v, Fk), Nat.add(3n, G)), (2n + RL46.k5(RL58.kd(size)) : Nat), RL29.lw(f, o), hf)
               +hfr = Nt.le.lt(3n+(3n+RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min})), 4n+(3n+RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min})), RL29.lw(f, o), Nt.le.addl(1n, 3n+(3n+RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}))), hA)
-              MSZF48.k1(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hc, hS, h8, hxc, Fk, G, f, o, T, t, n, base, eof, x, ps, X, tr, ms, log, tm, a, rb, fx, hw, hu, hx, fb, hf, fk,
+              MSZF48.k1(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hS, h8, hxc, Fk, G, f, o, T, t, n, base, eof, x, ps, X, tr, ms, log, tm, a, rb, F, fx, hI, hw, hu, hx, fb, hf, fk,
                 XF31.FRONTF(path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, tl, z, f, o, T, t, n, base, Tar.fsize(B), ip, x, v, ps, inp, out, th, tr, ms, log, B,
-                  j, qt, eqt, hS, h8, hF, hx, N0, eN, ok, mok, hm, hl0, kb, U, eU, hfr))
+                  j, qt, eqt, hS, h8, hI, hx, N0, eN, ok, mok, hm, hl0, kb, U, eU, hfr))
 
 def MSZF48.k(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +d: List<&2, U32>, +hd: {List.length(&2, U32, d) == U64.to_nat(size) : Nat},
-    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     +N0: Nat, +eN: {1n+Lk.Bd(14n) == N0 : Nat}, +ok: {UT.h_okn(N0, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool}, +mok: {RX0.mok(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool},
     +hm: {Tar.meta_kind(48) == False{} : Bool}, +hl0: {U32.is_lt(65536, Ustar.slen(path, 0)) == False{} : Bool}, +kb: {U32.is_eq(48, Ustar.bad_kind()) == False{} : Bool},
-    +hc: {M.cname_ok(Hs.utf8(ip)) == True{} : Bool}, +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
+    +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
     +hxc: {XF32.xcn(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d})) == True{} : Bool}, +Fk: Nat, +G: Nat,
     +q: RL53.Lx, +X: M.Xs, i: XF24.INVF(q, v, ip, B, iF, inp, CE2.plain(Con{CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}, tl}, z), X), +tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}), F6.xw(X)) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(RL53.qfl(q), Nat.add(SM.x_one(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d})), RL53.dresX(X))), U) == True{} : Bool},
@@ -411,20 +411,24 @@ def MSZF48.k(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +m
                               match rx:
                                 case (+a, +rb):
                                   match i5:
-                                    case (+hx, fx0):
-                                      MSZF48.kd(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hc, hS, h8, hxc, Fk, G, f, o, T, t, n, base, eof, x, ps, X, tr, ms, log, tm, a, rb, hx, fb, hf, fk, j, qt, eqt, FXD(ps, Hs.utf8(ip), iF, B, hc, fx0))
+                                    case (+hx, i6):
+                                      match i6:
+                                        case (+hI, fa):
+                                          match fa:
+                                            case (+F, fx0):
+                                              MSZF48.kd(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hS, h8, hxc, Fk, G, f, o, T, t, n, base, eof, x, ps, X, tr, ms, log, tm, a, rb, hx, fb, hf, fk, j, qt, eqt, F, FXD(ps, F, iF, B, inp, hI, fx0))
 
 # Exported: the regular member's file step in xf24's frame form
 def MSZF48(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32,
     +d: List<&2, U32>, +hd: {List.length(&2, U32, d) == U64.to_nat(size) : Nat},
-    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+    +tl: List<&2, CE1.Mm>, +z: Nat, +U: Nat, +eU: {Arr.C4.Nat.up(32n, 1n) == U : Nat}, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     +N0: Nat, +eN: {1n+Lk.Bd(14n) == N0 : Nat}, +ok: {UT.h_okn(N0, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool}, +mok: {RX0.mok(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}) == True{} : Bool},
     +hm: {Tar.meta_kind(48) == False{} : Bool}, +hl0: {U32.is_lt(65536, Ustar.slen(path, 0)) == False{} : Bool}, +kb: {U32.is_eq(48, Ustar.bad_kind()) == False{} : Bool},
-    +hc: {M.cname_ok(Hs.utf8(ip)) == True{} : Bool}, +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
+    +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
     +hxc: {XF32.xcn(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d})) == True{} : Bool}, +Fk: Nat, +G: Nat, +F0: RL79.Fr,
     fkm: @+X: M.Xs -> @+tm: {F39.tame_e(CE1.rd(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}), F6.xw(X)) == True{} : Bool} -> @+hw: {RL79.fr(F6.xw(X)) == F0 : RL79.Fr} -> XF39.FKDW(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, X, U, v, Fk, G, iF))
     -> XF24.MSF(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}, tl, z, RL100.cr(RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), RL75.vn(v, Fk), G, size), U, F0, v, ip, B, iF, inp, out, th):
-  q => X => i => tm => fb => hf => hw => MSZF48.k(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hc, hS, h8, hxc, Fk, G, q, X, i, tm, fb, hf, fkm(X, tm, hw))
+  q => X => i => tm => fb => hf => hw => MSZF48.k(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hS, h8, hxc, Fk, G, q, X, i, tm, fb, hf, fkm(X, tm, hw))
 
 # The provider (bridge-real 28's RL110.FK48 parameters + v, iF) and K48F
 # -----------------------------------------------------------------------
@@ -446,7 +450,7 @@ def XCN48(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtim
 # Exported: K48F from the provider
 def K48F_MK(fkd: FKD48F()) -> XF41.K48F():
   path => mode => uid => gid => size => mtime => ns => uname => gname => link => maj => min => d => hd => tl => z => U => eU => eU2 =>
-  v => ip => B => iF => inp => out => th => N0 => eN => ok => mok => hm => hl0 => kb => hc => hS => h8 => hcc => hcn => F0 => hu0 => hg0 =>
-    MSZF48(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hc, hS, h8,
+  v => ip => B => iF => inp => out => th => N0 => eN => ok => mok => hm => hl0 => kb => hS => h8 => hcc => hcn => F0 => hu0 => hg0 =>
+    MSZF48(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hd, tl, z, U, eU, v, ip, B, iF, inp, out, th, N0, eN, ok, mok, hm, hl0, kb, hS, h8,
       XCN48(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hcc, hcn), RL100.Fk48(U, path), RL70.fcq(U, Tar.ini(Tar.comps(path))), F0,
       X => tm => hw => fkd(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, U, eU2, hcc, hcn, F0, hu0, hg0, X, tm, hw, v, iF))

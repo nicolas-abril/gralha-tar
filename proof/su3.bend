@@ -46,6 +46,12 @@ def QS(q: Tar.Req, -b: Bool, +h: {Bool.and(S1.qok(q), b) == True{} : Bool}) -> Q
       (Tar.QFill{name, off, a, start, n}, ({==}, ({==}, h)))
     case Tar.QFillIn{name, off, a, start, n}:
       (Tar.QFillIn{name, off, a, start, n}, ({==}, ({==}, h)))
+    case Tar.QOpenIn{name}:
+      (Tar.QOpenIn{name}, ({==}, ({==}, h)))
+    case Tar.QStatIn{fd}:
+      (Tar.QStatIn{fd}, ({==}, ({==}, h)))
+    case Tar.QPreadIn{fd, off, a, start, n}:
+      (Tar.QPreadIn{fd, off, a, start, n}, ({==}, ({==}, h)))
     case Tar.QPut{name, a, start, n}:
       (Tar.QPut{name, a, start, n}, ({==}, ({==}, h)))
     case Tar.QAppend{name, a, start, n}:
@@ -176,7 +182,7 @@ def PKW(z: Bool, +o: U64.U64, w: Tar.Want, a: Array<U32>, src: Tar.Src, +x: Tar.
     case False{}:
       (Tar.park_win(False{}, o, w, a, src, x, v), ({==}, ({==}, hx)))
 
-def PKR(z: Bool, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.park_rd(z, o, w, q, path, x, v)):
+def PKR(z: Bool, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: U32, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.park_rd(z, o, w, q, path, x, v)):
   match z:
     case True{}:
       DIE("tar: step limit")
@@ -217,19 +223,19 @@ def XSK(x: Tar.Xs, +kv: List<&2, Tar.Kv>, +hx: {S1.xok(x) == True{} : Bool}) -> 
     case Tar.Xs{on, stk, defer, root, bad, slash, at, kv0, cu, cg, uw, gw, gk}:
       hx
 
-def GZF(seq: Bool, w: Tar.Want, a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +path: String, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.gz_fill(seq, w, a, off, start, k, s, path, f, o, x, v)):
+def GZF(seq: Bool, w: Tar.Want, a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, s: Rr.Gs, +path: U32, f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.gz_fill(seq, w, a, off, start, k, s, path, f, o, x, v)):
   match seq:
     case True{}:
       (Tar.gz_fill(True{}, w, a, off, start, k, s, path, f, o, x, v), ({==}, ({==}, hx)))
     case False{}:
       (Tar.gz_fill(False{}, w, a, off, start, k, s, path, f, o, x, v), ({==}, ({==}, hx)))
 
-def RDS(f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: String, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.rd_step(f, o, w, q, path, x, v)):
+def RDS(f: Nat, +o: U64.U64, w: Tar.Want, q: Rr.Gq, +path: U32, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> AP(Tar.rd_step(f, o, w, q, path, x, v)):
   match q:
     case Rr.GWin{a, n, eof, s}:
       (Tar.rd_step(f, o, w, Rr.GWin{a, n, eof, s}, path, x, v), ({==}, {==}))
     case Rr.GFill{a, +off, +start, +k, s}:
-      GZF(String.eq(path, "/dev/stdin"), w, a, off, start, k, s, path, f, o, x, v, hx)
+      GZF(U32.is_eq(path, Tar.in_fd()), w, a, off, start, k, s, path, f, o, x, v, hx)
     case Rr.GYield{s}:
       (Tar.rd_step(f, o, w, Rr.GYield{s}, path, x, v), ({==}, ({==}, hx)))
     case Rr.GBad{st}:

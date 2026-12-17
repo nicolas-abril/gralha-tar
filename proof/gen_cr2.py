@@ -172,6 +172,30 @@ def MS(st: Tar.St, f: Maybe<&2, List<&2, U32>>, oq: Tar.Oq, {MWP}) -> MK(Tar.Mt{
     case None{{}}:
       {leaf_mk(f"Tar.Mt{{st, Tar.m_size(None{{}}, oq, {MWF})}}")}
 
+def MG(st: Tar.St, full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, oq: Tar.Oq, {MWP}) -> MK(Tar.Mt{{st, Tar.m_got(full, bs, a, start, oq, {MWF})}}, out):
+  match full:
+    case True{{}}:
+      {leaf_mk(f"Tar.Mt{{st, Tar.m_got(True{{}}, bs, a, start, oq, {MWF})}}")}
+    case False{{}}:
+      {leaf_mk(f"Tar.Mt{{st, Tar.m_got(False{{}}, bs, a, start, oq, {MWF})}}")}
+
+def MF(st: Tar.St, f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, oq: Tar.Oq, {MWP}) -> MK(Tar.Mt{{st, Tar.m_fill(f, off, a, start, n, oq, {MWF})}}, out):
+  match f:
+    case Some{{+d}}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      MG(st, U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, oq, {MWF})
+    case None{{}}:
+      {leaf_mk(f"Tar.Mt{{st, Tar.m_fill(None{{}}, off, a, start, n, oq, {MWF})}}")}
+
+def MO(st: Tar.St, p: M.Pr, oq: Tar.Oq, {MWP}) -> MK(Tar.Mt{{st, Tar.m_open_in(p, oq, {MWF})}}, out):
+  match p:
+    case M.Pr{{ps2, rs}}:
+      match rs:
+        case M.ROk{{+fd}}:
+          {leaf_mk(f"Tar.Mt{{st, Tar.m_open_in(M.Pr{{ps2, M.ROk{{fd}}}}, oq, {MWF})}}")}
+        case M.RErr{{+e}}:
+          {leaf_mk(f"Tar.Mt{{st, Tar.m_open_in(M.Pr{{ps2, M.RErr{{e}}}}, oq, {MWF})}}")}
+
 def WR(st: Tar.St, so: Bool, app: Bool, +nm: String, r: Tar.Rb, oq: Tar.Oq, {MWP}) -> MK(Tar.Mt{{st, Tar.m_wr(so, app, nm, r, oq, {MWF})}}, out):
   match so, r:
     case True{{}}, Tar.Rb{{a, +o2}}:
@@ -187,6 +211,17 @@ def oth_case(c, n, kind):
         if kind == "mk":
             return p, f"MS(st, Tar.wfile(M.ps_w(ps), Hs.utf8(name)), oq, {MWF})"
         return p, f"IMS(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), {MWF})"
+    if c == "QFill":
+        p = "Tar.QFill{+name, +off, a, +start, +n}"
+        if kind == "mk":
+            return p, f"MF(st, Tar.wfile(M.ps_w(ps), Hs.utf8(name)), off, a, start, n, oq, {MWF})"
+        return p, f"IMF(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), off, a, start, n, {MWF})"
+    if c == "QOpenIn":
+        p = "Tar.QOpenIn{+name}"
+        op = "M.openat(ps, M.DCwd{}, name, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0)"
+        if kind == "mk":
+            return p, f"MO(st, {op}, oq, {MWF})"
+        return p, f"IMO({op}, {MWF})"
     if c in ("QPut", "QAppend"):
         p = f"Tar.{c}{{+name, a, start, n}}"
         app = "True{}" if c == "QAppend" else "False{}"
@@ -249,6 +284,30 @@ def IMS(f: Maybe<&2, List<&2, U32>>, {MWP}) -> IP(Tar.m_size(f, Tar.OqM{{}}, {MW
       (Tar.m_size(Some{{bs}}, Tar.OqM{{}}, {MWF}), ({{==}}, {{==}}))
     case None{{}}:
       (Tar.m_size(None{{}}, Tar.OqM{{}}, {MWF}), ({{==}}, {{==}}))
+
+def IMG(full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, {MWP}) -> IP(Tar.m_got(full, bs, a, start, Tar.OqM{{}}, {MWF})):
+  match full:
+    case True{{}}:
+      (Tar.m_got(True{{}}, bs, a, start, Tar.OqM{{}}, {MWF}), ({{==}}, {{==}}))
+    case False{{}}:
+      (Tar.m_got(False{{}}, bs, a, start, Tar.OqM{{}}, {MWF}), ({{==}}, {{==}}))
+
+def IMF(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, {MWP}) -> IP(Tar.m_fill(f, off, a, start, n, Tar.OqM{{}}, {MWF})):
+  match f:
+    case Some{{+d}}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      IMG(U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, {MWF})
+    case None{{}}:
+      (Tar.m_fill(None{{}}, off, a, start, n, Tar.OqM{{}}, {MWF}), ({{==}}, {{==}}))
+
+def IMO(p: M.Pr, {MWP}) -> IP(Tar.m_open_in(p, Tar.OqM{{}}, {MWF})):
+  match p:
+    case M.Pr{{ps2, rs}}:
+      match rs:
+        case M.ROk{{+fd}}:
+          (Tar.m_open_in(M.Pr{{ps2, M.ROk{{fd}}}}, Tar.OqM{{}}, {MWF}), ({{==}}, {{==}}))
+        case M.RErr{{+e}}:
+          (Tar.m_open_in(M.Pr{{ps2, M.RErr{{e}}}}, Tar.OqM{{}}, {MWF}), ({{==}}, {{==}}))
 
 def IWR(so: Bool, app: Bool, +nm: String, r: Tar.Rb, {MWP}) -> IP(Tar.m_wr(so, app, nm, r, Tar.OqM{{}}, {MWF})):
   match so, r:

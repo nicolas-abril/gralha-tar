@@ -1810,6 +1810,10 @@ def STEP(st: Tar.St, ans: Tar.Ans, hs: VS(st)) -> RG(Tar.step(st, ans), Tar.step
       Empty.absurd(RG(Tar.step(Tar.SOWin{z0, z1, z2, z3, z4, z5}, ans), Tar.step(cs(Tar.SOWin{z0, z1, z2, z3, z4, z5}), ans)), hs)
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
       Empty.absurd(RG(Tar.step(Tar.SORd{z0, z1, z2, z3, z4, z5}, ans), Tar.step(cs(Tar.SORd{z0, z1, z2, z3, z4, z5}), ans)), hs)
+    case Tar.SXOpen{z0, z1, z2}:
+      Empty.absurd(RG(Tar.step(Tar.SXOpen{z0, z1, z2}, ans), Tar.step(cs(Tar.SXOpen{z0, z1, z2}), ans)), hs)
+    case Tar.SLOpen{}:
+      Empty.absurd(RG(Tar.step(Tar.SLOpen{}, ans), Tar.step(cs(Tar.SLOpen{}), ans)), hs)
     case Tar.SCrOut{rs, +cfg}:
       match cfg:
         case Tar.Cfg{+g, +v, +o, +l, +dp, +cp, +pl, +ch}:

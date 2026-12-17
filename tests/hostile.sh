@@ -164,6 +164,39 @@ fi
 mk selflink2 "reg('f', b'data\\n'); hard('f', './f'); reg('d/g', b'g\\n'); hard('d/g', 'd//g')"
 rc=$(run selflink2)
 [ "$(cat $W/x.selflink2/f)" = data ] && [ "$(cat $W/x.selflink2/d/g)" = g ] && [ $rc = 2 ] && ok "a hard link to its own name spelled otherwise: file kept (rc $rc)" || bad "self hard link spelled otherwise (rc $rc)"
+# The archive a member of itself: a member named like the archive file
+# replaces it mid-run, with 6 MiB of members after it (several 1 MiB
+# windows, and gzip input fills, still to read). tar x reads the archive
+# through the descriptor it opened, so the rest comes from the archive as
+# it was: every member made, exit 0, at 1, 4 and 10 threads, plain and
+# gzip'd. (bsdtar refuses that member, exit 1, and makes the rest.)
+python3 -I - "$W/own" <<'PY'
+import os, sys
+d = sys.argv[1]; os.makedirs(d)
+open(os.path.join(d, 'a'), 'wb').write(b'first\n')
+open(os.path.join(d, 'own.tar'), 'wb').write(b'the member named own.tar\n')
+open(os.path.join(d, 'own.tgz'), 'wb').write(b'the member named own.tgz\n')
+for n in ('z1', 'z2'):
+    open(os.path.join(d, n), 'wb').write(os.urandom(3 << 20))
+PY
+(cd $W/own && python3 -I -c "
+import tarfile
+for out, mode, own in (('../own.tar', 'w', 'own.tar'), ('../own.tgz', 'w:gz', 'own.tgz')):
+    t = tarfile.open(out, mode, format=tarfile.USTAR_FORMAT)
+    for n in ('a', own, 'z1', 'z2'): t.add(n)
+    t.close()")
+for kind in tar tgz; do
+  for th in 1 4 10; do
+    rm -rf $W/x.own; mkdir $W/x.own; cp $W/own.$kind $W/x.own/
+    rc=$(cd $W/x.own && BENDRTS="--threads $th" $T -xf own.$kind 2> $W/err.own$kind$th; echo $?)
+    same=1
+    for n in a own.$kind z1 z2; do cmp -s $W/own/$n $W/x.own/$n || same=0; done
+    [ $rc = 0 ] && [ $same = 1 ] && ok "the archive ($kind) a member of itself, $th threads: all made (rc $rc)" || bad "archive ($kind) a member of itself, $th threads (rc $rc, same $same)"
+  done
+done
+# tar t too reads the archive it opened (a listing never writes; the same
+# descriptor path)
+[ "$(cd $W && $T -tf own.tar | tr '\n' ' ')" = "a own.tar z1 z2 " ] && ok "tar t of the self-member archive" || bad "tar t of the self-member archive"
 command -v bsdtar > /dev/null || echo "SKIP bsdtar comparisons (no bsdtar)"
 untouched || bad "outside changed"
 for f in $W/err.*; do echo "--- ${f##*/}"; head -3 $f; done

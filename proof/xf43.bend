@@ -4,7 +4,7 @@
 #     RL114.FKDW48 (the regular member's fs layer over the file, any v).
 #   PV_MK() : XF41.PV() (= XF36.PV): xf40's FKF49..54_MK, K48F_CL, P48_MK.
 #   KPF_MK(ms) : XF41.KPF(ms);  KPFA_MK() : XF41.KPFA() (= XF37.KPFA).
-# So XF37.HYPSF_MKF(XF43.KPFA_MK()) : XF42.HYPSF() (= XF25.HYPSF()), and
+# So XF37.HYPSF_MKF(xt, XF43.KPFA_MK()) : XF42.HYPSF(xt), and
 # RL66.XRFP() = XF27.XRFP_MK1(XF37.HYPSF_MKF(XF43.KPFA_MK())) at the wiring site.
 import Base
 import ./rl114.bend as RL114

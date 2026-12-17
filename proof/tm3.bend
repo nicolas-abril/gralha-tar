@@ -34,6 +34,13 @@ def RUNR(st: Tar.St, r: Tar.Mr, +B: Nat, +n: Nat, en: {W.sp(st) == n : Nat}, hx:
           (Tar.Mt{st, Tar.Mr{ans, mw, False{}}}, ({==}, (n, (en, (hx, hl)))))
 
 # x <= B from 2 + x <= B
+# a file window read (so_read): all of it, then the walk; else death
+def SOR(r: Tar.Src & U32, +err: U32, +got: U32, w: Tar.Want, a: Array<U32>, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +B: Nat, +hf: {Nat.is_lt(W.qd(W.pot(f, o)), 1n+B) == True{} : Bool})
+    -> W.GR(Tar.so_read(r, err, got, w, a, f, o, x, v), B):
+  match r:
+    case (src, +n):
+      W.RDF(Tar.rd_ok(err, got, n), Tar.pl_go(f, o, Tar.AcWin{w, a, src}, x, v), B, W.PLT(f, o, w, a, src, x, v, B, hf))
+
 def WK2(+x: Nat, +B: Nat, +h: {Nat.is_lt(2n+x, 1n+B) == True{} : Bool}) -> {Nat.is_lt(x, 1n+B) == True{} : Bool}:
   Arr.V.Lt.succ(x, B, W.LTP(x, B, h))
 
@@ -53,6 +60,12 @@ def MST(q: Tar.Req, st: Tar.St, mw: Tar.Mw, +B: Nat, h: {W.stq(q) == True{} : Bo
       Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{st, Tar.m_answer(Tar.QFill{r_name, r_off, r_a, r_start, r_n}, mw)}), h)
     case Tar.QFillIn{r_name, r_off, r_a, r_start, r_n}:
       Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{st, Tar.m_answer(Tar.QFillIn{r_name, r_off, r_a, r_start, r_n}, mw)}), h)
+    case Tar.QOpenIn{r_name}:
+      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{st, Tar.m_answer(Tar.QOpenIn{r_name}, mw)}), h)
+    case Tar.QStatIn{r_fd}:
+      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{st, Tar.m_answer(Tar.QStatIn{r_fd}, mw)}), h)
+    case Tar.QPreadIn{r_fd, r_off, r_a, r_start, r_n}:
+      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{st, Tar.m_answer(Tar.QPreadIn{r_fd, r_off, r_a, r_start, r_n}, mw)}), h)
     case Tar.QPut{r_name, r_a, r_start, r_n}:
       Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{st, Tar.m_answer(Tar.QPut{r_name, r_a, r_start, r_n}, mw)}), h)
     case Tar.QAppend{r_name, r_a, r_start, r_n}:
@@ -169,18 +182,18 @@ def TURN(g: Tar.Go, mw: Tar.Mw, +B: Nat, h: {W.gok(g, B) == True{} : Bool}) -> T
           Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SXSay{z_fuel, z_a, z_name, z_off, z_size, z_n, z_extract, z_verbose}, Tar.m_answer(q, mw)}), h)
         case Tar.SXPut{+z_fuel, +z_off, +z_size, +z_n, +z_extract, +z_verbose}:
           Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SXPut{z_fuel, z_off, z_size, z_n, z_extract, z_verbose}, Tar.m_answer(q, mw)}), h)
-        case Tar.SLSize{+z_path}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLSize{z_path}, Tar.m_answer(q, mw)}), h)
-        case Tar.SLFirst{+z_path, +z_n, +z_got}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLFirst{z_path, z_n, z_got}, Tar.m_answer(q, mw)}), h)
-        case Tar.SLNext{+z_o, +z_off, +z_path, +z_n}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLNext{z_o, z_off, z_path, z_n}, Tar.m_answer(q, mw)}), h)
-        case Tar.SLHdr{+z_o, +z_off, +z_path, +z_n, +z_got}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLHdr{z_o, z_off, z_path, z_n, z_got}, Tar.m_answer(q, mw)}), h)
-        case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_path}:
-          RUNR(Tar.SXSize{z_gz, z_extract, z_verbose, z_path}, Tar.m_answer(q, mw), B, 1n+W.qd(W.yq(z_gz)), {==}, {==}, h)
-        case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_path, +z_size, +z_k}:
-          RUNR(Tar.SXFirst{z_gz, z_extract, z_verbose, z_path, z_size, z_k}, Tar.m_answer(q, mw), B, W.qd(W.yq(z_gz)), {==}, {==}, h)
+        case Tar.SLSize{+z_fd}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLSize{z_fd}, Tar.m_answer(q, mw)}), h)
+        case Tar.SLFirst{+z_fd, +z_n, +z_got}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLFirst{z_fd, z_n, z_got}, Tar.m_answer(q, mw)}), h)
+        case Tar.SLNext{+z_o, +z_off, +z_fd, +z_n}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLNext{z_o, z_off, z_fd, z_n}, Tar.m_answer(q, mw)}), h)
+        case Tar.SLHdr{+z_o, +z_off, +z_fd, +z_n, +z_got}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLHdr{z_o, z_off, z_fd, z_n, z_got}, Tar.m_answer(q, mw)}), h)
+        case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_fd}:
+          RUNR(Tar.SXSize{z_gz, z_extract, z_verbose, z_fd}, Tar.m_answer(q, mw), B, 1n+W.qd(W.yq(z_gz)), {==}, {==}, h)
+        case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_fd, +z_size, +z_k}:
+          RUNR(Tar.SXFirst{z_gz, z_extract, z_verbose, z_fd, z_size, z_k}, Tar.m_answer(q, mw), B, W.qd(W.yq(z_gz)), {==}, {==}, h)
         case Tar.SOIn{z_st, z_src, +z_f, +z_o}:
           RUNR(Tar.SOIn{z_st, z_src, z_f, z_o}, Tar.m_answer(q, mw), B, W.qd(W.pot(z_f, z_o)), {==}, {==}, h)
         case Tar.SLv{+z_pre, +z_t, +z_post, z_k}:
@@ -213,18 +226,18 @@ def TURN(g: Tar.Go, mw: Tar.Mw, +B: Nat, h: {W.gok(g, B) == True{} : Bool}) -> T
               Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SXSay{y_fuel, y_a, y_name, y_off, y_size, y_n, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
             case Tar.SXPut{+y_fuel, +y_off, +y_size, +y_n, +y_extract, +y_verbose}:
               Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SXPut{y_fuel, y_off, y_size, y_n, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
-            case Tar.SLSize{+y_path}:
-              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SLSize{y_path}}, Tar.m_answer(q, mw)}), h)
-            case Tar.SLFirst{+y_path, +y_n, +y_got}:
-              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SLFirst{y_path, y_n, y_got}}, Tar.m_answer(q, mw)}), h)
-            case Tar.SLNext{+y_o, +y_off, +y_path, +y_n}:
-              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SLNext{y_o, y_off, y_path, y_n}}, Tar.m_answer(q, mw)}), h)
-            case Tar.SLHdr{+y_o, +y_off, +y_path, +y_n, +y_got}:
-              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SLHdr{y_o, y_off, y_path, y_n, y_got}}, Tar.m_answer(q, mw)}), h)
-            case Tar.SXSize{+y_gz, +y_extract, +y_verbose, +y_path}:
-              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SXSize{y_gz, y_extract, y_verbose, y_path}}, Tar.m_answer(q, mw)}), h)
-            case Tar.SXFirst{+y_gz, +y_extract, +y_verbose, +y_path, +y_size, +y_k}:
-              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SXFirst{y_gz, y_extract, y_verbose, y_path, y_size, y_k}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SLSize{+y_fd}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SLSize{y_fd}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SLFirst{+y_fd, +y_n, +y_got}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SLFirst{y_fd, y_n, y_got}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SLNext{+y_o, +y_off, +y_fd, +y_n}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SLNext{y_o, y_off, y_fd, y_n}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SLHdr{+y_o, +y_off, +y_fd, +y_n, +y_got}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SLHdr{y_o, y_off, y_fd, y_n, y_got}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SXSize{+y_gz, +y_extract, +y_verbose, +y_fd}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SXSize{y_gz, y_extract, y_verbose, y_fd}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SXFirst{+y_gz, +y_extract, +y_verbose, +y_fd, +y_size, +y_k}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SXFirst{y_gz, y_extract, y_verbose, y_fd, y_size, y_k}}, Tar.m_answer(q, mw)}), h)
             case Tar.SOIn{y_st, y_src, +y_f, +y_o}:
               RUNR(Tar.SLv{z_pre, z_t, z_post, Tar.SOIn{y_st, y_src, y_f, y_o}}, Tar.m_answer(q, mw), B, 1n+W.qd(W.pot(y_f, y_o)), {==}, {==}, h)
             case Tar.SLv{+y_pre, +y_t, +y_post, y_k}:
@@ -253,16 +266,20 @@ def TURN(g: Tar.Go, mw: Tar.Mw, +B: Nat, h: {W.gok(g, B) == True{} : Bool}) -> T
               Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SXWho{y_gz, y_v, y_file}}, Tar.m_answer(q, mw)}), h)
             case Tar.SOIn2{y_w, +y_base, +y_keep, +y_want, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
               Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SOIn2{y_w, y_base, y_keep, y_want, y_path, y_f, y_o, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
-            case Tar.SOFeed{y_w, y_s, +y_start, +y_k, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
-              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SOFeed{y_w, y_s, y_start, y_k, y_path, y_f, y_o, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SOFeed{y_w, y_s, +y_start, +y_k, +y_fd, +y_f, +y_o, +y_extract, +y_verbose}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SOFeed{y_w, y_s, y_start, y_k, y_fd, y_f, y_o, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
             case Tar.SOFeedIn{y_w, y_s, +y_off, +y_start, +y_k, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
               Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SOFeedIn{y_w, y_s, y_off, y_start, y_k, y_path, y_f, y_o, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
-            case Tar.SOYield{y_w, y_s, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
-              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SOYield{y_w, y_s, y_path, y_f, y_o, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SOYield{y_w, y_s, +y_fd, +y_f, +y_o, +y_extract, +y_verbose}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SOYield{y_w, y_s, y_fd, y_f, y_o, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
             case Tar.SOWin{y_w, y_a, y_src, +y_o, +y_extract, +y_verbose}:
               Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SOWin{y_w, y_a, y_src, y_o, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
-            case Tar.SORd{y_w, y_q, +y_path, +y_o, +y_extract, +y_verbose}:
-              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SORd{y_w, y_q, y_path, y_o, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SORd{y_w, y_q, +y_fd, +y_o, +y_extract, +y_verbose}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SORd{y_w, y_q, y_fd, y_o, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SXOpen{+y_gz, +y_extract, +y_verbose}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SXOpen{y_gz, y_extract, y_verbose}}, Tar.m_answer(q, mw)}), h)
+            case Tar.SLOpen{}:
+              Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SLOpen{}}, Tar.m_answer(q, mw)}), h)
             case Tar.SCrOut{y_rs, y_cfg}:
               Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLv{z_pre, z_t, z_post, Tar.SCrOut{y_rs, y_cfg}}, Tar.m_answer(q, mw)}), h)
             case Tar.SCrId{y_rs, y_cfg}:
@@ -310,23 +327,27 @@ def TURN(g: Tar.Go, mw: Tar.Mw, +B: Nat, h: {W.gok(g, B) == True{} : Bool}) -> T
         case Tar.SXStop{+z_x, +z_line, +z_f, +z_o}:
           RUNR(Tar.SXStop{z_x, z_line, z_f, z_o}, Tar.m_answer(q, mw), B, 1n+W.qd(W.pot(z_f, z_o)), {==}, {==}, h)
         case Tar.SXChk{+z_gz, +z_v, +z_file}:
-          RUNR(Tar.SXChk{z_gz, z_v, z_file}, Tar.m_answer(q, mw), B, 4n+W.qd(W.yq(z_gz)), {==}, {==}, h)
+          RUNR(Tar.SXChk{z_gz, z_v, z_file}, Tar.m_answer(q, mw), B, 5n+W.qd(W.yq(z_gz)), {==}, {==}, h)
         case Tar.SXChk2{+z_gz, +z_v, +z_file}:
-          RUNR(Tar.SXChk2{z_gz, z_v, z_file}, Tar.m_answer(q, mw), B, 3n+W.qd(W.yq(z_gz)), {==}, {==}, h)
+          RUNR(Tar.SXChk2{z_gz, z_v, z_file}, Tar.m_answer(q, mw), B, 4n+W.qd(W.yq(z_gz)), {==}, {==}, h)
         case Tar.SXWho{+z_gz, +z_v, +z_file}:
-          RUNR(Tar.SXWho{z_gz, z_v, z_file}, Tar.m_answer(q, mw), B, 2n+W.qd(W.yq(z_gz)), {==}, {==}, h)
+          RUNR(Tar.SXWho{z_gz, z_v, z_file}, Tar.m_answer(q, mw), B, 3n+W.qd(W.yq(z_gz)), {==}, {==}, h)
         case Tar.SOIn2{z_w, +z_base, +z_keep, +z_want, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
           RUNR(Tar.SOIn2{z_w, z_base, z_keep, z_want, z_path, z_f, z_o, z_extract, z_verbose}, Tar.m_answer(q, mw), B, W.qd(W.pot(z_f, z_o)), {==}, {==}, h)
-        case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-          RUNR(Tar.SOFeed{z_w, z_s, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}, Tar.m_answer(q, mw), B, W.qd(W.pot(z_f, z_o)), {==}, {==}, h)
+        case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+          RUNR(Tar.SOFeed{z_w, z_s, z_start, z_k, z_fd, z_f, z_o, z_extract, z_verbose}, Tar.m_answer(q, mw), B, W.qd(W.pot(z_f, z_o)), {==}, {==}, h)
         case Tar.SOFeedIn{z_w, z_s, +z_off, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
           RUNR(Tar.SOFeedIn{z_w, z_s, z_off, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}, Tar.m_answer(q, mw), B, W.qd(W.pot(z_f, z_o)), {==}, {==}, h)
-        case Tar.SOYield{z_w, z_s, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-          RUNR(Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}, Tar.m_answer(q, mw), B, W.qd(W.pot(z_f, z_o)), {==}, {==}, h)
+        case Tar.SOYield{z_w, z_s, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+          RUNR(Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}, Tar.m_answer(q, mw), B, W.qd(W.pot(z_f, z_o)), {==}, {==}, h)
         case Tar.SOWin{z_w, z_a, z_src, +z_o, +z_extract, +z_verbose}:
           RUNR(Tar.SOWin{z_w, z_a, z_src, z_o, z_extract, z_verbose}, Tar.m_answer(q, mw), B, W.qd(W.pot(Tar.xinner(z_o), z_o)), {==}, {==}, h)
-        case Tar.SORd{z_w, z_q, +z_path, +z_o, +z_extract, +z_verbose}:
-          RUNR(Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}, Tar.m_answer(q, mw), B, W.qd(W.pot(Tar.xinner(z_o), z_o)), {==}, {==}, h)
+        case Tar.SORd{z_w, z_q, +z_fd, +z_o, +z_extract, +z_verbose}:
+          RUNR(Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}, Tar.m_answer(q, mw), B, W.qd(W.pot(Tar.xinner(z_o), z_o)), {==}, {==}, h)
+        case Tar.SXOpen{+z_gz, +z_extract, +z_verbose}:
+          RUNR(Tar.SXOpen{z_gz, z_extract, z_verbose}, Tar.m_answer(q, mw), B, 2n+W.qd(W.yq(z_gz)), {==}, {==}, h)
+        case Tar.SLOpen{}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SLOpen{}, Tar.m_answer(q, mw)}), h)
         case Tar.SCrOut{z_rs, z_cfg}:
           Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.Mt{Tar.SCrOut{z_rs, z_cfg}, Tar.m_answer(q, mw)}), h)
         case Tar.SCrId{z_rs, z_cfg}:
@@ -359,6 +380,10 @@ def TURNG(-e: Tar.Go, +B: Nat, r: W.GR(e, B), mw: Tar.Mw) -> T1.RP(W.Ii, W.Pp, 0
           %Equal.sym(Tar.Go, e, y, eq) : T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(_, mw))
           TURN(y, mw, B, h)
 
+# the archive's fstat answered (x_sized)
+def SZT(+ok: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, +st: Tar.Stt, mw: Tar.Mw, +B: Nat, +h: {Nat.is_lt(W.qd(W.yq(gz)), B) == True{} : Bool}) -> T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.x_sized(ok, gz, x, v, fd, st), mw)):
+  TURN(Tar.x_sized(ok, gz, x, v, fd, st), mw, B, W.XSZD(ok, gz, x, v, fd, st, B, h))
+
 # a member's print or message answered (so_in)
 def SOI(inner: Tar.St, src: Tar.Src, +f: Nat, +o: U64.U64, +B: Nat, +hf: {Nat.is_lt(W.qd(W.pot(f, o)), 1n+B) == True{} : Bool}) -> W.GR(Tar.so_in(inner, src, f, o), B):
   match inner:
@@ -390,18 +415,18 @@ def SOI(inner: Tar.St, src: Tar.Src, +f: Nat, +o: U64.U64, +B: Nat, +hf: {Nat.is
       (Tar.so_in(Tar.SXSay{z_fuel, z_a, z_name, z_off, z_size, z_n, z_extract, z_verbose}, src, f, o), ({==}, {==}))
     case Tar.SXPut{+z_fuel, +z_off, +z_size, +z_n, +z_extract, +z_verbose}:
       (Tar.so_in(Tar.SXPut{z_fuel, z_off, z_size, z_n, z_extract, z_verbose}, src, f, o), ({==}, {==}))
-    case Tar.SLSize{+z_path}:
-      (Tar.so_in(Tar.SLSize{z_path}, src, f, o), ({==}, {==}))
-    case Tar.SLFirst{+z_path, +z_n, +z_got}:
-      (Tar.so_in(Tar.SLFirst{z_path, z_n, z_got}, src, f, o), ({==}, {==}))
-    case Tar.SLNext{+z_o, +z_off, +z_path, +z_n}:
-      (Tar.so_in(Tar.SLNext{z_o, z_off, z_path, z_n}, src, f, o), ({==}, {==}))
-    case Tar.SLHdr{+z_o, +z_off, +z_path, +z_n, +z_got}:
-      (Tar.so_in(Tar.SLHdr{z_o, z_off, z_path, z_n, z_got}, src, f, o), ({==}, {==}))
-    case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_path}:
-      (Tar.so_in(Tar.SXSize{z_gz, z_extract, z_verbose, z_path}, src, f, o), ({==}, {==}))
-    case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_path, +z_size, +z_k}:
-      (Tar.so_in(Tar.SXFirst{z_gz, z_extract, z_verbose, z_path, z_size, z_k}, src, f, o), ({==}, {==}))
+    case Tar.SLSize{+z_fd}:
+      (Tar.so_in(Tar.SLSize{z_fd}, src, f, o), ({==}, {==}))
+    case Tar.SLFirst{+z_fd, +z_n, +z_got}:
+      (Tar.so_in(Tar.SLFirst{z_fd, z_n, z_got}, src, f, o), ({==}, {==}))
+    case Tar.SLNext{+z_o, +z_off, +z_fd, +z_n}:
+      (Tar.so_in(Tar.SLNext{z_o, z_off, z_fd, z_n}, src, f, o), ({==}, {==}))
+    case Tar.SLHdr{+z_o, +z_off, +z_fd, +z_n, +z_got}:
+      (Tar.so_in(Tar.SLHdr{z_o, z_off, z_fd, z_n, z_got}, src, f, o), ({==}, {==}))
+    case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_fd}:
+      (Tar.so_in(Tar.SXSize{z_gz, z_extract, z_verbose, z_fd}, src, f, o), ({==}, {==}))
+    case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_fd, +z_size, +z_k}:
+      (Tar.so_in(Tar.SXFirst{z_gz, z_extract, z_verbose, z_fd, z_size, z_k}, src, f, o), ({==}, {==}))
     case Tar.SOIn{z_st, z_src, +z_f, +z_o}:
       (Tar.so_in(Tar.SOIn{z_st, z_src, z_f, z_o}, src, f, o), ({==}, {==}))
     case Tar.SLv{+z_pre, +z_t, +z_post, z_k}:
@@ -430,16 +455,20 @@ def SOI(inner: Tar.St, src: Tar.Src, +f: Nat, +o: U64.U64, +B: Nat, +hf: {Nat.is
       (Tar.so_in(Tar.SXWho{z_gz, z_v, z_file}, src, f, o), ({==}, {==}))
     case Tar.SOIn2{z_w, +z_base, +z_keep, +z_want, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
       (Tar.so_in(Tar.SOIn2{z_w, z_base, z_keep, z_want, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o), ({==}, {==}))
-    case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-      (Tar.so_in(Tar.SOFeed{z_w, z_s, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o), ({==}, {==}))
+    case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+      (Tar.so_in(Tar.SOFeed{z_w, z_s, z_start, z_k, z_fd, z_f, z_o, z_extract, z_verbose}, src, f, o), ({==}, {==}))
     case Tar.SOFeedIn{z_w, z_s, +z_off, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
       (Tar.so_in(Tar.SOFeedIn{z_w, z_s, z_off, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o), ({==}, {==}))
-    case Tar.SOYield{z_w, z_s, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-      (Tar.so_in(Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}, src, f, o), ({==}, {==}))
+    case Tar.SOYield{z_w, z_s, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+      (Tar.so_in(Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}, src, f, o), ({==}, {==}))
     case Tar.SOWin{z_w, z_a, z_src, +z_o, +z_extract, +z_verbose}:
       (Tar.so_in(Tar.SOWin{z_w, z_a, z_src, z_o, z_extract, z_verbose}, src, f, o), ({==}, {==}))
-    case Tar.SORd{z_w, z_q, +z_path, +z_o, +z_extract, +z_verbose}:
-      (Tar.so_in(Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}, src, f, o), ({==}, {==}))
+    case Tar.SORd{z_w, z_q, +z_fd, +z_o, +z_extract, +z_verbose}:
+      (Tar.so_in(Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}, src, f, o), ({==}, {==}))
+    case Tar.SXOpen{+z_gz, +z_extract, +z_verbose}:
+      (Tar.so_in(Tar.SXOpen{z_gz, z_extract, z_verbose}, src, f, o), ({==}, {==}))
+    case Tar.SLOpen{}:
+      (Tar.so_in(Tar.SLOpen{}, src, f, o), ({==}, {==}))
     case Tar.SCrOut{z_rs, z_cfg}:
       (Tar.so_in(Tar.SCrOut{z_rs, z_cfg}, src, f, o), ({==}, {==}))
     case Tar.SCrId{z_rs, z_cfg}:
@@ -524,15 +553,15 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
       Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SXSay{z_fuel, z_a, z_name, z_off, z_size, z_n, z_extract, z_verbose}, ans), mw)), h)
     case Tar.SXPut{+z_fuel, +z_off, +z_size, +z_n, +z_extract, +z_verbose}:
       Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SXPut{z_fuel, z_off, z_size, z_n, z_extract, z_verbose}, ans), mw)), h)
-    case Tar.SLSize{+z_path}:
-      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLSize{z_path}, ans), mw)), h)
-    case Tar.SLFirst{+z_path, +z_n, +z_got}:
-      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLFirst{z_path, z_n, z_got}, ans), mw)), h)
-    case Tar.SLNext{+z_o, +z_off, +z_path, +z_n}:
-      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLNext{z_o, z_off, z_path, z_n}, ans), mw)), h)
-    case Tar.SLHdr{+z_o, +z_off, +z_path, +z_n, +z_got}:
-      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLHdr{z_o, z_off, z_path, z_n, z_got}, ans), mw)), h)
-    case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_path}:
+    case Tar.SLSize{+z_fd}:
+      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLSize{z_fd}, ans), mw)), h)
+    case Tar.SLFirst{+z_fd, +z_n, +z_got}:
+      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLFirst{z_fd, z_n, z_got}, ans), mw)), h)
+    case Tar.SLNext{+z_o, +z_off, +z_fd, +z_n}:
+      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLNext{z_o, z_off, z_fd, z_n}, ans), mw)), h)
+    case Tar.SLHdr{+z_o, +z_off, +z_fd, +z_n, +z_got}:
+      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLHdr{z_o, z_off, z_fd, z_n, z_got}, ans), mw)), h)
+    case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_fd}:
       match ans:
         case Tar.AGo{}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
@@ -543,7 +572,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.ANum{+a_n}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.ASize{+a_n}:
-          TURN(Tar.x_size(z_gz, z_extract, z_verbose, z_path, a_n), mw, B, W.LEB(1n+W.qd(W.yq(z_gz)), B, hB))
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AData{a_r}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AArr{a_a}:
@@ -551,7 +580,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AKv{+a_k, +a_v}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AStat{+a_k, +a_v, a_ws}:
-          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+          SZT(U32.is_eq(a_k, 0), z_gz, z_extract, z_verbose, z_fd, Tar.stt_of(a_ws), mw, B, W.LEB(1n+W.qd(W.yq(z_gz)), B, hB))
         case Tar.ANames{+a_err, a_names}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AStr{+a_err, +a_s}:
@@ -564,7 +593,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AWords{a_ws}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
-    case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_path, +z_size, +z_k}:
+    case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_fd, +z_size, +z_k}:
       match ans:
         case Tar.AGo{}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
@@ -579,7 +608,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AData{a_r}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AArr{a_a}:
-          TURNG(Tar.x_first(Gzip.is_gzip(a_a), z_gz, z_extract, z_verbose, z_path, z_size, z_k), B, W.XFR(Gzip.is_gzip(a_a), z_gz, z_extract, z_verbose, z_path, z_size, z_k, B, W.LEB(W.qd(W.yq(z_gz)), B, hB)), mw)
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AKv{+a_k, +a_v}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AStat{+a_k, +a_v, a_ws}:
@@ -589,7 +618,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AStr{+a_err, +a_s}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.ARead{a_a, +a_err, +a_got}:
-          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+          TURNG(Tar.rd_full(Tar.rd_ok(a_err, a_got, z_k), Tar.x_first(Gzip.is_gzip(a_a), z_gz, z_extract, z_verbose, z_fd, z_size, z_k)), B, W.RDF(Tar.rd_ok(a_err, a_got, z_k), Tar.x_first(Gzip.is_gzip(a_a), z_gz, z_extract, z_verbose, z_fd, z_size, z_k), B, W.XFR(Gzip.is_gzip(a_a), z_gz, z_extract, z_verbose, z_fd, z_size, z_k, B, W.LEB(W.qd(W.yq(z_gz)), B, hB))), mw)
         case Tar.AWr{a_a, +a_err}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AWho{+a_euid, +a_egid, +a_umask}:
@@ -658,18 +687,18 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
           Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SXSay{y_fuel, y_a, y_name, y_off, y_size, y_n, y_extract, y_verbose}}, ans), mw)), h)
         case Tar.SXPut{+y_fuel, +y_off, +y_size, +y_n, +y_extract, +y_verbose}:
           Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SXPut{y_fuel, y_off, y_size, y_n, y_extract, y_verbose}}, ans), mw)), h)
-        case Tar.SLSize{+y_path}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SLSize{y_path}}, ans), mw)), h)
-        case Tar.SLFirst{+y_path, +y_n, +y_got}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SLFirst{y_path, y_n, y_got}}, ans), mw)), h)
-        case Tar.SLNext{+y_o, +y_off, +y_path, +y_n}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SLNext{y_o, y_off, y_path, y_n}}, ans), mw)), h)
-        case Tar.SLHdr{+y_o, +y_off, +y_path, +y_n, +y_got}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SLHdr{y_o, y_off, y_path, y_n, y_got}}, ans), mw)), h)
-        case Tar.SXSize{+y_gz, +y_extract, +y_verbose, +y_path}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SXSize{y_gz, y_extract, y_verbose, y_path}}, ans), mw)), h)
-        case Tar.SXFirst{+y_gz, +y_extract, +y_verbose, +y_path, +y_size, +y_k}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SXFirst{y_gz, y_extract, y_verbose, y_path, y_size, y_k}}, ans), mw)), h)
+        case Tar.SLSize{+y_fd}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SLSize{y_fd}}, ans), mw)), h)
+        case Tar.SLFirst{+y_fd, +y_n, +y_got}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SLFirst{y_fd, y_n, y_got}}, ans), mw)), h)
+        case Tar.SLNext{+y_o, +y_off, +y_fd, +y_n}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SLNext{y_o, y_off, y_fd, y_n}}, ans), mw)), h)
+        case Tar.SLHdr{+y_o, +y_off, +y_fd, +y_n, +y_got}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SLHdr{y_o, y_off, y_fd, y_n, y_got}}, ans), mw)), h)
+        case Tar.SXSize{+y_gz, +y_extract, +y_verbose, +y_fd}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SXSize{y_gz, y_extract, y_verbose, y_fd}}, ans), mw)), h)
+        case Tar.SXFirst{+y_gz, +y_extract, +y_verbose, +y_fd, +y_size, +y_k}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SXFirst{y_gz, y_extract, y_verbose, y_fd, y_size, y_k}}, ans), mw)), h)
         case Tar.SOIn{y_st, y_src, +y_f, +y_o}:
           match ans:
             case Tar.AGo{}:
@@ -728,16 +757,20 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
           Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SXWho{y_gz, y_v, y_file}}, ans), mw)), h)
         case Tar.SOIn2{y_w, +y_base, +y_keep, +y_want, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
           Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SOIn2{y_w, y_base, y_keep, y_want, y_path, y_f, y_o, y_extract, y_verbose}}, ans), mw)), h)
-        case Tar.SOFeed{y_w, y_s, +y_start, +y_k, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SOFeed{y_w, y_s, y_start, y_k, y_path, y_f, y_o, y_extract, y_verbose}}, ans), mw)), h)
+        case Tar.SOFeed{y_w, y_s, +y_start, +y_k, +y_fd, +y_f, +y_o, +y_extract, +y_verbose}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SOFeed{y_w, y_s, y_start, y_k, y_fd, y_f, y_o, y_extract, y_verbose}}, ans), mw)), h)
         case Tar.SOFeedIn{y_w, y_s, +y_off, +y_start, +y_k, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
           Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SOFeedIn{y_w, y_s, y_off, y_start, y_k, y_path, y_f, y_o, y_extract, y_verbose}}, ans), mw)), h)
-        case Tar.SOYield{y_w, y_s, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SOYield{y_w, y_s, y_path, y_f, y_o, y_extract, y_verbose}}, ans), mw)), h)
+        case Tar.SOYield{y_w, y_s, +y_fd, +y_f, +y_o, +y_extract, +y_verbose}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SOYield{y_w, y_s, y_fd, y_f, y_o, y_extract, y_verbose}}, ans), mw)), h)
         case Tar.SOWin{y_w, y_a, y_src, +y_o, +y_extract, +y_verbose}:
           Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SOWin{y_w, y_a, y_src, y_o, y_extract, y_verbose}}, ans), mw)), h)
-        case Tar.SORd{y_w, y_q, +y_path, +y_o, +y_extract, +y_verbose}:
-          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SORd{y_w, y_q, y_path, y_o, y_extract, y_verbose}}, ans), mw)), h)
+        case Tar.SORd{y_w, y_q, +y_fd, +y_o, +y_extract, +y_verbose}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SORd{y_w, y_q, y_fd, y_o, y_extract, y_verbose}}, ans), mw)), h)
+        case Tar.SXOpen{+y_gz, +y_extract, +y_verbose}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SXOpen{y_gz, y_extract, y_verbose}}, ans), mw)), h)
+        case Tar.SLOpen{}:
+          Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SLOpen{}}, ans), mw)), h)
         case Tar.SCrOut{y_rs, y_cfg}:
           Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLv{z_pre, z_t, z_post, Tar.SCrOut{y_rs, y_cfg}}, ans), mw)), h)
         case Tar.SCrId{y_rs, y_cfg}:
@@ -775,7 +808,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AData{a_r}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AArr{a_a}:
-          TURNG(Tar.pl_go(z_f, z_o, Tar.AcWin{z_w, a_a, z_src}, z_extract, z_verbose), B, W.PLT(z_f, z_o, z_w, a_a, z_src, z_extract, z_verbose, B, WK2(W.qd(W.pot(z_f, z_o)), B, W.LEB(2n+W.qd(W.pot(z_f, z_o)), B, hB))), mw)
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AKv{+a_k, +a_v}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AStat{+a_k, +a_v, a_ws}:
@@ -785,7 +818,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AStr{+a_err, +a_s}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.ARead{a_a, +a_err, +a_got}:
-          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+          TURNG(Tar.so_read(Tar.src_wn(z_src), a_err, a_got, z_w, a_a, z_f, z_o, z_extract, z_verbose), B, SOR(Tar.src_wn(z_src), a_err, a_got, z_w, a_a, z_f, z_o, z_extract, z_verbose, B, WK2(W.qd(W.pot(z_f, z_o)), B, W.LEB(2n+W.qd(W.pot(z_f, z_o)), B, hB))), mw)
         case Tar.AWr{a_a, +a_err}:
           TURNG(Tar.x_wrote(U32.is_eq(a_err, 0), a_err, z_w, a_a, z_src, z_f, z_o, z_extract, z_verbose), B, W.XW(U32.is_eq(a_err, 0), a_err, z_w, a_a, z_src, z_f, z_o, z_extract, z_verbose, B, W.LEB(2n+W.qd(W.pot(z_f, z_o)), B, hB)), mw)
         case Tar.AWho{+a_euid, +a_egid, +a_umask}:
@@ -981,7 +1014,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AArr{a_a}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AKv{+a_k, +a_v}:
-          TURN(Tar.x_chk(U32.is_eq(a_k, 0), a_v, z_gz, z_v, z_file), mw, B, W.XCHK(U32.is_eq(a_k, 0), a_v, z_gz, z_v, z_file, B, W.LEB(4n+W.qd(W.yq(z_gz)), B, hB)))
+          TURN(Tar.x_chk(U32.is_eq(a_k, 0), a_v, z_gz, z_v, z_file), mw, B, W.XCHK(U32.is_eq(a_k, 0), a_v, z_gz, z_v, z_file, B, W.LEB(5n+W.qd(W.yq(z_gz)), B, hB)))
         case Tar.AStat{+a_k, +a_v, a_ws}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.ANames{+a_err, a_names}:
@@ -1005,7 +1038,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AEnv{a_r}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.ANum{+a_n}:
-          TURN(Tar.Go{Tar.QWho{}, Tar.SXWho{z_gz, z_v, z_file}}, mw, B, W.LEB(3n+W.qd(W.yq(z_gz)), B, hB))
+          TURN(Tar.Go{Tar.QWho{}, Tar.SXWho{z_gz, z_v, z_file}}, mw, B, W.LEB(4n+W.qd(W.yq(z_gz)), B, hB))
         case Tar.ASize{+a_n}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AData{a_r}:
@@ -1057,7 +1090,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AWr{a_a, +a_err}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AWho{+a_euid, +a_egid, +a_umask}:
-          TURN(Tar.x_in(z_gz, Tar.xs_new(U32.is_eq(a_euid, 0)), z_v, z_file), mw, B, W.XDSH(String.eq(z_file, "-"), z_gz, Tar.xs_new(U32.is_eq(a_euid, 0)), z_v, z_file, B, W.LEB(2n+W.qd(W.yq(z_gz)), B, hB)))
+          TURN(Tar.x_in(z_gz, Tar.xs_new(U32.is_eq(a_euid, 0)), z_v, z_file), mw, B, W.XDSH(String.eq(z_file, "-"), z_gz, Tar.xs_new(U32.is_eq(a_euid, 0)), z_v, z_file, B, W.LEB(3n+W.qd(W.yq(z_gz)), B, hB)))
         case Tar.AWords{a_ws}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
     case Tar.SOIn2{z_w, +z_base, +z_keep, +z_want, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
@@ -1092,7 +1125,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AWords{a_ws}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
-    case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
+    case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
       match ans:
         case Tar.AGo{}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
@@ -1107,7 +1140,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AData{a_r}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AArr{a_a}:
-          TURNG(Tar.pl_go(z_f, z_o, Tar.AcRd{z_w, Tar.gz_fed(a_a, z_start, z_k, z_s), z_path}, z_extract, z_verbose), B, W.PLTR(z_f, z_o, z_w, Tar.gz_fed(a_a, z_start, z_k, z_s), z_path, z_extract, z_verbose, B, W.LEB(W.qd(W.pot(z_f, z_o)), B, hB)), mw)
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AKv{+a_k, +a_v}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AStat{+a_k, +a_v, a_ws}:
@@ -1117,7 +1150,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AStr{+a_err, +a_s}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.ARead{a_a, +a_err, +a_got}:
-          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+          TURNG(Tar.rd_full(Tar.rd_ok(a_err, a_got, z_k), Tar.pl_go(z_f, z_o, Tar.AcRd{z_w, Tar.gz_fed(a_a, z_start, z_k, z_s), z_fd}, z_extract, z_verbose)), B, W.RDF(Tar.rd_ok(a_err, a_got, z_k), Tar.pl_go(z_f, z_o, Tar.AcRd{z_w, Tar.gz_fed(a_a, z_start, z_k, z_s), z_fd}, z_extract, z_verbose), B, W.PLTR(z_f, z_o, z_w, Tar.gz_fed(a_a, z_start, z_k, z_s), z_fd, z_extract, z_verbose, B, W.LEB(W.qd(W.pot(z_f, z_o)), B, hB))), mw)
         case Tar.AWr{a_a, +a_err}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AWho{+a_euid, +a_egid, +a_umask}:
@@ -1156,7 +1189,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AWords{a_ws}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
-    case Tar.SOYield{z_w, z_s, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
+    case Tar.SOYield{z_w, z_s, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
       match ans:
         case Tar.AGo{}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
@@ -1165,7 +1198,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AEnv{a_r}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.ANum{+a_n}:
-          TURNG(Tar.pl_go(z_f, z_o, Tar.AcRd{z_w, Tar.gz_go(z_s), z_path}, z_extract, z_verbose), B, W.PLTR(z_f, z_o, z_w, Tar.gz_go(z_s), z_path, z_extract, z_verbose, B, W.LEB(W.qd(W.pot(z_f, z_o)), B, hB)), mw)
+          TURNG(Tar.pl_go(z_f, z_o, Tar.AcRd{z_w, Tar.gz_go(z_s), z_fd}, z_extract, z_verbose), B, W.PLTR(z_f, z_o, z_w, Tar.gz_go(z_s), z_fd, z_extract, z_verbose, B, W.LEB(W.qd(W.pot(z_f, z_o)), B, hB)), mw)
         case Tar.ASize{+a_n}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AData{a_r}:
@@ -1220,7 +1253,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AWords{a_ws}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
-    case Tar.SORd{z_w, z_q, +z_path, +z_o, +z_extract, +z_verbose}:
+    case Tar.SORd{z_w, z_q, +z_fd, +z_o, +z_extract, +z_verbose}:
       match ans:
         case Tar.AGo{}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
@@ -1229,7 +1262,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
         case Tar.AEnv{a_r}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.ANum{+a_n}:
-          TURNG(Tar.pl_go(Tar.xinner(z_o), z_o, Tar.AcRd{z_w, z_q, z_path}, z_extract, z_verbose), B, W.PLTR(Tar.xinner(z_o), z_o, z_w, z_q, z_path, z_extract, z_verbose, B, W.LEB(W.qd(W.pot(Tar.xinner(z_o), z_o)), B, hB)), mw)
+          TURNG(Tar.pl_go(Tar.xinner(z_o), z_o, Tar.AcRd{z_w, z_q, z_fd}, z_extract, z_verbose), B, W.PLTR(Tar.xinner(z_o), z_o, z_w, z_q, z_fd, z_extract, z_verbose, B, W.LEB(W.qd(W.pot(Tar.xinner(z_o), z_o)), B, hB)), mw)
         case Tar.ASize{+a_n}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AData{a_r}:
@@ -1252,6 +1285,40 @@ def STEP(st: Tar.St, ans: Tar.Ans, mw: Tar.Mw, +B: Nat, hB: {W.Pp(Tar.Mt{st, Tar
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
         case Tar.AWords{a_ws}:
           TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+    case Tar.SXOpen{+z_gz, +z_extract, +z_verbose}:
+      match ans:
+        case Tar.AGo{}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.AArgs{a_args}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.AEnv{a_r}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.ANum{+a_n}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.ASize{+a_n}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.AData{a_r}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.AArr{a_a}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.AKv{+a_k, +a_v}:
+          TURN(Tar.x_opened(U32.is_eq(a_k, 0), z_gz, z_extract, z_verbose, a_v), mw, B, W.XOPD(U32.is_eq(a_k, 0), z_gz, z_extract, z_verbose, a_v, B, W.LEB(2n+W.qd(W.yq(z_gz)), B, hB)))
+        case Tar.AStat{+a_k, +a_v, a_ws}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.ANames{+a_err, a_names}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.AStr{+a_err, +a_s}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.ARead{a_a, +a_err, +a_got}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.AWr{a_a, +a_err}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.AWho{+a_euid, +a_egid, +a_umask}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+        case Tar.AWords{a_ws}:
+          TURN(Tar.die("tar: internal: an answer the machine did not ask for"), mw, B, {==})
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SLOpen{}, ans), mw)), h)
     case Tar.SCrOut{z_rs, z_cfg}:
       Arr.C1.Bool.clash.ft(T1.RP(W.Ii, W.Pp, 0n, B, Tar.m_turn(Tar.step(Tar.SCrOut{z_rs, z_cfg}, ans), mw)), h)
     case Tar.SCrId{z_rs, z_cfg}:
@@ -1312,22 +1379,22 @@ def ONE0(+g: Bool) -> {Nat.is_lt(0n, W.one(g)) == True{} : Bool}:
     case False{}:
       {==}
 
-# 4 + 4Y < 2^4 Y for Y at least 1
-def ZG(Y: Nat, +hY: {Nat.is_lt(0n, Y) == True{} : Bool}) -> {Nat.is_lt(4n+W.qd(Y), U64.up(4n, Y)) == True{} : Bool}:
+# 5 + 4Y < 2^4 Y for Y at least 1
+def ZG(Y: Nat, +hY: {Nat.is_lt(0n, Y) == True{} : Bool}) -> {Nat.is_lt(5n+W.qd(Y), U64.up(4n, Y)) == True{} : Bool}:
   match Y:
     case 0n:
-      Arr.C1.Bool.clash.ft({Nat.is_lt(4n+W.qd(0n), U64.up(4n, 0n)) == True{} : Bool}, hY)
+      Arr.C1.Bool.clash.ft({Nat.is_lt(5n+W.qd(0n), U64.up(4n, 0n)) == True{} : Bool}, hY)
     case 1n+(+u):
-      Nt.lt.le2(W.qd(u), 1n+Nat.double(Nat.double(W.qd(u))), 8n+Nat.double(Nat.double(W.qd(u))), Nt.le.trans(W.qd(u), Nat.double(W.qd(u)), Nat.double(Nat.double(W.qd(u))), Nt.LE2(W.qd(u)), Nt.LE2(Nat.double(W.qd(u)))), Nt.le.addl(7n, Nat.double(Nat.double(W.qd(u)))))
+      Nt.lt.le2(W.qd(u), 1n+Nat.double(Nat.double(W.qd(u))), 7n+Nat.double(Nat.double(W.qd(u))), Nt.le.trans(W.qd(u), Nat.double(W.qd(u)), Nat.double(Nat.double(W.qd(u))), Nt.LE2(W.qd(u)), Nt.LE2(Nat.double(W.qd(u)))), Nt.le.addl(6n, Nat.double(Nat.double(W.qd(u)))))
 
-# 4 + 4 yq < 2^112 w for one(g) <= w: yq = 2^21 2^64 one(g), and
+# 5 + 4 yq < 2^112 w for one(g) <= w: yq = 2^21 2^64 one(g), and
 # 2^23 2^4 yq = 2^112 one(g) (w kept a variable: a closed 2^112 is expanded)
-def HBQ(+g: Bool, +w: Nat, +hw: {Nat.is_lt(W.one(g), 1n+w) == True{} : Bool}) -> {Nat.is_lt(4n+W.qd(W.yq(g)), U64.up(112n, w)) == True{} : Bool}:
+def HBQ(+g: Bool, +w: Nat, +hw: {Nat.is_lt(W.one(g), 1n+w) == True{} : Bool}) -> {Nat.is_lt(5n+W.qd(W.yq(g)), U64.up(112n, w)) == True{} : Bool}:
   +v = W.one(g)
   +Y = U64.up(21n, U64.up(64n, v))
   +Z = U64.up(4n, Y)
   +hY = Nt.lt.le2(0n, v, Y, ONE0(g), Nt.le.trans(v, U64.up(64n, v), Y, UPX(64n, v), UPX(21n, U64.up(64n, v))))
-  Nt.lt.le2(4n+W.qd(Y), Z, U64.up(112n, w), ZG(Y, hY), Nt.le.trans(Z, U64.up(23n, Z), U64.up(112n, w), UPX(23n, Z), W.UPLE(112n, v, w, hw)))
+  Nt.lt.le2(5n+W.qd(Y), Z, U64.up(112n, w), ZG(Y, hY), Nt.le.trans(Z, U64.up(23n, Z), U64.up(112n, w), UPX(23n, Z), W.UPLE(112n, v, w, hw)))
 
 # 2^k a <= 2^d b for a <= b and d = k
 def UPD(+d: Nat, +k: Nat, e: {d == k : Nat}, +a: Nat, +b: Nat, +h: {Nat.is_lt(a, 1n+b) == True{} : Bool}) -> {Nat.is_lt(U64.up(k, a), 1n+U64.up(d, b)) == True{} : Bool}:
@@ -1343,12 +1410,12 @@ def XDE(bytes: List<&2, U32>) -> {Tar.xdepth_in(bytes) == 112n : Nat}:
 
 # the start's potential is below the run's 2^depth (the depth kept stuck
 # on the bytes: a closed 2^112 is expanded)
-def HB(+bytes: List<&2, U32>, +g: Bool) -> {Nat.is_lt(4n+W.qd(W.yq(g)), T1.pw(Tar.xdepth_in(bytes))) == True{} : Bool}:
-  Nt.LTLE(4n+W.qd(W.yq(g)), U64.up(112n, W.one(g)), U64.up(Tar.xdepth_in(bytes), 1n), HBQ(g, W.one(g), Nt.le.refl(W.one(g))), UPD(Tar.xdepth_in(bytes), 112n, XDE(bytes), W.one(g), 1n, W.ONE2(g)))
+def HB(+bytes: List<&2, U32>, +g: Bool) -> {Nat.is_lt(5n+W.qd(W.yq(g)), T1.pw(Tar.xdepth_in(bytes))) == True{} : Bool}:
+  Nt.LTLE(5n+W.qd(W.yq(g)), U64.up(112n, W.one(g)), U64.up(Tar.xdepth_in(bytes), 1n), HBQ(g, W.one(g), Nt.le.refl(W.one(g))), UPD(Tar.xdepth_in(bytes), 112n, XDE(bytes), W.one(g), 1n, W.ONE2(g)))
 
 # Exported
 # --------
 
 # tar x of any bytes in any world stops within its 2^112 steps
-def TOTAL(+bytes: List<&2, U32>, +gz: Bool, +w: Fs.World) -> {Tar.extract_done(bytes, gz, w) == True{} : Bool}:
-  STOPS(Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QOpenAt{4294967295, ".", 33, 0}, Tar.SXChk{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1)), 4n+W.qd(W.yq(gz)), {==}, {==}, HB(bytes, gz))
+def TOTAL(+bytes: List<&2, U32>, +gz: Bool, +file: String, +threads: U32, +w: Fs.World) -> {Tar.extract_done(bytes, gz, file, threads, w) == True{} : Bool}:
+  STOPS(Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QOpenAt{4294967295, ".", 33, 0}, Tar.SXChk{gz, False{}, file}}, Tar.mw_new(Tar.OqM{}, w, bytes, threads)), 5n+W.qd(W.yq(gz)), {==}, {==}, HB(bytes, gz))

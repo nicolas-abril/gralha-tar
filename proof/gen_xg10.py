@@ -6,9 +6,9 @@ IP = "ip"
 MW = "Tar.Mw{os, ps, inp, mo, th, tr, ms, log}"
 BM = "Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)"
 LW = "RL29.lw"
-CTX = "+kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
+CTX = "+kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
 CTA = "kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log"
-PRE = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}"
+PRE = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}"
 PRA = "gzv, hz, hn, hF"
 DR = "Rr.drop_for(n, t)"
 WS = "Tar.w_shift(Tar.WHead{t}, %s)" % DR
@@ -83,29 +83,29 @@ import ../../bend2-libs/u64/u64.bend as U64
 # The source holds no damage at a window
 # --------------------------------------
 
-def hsx(+ip: String) -> Tar.Src & Bool:
-  (Tar.CIn{0, U64.zero(), False{}, ip}, True{})
+def hsx(+ip: U32) -> Tar.Src & Bool:
+  (Tar.CIn{0, U64.zero(), False{}, ""}, True{})
 
-def hsf(q: Rr.Gq, +n: U32, +eof: Bool, +ip: String) -> Tar.Src & Bool:
+def hsf(q: Rr.Gq, +n: U32, +eof: Bool, +ip: U32) -> Tar.Src & Bool:
   match q:
     case Rr.GWin{a, nn, e, s}:
       Tar.src_held(Tar.CGz{s, n, eof, ip})
     case _:
       hsx(ip)
 
-def hsg(q: Rr.Gq, +n: U32, +eof: Bool, +ip: String) -> Tar.Src & Bool:
+def hsg(q: Rr.Gq, +n: U32, +eof: Bool, +ip: U32) -> Tar.Src & Bool:
   match q:
     case Rr.GWin{a, nn, e, s}:
       (Tar.CGz{s, n, eof, ip}, False{})
     case _:
       hsx(ip)
 
-def HL2(-q: Rr.Gq, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +ip: String, +ee: {hsf(q, n, eof, ip) == hsg(q, n, eof, ip) : Tar.Src & Bool}, +hh: {q == %(GWE)s : Rr.Gq}) -> %(GOALH)s:
+def HL2(-q: Rr.Gq, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +ip: U32, +ee: {hsf(q, n, eof, ip) == hsg(q, n, eof, ip) : Tar.Src & Bool}, +hh: {q == %(GWE)s : Rr.Gq}) -> %(GOALH)s:
   Equal.trans(Tar.Src & Bool, Tar.src_held(Tar.CGz{gs, n, eof, ip}), hsf(q, n, eof, ip), (Tar.CGz{gs, n, eof, ip}, False{}),
     Equal.sym(Tar.Src & Bool, hsf(q, n, eof, ip), Tar.src_held(Tar.CGz{gs, n, eof, ip}), Equal.cong(Rr.Gq, Tar.Src & Bool, y => hsf(y, n, eof, ip), q, %(GWE)s, hh)),
     Equal.trans(Tar.Src & Bool, hsf(q, n, eof, ip), hsg(q, n, eof, ip), (Tar.CGz{gs, n, eof, ip}, False{}), ee, Equal.cong(Rr.Gq, Tar.Src & Bool, y => hsg(y, n, eof, ip), q, %(GWE)s, hh)))
 
-def HLDV(+D: List<&2, U32>, v: Sc.Sv, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +ip: String,
+def HLDV(+D: List<&2, U32>, v: Sc.Sv, +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +b: U64.U64, +ip: U32,
     +hh: {GZR1.ga(v) == %(GWE)s : Rr.Gq}, +sh: {Sc.shows(D, v, b, Rr.out_lim()) == True{} : Bool}) -> %(GOALH)s:
   match v:
     case Sc.Sv{r, +g}:
@@ -130,7 +130,7 @@ SH = lambda y: "Bool.and(Sc.shows(out, %s, b, Rr.out_lim()), Nat.is_lt(c, Nat.ad
 MB = "Nat.is_lt(c, Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(out)), 2n))"
 out += '''
 def GQH.c(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out>, -v: Sc.Sv, cp: XF18.C6<v>, +b: U64.U64, +c: Nat, +j: Gq2.J(R4.KOk{}, z, out, Rr.out_lim(), v, b, c), -q: Rr.Gq, +e: {q == GZR1.ga(v) : Rr.Gq}, hs: XG3.szk(k, v, z),
-    +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +h: {q == %(GWE)s : Rr.Gq}, +ip: String)
+    +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +h: {q == %(GWE)s : Rr.Gq}, +ip: U32)
     -> Pair(%(GOALH)s, XG3.GQ<k, z, out, q, b, c>):
   match cp:
     case XF18.C6{w1, w2, w3, w4, w5, w6, +e1, +e2, +e3, +e4, +e5, +e6}:
@@ -144,7 +144,7 @@ def GQH.c(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out
 
 # Exported: no damage held at a window request, and GQ back
 def GQH(+k: Bool, +z: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<z, out>, -q: Rr.Gq, +b: U64.U64, +c: Nat, g: XG3.GQ<k, z, out, q, b, c>,
-    +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +h: {q == %(GWE)s : Rr.Gq}, +ip: String)
+    +T: Arr.D.BT, +n: U32, +eof: Bool, -gs: Rr.Gs, +h: {q == %(GWE)s : Rr.Gq}, +ip: U32)
     -> Pair(%(GOALH)s, XG3.GQ<k, z, out, q, b, c>):
   match g:
     case XG3.GQ{v, +j, +e, hs}:

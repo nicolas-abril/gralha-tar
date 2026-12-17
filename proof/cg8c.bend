@@ -93,6 +93,18 @@ def ZRR(+ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>,
       match h:
         case (hq, hb):
           Empty.absurd(Sigma<&1, &1, CG5.LXS(False{}, Tar.m_turn(Tar.Go{Tar.QFillIn{f0, f1, f2, f3, f4}, Tar.SCRead{fuel, more, src, cap, pos, n, path, sc, bx}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), _ => CG8B.FI(Tar.m_turn(Tar.Go{Tar.QFillIn{f0, f1, f2, f3, f4}, Tar.SCRead{fuel, more, src, cap, pos, n, path, sc, bx}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)>, hq)
+    case Tar.QOpenIn{f0}:
+      match h:
+        case (hq, hb):
+          Empty.absurd(Sigma<&1, &1, CG5.LXS(False{}, Tar.m_turn(Tar.Go{Tar.QOpenIn{f0}, Tar.SCRead{fuel, more, src, cap, pos, n, path, sc, bx}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), _ => CG8B.FI(Tar.m_turn(Tar.Go{Tar.QOpenIn{f0}, Tar.SCRead{fuel, more, src, cap, pos, n, path, sc, bx}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)>, hq)
+    case Tar.QStatIn{f0}:
+      match h:
+        case (hq, hb):
+          Empty.absurd(Sigma<&1, &1, CG5.LXS(False{}, Tar.m_turn(Tar.Go{Tar.QStatIn{f0}, Tar.SCRead{fuel, more, src, cap, pos, n, path, sc, bx}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), _ => CG8B.FI(Tar.m_turn(Tar.Go{Tar.QStatIn{f0}, Tar.SCRead{fuel, more, src, cap, pos, n, path, sc, bx}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)>, hq)
+    case Tar.QPreadIn{f0, f1, f2, f3, f4}:
+      match h:
+        case (hq, hb):
+          Empty.absurd(Sigma<&1, &1, CG5.LXS(False{}, Tar.m_turn(Tar.Go{Tar.QPreadIn{f0, f1, f2, f3, f4}, Tar.SCRead{fuel, more, src, cap, pos, n, path, sc, bx}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), _ => CG8B.FI(Tar.m_turn(Tar.Go{Tar.QPreadIn{f0, f1, f2, f3, f4}, Tar.SCRead{fuel, more, src, cap, pos, n, path, sc, bx}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)>, hq)
     case Tar.QPut{f0, f1, f2, f3}:
       match h:
         case (hq, hb):
@@ -293,6 +305,10 @@ def ZRN2(+ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>
       Empty.absurd(Sigma<&1, &1, CG5.LXS(False{}, Tar.m_turn(Tar.Go{q, Tar.SOWin{f0, f1, f2, f3, f4, f5}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), _ => CG8B.FI(Tar.m_turn(Tar.Go{q, Tar.SOWin{f0, f1, f2, f3, f4, f5}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)>, hv)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Empty.absurd(Sigma<&1, &1, CG5.LXS(False{}, Tar.m_turn(Tar.Go{q, Tar.SORd{f0, f1, f2, f3, f4, f5}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), _ => CG8B.FI(Tar.m_turn(Tar.Go{q, Tar.SORd{f0, f1, f2, f3, f4, f5}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)>, hv)
+    case Tar.SXOpen{f0, f1, f2}:
+      Empty.absurd(Sigma<&1, &1, CG5.LXS(False{}, Tar.m_turn(Tar.Go{q, Tar.SXOpen{f0, f1, f2}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), _ => CG8B.FI(Tar.m_turn(Tar.Go{q, Tar.SXOpen{f0, f1, f2}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)>, hv)
+    case Tar.SLOpen{}:
+      Empty.absurd(Sigma<&1, &1, CG5.LXS(False{}, Tar.m_turn(Tar.Go{q, Tar.SLOpen{}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), _ => CG8B.FI(Tar.m_turn(Tar.Go{q, Tar.SLOpen{}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)>, hv)
     case Tar.SCrOut{f0, f1}:
       Empty.absurd(Sigma<&1, &1, CG5.LXS(False{}, Tar.m_turn(Tar.Go{q, Tar.SCrOut{f0, f1}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L), _ => CG8B.FI(Tar.m_turn(Tar.Go{q, Tar.SCrOut{f0, f1}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), U32.to_nat(Tar.cfg_depth(C)), T0, w0, L, B, U)>, hv)
     case Tar.SCrId{f0, f1}:

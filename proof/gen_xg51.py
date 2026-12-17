@@ -40,10 +40,10 @@ def Q(d, sz, t="t"):
     return f"BL.app({d}, BL.app(BL.zeros(U32.to_nat(Ustar.padding({sz}))), CE2.plain({t}, zz)))"
 
 def PX(k, sz, d, t="t"):
-    return f"XG26.PXZ({H(k, sz)}, {Q(d, sz, t)}, 3n+RP7.pc({H(k, sz)}), False{{}}, \"/dev/stdin\", inp, z, D, out, th)"
+    return f"XG26.PXZ({H(k, sz)}, {Q(d, sz, t)}, 3n+RP7.pc({H(k, sz)}), False{{}}, Tar.in_fd(), inp, z, D, out, th)"
 
 def GMS(m, t, c):
-    return f"XG15.GMS({m}, {t}, zz, {c}, U, A, F0, False{{}}, \"/dev/stdin\", v, inp, z, D, out, th)"
+    return f"XG15.GMS({m}, {t}, zz, {c}, U, A, F0, False{{}}, Tar.in_fd(), v, inp, z, D, out, th)"
 
 def CX(k, sz):
     return f"RL95.cx(RP7.pc({H(k, sz)}), U, path, link, {sz})"
@@ -68,7 +68,7 @@ p("""# bridge-xgx 3, layer 51: the member dispatch of tar x over the gzip'd
 #   PXL(ms, zz, inp, z, D, out, th): the per-member xg26 PXZ (xg33 PXZL with inp).
 #   HYPXZ(ms, zz, U, eU, eU2, A, F0, v, inp, z, D, out, th, gzv, hz, hI, eA,
 #     hu0, hg0, kp: KPZ(ms, v), px: PXL(ms, ..), hms, hax)
-#     : XG15.GHYP(ms, RL95.csx(ms, U), zz, U, A, F0, False, "/dev/stdin", v, inp, z, D, out, th).""")
+#     : XG15.GHYP(ms, RL95.csx(ms, U), zz, U, A, F0, False, Tar.in_fd(), v, inp, z, D, out, th).""")
 p("""import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -157,8 +157,8 @@ p(rl151[rl151.index("def ADS("):rl151.index("def MSF54(")].rstrip() + "\n")
 # GMS at a larger cost
 p(f"""# xg15 GMS at a larger cost
 def GMSW.r(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +c2: Nat, +q: XG15.Gx, -gs: Rr.Gs, +X: M.Xs, +v: Bool, {IO},
-    +hc: {{Nat.is_lt(c, 1n+c2) == True{{}} : Bool}}, r: XG15.GMST(m, t, zz, c, q, gs, X, False{{}}, "/dev/stdin", v, {IOA}))
-    -> XG15.GMST(m, t, zz, c2, q, gs, X, False{{}}, "/dev/stdin", v, {IOA}):
+    +hc: {{Nat.is_lt(c, 1n+c2) == True{{}} : Bool}}, r: XG15.GMST(m, t, zz, c, q, gs, X, False{{}}, Tar.in_fd(), v, {IOA}))
+    -> XG15.GMST(m, t, zz, c2, q, gs, X, False{{}}, Tar.in_fd(), v, {IOA}):
   match r:
     case (+C, r1):
       match r1:
@@ -175,8 +175,8 @@ def GMSW.r(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +c2: Nat, +q: XG
                           (C, (q2, (gs2, (e, (i2, (fb2, Nt.le.trans(Nat.add(XG15.gpot(q), XG15.gqfc(q2)), Nat.add(c, R), Nat.add(c2, R), hl, Nt.add.le.l(c, c2, R, hc))))))))
 
 def GMSW(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +c2: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +v: Bool, {IO},
-    +hc: {{Nat.is_lt(c, 1n+c2) == True{{}} : Bool}}, s: XG15.GMS(m, t, zz, c, U, A, F0, False{{}}, "/dev/stdin", v, {IOA}))
-    -> XG15.GMS(m, t, zz, c2, U, A, F0, False{{}}, "/dev/stdin", v, {IOA}):
+    +hc: {{Nat.is_lt(c, 1n+c2) == True{{}} : Bool}}, s: XG15.GMS(m, t, zz, c, U, A, F0, False{{}}, Tar.in_fd(), v, {IOA}))
+    -> XG15.GMS(m, t, zz, c2, U, A, F0, False{{}}, Tar.in_fd(), v, {IOA}):
   +q => gs => +X => i => +tm => +fb => +hf => +hw => GMSW.r(m, t, zz, c, c2, q, gs, X, v, {IOA}, hc,
     s(q, gs, X, i, tm, fb, Nt.le.lt(Nat.add(c, A), Nat.add(c2, A), XG15.gpot(q), Nt.add.le.l(c, c2, A, hc), hf), hw))
 
@@ -321,8 +321,8 @@ def MSK({FIELDS}, {CTX},
 # ---------------
 
 def HYPX.p(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +c: Nat, +cs: List<&2, Nat>, +zz: Nat, +U: Nat, +A: Nat, +F0: RL79.Fr, +v: Bool, {IO},
-    r: Sigma<&1, &1, {GMS('m', 't', 'c')}, s => RL79.PRS(m)>, h: XG15.GHYP(t, cs, zz, U, A, F0, False{{}}, "/dev/stdin", v, {IOA}))
-    -> XG15.GHYP(Con{{m, t}}, Con{{c, cs}}, zz, U, A, F0, False{{}}, "/dev/stdin", v, {IOA}):
+    r: Sigma<&1, &1, {GMS('m', 't', 'c')}, s => RL79.PRS(m)>, h: XG15.GHYP(t, cs, zz, U, A, F0, False{{}}, Tar.in_fd(), v, {IOA}))
+    -> XG15.GHYP(Con{{m, t}}, Con{{c, cs}}, zz, U, A, F0, False{{}}, Tar.in_fd(), v, {IOA}):
   match r:
     case (s, pr):
       (s, (pr, h))
@@ -358,7 +358,7 @@ def HYPM({FIELDS}, {CTX},
 def HYPXZ(ms: List<&2, CE1.Mm>, +zz: Nat, +U: Nat, +eU: {EU}, +eU2: {EU2}, +A: Nat, +F0: RL79.Fr, +v: Bool, {IO},
     +gzv: {GZV}, +hz: {HZ}, +hI: {HI}, +eA: {EA}, +hu0: {HU0}, +hg0: {HG0}, kp: KPZ(ms, v), px: PXL(ms, zz, {IOA}),
     +hms: {{CE21.msok(ms) == True{{}} : Bool}}, +hax: {{KE8.allx(CE2.rdall(ms)) == True{{}} : Bool}})
-    -> XG15.GHYP(ms, RL95.csx(ms, U), zz, U, A, F0, False{{}}, "/dev/stdin", v, {IOA}):
+    -> XG15.GHYP(ms, RL95.csx(ms, U), zz, U, A, F0, False{{}}, Tar.in_fd(), v, {IOA}):
   match ms:
     case Nil{{}}:
       Unit{{}}

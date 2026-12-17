@@ -122,7 +122,7 @@ def ents_eq(xs: List<&2, Fs.Ent>, ys: List<&2, Fs.Ent>, ok: Bool) -> Bool:
 
 # tar_real's round trip of an archive of w's roots
 def back(+w: Fs.World, +bytes: List<&2, U32>, gz: Bool) -> Bool:
-  ents_eq(Wo.view(Tar.run_extract(bytes, gz, Wo.clear(w, roots())), roots()), Wo.expect(w, roots()), True{})
+  ents_eq(Wo.view(Tar.run_extract(bytes, gz, "-", 1, Wo.clear(w, roots())), roots()), Wo.expect(w, roots()), True{})
 
 def report(+w: Fs.World, +tgz: List<&2, U32>, +tar: List<&2, U32>) -> IO(Unit):
   do IO<Unit>:

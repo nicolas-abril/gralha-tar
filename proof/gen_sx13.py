@@ -127,6 +127,21 @@ o.append('''def TQO(+d: U32, +name: String, +fl: U32, +mode: U32, c: X11.qsh(Tar
        P0, GOAL('Tar.QOpenAt{d, name, %s, _}' % P49),
        HT('z', 'mode'), P49, HT(P49, 'z'), P0, ARGS))
 
+# MOI: the archive's open (QOpenIn): its descriptor is outside the
+# process's table, only inp changes (m_open_in), so the model's state is
+# packed as for any request that is no fs call
+o.append('''# the archive's open answered: the model's ps, trace and log unchanged
+def MOI(r: M.Pr, os: Tar.Oq, %s, st: Tar.St, +w0: Fs.World, +xr: T.Xr, +ho: {X12.oqm(os) == True{} : Bool}, hm: X12.md(%s, xr),
+    +ht: {T.xrun(tr, w0) == xr : T.Xr}, h: @+v: Tar.Av -> Unit -> X11.nxg(xr, st, v)) -> MP(w0, Tar.Mt{st, Tar.m_open_in(r, os, %s, %s)}):
+  match r:
+    case M.Pr{+ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          X12.PACK(v => Unit, Tar.m_open_in(M.Pr{ps2, M.ROk{fd}}, os, %s, %s), st, w0, xr, ho, ht, hm, Unit{}, h)
+        case M.RErr{+e}:
+          X12.PACK(v => Unit, Tar.m_open_in(M.Pr{ps2, M.RErr{e}}, os, %s, %s), st, w0, xr, ho, ht, hm, Unit{}, h)
+''' % (PRM, PS, PS, A2, PS, A2, PS, A2))
+
 # TQ
 o.append('# a request of the machine\'s, answered')
 o.append('def TQ(q: Tar.Req, st: Tar.St, os: Tar.Oq, %s, +w0: Fs.World, +xr: T.Xr, hs: X11.qsh(q),' % PRM)
@@ -146,6 +161,12 @@ for c, fs in RQ:
     elif c == 'QSize':
         o.append('    case %s:' % pat(c, fs, plus=set(fs)))
         o.append('      X12.MSZ(Tar.wfile(M.ps_w(%s), Hs.utf8(name)), os, %s, st, w0, xr, ho, hm, ht, h)' % (PS, ARGS))
+    elif c == 'QFill':
+        o.append('    case Tar.QFill{+name, +off, a, +start, +n}:')
+        o.append('      X12.MFL(Tar.wfile(M.ps_w(%s), Hs.utf8(name)), off, a, start, n, os, %s, st, w0, xr, ho, hm, ht, h)' % (PS, ARGS))
+    elif c == 'QOpenIn':
+        o.append('    case Tar.QOpenIn{+name}:')
+        o.append('      MOI(M.openat(%s, M.DCwd{}, name, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0), os, %s, st, w0, xr, ho, hm, ht, h)' % (PS, ARGS))
     elif c in FS:
         o.append('    case %s:' % pat(c, fs, plus=set(fs)))
         o.append('      X12.MQR(%s, {==}, os, %s, st, w0, xr, ho, hm, ht, h)' % (FS[c], ARGS))
@@ -237,7 +258,7 @@ for c, fs in XO:
     else:
         o.append('      JAI(stk, xr, h)')
 o.append('')
-RD = {'SOArr', 'SOIn2', 'SOFeed', 'SOFeedIn', 'SOYield', 'SOWin', 'SORd', 'SXClose', 'SXStop', 'SXIn', 'SXSize', 'SXFirst', 'SXMeta'}
+RD = {'SOArr', 'SOIn2', 'SOFeed', 'SOFeedIn', 'SOYield', 'SOWin', 'SORd', 'SXClose', 'SXStop', 'SXIn', 'SXOpen', 'SXSize', 'SXFirst', 'SXMeta'}
 o.append('def FINS(st: Tar.St, v: Tar.Av, +xr: T.Xr, h: X11.nxg(xr, st, v)) -> X11.ai(xr):')
 o.append('  match st:')
 for c, fs in ST:
@@ -297,11 +318,11 @@ def FINB(+w0: Fs.World, -t: Tar.Mt, c: MP(w0, t)) -> {T.all_inside(T.xr_ms(T.xru
           %Equal.sym(Tar.Mt, t, y, e) : {T.all_inside(T.xr_ms(T.xrun(Tar.mt_tr(_), w0))) == True{} : Bool}
           FIN(w0, y, hy)
 
-# the start: x_trace_w's QWho, answered by the model from w (mode A, no
+# the start: x_trace_w's QWho (any archive file, any thread count), answered by the model from w (mode A, no
 # change yet)
-def START(+bytes: List<&2, U32>, +gz: Bool, +w: Fs.World)
-    -> MP(w, Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1))):
-  TG(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, T.Xr{M.Ps{w, []}, [], []}, (Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, ({==}, (Unit{}, +v => u => {==}))),
-    Tar.mw_new(Tar.OqM{}, w, bytes, 1), w, {==}, {==}, (True{}, {==}))
+def START(+bytes: List<&2, U32>, +gz: Bool, +file: String, +threads: U32, +w: Fs.World)
+    -> MP(w, Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, Tar.mw_new(Tar.OqM{}, w, bytes, threads))):
+  TG(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, T.Xr{M.Ps{w, []}, [], []}, (Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, ({==}, (Unit{}, +v => u => {==}))),
+    Tar.mw_new(Tar.OqM{}, w, bytes, threads), w, {==}, {==}, (True{}, {==}))
 ''')
 print('\n'.join(o))

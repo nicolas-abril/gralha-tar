@@ -69,18 +69,18 @@ def SJ(+z: List<&2, U32>, st: Tar.St, ans: Tar.Ans) -> Type:
       R6.WS<z, a, src>
     case Tar.SXStop{x, line, f, o}:
       {String.eq(line, "") == False{} : Bool}
-    case Tar.SORd{w, b, path, o, x, v}:
-      Pair(R2.GB<z, b>, {path == "/dev/stdin" : String})
-    case Tar.SOYield{w, s, path, f, o, x, v}:
-      Pair(R1.RQ<z, Rr.GYield{s}>, {path == "/dev/stdin" : String})
+    case Tar.SORd{w, b, fd, o, x, v}:
+      Pair(R2.GB<z, b>, {fd == Tar.in_fd() : U32})
+    case Tar.SOYield{w, s, fd, f, o, x, v}:
+      Pair(R1.RQ<z, Rr.GYield{s}>, {fd == Tar.in_fd() : U32})
     case Tar.SOFeedIn{w, s, off, start, k, path, f, o, x, v}:
       Sigma<&1, &1, Arr.D.BT, t => Pair({ans == Tar.AData{(Tar.wb_go(Sc.fill(z, off, k), Arr.AR.toArr(t), start), Tar.llen(Sc.fill(z, off, k), 0))} : Tar.Ans}, Pair(R1.RQ<z, Rr.GFill{Arr.AR.toArr(t), off, start, k, s}>, {path == "/dev/stdin" : String}))>
     case Tar.SXChk{gz, v, file}:
-      Pair({file == "-" : String}, R6.gin(z, gz))
+      Pair({String.eq(file, "-") == True{} : Bool}, R6.gin(z, gz))
     case Tar.SXChk2{gz, v, file}:
-      Pair({file == "-" : String}, R6.gin(z, gz))
+      Pair({String.eq(file, "-") == True{} : Bool}, R6.gin(z, gz))
     case Tar.SXWho{gz, v, file}:
-      Pair({file == "-" : String}, R6.gin(z, gz))
+      Pair({String.eq(file, "-") == True{} : Bool}, R6.gin(z, gz))
     case Tar.SXIn{gz, x, v}:
       Sigma<&1, &1, U32, k0 => Pair({k0 == Tar.wcap() : U32}, Pair({ans == Tar.AData{(Tar.wb_go(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0), Tar.llen(Sc.fill(z, U64.zero(), k0), 0))} : Tar.Ans}, R6.gin(z, gz)))>
     case _:
@@ -193,6 +193,12 @@ def NSD(+z: List<&2, U32>, q: Tar.Req, mw: Tar.Mw, +hn: {R5.ns(q) == True{} : Bo
             case (eo, ei):
               %Equal.sym(Tar.Oq, os, Tar.OqM{}, eo) : MR(z, Tar.m_answer(Tar.QFillIn{r_name, r_off, r_a, r_start, r_n}, Tar.Mw{_, ps, inp, out, th, tr, ms, log}))
               (Tar.m_answer(Tar.QFillIn{r_name, r_off, r_a, r_start, r_n}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ({==}, ({==}, ei)))
+    case Tar.QOpenIn{+r_name}:
+      Arr.C1.Bool.clash.ft(MR(z, Tar.m_answer(Tar.QOpenIn{r_name}, mw)), hn)
+    case Tar.QStatIn{+r_fd}:
+      Arr.C1.Bool.clash.ft(MR(z, Tar.m_answer(Tar.QStatIn{r_fd}, mw)), hn)
+    case Tar.QPreadIn{+r_fd, +r_off, r_a, +r_start, +r_n}:
+      Arr.C1.Bool.clash.ft(MR(z, Tar.m_answer(Tar.QPreadIn{r_fd, r_off, r_a, r_start, r_n}, mw)), hn)
     case Tar.QPut{+r_name, r_a, +r_start, +r_n}:
       Arr.C1.Bool.clash.ft(MR(z, Tar.m_answer(Tar.QPut{r_name, r_a, r_start, r_n}, mw)), hn)
     case Tar.QAppend{+r_name, r_a, +r_start, +r_n}:
@@ -362,6 +368,12 @@ def TDIE(+z: List<&2, U32>, q: Tar.Req, mw: Tar.Mw, hm: mz(z, mw), +h: {R4.dz(q)
       Arr.C1.Bool.clash.ft(MQ(z, Tar.Mt{Tar.SDie{}, Tar.m_answer(Tar.QFill{r_name, r_off, r_a, r_start, r_n}, mw)}), h)
     case Tar.QFillIn{+r_name, +r_off, r_a, +r_start, +r_n}:
       Arr.C1.Bool.clash.ft(MQ(z, Tar.Mt{Tar.SDie{}, Tar.m_answer(Tar.QFillIn{r_name, r_off, r_a, r_start, r_n}, mw)}), h)
+    case Tar.QOpenIn{+r_name}:
+      Arr.C1.Bool.clash.ft(MQ(z, Tar.Mt{Tar.SDie{}, Tar.m_answer(Tar.QOpenIn{r_name}, mw)}), h)
+    case Tar.QStatIn{+r_fd}:
+      Arr.C1.Bool.clash.ft(MQ(z, Tar.Mt{Tar.SDie{}, Tar.m_answer(Tar.QStatIn{r_fd}, mw)}), h)
+    case Tar.QPreadIn{+r_fd, +r_off, r_a, +r_start, +r_n}:
+      Arr.C1.Bool.clash.ft(MQ(z, Tar.Mt{Tar.SDie{}, Tar.m_answer(Tar.QPreadIn{r_fd, r_off, r_a, r_start, r_n}, mw)}), h)
     case Tar.QPut{+r_name, r_a, +r_start, +r_n}:
       Arr.C1.Bool.clash.ft(MQ(z, Tar.Mt{Tar.SDie{}, Tar.m_answer(Tar.QPut{r_name, r_a, r_start, r_n}, mw)}), h)
     case Tar.QAppend{+r_name, r_a, +r_start, +r_n}:
@@ -550,41 +562,41 @@ def TK_SXStop(+z: List<&2, U32>, +z_x: Tar.Xs, +z_line: String, +z_f: Nat, +z_o:
           %Equal.sym(Tar.Mr, e, r, er) : MQ(z, Tar.Mt{Tar.SXStop{z_x, z_line, z_f, z_o}, _})
           TKR_SXStop(z, z_x, z_line, z_f, z_o, r, h, j)
 
-def TKR_SORd(+z: List<&2, U32>, z_w: Tar.Want, z_q: Rr.Gq, +z_path: String, +z_o: U64.U64, +z_extract: Tar.Xs, +z_verbose: Bool, r: Tar.Mr, h: NRT(z, r), j: Pair(R2.GB<z, z_q>, {z_path == "/dev/stdin" : String})) -> MQ(z, Tar.Mt{Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}, r}):
+def TKR_SORd(+z: List<&2, U32>, z_w: Tar.Want, z_q: Rr.Gq, +z_fd: U32, +z_o: U64.U64, +z_extract: Tar.Xs, +z_verbose: Bool, r: Tar.Mr, h: NRT(z, r), j: Pair(R2.GB<z, z_q>, {z_fd == Tar.in_fd() : U32})) -> MQ(z, Tar.Mt{Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}, r}):
   match r:
     case Tar.Mr{ans, mw2, s}:
       match s:
         case True{}:
-          Empty.absurd(MQ(z, Tar.Mt{Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}, Tar.Mr{ans, mw2, True{}}}), h)
+          Empty.absurd(MQ(z, Tar.Mt{Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}, Tar.Mr{ans, mw2, True{}}}), h)
         case False{}:
-          (Tar.Mt{Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}, Tar.Mr{ans, mw2, False{}}}, ({==}, (h, j)))
+          (Tar.Mt{Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}, Tar.Mr{ans, mw2, False{}}}, ({==}, (h, j)))
 
-def TK_SORd(+z: List<&2, U32>, z_w: Tar.Want, z_q: Rr.Gq, +z_path: String, +z_o: U64.U64, +z_extract: Tar.Xs, +z_verbose: Bool, -e: Tar.Mr, d: MR(z, e), j: Pair(R2.GB<z, z_q>, {z_path == "/dev/stdin" : String})) -> MQ(z, Tar.Mt{Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}, e}):
+def TK_SORd(+z: List<&2, U32>, z_w: Tar.Want, z_q: Rr.Gq, +z_fd: U32, +z_o: U64.U64, +z_extract: Tar.Xs, +z_verbose: Bool, -e: Tar.Mr, d: MR(z, e), j: Pair(R2.GB<z, z_q>, {z_fd == Tar.in_fd() : U32})) -> MQ(z, Tar.Mt{Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}, e}):
   match d:
     case (r, p):
       match p:
         case (er, h):
-          %Equal.sym(Tar.Mr, e, r, er) : MQ(z, Tar.Mt{Tar.SORd{z_w, z_q, z_path, z_o, z_extract, z_verbose}, _})
-          TKR_SORd(z, z_w, z_q, z_path, z_o, z_extract, z_verbose, r, h, j)
+          %Equal.sym(Tar.Mr, e, r, er) : MQ(z, Tar.Mt{Tar.SORd{z_w, z_q, z_fd, z_o, z_extract, z_verbose}, _})
+          TKR_SORd(z, z_w, z_q, z_fd, z_o, z_extract, z_verbose, r, h, j)
 
-def TKR_SOYield(+z: List<&2, U32>, z_w: Tar.Want, z_s: Rr.Gs, +z_path: String, +z_f: Nat, +z_o: U64.U64, +z_extract: Tar.Xs, +z_verbose: Bool, r: Tar.Mr, h: NRT(z, r), j: Pair(R1.RQ<z, Rr.GYield{z_s}>, {z_path == "/dev/stdin" : String})) -> MQ(z, Tar.Mt{Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}, r}):
+def TKR_SOYield(+z: List<&2, U32>, z_w: Tar.Want, z_s: Rr.Gs, +z_fd: U32, +z_f: Nat, +z_o: U64.U64, +z_extract: Tar.Xs, +z_verbose: Bool, r: Tar.Mr, h: NRT(z, r), j: Pair(R1.RQ<z, Rr.GYield{z_s}>, {z_fd == Tar.in_fd() : U32})) -> MQ(z, Tar.Mt{Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}, r}):
   match r:
     case Tar.Mr{ans, mw2, s}:
       match s:
         case True{}:
-          Empty.absurd(MQ(z, Tar.Mt{Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}, Tar.Mr{ans, mw2, True{}}}), h)
+          Empty.absurd(MQ(z, Tar.Mt{Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}, Tar.Mr{ans, mw2, True{}}}), h)
         case False{}:
-          (Tar.Mt{Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}, Tar.Mr{ans, mw2, False{}}}, ({==}, (h, j)))
+          (Tar.Mt{Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}, Tar.Mr{ans, mw2, False{}}}, ({==}, (h, j)))
 
-def TK_SOYield(+z: List<&2, U32>, z_w: Tar.Want, z_s: Rr.Gs, +z_path: String, +z_f: Nat, +z_o: U64.U64, +z_extract: Tar.Xs, +z_verbose: Bool, -e: Tar.Mr, d: MR(z, e), j: Pair(R1.RQ<z, Rr.GYield{z_s}>, {z_path == "/dev/stdin" : String})) -> MQ(z, Tar.Mt{Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}, e}):
+def TK_SOYield(+z: List<&2, U32>, z_w: Tar.Want, z_s: Rr.Gs, +z_fd: U32, +z_f: Nat, +z_o: U64.U64, +z_extract: Tar.Xs, +z_verbose: Bool, -e: Tar.Mr, d: MR(z, e), j: Pair(R1.RQ<z, Rr.GYield{z_s}>, {z_fd == Tar.in_fd() : U32})) -> MQ(z, Tar.Mt{Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}, e}):
   match d:
     case (r, p):
       match p:
         case (er, h):
-          %Equal.sym(Tar.Mr, e, r, er) : MQ(z, Tar.Mt{Tar.SOYield{z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose}, _})
-          TKR_SOYield(z, z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose, r, h, j)
+          %Equal.sym(Tar.Mr, e, r, er) : MQ(z, Tar.Mt{Tar.SOYield{z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose}, _})
+          TKR_SOYield(z, z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose, r, h, j)
 
-def TKR_SXChk(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, r: Tar.Mr, h: NRT(z, r), j: Pair({z_file == "-" : String}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXChk{z_gz, z_v, z_file}, r}):
+def TKR_SXChk(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, r: Tar.Mr, h: NRT(z, r), j: Pair({String.eq(z_file, "-") == True{} : Bool}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXChk{z_gz, z_v, z_file}, r}):
   match r:
     case Tar.Mr{ans, mw2, s}:
       match s:
@@ -593,7 +605,7 @@ def TKR_SXChk(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, r: Ta
         case False{}:
           (Tar.Mt{Tar.SXChk{z_gz, z_v, z_file}, Tar.Mr{ans, mw2, False{}}}, ({==}, (h, j)))
 
-def TK_SXChk(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, -e: Tar.Mr, d: MR(z, e), j: Pair({z_file == "-" : String}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXChk{z_gz, z_v, z_file}, e}):
+def TK_SXChk(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, -e: Tar.Mr, d: MR(z, e), j: Pair({String.eq(z_file, "-") == True{} : Bool}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXChk{z_gz, z_v, z_file}, e}):
   match d:
     case (r, p):
       match p:
@@ -601,7 +613,7 @@ def TK_SXChk(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, -e: Ta
           %Equal.sym(Tar.Mr, e, r, er) : MQ(z, Tar.Mt{Tar.SXChk{z_gz, z_v, z_file}, _})
           TKR_SXChk(z, z_gz, z_v, z_file, r, h, j)
 
-def TKR_SXChk2(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, r: Tar.Mr, h: NRT(z, r), j: Pair({z_file == "-" : String}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXChk2{z_gz, z_v, z_file}, r}):
+def TKR_SXChk2(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, r: Tar.Mr, h: NRT(z, r), j: Pair({String.eq(z_file, "-") == True{} : Bool}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXChk2{z_gz, z_v, z_file}, r}):
   match r:
     case Tar.Mr{ans, mw2, s}:
       match s:
@@ -610,7 +622,7 @@ def TKR_SXChk2(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, r: T
         case False{}:
           (Tar.Mt{Tar.SXChk2{z_gz, z_v, z_file}, Tar.Mr{ans, mw2, False{}}}, ({==}, (h, j)))
 
-def TK_SXChk2(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, -e: Tar.Mr, d: MR(z, e), j: Pair({z_file == "-" : String}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXChk2{z_gz, z_v, z_file}, e}):
+def TK_SXChk2(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, -e: Tar.Mr, d: MR(z, e), j: Pair({String.eq(z_file, "-") == True{} : Bool}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXChk2{z_gz, z_v, z_file}, e}):
   match d:
     case (r, p):
       match p:
@@ -618,7 +630,7 @@ def TK_SXChk2(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, -e: T
           %Equal.sym(Tar.Mr, e, r, er) : MQ(z, Tar.Mt{Tar.SXChk2{z_gz, z_v, z_file}, _})
           TKR_SXChk2(z, z_gz, z_v, z_file, r, h, j)
 
-def TKR_SXWho(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, r: Tar.Mr, h: NRT(z, r), j: Pair({z_file == "-" : String}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXWho{z_gz, z_v, z_file}, r}):
+def TKR_SXWho(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, r: Tar.Mr, h: NRT(z, r), j: Pair({String.eq(z_file, "-") == True{} : Bool}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXWho{z_gz, z_v, z_file}, r}):
   match r:
     case Tar.Mr{ans, mw2, s}:
       match s:
@@ -627,7 +639,7 @@ def TKR_SXWho(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, r: Ta
         case False{}:
           (Tar.Mt{Tar.SXWho{z_gz, z_v, z_file}, Tar.Mr{ans, mw2, False{}}}, ({==}, (h, j)))
 
-def TK_SXWho(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, -e: Tar.Mr, d: MR(z, e), j: Pair({z_file == "-" : String}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXWho{z_gz, z_v, z_file}, e}):
+def TK_SXWho(+z: List<&2, U32>, +z_gz: Bool, +z_v: Bool, +z_file: String, -e: Tar.Mr, d: MR(z, e), j: Pair({String.eq(z_file, "-") == True{} : Bool}, R6.gin(z, z_gz))) -> MQ(z, Tar.Mt{Tar.SXWho{z_gz, z_v, z_file}, e}):
   match d:
     case (r, p):
       match p:
@@ -652,7 +664,7 @@ def TK_SLv(+z: List<&2, U32>, +pre: String, +t: U64.U64, +post: String, z_st: Ta
           %Equal.sym(Tar.Mr, e, r, er) : MQ(z, Tar.Mt{Tar.SLv{pre, t, post, Tar.SOIn{z_st, z_src, z_f, z_o}}, _})
           TKR_SLv(z, pre, t, post, z_st, z_src, z_f, z_o, r, h, j)
 
-def TWO(+z: List<&2, U32>, w: Tar.Want, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, mn: Ft.Man, +T: Arr.D.BT, gs: Rr.Gs, +n0: U32, +hb: Bool, es: {src == Tar.CGz{gs, n0, False{}, "/dev/stdin"} : Tar.Src}, hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, +r: Ft.Rq, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +ei: {inp == z : List<&2, U32>}) -> MQ(z, Tar.Mt{Tar.SOArr{w, src, f, o, x, v}, Tar.m_omw(mn, Arr.AR.toArr(T), r, inp, out, th, tr, ms, log)}):
+def TWO(+z: List<&2, U32>, w: Tar.Want, src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, mn: Ft.Man, +T: Arr.D.BT, gs: Rr.Gs, +n0: U32, +hb: Bool, es: {src == Tar.CGz{gs, n0, False{}, Tar.in_fd()} : Tar.Src}, hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}, rq: R1.RQ<z, Rr.GWin{Arr.AR.toArr(T), n0, False{}, gs}>, +r: Ft.Rq, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +ei: {inp == z : List<&2, U32>}) -> MQ(z, Tar.Mt{Tar.SOArr{w, src, f, o, x, v}, Tar.m_omw(mn, Arr.AR.toArr(T), r, inp, out, th, tr, ms, log)}):
   match mn:
     case Ft.Man{+ps2, +fa}:
       (Tar.Mt{Tar.SOArr{w, src, f, o, x, v}, Tar.m_omw(Ft.Man{ps2, fa}, Arr.AR.toArr(T), r, inp, out, th, tr, ms, log)}, ({==}, (({==}, ei), R6.WS{T, gs, n0, hb, {==}, es, hh, rq})))
@@ -683,6 +695,12 @@ def TWR(+z: List<&2, U32>, q: Tar.Req, w: Tar.Want, src: Tar.Src, +f: Nat, +o: U
       Empty.absurd(MQ(z, Tar.Mt{Tar.SOArr{w, src, f, o, x, v}, Tar.m_answer(Tar.QFill{r_name, r_off, r_a, r_start, r_n}, mw)}), j)
     case Tar.QFillIn{+r_name, +r_off, r_a, +r_start, +r_n}:
       Empty.absurd(MQ(z, Tar.Mt{Tar.SOArr{w, src, f, o, x, v}, Tar.m_answer(Tar.QFillIn{r_name, r_off, r_a, r_start, r_n}, mw)}), j)
+    case Tar.QOpenIn{+r_name}:
+      Empty.absurd(MQ(z, Tar.Mt{Tar.SOArr{w, src, f, o, x, v}, Tar.m_answer(Tar.QOpenIn{r_name}, mw)}), j)
+    case Tar.QStatIn{+r_fd}:
+      Empty.absurd(MQ(z, Tar.Mt{Tar.SOArr{w, src, f, o, x, v}, Tar.m_answer(Tar.QStatIn{r_fd}, mw)}), j)
+    case Tar.QPreadIn{+r_fd, +r_off, r_a, +r_start, +r_n}:
+      Empty.absurd(MQ(z, Tar.Mt{Tar.SOArr{w, src, f, o, x, v}, Tar.m_answer(Tar.QPreadIn{r_fd, r_off, r_a, r_start, r_n}, mw)}), j)
     case Tar.QPut{+r_name, r_a, +r_start, +r_n}:
       Empty.absurd(MQ(z, Tar.Mt{Tar.SOArr{w, src, f, o, x, v}, Tar.m_answer(Tar.QPut{r_name, r_a, r_start, r_n}, mw)}), j)
     case Tar.QAppend{+r_name, r_a, +r_start, +r_n}:
@@ -821,18 +839,18 @@ def TURN(+z: List<&2, U32>, g: Tar.Go, mw: Tar.Mw, hm: mz(z, mw), j: R6.GI(z, g)
           Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SXSay{z_fuel, z_a, z_name, z_off, z_size, z_n, z_extract, z_verbose}}, mw)), j)
         case Tar.SXPut{+z_fuel, +z_off, +z_size, +z_n, +z_extract, +z_verbose}:
           Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SXPut{z_fuel, z_off, z_size, z_n, z_extract, z_verbose}}, mw)), j)
-        case Tar.SLSize{+z_path}:
-          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLSize{z_path}}, mw)), j)
-        case Tar.SLFirst{+z_path, +z_n, +z_got}:
-          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLFirst{z_path, z_n, z_got}}, mw)), j)
-        case Tar.SLNext{+z_o, +z_off, +z_path, +z_n}:
-          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLNext{z_o, z_off, z_path, z_n}}, mw)), j)
-        case Tar.SLHdr{+z_o, +z_off, +z_path, +z_n, +z_got}:
-          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLHdr{z_o, z_off, z_path, z_n, z_got}}, mw)), j)
-        case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_path}:
-          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SXSize{z_gz, z_extract, z_verbose, z_path}}, mw)), j)
-        case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_path, +z_size, +z_k}:
-          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SXFirst{z_gz, z_extract, z_verbose, z_path, z_size, z_k}}, mw)), j)
+        case Tar.SLSize{+z_fd}:
+          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLSize{z_fd}}, mw)), j)
+        case Tar.SLFirst{+z_fd, +z_n, +z_got}:
+          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLFirst{z_fd, z_n, z_got}}, mw)), j)
+        case Tar.SLNext{+z_o, +z_off, +z_fd, +z_n}:
+          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLNext{z_o, z_off, z_fd, z_n}}, mw)), j)
+        case Tar.SLHdr{+z_o, +z_off, +z_fd, +z_n, +z_got}:
+          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLHdr{z_o, z_off, z_fd, z_n, z_got}}, mw)), j)
+        case Tar.SXSize{+z_gz, +z_extract, +z_verbose, +z_fd}:
+          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SXSize{z_gz, z_extract, z_verbose, z_fd}}, mw)), j)
+        case Tar.SXFirst{+z_gz, +z_extract, +z_verbose, +z_fd, +z_size, +z_k}:
+          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SXFirst{z_gz, z_extract, z_verbose, z_fd, z_size, z_k}}, mw)), j)
         case Tar.SOIn{z_st, z_src, +z_f, +z_o}:
           match j:
             case (+hn, jr):
@@ -867,18 +885,18 @@ def TURN(+z: List<&2, U32>, g: Tar.Go, mw: Tar.Mw, hm: mz(z, mw), j: R6.GI(z, g)
               Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXSay{y_fuel, y_a, y_name, y_off, y_size, y_n, y_extract, y_verbose}}}, mw)), j)
             case Tar.SXPut{+y_fuel, +y_off, +y_size, +y_n, +y_extract, +y_verbose}:
               Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXPut{y_fuel, y_off, y_size, y_n, y_extract, y_verbose}}}, mw)), j)
-            case Tar.SLSize{+y_path}:
-              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLSize{y_path}}}, mw)), j)
-            case Tar.SLFirst{+y_path, +y_n, +y_got}:
-              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLFirst{y_path, y_n, y_got}}}, mw)), j)
-            case Tar.SLNext{+y_o, +y_off, +y_path, +y_n}:
-              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLNext{y_o, y_off, y_path, y_n}}}, mw)), j)
-            case Tar.SLHdr{+y_o, +y_off, +y_path, +y_n, +y_got}:
-              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLHdr{y_o, y_off, y_path, y_n, y_got}}}, mw)), j)
-            case Tar.SXSize{+y_gz, +y_extract, +y_verbose, +y_path}:
-              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXSize{y_gz, y_extract, y_verbose, y_path}}}, mw)), j)
-            case Tar.SXFirst{+y_gz, +y_extract, +y_verbose, +y_path, +y_size, +y_k}:
-              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXFirst{y_gz, y_extract, y_verbose, y_path, y_size, y_k}}}, mw)), j)
+            case Tar.SLSize{+y_fd}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLSize{y_fd}}}, mw)), j)
+            case Tar.SLFirst{+y_fd, +y_n, +y_got}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLFirst{y_fd, y_n, y_got}}}, mw)), j)
+            case Tar.SLNext{+y_o, +y_off, +y_fd, +y_n}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLNext{y_o, y_off, y_fd, y_n}}}, mw)), j)
+            case Tar.SLHdr{+y_o, +y_off, +y_fd, +y_n, +y_got}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLHdr{y_o, y_off, y_fd, y_n, y_got}}}, mw)), j)
+            case Tar.SXSize{+y_gz, +y_extract, +y_verbose, +y_fd}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXSize{y_gz, y_extract, y_verbose, y_fd}}}, mw)), j)
+            case Tar.SXFirst{+y_gz, +y_extract, +y_verbose, +y_fd, +y_size, +y_k}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXFirst{y_gz, y_extract, y_verbose, y_fd, y_size, y_k}}}, mw)), j)
             case Tar.SOIn{y_st, y_src, +y_f, +y_o}:
               match j:
                 case (+hn, jr):
@@ -909,16 +927,20 @@ def TURN(+z: List<&2, U32>, g: Tar.Go, mw: Tar.Mw, hm: mz(z, mw), j: R6.GI(z, g)
               Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXWho{y_gz, y_v, y_file}}}, mw)), j)
             case Tar.SOIn2{y_w, +y_base, +y_keep, +y_want, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
               Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOIn2{y_w, y_base, y_keep, y_want, y_path, y_f, y_o, y_extract, y_verbose}}}, mw)), j)
-            case Tar.SOFeed{y_w, y_s, +y_start, +y_k, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
-              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOFeed{y_w, y_s, y_start, y_k, y_path, y_f, y_o, y_extract, y_verbose}}}, mw)), j)
+            case Tar.SOFeed{y_w, y_s, +y_start, +y_k, +y_fd, +y_f, +y_o, +y_extract, +y_verbose}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOFeed{y_w, y_s, y_start, y_k, y_fd, y_f, y_o, y_extract, y_verbose}}}, mw)), j)
             case Tar.SOFeedIn{y_w, y_s, +y_off, +y_start, +y_k, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
               Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOFeedIn{y_w, y_s, y_off, y_start, y_k, y_path, y_f, y_o, y_extract, y_verbose}}}, mw)), j)
-            case Tar.SOYield{y_w, y_s, +y_path, +y_f, +y_o, +y_extract, +y_verbose}:
-              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOYield{y_w, y_s, y_path, y_f, y_o, y_extract, y_verbose}}}, mw)), j)
+            case Tar.SOYield{y_w, y_s, +y_fd, +y_f, +y_o, +y_extract, +y_verbose}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOYield{y_w, y_s, y_fd, y_f, y_o, y_extract, y_verbose}}}, mw)), j)
             case Tar.SOWin{y_w, y_a, y_src, +y_o, +y_extract, +y_verbose}:
               Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SOWin{y_w, y_a, y_src, y_o, y_extract, y_verbose}}}, mw)), j)
-            case Tar.SORd{y_w, y_q, +y_path, +y_o, +y_extract, +y_verbose}:
-              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SORd{y_w, y_q, y_path, y_o, y_extract, y_verbose}}}, mw)), j)
+            case Tar.SORd{y_w, y_q, +y_fd, +y_o, +y_extract, +y_verbose}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SORd{y_w, y_q, y_fd, y_o, y_extract, y_verbose}}}, mw)), j)
+            case Tar.SXOpen{+y_gz, +y_extract, +y_verbose}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SXOpen{y_gz, y_extract, y_verbose}}}, mw)), j)
+            case Tar.SLOpen{}:
+              Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SLOpen{}}}, mw)), j)
             case Tar.SCrOut{+y_rs, y_cfg}:
               Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLv{z_pre, z_t, z_post, Tar.SCrOut{y_rs, y_cfg}}}, mw)), j)
             case Tar.SCrId{+y_rs, y_cfg}:
@@ -981,22 +1003,26 @@ def TURN(+z: List<&2, U32>, g: Tar.Go, mw: Tar.Mw, hm: mz(z, mw), j: R6.GI(z, g)
               TK_SXWho(z, z_gz, z_v, z_file, Tar.m_answer(q, mw), NSD(z, q, mw, hn, hm), jr)
         case Tar.SOIn2{z_w, +z_base, +z_keep, +z_want, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
           Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SOIn2{z_w, z_base, z_keep, z_want, z_path, z_f, z_o, z_extract, z_verbose}}, mw)), j)
-        case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
-          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SOFeed{z_w, z_s, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose}}, mw)), j)
+        case Tar.SOFeed{z_w, z_s, +z_start, +z_k, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
+          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SOFeed{z_w, z_s, z_start, z_k, z_fd, z_f, z_o, z_extract, z_verbose}}, mw)), j)
         case Tar.SOFeedIn{z_w, z_s, +z_off, +z_start, +z_k, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
           TFD(z, q, z_w, z_s, z_off, z_start, z_k, z_path, z_f, z_o, z_extract, z_verbose, mw, hm, j)
-        case Tar.SOYield{z_w, z_s, +z_path, +z_f, +z_o, +z_extract, +z_verbose}:
+        case Tar.SOYield{z_w, z_s, +z_fd, +z_f, +z_o, +z_extract, +z_verbose}:
           match j:
             case (+hn, jr):
-              TK_SOYield(z, z_w, z_s, z_path, z_f, z_o, z_extract, z_verbose, Tar.m_answer(q, mw), NSD(z, q, mw, hn, hm), jr)
+              TK_SOYield(z, z_w, z_s, z_fd, z_f, z_o, z_extract, z_verbose, Tar.m_answer(q, mw), NSD(z, q, mw, hn, hm), jr)
         case Tar.SOWin{z_w, z_a, z_src, +z_o, +z_extract, +z_verbose}:
           match j:
             case (+hn, jr):
               TK_SOWin(z, z_w, z_a, z_src, z_o, z_extract, z_verbose, Tar.m_answer(q, mw), NSD(z, q, mw, hn, hm), jr)
-        case Tar.SORd{z_w, z_q, +z_path, +z_o, +z_extract, +z_verbose}:
+        case Tar.SORd{z_w, z_q, +z_fd, +z_o, +z_extract, +z_verbose}:
           match j:
             case (+hn, jr):
-              TK_SORd(z, z_w, z_q, z_path, z_o, z_extract, z_verbose, Tar.m_answer(q, mw), NSD(z, q, mw, hn, hm), jr)
+              TK_SORd(z, z_w, z_q, z_fd, z_o, z_extract, z_verbose, Tar.m_answer(q, mw), NSD(z, q, mw, hn, hm), jr)
+        case Tar.SXOpen{+z_gz, +z_extract, +z_verbose}:
+          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SXOpen{z_gz, z_extract, z_verbose}}, mw)), j)
+        case Tar.SLOpen{}:
+          Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SLOpen{}}, mw)), j)
         case Tar.SCrOut{+z_rs, z_cfg}:
           Empty.absurd(MQ(z, Tar.m_turn(Tar.Go{q, Tar.SCrOut{z_rs, z_cfg}}, mw)), j)
         case Tar.SCrId{+z_rs, z_cfg}:

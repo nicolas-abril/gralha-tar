@@ -443,6 +443,10 @@ def SWS(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +C: Tar
       Empty.absurd(CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, out), os2)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Empty.absurd(CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, out), os2)
+    case Tar.SXOpen{f0, f1, f2}:
+      Empty.absurd(CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, out), os2)
+    case Tar.SLOpen{}:
+      Empty.absurd(CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, out), os2)
     case Tar.SCrOut{f0, f1}:
       Empty.absurd(CE26.WR(w, roots0, C, U32.to_nat(Tar.cfg_depth(C)), L, sc, ob, bx, out), os2)
     case Tar.SCrId{f0, f1}:

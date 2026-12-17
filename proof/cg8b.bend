@@ -187,6 +187,10 @@ def FSTEP(+D: Nat, +T0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +B: Tar.Bx, +eU: {
       Empty.absurd(CG3F.FG(Tar.step(CG3.cs(Tar.SOWin{f0, f1, f2, f3, f4, f5}), a), D, T0, w0, L, B, U), hv)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Empty.absurd(CG3F.FG(Tar.step(CG3.cs(Tar.SORd{f0, f1, f2, f3, f4, f5}), a), D, T0, w0, L, B, U), hv)
+    case Tar.SXOpen{f0, f1, f2}:
+      Empty.absurd(CG3F.FG(Tar.step(CG3.cs(Tar.SXOpen{f0, f1, f2}), a), D, T0, w0, L, B, U), hv)
+    case Tar.SLOpen{}:
+      Empty.absurd(CG3F.FG(Tar.step(CG3.cs(Tar.SLOpen{}), a), D, T0, w0, L, B, U), hv)
     case Tar.SCrOut{f0, f1}:
       Empty.absurd(CG3F.FG(Tar.step(CG3.cs(Tar.SCrOut{f0, f1}), a), D, T0, w0, L, B, U), hv)
     case Tar.SCrId{f0, f1}:

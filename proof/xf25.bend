@@ -3,24 +3,25 @@
 # parameters (rl59 XRUN_MK's twin for the file).
 #   QF0(B, C, o): xf11 LOOK0's look as an rl53 Lx at outer fuel o (a variable,
 #     as rl62 Q0: a closed u64_max() in lw overflows the stock checker; eof :=
-#     XF4.eof of the first window); lookF(QF0(B, C, u64_max()), v, p, B, iF,
-#     [], [], 1) is LOOK0(..) and
+#     XF4.eof of the first window); lookF(QF0(B, C, u64_max()), v, afd(), B, iF,
+#     B, [], xt) is LOOK0(..) (inp = B, any iF) and
 #     RL53.xw(es, X0 C) is fs_apply(es, C), both by conversion.
 #   INV0F: xf24 INVF at QF0 for the stream B from xf12 SJF0 (hS, h8), rl62
 #     RXB (no "" account: ids_ok of W1 = C11.W1(w, f, new_meta(w, 438), B) from
-#     cl12 RT), and the frame fx (rl66 FXU: utf8(typed f) == f).
+#     cl12 RT), inp == B (the model's inp is B since the open: rl66) and
+#     the file's frame FXA (rl68 FX0: f names iF, which holds B).
 #   D8 / DOKP: data_ok(plain(ms, z)) from ls22 H8P (m8(plain) == plain).
 #   TA0F: fsm39 tame_all(rdall ms, X0(C1)) from xf14 XTAME (C1 = clear(W1, roots)).
-#   HYPSF(): for every CENF member list of tar_cli's (w, roots, f) (any v, the
-#     file's node iF), U = 2^32: costs cs, xf24 HYPF(ms, cs, z, U, F0, v, typed f,
-#     plain(ms, z), iF, [], [], 1) at the start world's frame F0 = fr(C1),
+#   XF42.HYPSF(xt): for every CENF member list of tar_cli's (w, roots, f) (any v, the
+#     iF), U = 2^32: costs cs, xf24 HYPF(ms, cs, z, U, F0, v, afd(),
+#     plain(ms, z), iF, plain(ms, z), [], xt) at the start world's frame F0 = fr(C1),
 #     C1 = clear(W1(w, f, new_meta(w, 438), plain(ms, z)), roots), and, for o == u64_max() (o a variable, as
 #     rl59 HYPS), fs(cs, 8) < lw(xinner(fsize P), o) (the plain file's walk
 #     starts at o = u64_max(), xf11 LOOK0).
 #   ESFS(): the end over the file: xf24 ESF(512 + e2z, U, ..) for any file
-#     context with cname_ok(utf8 ip), fsize(B) == |B| and m8(B) == B (the
+#     context with fsize(B) == |B| and m8(B) == B (the
 #     twin of rl61 ESFP).
-#   XRFP_MK(hy: HYPSF(), es: ESFS()) : RL66.XRFP().
+#   XRFP_MK(xt, hy: XF42.HYPSF(xt), es: ESFS()) : RL66.XRFP(xt).
 import Base
 import ../core.bend as Tar
 import ../hdr.bend as Hs
@@ -34,6 +35,7 @@ import ./rl53.bend as RL53
 import ./rl62.bend as RL62
 import ./rl64.bend as RL64
 import ./rl66.bend as RL66
+import ./rl68.bend as RL68
 import ./rl79.bend as RL79
 import ./ls22.bend as LS22
 import ./db1.bend as DB1
@@ -74,7 +76,7 @@ def DOKP(+ms: List<&2, CE1.Mm>, +z: Nat, +hok: {CE21.msok(ms) == True{} : Bool})
     D8(CE2.plain(ms, z)))
 
 # tar_cli's W1 is rt_ok (cl12 RT at the archive's own bytes)
-def RTW(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
+def RTW(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.in_ok(w, roots, f) == True{} : Bool},
     +hd0: {String.eq(f, "-") == False{} : Bool}, +B: List<&2, U32>, +hdk: {M.data_ok(B) == True{} : Bool})
     -> {M.rt_ok(C11.W1(w, f, M.new_meta(w, 438), B), roots) == True{} : Bool}:
   C12.RT(w, roots, f, M.new_meta(w, 438), B, ok, CL27.HCF(w, roots, f, hd0, fo), CL27.HFF(w, roots, f, hd0, fo), C13.MNEW(w, 438), hdk)
@@ -92,27 +94,26 @@ def HUG.k(+W: Fs.World, +roots: List<&2, String>, rf: Sigma<&1, &1, {RL64.CWD(W)
          Equal.cong(List<&2, Fs.Acct>, Maybe<&2, U32>, l => M.acct_id(l, ""), Fs.groups(M.clear(W, roots)), Fs.groups(W), RL64.CLG(roots, W)), RL64.AE(Fs.groups(W), hG)))
 
 # the first look's invariant
-def INV0F.k(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +o: U64.U64, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
+def INV0F.k(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +o: U64.U64, +fo: {Wo.in_ok(w, roots, f) == True{} : Bool},
     +B: List<&2, U32>, +iF: Nat, +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
-    hug: Sigma<&1, &1, {M.acct_id(Fs.users(M.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)), "") == None{} : Maybe<&2, U32>}, _ => {M.acct_id(Fs.groups(M.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)), "") == None{} : Maybe<&2, U32>}>,
-    fx: XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), [M.FdNone{}]}, f, iF, B))
-    -> XF24.INVF(QF0(B, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), o), v, Wo.typed(f), B, iF, [], B, RL62.X0(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots))):
+    fx: XF24.FXA(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), [M.FdNone{}]}, iF, B),
+    hug: Sigma<&1, &1, {M.acct_id(Fs.users(M.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)), "") == None{} : Maybe<&2, U32>}, _ => {M.acct_id(Fs.groups(M.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)), "") == None{} : Maybe<&2, U32>}>)
+    -> XF24.INVF(QF0(B, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), o), v, Tar.afd(), B, iF, B, B, RL62.X0(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots))):
   match hug:
     case (+hu, +hg):
       +C = Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots)
-      (XF12.SJF0(B, hS, h8), ({==}, ({==}, ((0n, {==}), (({==}, RL62.RXB(C, hu, hg)), ({==},
-        RL66.FXU(M.Ps{C, [M.FdNone{}]}, f, Hs.utf8(Wo.typed(f)), RL66.HUF(w, roots, f, fo), iF, B, fx)))))))
+      (XF12.SJF0(B, hS, h8), ({==}, ({==}, ((0n, {==}), (({==}, RL62.RXB(C, hu, hg)), ({==}, ({==}, fx)))))))
 
-def INV0F(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +o: U64.U64, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
+def INV0F(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +o: U64.U64, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.in_ok(w, roots, f) == True{} : Bool},
     +hd0: {String.eq(f, "-") == False{} : Bool}, +B: List<&2, U32>, +iF: Nat, +hdk: {M.data_ok(B) == True{} : Bool},
     +hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>},
-    fx: XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), [M.FdNone{}]}, f, iF, B))
-    -> XF24.INVF(QF0(B, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), o), v, Wo.typed(f), B, iF, [], B, RL62.X0(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots))):
+    fx: XF24.FXA(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), [M.FdNone{}]}, iF, B))
+    -> XF24.INVF(QF0(B, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots), o), v, Tar.afd(), B, iF, B, B, RL62.X0(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), B), roots))):
   +W = C11.W1(w, f, M.new_meta(w, 438), B)
-  INV0F.k(w, roots, f, v, o, fo, B, iF, hS, h8, HUG.k(W, roots, RL64.RT_FS(W, roots, RTW(w, roots, f, ok, fo, hd0, B, hdk))), fx)
+  INV0F.k(w, roots, f, v, o, fo, B, iF, hS, h8, fx, HUG.k(W, roots, RL64.RT_FS(W, roots, RTW(w, roots, f, ok, fo, hd0, B, hdk))))
 
 # tameness at the start
-def TA0F(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
+def TA0F(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.in_ok(w, roots, f) == True{} : Bool},
     +hd0: {String.eq(f, "-") == False{} : Bool}, +ms: List<&2, CE1.Mm>, +z: Nat, +hok: {CE21.msok(ms) == True{} : Bool},
     +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>})
     -> {F39.tame_all(CE2.rdall(ms), RL62.X0(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots))) == True{} : Bool}:
@@ -143,19 +144,15 @@ def HF0F(+B: List<&2, U32>, +C: Fs.World, +o: U64.U64, +cs: List<&2, Nat>,
   RL53.RWLT(RL53.fs(cs, 8n), Nat.add(RL53.fs(cs, 8n), RL53.qfc(QF0(B, C, o))), RL29.lw(Tar.xinner(Tar.fsize(B)), o), RL53.qlw(QF0(B, C, o)),
     Equal.sym(Nat, Nat.add(RL53.fs(cs, 8n), 0n), RL53.fs(cs, 8n), Arr.C4.Nat.add_zero(RL53.fs(cs, 8n))), {==}, h)
 
-# the member steps over the file, for every member list, with their fuel (xf42's type)
-def HYPSF() -> Type:
-  XF42.HYPSF()
-
 # the end over the file (rl61 ESFP's twin)
 def ESFS() -> Type:
-  @+e2z: Nat -> @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} -> @+v: Bool -> @+ip: String -> @+B: List<&2, U32> -> @+iF: Nat ->
+  @+e2z: Nat -> @+U: Nat -> @+eU: {U64.up(32n, 1n) == U : Nat} -> @+v: Bool -> @+ip: U32 -> @+B: List<&2, U32> -> @+iF: Nat ->
   @+inp: List<&2, U32> -> @+out: List<&2, U32> -> @+th: U32 ->
-  @+hc: {M.cname_ok(Hs.utf8(ip)) == True{} : Bool} -> @+hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat} -> @+h8: {RL40.m8(B) == B : List<&2, U32>} ->
+  @+hS: {U64.to_nat(Tar.fsize(B)) == List.length(&2, U32, B) : Nat} -> @+h8: {RL40.m8(B) == B : List<&2, U32>} ->
   XF24.ESF(Nat.add(512n, e2z), U, v, ip, B, iF, inp, out, th)
 
 # the end at z = 1024 + e
-def ESZF(+z: Nat, +e: Nat, +hz: {z == Nat.add(U32.to_nat(1024), e) : Nat}, +U: Nat, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
+def ESZF(+z: Nat, +e: Nat, +hz: {z == Nat.add(U32.to_nat(1024), e) : Nat}, +U: Nat, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32,
     es: XF24.ESF(Nat.add(512n, Nat.add(512n, e)), U, v, ip, B, iF, inp, out, th)) -> XF24.ESF(z, U, v, ip, B, iF, inp, out, th):
   +e1 : {Nat.add(U32.to_nat(1024), e) == Nat.add(Nat.add(512n, 512n), e) : Nat} = {==}
   +e2 = Equal.trans(Nat, z, Nat.add(U32.to_nat(1024), e), Nat.add(512n, Nat.add(512n, e)), hz,
@@ -163,17 +160,17 @@ def ESZF(+z: Nat, +e: Nat, +hz: {z == Nat.add(U32.to_nat(1024), e) : Nat}, +U: N
   %Equal.sym(Nat, z, Nat.add(512n, Nat.add(512n, e)), e2) : XF24.ESF(_, U, v, ip, B, iF, inp, out, th)
   es
 
-def XRFP_MK.k(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
-    +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
+def XRFP_MK.k(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
+    +fo: {Wo.in_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
     +ms: List<&2, CE1.Mm>, +z: Nat, +hok: {CE21.msok(ms) == True{} : Bool}, +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>},
     +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, z)), 1n+U64.to_nat(T)) == True{} : Bool}, +e: Nat, +hz: {z == Nat.add(U32.to_nat(1024), e) : Nat},
-    +iF: Nat, fx: XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots), [M.FdNone{}]}, f, iF, CE2.plain(ms, z)),
     +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +hx: {Nat.is_lt(SM.xfd(M.entries(w, roots)), U) == True{} : Bool},
-    +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64},
-    r: Sigma<&1, &1, List<&2, Nat>, cs => Sigma<&1, &1, XF24.HYPF(ms, cs, z, U, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), v, Wo.typed(f), CE2.plain(ms, z), iF, [], [], 1), H =>
+    +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +iF: Nat,
+    fx: XF24.FXA(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots), [M.FdNone{}]}, iF, CE2.plain(ms, z)),
+    r: Sigma<&1, &1, List<&2, Nat>, cs => Sigma<&1, &1, XF24.HYPF(ms, cs, z, U, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), v, Tar.afd(), CE2.plain(ms, z), iF, CE2.plain(ms, z), [], xt), H =>
       {Nat.is_lt(RL53.fs(cs, 8n), RL29.lw(Tar.xinner(Tar.fsize(CE2.plain(ms, z))), o)) == True{} : Bool}>>,
     es: ESFS())
-    -> RL66.RTP(ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots), v, Wo.typed(f), CE2.plain(ms, z)):
+    -> RL66.RTP(xt, ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots), v, Wo.typed(f), CE2.plain(ms, z)):
   match r:
     case (+cs, r1):
       match r1:
@@ -182,17 +179,30 @@ def XRFP_MK.k(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok:
           +C = Wo.clear(C11.W1(w, f, M.new_meta(w, 438), P), roots)
           +hS = RL66.HSL(P, T, hT)
           +h8 = LS22.H8P(ms, z, hok)
-          %ho : XF24.RTF(ms, QF0(P, C, _), RL62.X0(C), v, Wo.typed(f), P, iF, [], [], 1)
-          XF24.RUNF(ms, cs, z, U, RL79.fr(C), v, Wo.typed(f), P, iF, [], [], 1, QF0(P, C, o), RL62.X0(C), H,
-            ESZF(z, e, hz, U, v, Wo.typed(f), P, iF, [], [], 1, es(Nat.add(512n, e), U, eU, v, Wo.typed(f), P, iF, [], [], 1, RL66.HCU(w, roots, f, fo, hd0), hS, h8)),
+          %ho : XF24.RTF(ms, QF0(P, C, _), RL62.X0(C), v, Tar.afd(), P, iF, P, [], xt)
+          XF24.RUNF(ms, cs, z, U, RL79.fr(C), v, Tar.afd(), P, iF, P, [], xt, QF0(P, C, o), RL62.X0(C), H,
+            ESZF(z, e, hz, U, v, Tar.afd(), P, iF, P, [], xt, es(Nat.add(512n, e), U, eU, v, Tar.afd(), P, iF, P, [], xt, hS, h8)),
             INV0F(w, roots, f, v, o, ok, fo, hd0, P, iF, DOKP(ms, z, hok), hS, h8, fx),
             TA0F(w, roots, f, ok, fo, hd0, ms, z, hok, er),
             FB0F(w, roots, ms, P, C, o, U, er, hx),
             HF0F(P, C, o, cs, hf0), {==})
 
+# the walk's iF and frame: the archive file f at the extraction world (rl68 FX0)
+def XRFP_MK.f(+xt: U32, hy: XF42.HYPSF(xt), es: ESFS(), +w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
+    +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
+    +fo: {Wo.in_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool},
+    +ms: List<&2, CE1.Mm>, +z: Nat, +hok: {CE21.msok(ms) == True{} : Bool}, +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>},
+    +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, z)), 1n+U64.to_nat(T)) == True{} : Bool}, +e: Nat, +hz: {z == Nat.add(U32.to_nat(1024), e) : Nat},
+    s0: Sigma<&1, &1, Nat, iF => XF8.FX(M.Ps{Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots), [M.FdNone{}]}, f, iF, CE2.plain(ms, z))>)
+    -> RL66.RTP(xt, ms, Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots), v, Wo.typed(f), CE2.plain(ms, z)):
+  match s0:
+    case (+iF, fx):
+      XRFP_MK.k(xt, w, roots, f, v, ok, fo, hd0, ms, z, hok, er, T, hT, e, hz, U64.up(32n, 1n), {==},
+        XFDG(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n), sm), Tar.u64_max(), {==}, iF, (f, fx),
+        hy(w, roots, f, v, ok, sm, fo, hd0, iF, ms, z, hok, er, T, hT, e, hz, U64.up(32n, 1n), {==}, Tar.u64_max(), {==}), es)
+
 # rl66's XRFP from the member steps and the end over the file
-def XRFP_MK(hy: HYPSF(), es: ESFS()) -> RL66.XRFP():
-  w => roots => f => v => ok => sm => fo => hd0 => ms => z => hok => er => T => hT => e => hz => iF => fx => j =>
-    XRFP_MK.k(w, roots, f, v, ok, fo, hd0, ms, z, hok, er, T, hT, e, hz, iF, fx, U64.up(32n, 1n), {==},
-      XFDG(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n), sm), Tar.u64_max(), {==},
-      hy(w, roots, f, v, ok, sm, fo, hd0, iF, ms, z, hok, er, T, hT, e, hz, U64.up(32n, 1n), {==}, Tar.u64_max(), {==}), es)
+def XRFP_MK(+xt: U32, hy: XF42.HYPSF(xt), es: ESFS()) -> RL66.XRFP(xt):
+  w => roots => f => v => ok => sm => fo => hd0 => ms => z => hok => er => T => hT => e => hz => j =>
+    XRFP_MK.f(xt, hy, es, w, roots, f, v, ok, sm, fo, hd0, ms, z, hok, er, T, hT, e, hz,
+      RL68.FX0(w, roots, f, CE2.plain(ms, z), ok, fo, hd0, DOKP(ms, z, hok)))

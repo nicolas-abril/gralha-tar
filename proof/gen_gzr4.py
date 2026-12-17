@@ -4,7 +4,11 @@
 # TA = the window's array toArr(T), SS = tar's gzip source on the standard
 # input at the window (eof False), CP/CA = the window's parameters.
 TA = "Arr.AR.toArr(T)"
-SS = 'Tar.CGz{gs, n0, False{}, "/dev/stdin"}'
+import sys
+# the source's descriptor: the standard input's, or ('f': gzr4f) the
+# archive file's (1: after the probe's 0)
+FD = 'Tar.afd()' if len(sys.argv) > 1 and sys.argv[1] == 'f' else 'Tar.in_fd()'
+SS = 'Tar.CGz{gs, n0, False{}, %s}' % FD
 CP = "+T: Arr.D.BT, -gs: Rr.Gs, +n0: U32"
 CA = "T, gs, n0"
 HP = "+hb: Bool, +hh: {Tar.src_held(SS) == (SS, hb) : Tar.Src & Bool}"
@@ -110,7 +114,7 @@ def aj(act: Tar.Act, CP) -> Type:
     case Tar.AcWin{w, a, src}:
       wa(a, src, CA)
     case Tar.AcRd{w, q, path}:
-      Pair(Sigma<&1, &1, U32, d => {q == Tar.gz_next(TA, gs, Rr.drop_for(n0, d)) : Rr.Gq}>, {path == "/dev/stdin" : String})
+      Pair(Sigma<&1, &1, U32, d => {q == Tar.gz_next(TA, gs, Rr.drop_for(n0, d)) : Rr.Gq}>, {path == FDV : U32})
 
 # The deferred pass with a line
 # -----------------------------
@@ -460,5 +464,5 @@ out = out.replace("HXF(t, n)", hxf("header_at_x")).replace("HAF(t, n)", hxf("hea
 for k, v in [("HP", HP), ("HA", HA), ("CP", CP), ("CA", CA), ("LN", LN), ("NS", NS)]:
     import re
     out = re.sub(r"\b" + k + r"\b", v, out)
-out = out.replace("SS", SS).replace("TA", TA)
+out = out.replace("SS", SS).replace("TA", TA).replace("FDV", FD)
 print(out, end="")

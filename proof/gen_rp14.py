@@ -14,7 +14,7 @@ MW = "Tar.Mw{os, ps, inp, out, th, tr, ms, log}"
 MWA = "os, ps, inp, out, th, tr, ms, log"
 MWP = ("-os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, "
        "+ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>")
-LP = "+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool"
+LP = "+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool"
 LA_ = "f, o, T, t, n, base, sz, ip, x, v"
 HXP_ = LP + ", " + MWP + ", +B: List<&2, U32>, +h: Hd.Mh, +Q: List<&2, U32>, +c: Nat"
 HXA = LA_ + ", " + MWA + ", B, h, Q"

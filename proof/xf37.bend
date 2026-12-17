@@ -1,14 +1,14 @@
-# bridge-xfile, layer 37: xf25 HYPSF (the plain archive FILE's member steps
+# bridge-xfile, layer 37: xf42 HYPSF (the plain archive FILE's member steps
 # and their fuel) from tar_cli's own hypotheses (rl98 HYPSF_MK's twin), the
 # per-kind FK' providers and the regular member's file step kept as typed
 # parameters (XF36.PV, one copy per member: kp: KPFA()).
 #   cs := RL95.csx(ms, U) (the stdin walk's per-member costs); the steps by
 #   XF36.HYPXF at F0 = fr(C1), C1 = clear(W1(w, f, new_meta(w, 438),
-#   plain(ms, z)), roots) (hu0/hg0: xf25 HUG.k at W1, hc: rl66 HCU, hS:
+#   plain(ms, z)), roots) (hu0/hg0: xf25 HUG.k at W1, hS:
 #   rl66 HSL, h8: ls22 H8P, allx: rl93 AXM); the fuel by RL97.CSUM
 #   (xfd_go(rdall ms) < U from xsmall_b, HXF) and RL29.XLE:
 #   lw(xinner o, o) <= lw(xinner(fsize P), o).
-#   HYPSF_MKF(kp: KPFA()) : XF42.HYPSF() (= XF25.HYPSF(), an alias). xf25
+#   HYPSF_MKF(xt, kp: KPFA()) : XF42.HYPSF(xt) (xf25 XRFP_MK's parameter). xf25
 #   and rl66 are NOT imported (their closure adds the gzip walk, ~100 s): the
 #   few helpers used are local verbatim copies below.
 import Base
@@ -63,7 +63,7 @@ def DOKP(+ms: List<&2, CE1.Mm>, +z: Nat, +hok: {CE21.msok(ms) == True{} : Bool})
     D8(CE2.plain(ms, z)))
 
 # tar_cli's W1 is rt_ok (cl12 RT at the archive's own bytes)
-def RTW(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
+def RTW(+w: Fs.World, +roots: List<&2, String>, +f: String, +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.in_ok(w, roots, f) == True{} : Bool},
     +hd0: {String.eq(f, "-") == False{} : Bool}, +B: List<&2, U32>, +hdk: {M.data_ok(B) == True{} : Bool})
     -> {M.rt_ok(C11.W1(w, f, M.new_meta(w, 438), B), roots) == True{} : Bool}:
   C12.RT(w, roots, f, M.new_meta(w, 438), B, ok, CL27.HCF(w, roots, f, hd0, fo), CL27.HFF(w, roots, f, hd0, fo), C13.MNEW(w, 438), hdk)
@@ -87,15 +87,7 @@ def XFDG(+w: Fs.World, +roots: List<&2, String>, +B32: Nat, +B40: Nat, +B64: Nat
   Arr.BP.and.r(SM.small_b(w, roots, B32, B40, B64), Nat.is_lt(SM.xfd(M.entries(w, roots)), B32), h)
 
 
-# rl66 HUF, HCU, CFg, LEX, ES, HLB, HSL (verbatim)
-def HUF(+w: Fs.World, +roots: List<&2, String>, +f: String, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}) -> {Hs.utf8(Wo.typed(f)) == f : String}:
-  C4U.U8T(f, CL27.HO(w, roots, f, fo), CL27.HFL(w, roots, f, fo))
-
-def HCU(+w: Fs.World, +roots: List<&2, String>, +f: String, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool})
-    -> {M.cname_ok(Hs.utf8(Wo.typed(f))) == True{} : Bool}:
-  %Equal.sym(String, Hs.utf8(Wo.typed(f)), f, HUF(w, roots, f, fo)) : {M.cname_ok(_) == True{} : Bool}
-  CL27.HCF(w, roots, f, hd0, fo)
-
+# rl66 CFg, LEX, ES, HLB, HSL (verbatim)
 def CFg(+x: U64.U64, +B: Nat, +eB: {U64.up(64n, 1n) == B : Nat}, +h: {Nat.is_lt(Nat.add(U64.to_nat(x), 1n), B) == True{} : Bool}) -> {U64.carry(x, U64.from_u32(1)) == False{} : Bool}:
   +P = Nat.add(U64.to_nat(x), U64.to_nat(U64.from_u32(1)))
   +e0 = UP.CARRY(x, U64.from_u32(1))
@@ -158,34 +150,34 @@ def FUELF(+ms: List<&2, CE1.Mm>, +z: Nat, +hok: {CE21.msok(ms) == True{} : Bool}
     RL97.CSUM(ms, z, hok, T, hT, o, ho, U, eU, hx),
     Nt.add.le.l(Tar.xinner(o), Tar.xinner(Tar.fsize(CE2.plain(ms, z))), Nat.mul(U64.to_nat(o), Tar.xinner(o)), RL29.XLE(o, Tar.fsize(CE2.plain(ms, z)))))
 
-def HYPSF_MKF.h(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
-    +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool}, +iF: Nat,
+def HYPSF_MKF.h(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
+    +fo: {Wo.in_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool}, +iF: Nat,
     +ms: List<&2, CE1.Mm>, +z: Nat, kp: XF36.KPF(ms), +hok: {CE21.msok(ms) == True{} : Bool}, +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>},
     +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, z)), 1n+U64.to_nat(T)) == True{} : Bool}, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat},
     hug: Sigma<&1, &1, {M.acct_id(Fs.users(M.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), "") == None{} : Maybe<&2, U32>},
       _ => {M.acct_id(Fs.groups(M.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), "") == None{} : Maybe<&2, U32>}>)
-    -> XF24.HYPF(ms, RL95.csx(ms, U), z, U, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), v, Wo.typed(f), CE2.plain(ms, z), iF, [], [], 1):
+    -> XF24.HYPF(ms, RL95.csx(ms, U), z, U, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), v, Tar.afd(), CE2.plain(ms, z), iF, CE2.plain(ms, z), [], xt):
   match hug:
     case (+hu, +hg):
       XF36.HYPXF(ms, z, U, Equal.trans(Nat, Arr.C4.Nat.up(32n, 1n), U64.up(32n, 1n), U, RL96.UPC(32n, 1n), eU), eU,
-        v, Wo.typed(f), CE2.plain(ms, z), iF, [], [], 1, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), hu, hg,
-        HCU(w, roots, f, fo, hd0), HSL(CE2.plain(ms, z), T, hT), LS22.H8P(ms, z, hok), kp, hok, RL93.AXM(w, roots, ok, ms, er))
+        v, Tar.afd(), CE2.plain(ms, z), iF, CE2.plain(ms, z), [], xt, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), hu, hg,
+        HSL(CE2.plain(ms, z), T, hT), LS22.H8P(ms, z, hok), kp, hok, RL93.AXM(w, roots, ok, ms, er))
 
-def HYPSF_MKF.k(+w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
+def HYPSF_MKF.k(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +f: String, +v: Bool, +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
-    +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool}, +iF: Nat,
+    +fo: {Wo.in_ok(w, roots, f) == True{} : Bool}, +hd0: {String.eq(f, "-") == False{} : Bool}, +iF: Nat,
     +ms: List<&2, CE1.Mm>, +z: Nat, kp: XF36.KPF(ms), +hok: {CE21.msok(ms) == True{} : Bool}, +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>},
     +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, z)), 1n+U64.to_nat(T)) == True{} : Bool},
     +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64})
-    -> Sigma<&1, &1, List<&2, Nat>, cs => Sigma<&1, &1, XF24.HYPF(ms, cs, z, U, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), v, Wo.typed(f), CE2.plain(ms, z), iF, [], [], 1), H =>
+    -> Sigma<&1, &1, List<&2, Nat>, cs => Sigma<&1, &1, XF24.HYPF(ms, cs, z, U, RL79.fr(Wo.clear(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots)), v, Tar.afd(), CE2.plain(ms, z), iF, CE2.plain(ms, z), [], xt), H =>
       {Nat.is_lt(RL53.fs(cs, 8n), RL29.lw(Tar.xinner(Tar.fsize(CE2.plain(ms, z))), o)) == True{} : Bool}>>:
   (RL95.csx(ms, U),
-   (HYPSF_MKF.h(w, roots, f, v, ok, fo, hd0, iF, ms, z, kp, hok, er, T, hT, U, eU,
+   (HYPSF_MKF.h(xt, w, roots, f, v, ok, fo, hd0, iF, ms, z, kp, hok, er, T, hT, U, eU,
       HUG.k(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots,
         RL64.RT_FS(C11.W1(w, f, M.new_meta(w, 438), CE2.plain(ms, z)), roots, RTW(w, roots, f, ok, fo, hd0, CE2.plain(ms, z), DOKP(ms, z, hok))))),
     FUELF(ms, z, hok, T, hT, o, ho, U, eU, HXF(w, roots, sm, ms, er, U, eU))))
 
-# xf25 HYPSF (xf42's type, = XF25.HYPSF())
-def HYPSF_MKF(kp: KPFA()) -> XF42.HYPSF():
+# xf25 XRFP_MK's member steps (xf42 HYPSF)
+def HYPSF_MKF(+xt: U32, kp: KPFA()) -> XF42.HYPSF(xt):
   w => roots => f => v => ok => sm => fo => hd0 => iF => ms => z => hok => er => T => hT => e => hz => U => eU => o => ho =>
-    HYPSF_MKF.k(w, roots, f, v, ok, sm, fo, hd0, iF, ms, z, kp(ms), hok, er, T, hT, U, eU, o, ho)
+    HYPSF_MKF.k(xt, w, roots, f, v, ok, sm, fo, hd0, iF, ms, z, kp(ms), hok, er, T, hT, U, eU, o, ho)

@@ -12,9 +12,9 @@ def L(f, o, q):
 def LWN(f, o, a, b):
     return "Tar.m_turn(Tar.pl_go(%s, %s, Tar.AcWin{w, %s, Tar.CGz{%s, %s}}, x, v), %s)" % (f, o, a, b, IP, MW)
 
-CTX = "+kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
+CTX = "+kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
 CTA = "kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log"
-PRE = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(kb) : Bool}, +hF: {fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}"
+PRE = "+gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}"
 PRA = "gzv, hz, hn, hF"
 
 def GQ(q, b, c):
@@ -40,7 +40,7 @@ d = dict(CTX=CTX, CTA=CTA, PRE=PRE, PRA=PRA, BM=BM, LW=LW, HDR=HDR, HD0=HD0, HA0
          L2=L("f2", "o2", FQT), LWF=LWN("f2", "o2", "Arr.AR.toArr(T2)", "gs, n, eof"))
 
 
-FA = "+o: U64.U64, -w: Tar.Want, -a: Array<U32>, +off: U64.U64, +st: U32, +k: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
+FA = "+o: U64.U64, -w: Tar.Want, -a: Array<U32>, +off: U64.U64, +st: U32, +k: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
 FAA = "o, w, a, off, st, k, gs, ip, x, v, os, ps, inp, out, th, tr, ms, log"
 MWF = "Tar.Mw{os, ps, inp, out, th, tr, ms, log}"
 def LF_(P, q):
@@ -53,22 +53,40 @@ def MID(P, bb):
     return "Tar.m_turn(Tar.pl_go(%s, o, Tar.gz_fill(%s, w, a, off, st, k, gs, ip, %s, o, x, v), x, v), %s)" % (P, bb, P, MWF)
 def FCASE(P, PP, file):
     # P: the post fuel, PP: 1n+P
-    if file:
-        b1, Yq, Ym, src, tgt = "False{}", GZF("Sc.fill(z, off, k)"), GZF(TDZ), "Tar.wfile(M.ps_w(ps), Hs.utf8(ip))", "Some{z}"
-    else:
-        b1, Yq, Ym, src, tgt = "True{}", "GZR1.fq(a, off, st, k, gs, z)", "GZR1.fq(a, off, st, k, gs, Tar.mbytes(m))", "Some{inp}", "Some{z}"
     X = "Tar.m_steps(Nat.add(1n, K), %s)" % LF_(PP, GFQ)
-    M1 = "Tar.m_steps(Nat.add(1n, K), %s)" % MID(P, 'String.eq(ip, "/dev/stdin")')
+    M1 = "Tar.m_steps(Nat.add(1n, K), %s)" % MID(P, 'U32.is_eq(ip, Tar.in_fd())')
+    if file:
+        b1 = "False{}"
+        M2 = "Tar.m_steps(Nat.add(1n, K), %s)" % MID(P, b1)
+        def RF(ok, bs):
+            return "Tar.m_steps(K, Tar.m_turn(Tar.rd_full(%s, Tar.pl_go(%s, o, Tar.AcRd{w, %s, ip}, x, v)), %s))" % (ok, P, GZF(bs), MWF)
+        OK = lambda bs: "Tar.rd_ok(0, Tar.llen(%s, 0), k)" % bs
+        TDM = "List.take(&2, U32, List.drop(&2, U32, Tar.mbytes(m), U64.to_nat(off)), U32.to_nat(k))"
+        FZ = "Sc.fill(z, off, k)"
+        M3 = RF(OK(FZ), FZ)
+        Y = "Tar.m_steps(K, %s)" % LF_(P, GZF(FZ))
+        e1 = "Equal.cong(Bool, Tar.Mt, bb => Tar.m_steps(Nat.add(1n, K), %s), U32.is_eq(ip, Tar.in_fd()), %s, hn)" % (MID(P, "bb"), b1)
+        e2 = "Equal.cong(Maybe<&2, List<&2, U32>>, Tar.Mt, m => %s, Some{inp}, Some{z}, hF)" % RF(OK(TDM), TDM)
+        e3 = "Equal.cong(Bool, Tar.Mt, bb => %s, %s, True{}, hR)" % (RF("bb", FZ), OK(FZ))
+        return "+K => Equal.trans(Tar.Mt, %s, %s, %s, %s, Equal.trans(Tar.Mt, %s, %s, %s, %s, %s))" % (M1, M2, Y, e1, M2, M3, Y, e2, e3)
+    b1 = "True{}"
     M2 = "Tar.m_steps(Nat.add(1n, K), %s)" % MID(P, b1)
-    Y = "Tar.m_steps(K, %s)" % LF_(P, Yq)
-    e1 = "Equal.cong(Bool, Tar.Mt, bb => Tar.m_steps(Nat.add(1n, K), %s), String.eq(ip, \"/dev/stdin\"), %s, hn)" % (MID(P, "bb"), b1)
-    e3 = "Equal.cong(Maybe<&2, List<&2, U32>>, Tar.Mt, m => Tar.m_steps(K, %s), %s, %s, hF)" % (LF_(P, Ym), src, tgt)
-    return "+K => Equal.trans(Tar.Mt, %s, %s, %s, %s, %s)" % (M1, M2, Y, e1, e3)
+    def LI(q, ip):
+        return "Tar.m_steps(K, Tar.m_turn(Tar.pl_go(%s, o, Tar.AcRd{w, %s, %s}, x, v), %s))" % (P, q, ip, MWF)
+    Ym = "GZR1.fq(a, off, st, k, gs, Tar.mbytes(m))"
+    Yz = "GZR1.fq(a, off, st, k, gs, z)"
+    M3 = LI(Yz, "Tar.in_fd()")
+    Y = LI(Yz, "ip")
+    e1 = "Equal.cong(Bool, Tar.Mt, bb => Tar.m_steps(Nat.add(1n, K), %s), U32.is_eq(ip, Tar.in_fd()), %s, hn)" % (MID(P, "bb"), b1)
+    e2 = "Equal.cong(Maybe<&2, List<&2, U32>>, Tar.Mt, m => %s, Some{inp}, Some{z}, hF)" % LI(Ym, "Tar.in_fd()")
+    e3 = "Equal.cong(U32, Tar.Mt, y => %s, Tar.in_fd(), ip, Equal.sym(U32, ip, Tar.in_fd(), Nt.ueq(ip, Tar.in_fd(), hn)))" % LI(Yz, "y")
+    return "+K => Equal.trans(Tar.Mt, %s, %s, %s, %s, Equal.trans(Tar.Mt, %s, %s, %s, %s, %s))" % (M1, M2, Y, e1, M2, M3, Y, e2, e3)
 def FDEF(name, file):
     hn = "False{}" if file else "True{}"
-    hf = "{Tar.wfile(M.ps_w(ps), Hs.utf8(ip)) == Some{z} : Maybe<&2, List<&2, U32>>}" if file else "{Some{inp} == Some{z} : Maybe<&2, List<&2, U32>>}"
+    hf = "{Some{inp} == Some{z} : Maybe<&2, List<&2, U32>>}"
+    hr = ", +hR: {Tar.rd_ok(0, Tar.llen(Sc.fill(z, off, k), 0), k) == True{} : Bool}" if file else ""
     Yq = GZF("Sc.fill(z, off, k)") if file else "GZR1.fq(a, off, st, k, gs, z)"
-    t = "def %s(p: Nat, %s,\n    +z: List<&2, U32>, +hn: {String.eq(ip, \"/dev/stdin\") == %s : Bool}, +hF: %s)\n" % (name, FA, hn, hf)
+    t = "def %s(p: Nat, %s,\n    +z: List<&2, U32>, +hn: {U32.is_eq(ip, Tar.in_fd()) == %s : Bool}, +hF: %s%s)\n" % (name, FA, hn, hf, hr)
     t += "    -> XG4.SE(1n, %s, %s):\n" % (LF_("1n+p", GFQ), LF_("p", Yq))
     t += "  match p:\n    case 0n:\n      %s\n    case 1n+q:\n      %s\n" % (FCASE("0n", "1n+0n", file), FCASE("1n+q", "1n+(1n+q)", file))
     return t
@@ -79,8 +97,8 @@ s = """# bridge-xgz 3, layer 6: GREF generic in the source. xg5's loop for
 # both of tar x's gzip'd sources: kb True, a gzip'd archive FILE ip (its
 # bytes z = wfile(ip), filled by QFill: xf19 FILLZ, xf21 FQFB), kb False,
 # gzip'd standard input (z = the model's input inp, filled by QFillIn: the
-# model ignores the name, core's gz_fill dispatches on ip == "/dev/stdin").
-# Premises: hn: (ip == "/dev/stdin") == not kb, hF: fsrc(kb, ps, ip, inp)
+# model ignores the name, core's gz_fill dispatches on ip == Tar.in_fd()).
+# Premises: hn: (ip == Tar.in_fd()) == not kb, hF: fsrc(kb, ps, ip, inp)
 # == Some z. From a look AcRd{w, q, ip} with GQ<kb, z, D, q, b, c>, C model
 # steps reach a look AcWin{w, toArr T2, CGz{gs2, n2, eof2, ip}} with GQ at
 # the same base and moves c2, and lw(f, o) + c < 2 + lw(f2, o2) + c2.
@@ -97,6 +115,7 @@ import ./gzr1.bend as GZR1
 import ./rl28.bend as RL28
 import ./rl29.bend as RL29
 import ./xf18.bend as XF18
+import ./xf17.bend as XF17
 import ./xf19.bend as XF19
 import ./xf21.bend as XF21
 import ./xg3.bend as XG3
@@ -113,10 +132,10 @@ import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ../../bend2-libs/u64/u64.bend as U64
 
 # Exported: the source's bytes: the file's (kb True), the input's (kb False)
-def fsrc(kb: Bool, +ps: M.Ps, +ip: String, +inp: List<&2, U32>) -> Maybe<&2, List<&2, U32>>:
+def fsrc(kb: Bool, +ps: M.Ps, +ip: U32, +inp: List<&2, U32>) -> Maybe<&2, List<&2, U32>>:
   match kb:
     case True{}:
-      Tar.wfile(M.ps_w(ps), Hs.utf8(ip))
+      Some{inp}
     case False{}:
       Some{inp}
 
@@ -129,13 +148,48 @@ def fqk(kb: Bool, a: Array<U32>, +off: U64.U64, +st: U32, +k: U32, gs: Rr.Gs, +z
       GZR1.fq(a, off, st, k, gs, z)
 
 %(FILLS)s
+# a file's fill is read whole (the standard input's may come back short)
+def rdk(kb: Bool, +z: List<&2, U32>, +off: U64.U64, +k: U32) -> Data:
+  match kb:
+    case True{}:
+      {Tar.rd_ok(0, Tar.llen(Sc.fill(z, off, k), 0), k) == True{} : Bool}
+    case False{}:
+      Unit
+
+# Exported: a fill the source asks is read whole from the file (GQ's szk:
+# the size is |z|; xf19 GKV, RDZ)
+def GQR.c(+kb: Bool, +z: List<&2, U32>, +out: List<&2, U32>, -v: Sc.Sv, cp: XF18.C6<v>, +b: U64.U64, +c: Nat, +j: Gq2.J(R4.KOk{}, z, out, Rr.out_lim(), v, b, c), -q: Rr.Gq, +e: {q == GZR1.ga(v) : Rr.Gq}, +hs: XG3.szk(kb, v, z),
+    -a: Array<U32>, +off: U64.U64, +st: U32, +k: U32, -gs: Rr.Gs, +h: {q == Rr.GFill{a, off, st, k, gs} : Rr.Gq})
+    -> Sigma<&1, &1, XG3.GQ<kb, z, out, q, b, c>, _ => rdk(kb, z, off, k)>:
+  match kb:
+    case True{}:
+      match cp:
+        case XF18.C6{w1, w2, w3, w4, w5, w6, +e1, +e2, +e3, +e4, +e5, +e6}:
+          +hh = Equal.trans(Rr.Gq, GZR1.ga(w1), q, Rr.GFill{a, off, st, k, gs}, Equal.sym(Rr.Gq, q, GZR1.ga(w1), XF18.QT(q, v, w1, e, Equal.sym(Sc.Sv, w1, v, e1))), h)
+          +hs1 = Equal.trans(Nat, U64.to_nat(XF17.gsz(w1)), U64.to_nat(XF17.gsz(v)), Pk.lenn(z), Equal.cong(Sc.Sv, Nat, y => U64.to_nat(XF17.gsz(y)), w1, v, e1), hs)
+          +hR = XF19.GKV(w1, z, a, off, st, k, gs, hh, hs1)
+          (XG3.GQ{w2, XF18.JT(v, w2, Equal.sym(Sc.Sv, w2, v, e2), z, out, b, c, j), XF18.QT(q, v, w2, e, Equal.sym(Sc.Sv, w2, v, e2)), XG3.SKT(True{}, z, v, w2, Equal.sym(Sc.Sv, w2, v, e2), hs)}, hR)
+    case False{}:
+      match cp:
+        case XF18.C6{w1, w2, w3, w4, w5, w6, +e1, +e2, +e3, +e4, +e5, +e6}:
+          (XG3.GQ{w2, XF18.JT(v, w2, Equal.sym(Sc.Sv, w2, v, e2), z, out, b, c, j), XF18.QT(q, v, w2, e, Equal.sym(Sc.Sv, w2, v, e2)), XG3.SKT(False{}, z, v, w2, Equal.sym(Sc.Sv, w2, v, e2), hs)}, Unit{})
+
+# Exported: a fill the source asks is read whole from the file (GQ's szk:
+# the size is |z|; xf19 GKV, RDZ), GQ handed back
+def GQR(+kb: Bool, +z: List<&2, U32>, +out: List<&2, U32>, -q: Rr.Gq, +b: U64.U64, +c: Nat, g: XG3.GQ<kb, z, out, q, b, c>,
+    -a: Array<U32>, +off: U64.U64, +st: U32, +k: U32, -gs: Rr.Gs, +h: {q == Rr.GFill{a, off, st, k, gs} : Rr.Gq})
+    -> Sigma<&1, &1, XG3.GQ<kb, z, out, q, b, c>, _ => rdk(kb, z, off, k)>:
+  match g:
+    case XG3.GQ{v, +j, +e, +hs}:
+      GQR.c(kb, z, out, v, XF18.CPJ(R4.KOk{}, z, out, Rr.out_lim(), v, b, c, j), b, c, j, q, e, hs, a, off, st, k, gs, h)
+
 # Exported: a fill, one model step, either source
 def FILLG(kb: Bool, p: Nat, %(FA)s,
-    +z: List<&2, U32>, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>})
+    +z: List<&2, U32>, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, +hR: rdk(kb, z, off, k))
     -> XG4.SE(1n, %(XF)s, %(YK)s):
   match kb:
     case True{}:
-      FILLZS(p, %(FAA)s, z, hn, hF)
+      FILLZS(p, %(FAA)s, z, hn, hF, hR)
     case False{}:
       FILLIS(p, %(FAA)s, z, hn, hF)
 
@@ -192,13 +246,20 @@ s += """def STEP.w(%(HD0)s, g: %(GQ0)s, %(HM)s, %(RD)s,
 
 """ % d
 
-s += """def STEP.g(%(HD0)s, g: %(GQ0)s, %(HM)s, %(RD)s,
-    -a: Array<U32>, +off: U64.U64, +st: U32, +k: U32, gs: Rr.Gs, +e0: {Rr.GFill{a, off, st, k, gs} == q : Rr.Gq}, m: %(MIRT)s) -> %(SRT)s:
+s += """def STEP.g2(%(HD0)s, %(HM)s, %(RD)s,
+    -a: Array<U32>, +off: U64.U64, +st: U32, +k: U32, gs: Rr.Gs, +e0: {Rr.GFill{a, off, st, k, gs} == q : Rr.Gq}, m: %(MIRT)s,
+    gr: Sigma<&1, &1, %(GQ0)s, _ => rdk(kb, z, off, k)>) -> %(SRT)s:
   match m:
     case (+T, +eT):
-      +hq = Equal.trans(Rr.Gq, q, Rr.GFill{a, off, st, k, gs}, %(GFT)s, Equal.sym(Rr.Gq, Rr.GFill{a, off, st, k, gs}, q, e0), Equal.cong(Array<U32>, Rr.Gq, y => Rr.GFill{y, off, st, k, gs}, a, Arr.AR.toArr(T), Equal.sym(Array<U32>, Arr.AR.toArr(T), a, eT)))
-      Inr{(Nat.add(c1, 1n), (f2, (o2, (%(FQT)s, (XG4.SEC(c1, 1n, %(L0)s, %(LF)s, %(L2)s, XG4.SEY(c1, %(L0)s, %(L1)s, %(LF)s, Equal.cong(Rr.Gq, Tar.Mt, y => %(L1Y)s, q, %(GFT)s, hq), eq1), FILLG(kb, f2, o2, w, Arr.AR.toArr(T), off, st, k, gs, ip, x, v, os, ps, inp, mo, th, tr, ms, log, z, hn, hF)), (GQFG(kb, z, D, hz, q, b, c, g, T, off, st, k, gs, hq), (bd1, hm)))))))}
+      match gr:
+        case (g, +hR):
+          +hq = Equal.trans(Rr.Gq, q, Rr.GFill{a, off, st, k, gs}, %(GFT)s, Equal.sym(Rr.Gq, Rr.GFill{a, off, st, k, gs}, q, e0), Equal.cong(Array<U32>, Rr.Gq, y => Rr.GFill{y, off, st, k, gs}, a, Arr.AR.toArr(T), Equal.sym(Array<U32>, Arr.AR.toArr(T), a, eT)))
+          Inr{(Nat.add(c1, 1n), (f2, (o2, (%(FQT)s, (XG4.SEC(c1, 1n, %(L0)s, %(LF)s, %(L2)s, XG4.SEY(c1, %(L0)s, %(L1)s, %(LF)s, Equal.cong(Rr.Gq, Tar.Mt, y => %(L1Y)s, q, %(GFT)s, hq), eq1), FILLG(kb, f2, o2, w, Arr.AR.toArr(T), off, st, k, gs, ip, x, v, os, ps, inp, mo, th, tr, ms, log, z, hn, hF, hR)), (GQFG(kb, z, D, hz, q, b, c, g, T, off, st, k, gs, hq), (bd1, hm)))))))}
 
+
+def STEP.g(%(HD0)s, g: %(GQ0)s, %(HM)s, %(RD)s,
+    -a: Array<U32>, +off: U64.U64, +st: U32, +k: U32, gs: Rr.Gs, +e0: {Rr.GFill{a, off, st, k, gs} == q : Rr.Gq}, m: %(MIRT)s) -> %(SRT)s:
+  STEP.g2(%(HA0)s, hm, %(RDA)s, a, off, st, k, gs, e0, m, GQR(kb, z, D, q, b, c, g, a, off, st, k, gs, Equal.sym(Rr.Gq, Rr.GFill{a, off, st, k, gs}, q, e0)))
 """ % d
 
 s += """def STEP.q(%(HD0)s, g: %(GQ0)s, %(HM)s, %(RD)s, q0: Rr.Gq, +e0: {q0 == q : Rr.Gq}) -> %(SRT)s:

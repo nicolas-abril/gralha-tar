@@ -362,11 +362,11 @@ for (bv, G) in [('True', '@QX@'), ('False', 'Tar.finish()')]:
 ''')
 
 BODY = '''
-+hc = CL27.HCF(@W@, roots, f, hd0, fo)
-+hf = CL27.HFF(@W@, roots, f, hd0, fo)
++hc = CL27.HCF(@W@, roots, f, hd0, CL27.AIN(@W@, roots, f, fo))
++hf = CL27.HFF(@W@, roots, f, hd0, CL27.AIN(@W@, roots, f, fo))
 +hd = CL27.HDC(@W@, roots, ok)
-+ho = CL27.HO(@W@, roots, f, fo)
-+hfl = CL27.HFL(@W@, roots, f, fo)
++ho = CL27.HO(@W@, roots, f, CL27.AIN(@W@, roots, f, fo))
++hfl = CL27.HFL(@W@, roots, f, CL27.AIN(@W@, roots, f, fo))
 +hne = C25.HNEP(f, hc, hd0, ho, hfl)
 +e2 = Equal.cong(Tar.Bx, Tar.Mt, b => Tar.m_turn(C21.TG(fuel, t, cap, pos, sc, b), @MWO@), @B0@, @BFV@, ebo)
 +e3 = Equal.cong(U32, Tar.Mt, z => Tar.m_turn(Tar.cf_end(Tar.cf_go(fuel, True{}, Tar.CsZero{z}, Words.Sink{@A@, cap, pos}, @L@), sc, @BFV@), @MWO@), Tar.zeros(@BFV@, pos), 1024, ZFO(dd, cc, tt, bb, bad, v, @FO@, l, dp, cp, pl, ch, pos, hne))
@@ -471,14 +471,14 @@ def FTAIL(pzs: CL31.PZST()) -> CL27.PTAIL():
   d => ns => wr => wc => us => gs => eu => eg => um => nw => roots => k => f => th => ok => sm => fo => hd0 => FTD(pzs, d, @NA@, roots, k, f, th, ok, sm, fo, hd0)
 
 # Laws.tar_cli, given the parameters (cl27 TCLI with ptail := FTAIL(pzs))
-def TCLIZ(+z: Bool, cv: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,
+def TCLIZ(+xt: U32, +z: Bool, cv: Bool, +k: Nat, +xv: Bool, +w: Fs.World, +roots: List<&2, String>, +th: U32, +f: String,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool}, +fo: {Wo.arch_ok(w, roots, f) == True{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
     +hL: {Nat.is_lt(M.nlen(Fs.nodes(w)), U64.up(64n, 1n)) == True{} : Bool},
     +alive: {Tar.cli_create_died(w, Wo.c_args(z, cv, k, f, roots), th) == False{} : Bool},
-    pen: CL27.PEN(), pxs: CL27.PXS(), pxf: CL27.PXF(), pls: CL27.PLS(), ptqa: CL27.PTQA(), pzs: CL31.PZST())
-    -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), th)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), th)), Wo.x_args(z, xv, f)), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
-  CL27.TCLI(z, cv, k, xv, w, roots, th, f, ok, fo, sm, hL, alive, pen, pxs, pxf, pls, ptqa, FTAIL(pzs))
+    pen: CL27.PEN(xt), pxs: CL27.PXS(xt), pxf: CL27.PXF(xt), pls: CL27.PLS(xt), ptqa: CL27.PTQA(), pzs: CL31.PZST())
+    -> {Wo.view(Tar.cli_extract(Wo.clear(Tar.cli_world(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), th)), roots), Tar.cli_out(Tar.cli_create(w, Wo.c_args(z, cv, k, f, roots), th)), Wo.x_args(z, xv, f), xt), roots) == Wo.expect(w, roots) : List<&2, Fs.Ent>}:
+  CL27.TCLI(xt, z, cv, k, xv, w, roots, th, f, ok, fo, sm, hL, alive, pen, pxs, pxf, pls, ptqa, FTAIL(pzs))
 ''')
 
 import sys

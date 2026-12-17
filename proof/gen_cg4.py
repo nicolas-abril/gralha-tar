@@ -74,6 +74,35 @@ def SZV(f: Maybe<&2, List<&2, U32>>, +ps: M.Ps, +inp: List<&2, U32>, +out: List<
     case None{}:
       {==}
 
+# a fill: the bytes all there (m_got) or not
+def GTV(full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
+    -> {Tar.m_got(full, bs, a, start, Tar.OqM{}, ps, inp, vo, th, tr, ms, log) == vmr(Tar.m_got(full, bs, a, start, Tar.OqM{}, ps, inp, out, th, tr, ms, log), vo) : Tar.Mr}:
+  match full:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def FLV(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
+    -> {Tar.m_fill(f, off, a, start, n, Tar.OqM{}, ps, inp, vo, th, tr, ms, log) == vmr(Tar.m_fill(f, off, a, start, n, Tar.OqM{}, ps, inp, out, th, tr, ms, log), vo) : Tar.Mr}:
+  match f:
+    case Some{+d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      GTV(U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, ps, inp, out, vo, th, tr, ms, log)
+    case None{}:
+      {==}
+
+# the archive's open
+def OIV(r: M.Pr, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
+    -> {Tar.m_open_in(r, Tar.OqM{}, ps, inp, vo, th, tr, ms, log) == vmr(Tar.m_open_in(r, Tar.OqM{}, ps, inp, out, th, tr, ms, log), vo) : Tar.Mr}:
+  match r:
+    case M.Pr{+ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          {==}
+        case M.RErr{+e}:
+          {==}
+
 '''
 
 FQ = {  # fs_rq's FqRq requests: the Ft.Rq built from the fields
@@ -90,7 +119,7 @@ FQ = {  # fs_rq's FqRq requests: the Ft.Rq built from the fields
     "QUserId": "Ft.QUid{z0}",
     "QGroupId": "Ft.QGid{z0}",
 }
-ARR = {"QFill", "QFillIn", "QPut", "QAppend", "QPread", "QWrite"}  # requests holding an array (linear field 2 or 1)
+ARR = {"QFill", "QFillIn", "QPut", "QAppend", "QPread", "QPreadIn", "QWrite"}  # requests holding an array (linear field 2 or 1)
 MWA = "ps, inp, {o}, th, tr, ms, log"
 P = "+ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>"
 A = "ps, inp, out, vo, th, tr, ms, log"
@@ -114,13 +143,19 @@ for c, n in REQ:
     elif c == "QSize":
         s += f"    case Tar.QSize{{+z0}}:\n"
         s += f"      SZV(Tar.wfile(M.ps_w(ps), Hs.utf8(z0)), {A})\n"
+    elif c == "QFill":
+        s += f"    case Tar.QFill{{+z0, +z1, z2, +z3, +z4}}:\n"
+        s += f"      FLV(Tar.wfile(M.ps_w(ps), Hs.utf8(z0)), z1, z2, z3, z4, {A})\n"
+    elif c == "QOpenIn":
+        s += f"    case Tar.QOpenIn{{+z0}}:\n"
+        s += f"      OIV(M.openat(ps, M.DCwd{{}}, z0, M.Fl{{True{{}}, False{{}}, False{{}}, False{{}}, False{{}}, False{{}}}}, 0), {A})\n"
     elif c in ("QPut", "QAppend"):
         s += f"    case {pat(c, n)}:\n"
         s += f"      Arr.C1.Bool.clash.ft({{Tar.m_answer({val(c, n)}, {mw('vo')}) == vmr(Tar.m_answer({val(c, n)}, {mw('out')}), vo) : Tar.Mr}}, Equal.sym(Bool, True{{}}, False{{}}, h))\n"
     else:
         plus = c not in ARR
         if c in ARR:
-            s += "    case Tar.%s{%s}:\n" % (c, ", ".join(("" if i == 2 and c in ("QFill", "QFillIn", "QPread") else "+") + f"z{i}" for i in range(n)))
+            s += "    case Tar.%s{%s}:\n" % (c, ", ".join(("" if i == 2 and c in ("QFill", "QFillIn", "QPread", "QPreadIn") else "+") + f"z{i}" for i in range(n)))
         else:
             s += f"    case {pat(c, n, plus=True)}:\n"
         s += "      {==}\n"

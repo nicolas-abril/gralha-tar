@@ -25,7 +25,6 @@ import ./rl48.bend as RL48
 import ./rl53.bend as RL53
 import ./rl56.bend as RL56
 import ./xf4.bend as XF4
-import ./xf8.bend as XF8
 import ./xf12.bend as XF12
 import ./xf24.bend as XF24
 import ../../bend2-libs/byte-words/lists.bend as BL
@@ -51,7 +50,7 @@ def LZL(p: Nat, +R: List<&2, U32>) -> {Nat.is_lt(List.length(&2, U32, BL.app(BL.
     case 1n+q:
       LZL(q, R)
 
-def SKWF(+f2: Nat, +o2: U64.U64, +size: U64.U64, +s0: U32, +T: Arr.D.BT, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, -mw: Tar.Mw,
+def SKWF(+f2: Nat, +o2: U64.U64, +size: U64.U64, +s0: U32, +T: Arr.D.BT, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool, -mw: Tar.Mw,
     +hz: {U64.is_zero(size) == True{} : Bool})
     -> {Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), mw)
         == Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), mw) : Tar.Mt}:
@@ -62,7 +61,7 @@ def SKWF(+f2: Nat, +o2: U64.U64, +size: U64.U64, +s0: U32, +T: Arr.D.BT, +n: U32
 def nxf(+f3: Nat, +o3: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +B: List<&2, U32>, +x: Tar.Xs, +ps: M.Ps, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> RL53.Lx:
   RL53.Lx{f3, o3, T, t, n, base, XF4.eof(Tar.fsize(B), base, n), x, ps, tr, ms, log}
 
-def SKRF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +x2: Tar.Xs, +off: U32, +size: U64.U64, +n0: U32,
+def SKRF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +x2: Tar.Xs, +off: U32, +size: U64.U64, +n0: U32,
     +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +R: List<&2, U32>, +X: M.Xs) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f3 => Sigma<&1, &1, U64.U64, o3 =>
@@ -71,7 +70,7 @@ def SKRF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool, 
   Sigma<&1, &1, XF24.INVF(nxf(f3, o3, T, (((off + 512 : U32)) + Ustar.padding(size) : U32), n, base, B, x2, ps, tr, ms, log), v, ip, B, iF, inp, R, X), i =>
   {Nat.is_lt(RL29.lw(f, o), 3n+RL29.lw(f3, o3)) == True{} : Bool}>>>>>
 
-def SKIPF.r(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +x2: Tar.Xs, +off: U32, +size: U64.U64, +n0: U32,
+def SKIPF.r(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +x2: Tar.Xs, +off: U32, +size: U64.U64, +n0: U32,
     +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +R: List<&2, U32>, +X: M.Xs, i: @+f3: Nat -> @+o3: U64.U64 -> XF24.INVF(nxf(f3, o3, T, (((off + 512 : U32)) + Ustar.padding(size) : U32), n, base, B, x2, ps, tr, ms, log), v, ip, B, iF, inp, R, X),
     +hz: {U64.is_zero(size) == True{} : Bool},
@@ -93,7 +92,7 @@ def SKIPF.r(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Boo
                     e, SKWF(f2, o2, size, s0, T, n, base, Tar.fsize(B), ip, x2, v, MW, hz))
                   (c, (f2, (o2, (e2, (i(f2, o2), b)))))
 
-def SKIPF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool, +ip: String, +B: List<&2, U32>, +iF: Nat, +x2: Tar.Xs, +off: U32, +size: U64.U64, +n0: U32,
+def SKIPF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +x2: Tar.Xs, +off: U32, +size: U64.U64, +n0: U32,
     +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +R: List<&2, U32>, +X: M.Xs,
     j: XF12.SJF(T, (off + 512 : U32), n, base, Tar.fsize(B), B, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), R)),
@@ -101,7 +100,7 @@ def SKIPF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool,
     +qo: Nat, +eqo: {U32.to_nat(off) == RL41.dd(qo) : Nat},
     +ho: {Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool},
     +hN: {Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool},
-    rx: RL4.RX(x2, ps, X), +hx: {RL53.xq(x2) == True{} : Bool}, fx: XF8.FX(ps, Hs.utf8(ip), iF, B),
+    rx: RL4.RX(x2, ps, X), +hx: {RL53.xq(x2) == True{} : Bool}, +hI: {inp == B : List<&2, U32>}, fx: XF24.FXA(ps, iF, B),
     +hz: {U64.is_zero(size) == True{} : Bool},
     +h1: {Nat.is_lt(1n, 1n+RL29.lw(f, o)) == True{} : Bool})
     -> SKRF(f, o, T, n, base, v, ip, B, iF, x2, off, size, n0, ps, inp, out, th, tr, ms, log, R, X):
@@ -141,5 +140,5 @@ def SKIPF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool,
         Equal.cong(Nat, Nat, y => Nat.add(RL41.dd(Nat.add(qo, 128n)), y), PN, RL41.dd(QP), Equal.sym(Nat, RL41.dd(QP), PN, eP4))),
       Equal.sym(Nat, RL41.dd(Nat.add(Nat.add(qo, 128n), QP)), Nat.add(RL41.dd(Nat.add(qo, 128n)), RL41.dd(QP)), Nt.DDA(Nat.add(qo, 128n), QP))))
   SKIPF.r(f, o, T, n, base, v, ip, B, iF, x2, off, size, n0, ps, inp, out, th, tr, ms, log, R, X,
-    f3 => o3 => (j4, ({==}, (ht, ((Nat.add(Nat.add(qo, 128n), QP), eqt), (rx, (hx, fx)))))), hz,
+    f3 => o3 => (j4, ({==}, (ht, ((Nat.add(Nat.add(qo, 128n), QP), eqt), (rx, (hx, (hI, fx))))))), hz,
     RL48.READYq(f, o, Tar.WSkip{size, s0, P}, Arr.AR.toArr(T), Tar.CFile{n, base, Tar.fsize(B), ip}, x2, v, Tar.OqM{}, ps, inp, out, th, tr, ms, log, RL29.KZF(f, o, 0n, h1)))

@@ -17,22 +17,22 @@ def ONE0(+g: Bool) -> {Nat.is_lt(0n, W.one(g)) == True{} : Bool}:
     case False{}:
       {==}
 
-# 4 + 4Y < 2^4 Y for Y at least 1
-def ZG(Y: Nat, +hY: {Nat.is_lt(0n, Y) == True{} : Bool}) -> {Nat.is_lt(4n+W.qd(Y), U64.up(4n, Y)) == True{} : Bool}:
+# 5 + 4Y < 2^4 Y for Y at least 1
+def ZG(Y: Nat, +hY: {Nat.is_lt(0n, Y) == True{} : Bool}) -> {Nat.is_lt(5n+W.qd(Y), U64.up(4n, Y)) == True{} : Bool}:
   match Y:
     case 0n:
-      Arr.C1.Bool.clash.ft({Nat.is_lt(4n+W.qd(0n), U64.up(4n, 0n)) == True{} : Bool}, hY)
+      Arr.C1.Bool.clash.ft({Nat.is_lt(5n+W.qd(0n), U64.up(4n, 0n)) == True{} : Bool}, hY)
     case 1n+(+u):
-      Nt.lt.le2(W.qd(u), 1n+Nat.double(Nat.double(W.qd(u))), 8n+Nat.double(Nat.double(W.qd(u))), Nt.le.trans(W.qd(u), Nat.double(W.qd(u)), Nat.double(Nat.double(W.qd(u))), Nt.LE2(W.qd(u)), Nt.LE2(Nat.double(W.qd(u)))), Nt.le.addl(7n, Nat.double(Nat.double(W.qd(u)))))
+      Nt.lt.le2(W.qd(u), 1n+Nat.double(Nat.double(W.qd(u))), 7n+Nat.double(Nat.double(W.qd(u))), Nt.le.trans(W.qd(u), Nat.double(W.qd(u)), Nat.double(Nat.double(W.qd(u))), Nt.LE2(W.qd(u)), Nt.LE2(Nat.double(W.qd(u)))), Nt.le.addl(6n, Nat.double(Nat.double(W.qd(u)))))
 
-# 4 + 4 yq < 2^112 w for one(g) <= w: yq = 2^21 2^64 one(g), and
+# 5 + 4 yq < 2^112 w for one(g) <= w: yq = 2^21 2^64 one(g), and
 # 2^23 2^4 yq = 2^112 one(g) (w kept a variable: a closed 2^112 is expanded)
-def HBQ(+g: Bool, +w: Nat, +hw: {Nat.is_lt(W.one(g), 1n+w) == True{} : Bool}) -> {Nat.is_lt(4n+W.qd(W.yq(g)), U64.up(112n, w)) == True{} : Bool}:
+def HBQ(+g: Bool, +w: Nat, +hw: {Nat.is_lt(W.one(g), 1n+w) == True{} : Bool}) -> {Nat.is_lt(5n+W.qd(W.yq(g)), U64.up(112n, w)) == True{} : Bool}:
   +v = W.one(g)
   +Y = U64.up(21n, U64.up(64n, v))
   +Z = U64.up(4n, Y)
   +hY = Nt.lt.le2(0n, v, Y, ONE0(g), Nt.le.trans(v, U64.up(64n, v), Y, UPX(64n, v), UPX(21n, U64.up(64n, v))))
-  Nt.lt.le2(4n+W.qd(Y), Z, U64.up(112n, w), ZG(Y, hY), Nt.le.trans(Z, U64.up(23n, Z), U64.up(112n, w), UPX(23n, Z), W.UPLE(112n, v, w, hw)))
+  Nt.lt.le2(5n+W.qd(Y), Z, U64.up(112n, w), ZG(Y, hY), Nt.le.trans(Z, U64.up(23n, Z), U64.up(112n, w), UPX(23n, Z), W.UPLE(112n, v, w, hw)))
 
 # 2^k a <= 2^d b for a <= b and d = k
 def UPD(+d: Nat, +k: Nat, e: {d == k : Nat}, +a: Nat, +b: Nat, +h: {Nat.is_lt(a, 1n+b) == True{} : Bool}) -> {Nat.is_lt(U64.up(k, a), 1n+U64.up(d, b)) == True{} : Bool}:
@@ -48,12 +48,12 @@ def XDE(bytes: List<&2, U32>) -> {Tar.xdepth_in(bytes) == 112n : Nat}:
 
 # the start's potential is below the run's 2^depth (the depth kept stuck
 # on the bytes: a closed 2^112 is expanded)
-def HB(+bytes: List<&2, U32>, +g: Bool) -> {Nat.is_lt(4n+W.qd(W.yq(g)), T1.pw(Tar.xdepth_in(bytes))) == True{} : Bool}:
-  Nt.LTLE(4n+W.qd(W.yq(g)), U64.up(112n, W.one(g)), U64.up(Tar.xdepth_in(bytes), 1n), HBQ(g, W.one(g), Nt.le.refl(W.one(g))), UPD(Tar.xdepth_in(bytes), 112n, XDE(bytes), W.one(g), 1n, W.ONE2(g)))
+def HB(+bytes: List<&2, U32>, +g: Bool) -> {Nat.is_lt(5n+W.qd(W.yq(g)), T1.pw(Tar.xdepth_in(bytes))) == True{} : Bool}:
+  Nt.LTLE(5n+W.qd(W.yq(g)), U64.up(112n, W.one(g)), U64.up(Tar.xdepth_in(bytes), 1n), HBQ(g, W.one(g), Nt.le.refl(W.one(g))), UPD(Tar.xdepth_in(bytes), 112n, XDE(bytes), W.one(g), 1n, W.ONE2(g)))
 
 # Exported
 # --------
 
 # tar x of any bytes in any world stops within its 2^112 steps
-def TOTAL(+bytes: List<&2, U32>, +gz: Bool, +w: Fs.World) -> {Tar.extract_done(bytes, gz, w) == True{} : Bool}:
-  STOPS(Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QOpenAt{4294967295, ".", 33, 0}, Tar.SXChk{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1)), 4n+W.qd(W.yq(gz)), {==}, {==}, HB(bytes, gz))
+def TOTAL(+bytes: List<&2, U32>, +gz: Bool, +file: String, +threads: U32, +w: Fs.World) -> {Tar.extract_done(bytes, gz, file, threads, w) == True{} : Bool}:
+  STOPS(Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QOpenAt{4294967295, ".", 33, 0}, Tar.SXChk{gz, False{}, file}}, Tar.mw_new(Tar.OqM{}, w, bytes, threads)), 5n+W.qd(W.yq(gz)), {==}, {==}, HB(bytes, gz))

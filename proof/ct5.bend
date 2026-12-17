@@ -775,6 +775,10 @@ def ST3(st: Tar.St, a: Tar.Ans, +w: Fs.World, +roots0: List<&2, String>, +U: Nat
       Empty.absurd(Sigma<&1, &1, CL19.SLS(Tar.SOWin{f0, f1, f2, f3, f4, f5}, a, M.nlen(Fs.nodes(w))), z => CT4.TP(Tar.step(Tar.SOWin{f0, f1, f2, f3, f4, f5}, a), w, roots0, U, B40, B64, F, fds, inp, out, th, tr, ms, log)>, js)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Empty.absurd(Sigma<&1, &1, CL19.SLS(Tar.SORd{f0, f1, f2, f3, f4, f5}, a, M.nlen(Fs.nodes(w))), z => CT4.TP(Tar.step(Tar.SORd{f0, f1, f2, f3, f4, f5}, a), w, roots0, U, B40, B64, F, fds, inp, out, th, tr, ms, log)>, js)
+    case Tar.SXOpen{f0, f1, f2}:
+      Empty.absurd(Sigma<&1, &1, CL19.SLS(Tar.SXOpen{f0, f1, f2}, a, M.nlen(Fs.nodes(w))), z => CT4.TP(Tar.step(Tar.SXOpen{f0, f1, f2}, a), w, roots0, U, B40, B64, F, fds, inp, out, th, tr, ms, log)>, js)
+    case Tar.SLOpen{}:
+      Empty.absurd(Sigma<&1, &1, CL19.SLS(Tar.SLOpen{}, a, M.nlen(Fs.nodes(w))), z => CT4.TP(Tar.step(Tar.SLOpen{}, a), w, roots0, U, B40, B64, F, fds, inp, out, th, tr, ms, log)>, js)
     case Tar.SCrOut{f0, f1}:
       Empty.absurd(Sigma<&1, &1, CL19.SLS(Tar.SCrOut{f0, f1}, a, M.nlen(Fs.nodes(w))), z => CT4.TP(Tar.step(Tar.SCrOut{f0, f1}, a), w, roots0, U, B40, B64, F, fds, inp, out, th, tr, ms, log)>, js)
     case Tar.SCrId{f0, f1}:

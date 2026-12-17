@@ -15,7 +15,7 @@ MH = "RL34.mh(" + ", ".join(MHF) + ")"
 BM = "Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)"
 
 # the common parameters (all reusable)
-COMMON = [("fd", "U32")] + [(f, MHT[f]) for f in MHF] + [("pad", "U32"), ("ip", "String"), ("x", "Tar.Xs"), ("v", "Bool"),
+COMMON = [("fd", "U32")] + [(f, MHT[f]) for f in MHF] + [("pad", "U32"), ("ip", "U32"), ("x", "Tar.Xs"), ("v", "Bool"),
           ("ky", "U32"), ("ps", "M.Ps"), ("Ee", "Fs.Xe"), ("Lg", "List<&2, Fs.Xe>"), ("inp", L), ("z", L), ("D", L), ("out", L),
           ("th", "U32"), ("tr", "List<&2, Ft.Ev>"), ("ms", "List<&2, Fs.Mut>"), ("rest", L), ("DF", L), ("A", "Nat")]
 CS = ", ".join(f"+{n}: {t}" for n, t in COMMON)
@@ -23,7 +23,7 @@ CA = ", ".join(n for n, _ in COMMON)
 
 # the gzip source's premises
 GZP = ("+gzv: Gz.Gzip<z, D>, +hzz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, "
-       "+hn: {String.eq(ip, \"/dev/stdin\") == Bool.not(False{}) : Bool}, "
+       "+hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(False{}) : Bool}, "
        "+hF: {XG6.fsrc(False{}, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}, "
        "+hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}, "
        f"+eA: {{A == Nat.add(Nat.add({BM}, {BM}), 1n+{BM}) : Nat}}")

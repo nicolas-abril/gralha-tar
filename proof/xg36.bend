@@ -9,5 +9,5 @@ import ./xg24.bend as XG24
 import ./xg35.bend as XG35
 
 # Exported
-def XGW(px: XG35.PXZA(), pls: CL27.PLS()) -> L26.XGW():
-  XG24.XGW_MK(XG35.LGHYPSP(px), pls)
+def XGW(+xt: U32, px: XG35.PXZA(xt), pls: CL27.PLS(xt)) -> L26.XGW(xt):
+  XG24.XGW_MK(xt, XG35.LGHYPSP(xt, px), pls)

@@ -232,6 +232,10 @@ def LEAFB(+ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +vo: List<&2, U32
       Arr.C1.Bool.clash.ft(G0.LXFP(Tar.m_turn(Tar.step(Tar.SOWin{f0, f1, f2, f3, f4, f5}, a), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U), hs)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Arr.C1.Bool.clash.ft(G0.LXFP(Tar.m_turn(Tar.step(Tar.SORd{f0, f1, f2, f3, f4, f5}, a), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U), hs)
+    case Tar.SXOpen{f0, f1, f2}:
+      Arr.C1.Bool.clash.ft(G0.LXFP(Tar.m_turn(Tar.step(Tar.SXOpen{f0, f1, f2}, a), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U), hs)
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft(G0.LXFP(Tar.m_turn(Tar.step(Tar.SLOpen{}, a), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U), hs)
     case Tar.SCrOut{f0, f1}:
       Arr.C1.Bool.clash.ft(G0.LXFP(Tar.m_turn(Tar.step(Tar.SCrOut{f0, f1}, a), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), ps, inp, out, vo, th, tr, ms, log, w, roots0, C, L, T0, w0, B, U), hs)
     case Tar.SCrId{f0, f1}:

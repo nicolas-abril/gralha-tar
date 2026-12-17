@@ -197,6 +197,12 @@ def MQK_N_W(q: Tar.Req, +p: Nat, +ps: M.Ps, -xo: Tar.Xo, +mc: Tar.Mc, +x: Tar.Xs
       k(RL7.MaBad{Tar.QFill{g0, g1, g2, g3, g4}, ps}, tr, ms, log, hz)
     case Tar.QFillIn{g0, g1, g2, g3, g4}:
       k(RL7.MaBad{Tar.QFillIn{g0, g1, g2, g3, g4}, ps}, tr, ms, log, hz)
+    case Tar.QOpenIn{g0}:
+      k(RL7.MaBad{Tar.QOpenIn{g0}, ps}, tr, ms, log, hz)
+    case Tar.QStatIn{g0}:
+      k(RL7.MaBad{Tar.QStatIn{g0}, ps}, tr, ms, log, hz)
+    case Tar.QPreadIn{g0, g1, g2, g3, g4}:
+      k(RL7.MaBad{Tar.QPreadIn{g0, g1, g2, g3, g4}, ps}, tr, ms, log, hz)
     case Tar.QPut{g0, g1, g2, g3}:
       k(RL7.MaBad{Tar.QPut{g0, g1, g2, g3}, ps}, tr, ms, log, hz)
     case Tar.QAppend{g0, g1, g2, g3}:
@@ -393,6 +399,12 @@ def MQK_N_F(q: Tar.Req, +p: Nat, +ps: M.Ps, -xo: Tar.Xo, +mc: Tar.Mc, +x: Tar.Xs
       k(RL7.MaBad{Tar.QFill{g0, g1, g2, g3, g4}, ps}, tr, ms, log, hz)
     case Tar.QFillIn{g0, g1, g2, g3, g4}:
       k(RL7.MaBad{Tar.QFillIn{g0, g1, g2, g3, g4}, ps}, tr, ms, log, hz)
+    case Tar.QOpenIn{g0}:
+      k(RL7.MaBad{Tar.QOpenIn{g0}, ps}, tr, ms, log, hz)
+    case Tar.QStatIn{g0}:
+      k(RL7.MaBad{Tar.QStatIn{g0}, ps}, tr, ms, log, hz)
+    case Tar.QPreadIn{g0, g1, g2, g3, g4}:
+      k(RL7.MaBad{Tar.QPreadIn{g0, g1, g2, g3, g4}, ps}, tr, ms, log, hz)
     case Tar.QPut{g0, g1, g2, g3}:
       k(RL7.MaBad{Tar.QPut{g0, g1, g2, g3}, ps}, tr, ms, log, hz)
     case Tar.QAppend{g0, g1, g2, g3}:

@@ -3,14 +3,14 @@
 # parameters:
 #   cgz : CE24.CGZ()   (bridge-gzo: tar c -z's output is a gzip member of
 #                       plain(ms, 1024), with msok, rdall ms == entries, bounds)
-#   lgz : CE24.LGZ()   (bridge-list / bridge-xgz: run_list(b, True) == rdall ms)
-#   hy  : XG19.GHYPS() (bridge-real: the member steps over the gzip'd stdin)
+#   lgz : CE24.LGZ(xt)   (bridge-list / bridge-xgz: run_list(b, True) == rdall ms)
+#   hy  : XG19.GHYPS(xt) (bridge-real: the member steps over the gzip'd stdin)
 #   TA0Z / FB0Z: tameness and the descriptor budget at the start (rl59 TA0 /
 #     FB0 at xg19's flen form); HZB: |B| < 2^64 from B's bound T2.
 #   XGV.k: the start's facts from rt_ok (rl64 RT_FS: cwd a directory, no ""
 #     account), hy at U = 2^32, A = (Bm + Bm) + (1 + Bm), o = u64_max,
 #     then WALKZ. XGV.c: run_list(B, True) rewritten to rdall(ms) by lgz.
-#   XGV_MK(cgz, lgz, hy) : RL65.XGV().
+#   XGV_MK(xt, cgz, lgz, hy) : RL65.XGV(xt).
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -69,7 +69,7 @@ def HZB(+B: List<&2, U32>, +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(B), 1n+U64.to_na
   Nt.lelt(Pk.lenn(B), U64.to_nat(T), U64.up(64n, 1n), hT, UP.VAL(T))
 
 # hy's result taken apart, then WALKZ
-def XGV.h(+B: List<&2, U32>, +ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +mm: Fs.Meta, +ks: List<&2, Fs.Kid>, +hc: {M.nget(Fs.nodes(C), Fs.cwd(C)) == Fs.NDir{mm, ks} : Fs.Node},
+def XGV.h(+xt: U32, +B: List<&2, U32>, +ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +mm: Fs.Meta, +ks: List<&2, Fs.Kid>, +hc: {M.nget(Fs.nodes(C), Fs.cwd(C)) == Fs.NDir{mm, ks} : Fs.Node},
     +hu: {M.acct_id(Fs.users(C), "") == None{} : Maybe<&2, U32>}, +hg: {M.acct_id(Fs.groups(C), "") == None{} : Maybe<&2, U32>},
     +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +U: Nat, +eU: {U64.up(32n, 1n) == U : Nat}, +A: Nat,
     +eA: {A == Nat.add(Nat.add(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(CE2.plain(ms, 1024n))), 2n), Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(CE2.plain(ms, 1024n))), 2n)), 1n+Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(CE2.plain(ms, 1024n))), 2n)) : Nat},
@@ -80,30 +80,30 @@ def XGV.h(+B: List<&2, U32>, +ms: List<&2, CE1.Mm>, +C: Fs.World, +v: Bool, +mm:
     +ta: {F39.tame_all(CE2.rdall(ms), RL62.X0(C)) == True{} : Bool},
     +fb: {Nat.is_lt(Nat.add(M.flen(M.ps_fds(M.Ps{C, [M.FdNone{}]})), Nat.add(SM.xfd_go(CE2.rdall(ms)), RL53.dresX(RL62.X0(C)))), U) == True{} : Bool},
     r: Sigma<&1, &1, List<&2, Nat>, cs =>
-       Sigma<&1, &1, XG15.GHYP(ms, cs, 1024n, U, A, RL79.fr(C), False{}, "/dev/stdin", v, B, B, CE2.plain(ms, 1024n), [], 1), H =>
+       Sigma<&1, &1, XG15.GHYP(ms, cs, 1024n, U, A, RL79.fr(C), False{}, Tar.in_fd(), v, B, B, CE2.plain(ms, 1024n), [], xt), H =>
        {Nat.is_lt(2n+RL53.fs(cs, Nat.add(A, 8n)), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}>>)
-    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(B), XG18.S0Z(B, C, v))) == M.fs_apply(CE2.rdall(ms), C) : Fs.World}:
+    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(B), XG18.S0Z(xt, B, C, v))) == M.fs_apply(CE2.rdall(ms), C) : Fs.World}:
   match r:
     case (+cs, r1):
       match r1:
         case (H, +hf0):
-          XG19.WALKZ(B, ms, C, v, mm, ks, hc, hu, hg, Tar.wcap(), {==}, o, ho, U, eU, A, eA, gzv, hz, hD, hI, ta, fb, cs, H, hf0)
+          XG19.WALKZ(xt, B, ms, C, v, mm, ks, hc, hu, hg, Tar.wcap(), {==}, o, ho, U, eU, A, eA, gzv, hz, hD, hI, ta, fb, cs, H, hf0)
 
 # the cwd's directory taken apart, hy at its bounds
-def XGV.d(+w: Fs.World, +roots: List<&2, String>, +v: Bool, +B: List<&2, U32>, +ms: List<&2, CE1.Mm>,
+def XGV.d(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +v: Bool, +B: List<&2, U32>, +ms: List<&2, CE1.Mm>,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
     +gzv: Gz.Gzip<B, CE2.plain(ms, 1024n)>, +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>}, +hok: {CE21.msok(ms) == True{} : Bool},
     +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(T)) == True{} : Bool},
-    +T2: U64.U64, +hT2: {Nat.is_lt(Pk.lenn(B), 1n+U64.to_nat(T2)) == True{} : Bool}, hy: XG19.GHYPS(),
+    +T2: U64.U64, +hT2: {Nat.is_lt(Pk.lenn(B), 1n+U64.to_nat(T2)) == True{} : Bool}, hy: XG19.GHYPS(xt),
     +hu: {M.acct_id(Fs.users(M.clear(w, roots)), "") == None{} : Maybe<&2, U32>}, +hg: {M.acct_id(Fs.groups(M.clear(w, roots)), "") == None{} : Maybe<&2, U32>},
     d: Sigma<&1, &1, Fs.Meta, m => Sigma<&1, &1, List<&2, Fs.Kid>, ks => {M.nget(Fs.nodes(M.clear(w, roots)), Fs.cwd(M.clear(w, roots))) == Fs.NDir{m, ks} : Fs.Node}>>)
-    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(B), XG18.S0Z(B, M.clear(w, roots), v))) == M.fs_apply(CE2.rdall(ms), M.clear(w, roots)) : Fs.World}:
+    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(B), XG18.S0Z(xt, B, M.clear(w, roots), v))) == M.fs_apply(CE2.rdall(ms), M.clear(w, roots)) : Fs.World}:
   match d:
     case (+mm, d1):
       match d1:
         case (+ks, +hc):
-          XGV.h(B, ms, M.clear(w, roots), v, mm, ks, hc, hu, hg, Tar.u64_max(), {==}, U64.up(32n, 1n), {==},
+          XGV.h(xt, B, ms, M.clear(w, roots), v, mm, ks, hc, hu, hg, Tar.u64_max(), {==}, U64.up(32n, 1n), {==},
             Nat.add(Nat.add(Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(CE2.plain(ms, 1024n))), 2n), Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(CE2.plain(ms, 1024n))), 2n)), 1n+Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(CE2.plain(ms, 1024n))), 2n)), {==},
             gzv, HZB(B, T2, hT2), HZB(CE2.plain(ms, 1024n), T, hT), RL64.HI(CE2.plain(ms, 1024n), T, hT),
             TA0Z(w, roots, ok, ms, er), FB0Z(w, roots, ms, U64.up(32n, 1n), er, XFDZ(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n), sm)),
@@ -112,14 +112,14 @@ def XGV.d(+w: Fs.World, +roots: List<&2, String>, +v: Bool, +B: List<&2, U32>, +
               Tar.u64_max(), {==}))
 
 # the start's facts from rt_ok (rl65 PXP.k)
-def XGV.k(+w: Fs.World, +roots: List<&2, String>, +v: Bool, +B: List<&2, U32>, +ms: List<&2, CE1.Mm>,
+def XGV.k(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +v: Bool, +B: List<&2, U32>, +ms: List<&2, CE1.Mm>,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
     +gzv: Gz.Gzip<B, CE2.plain(ms, 1024n)>, +er: {CE2.rdall(ms) == M.entries(w, roots) : List<&2, Fs.Xe>}, +hok: {CE21.msok(ms) == True{} : Bool},
     +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(T)) == True{} : Bool},
-    +T2: U64.U64, +hT2: {Nat.is_lt(Pk.lenn(B), 1n+U64.to_nat(T2)) == True{} : Bool}, hy: XG19.GHYPS(),
+    +T2: U64.U64, +hT2: {Nat.is_lt(Pk.lenn(B), 1n+U64.to_nat(T2)) == True{} : Bool}, hy: XG19.GHYPS(xt),
     rf: Sigma<&1, &1, {RL64.CWD(w) == True{} : Bool}, a => {M.ids_ok(w) == True{} : Bool}>)
-    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(B), XG18.S0Z(B, M.clear(w, roots), v))) == M.fs_apply(CE2.rdall(ms), M.clear(w, roots)) : Fs.World}:
+    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(B), XG18.S0Z(xt, B, M.clear(w, roots), v))) == M.fs_apply(CE2.rdall(ms), M.clear(w, roots)) : Fs.World}:
   match rf:
     case (+hcw, +hid):
       +C = M.clear(w, roots)
@@ -129,14 +129,14 @@ def XGV.k(+w: Fs.World, +roots: List<&2, String>, +v: Bool, +B: List<&2, U32>, +
         Equal.cong(List<&2, Fs.Acct>, Maybe<&2, U32>, l => M.acct_id(l, ""), Fs.users(C), Fs.users(w), RL64.CLU(roots, w)), RL64.AE(Fs.users(w), hU))
       +hg = Equal.trans(Maybe<&2, U32>, M.acct_id(Fs.groups(C), ""), M.acct_id(Fs.groups(w), ""), None{},
         Equal.cong(List<&2, Fs.Acct>, Maybe<&2, U32>, l => M.acct_id(l, ""), Fs.groups(C), Fs.groups(w), RL64.CLG(roots, w)), RL64.AE(Fs.groups(w), hG))
-      XGV.d(w, roots, v, B, ms, ok, sm, gzv, er, hok, T, hT, T2, hT2, hy, hu, hg, RL64.DIRS(M.nget(Fs.nodes(C), Fs.cwd(C)), RL64.CLD(roots, w, hcw)))
+      XGV.d(xt, w, roots, v, B, ms, ok, sm, gzv, er, hok, T, hT, T2, hT2, hy, hu, hg, RL64.DIRS(M.nget(Fs.nodes(C), Fs.cwd(C)), RL64.CLD(roots, w, hcw)))
 
 # CE_GZ's facts taken apart; run_list(B, True) is rdall(ms) by lgz
-def XGV.c(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +v: Bool,
+def XGV.c(+xt: U32, +w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +v: Bool,
     +ok: {Wo.rt_ok(w, roots) == True{} : Bool},
     +sm: {SM.xsmall_b(w, roots, U64.up(32n, 1n), U64.up(40n, 1n), U64.up(64n, 1n)) == True{} : Bool},
-    c: CE24.CEZ(w, roots, Tar.run_create(w, roots, True{}, level, threads)), lgz: CE24.LGZ(), hy: XG19.GHYPS())
-    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(Tar.run_create(w, roots, True{}, level, threads)), Tar.m_turn(Tar.Go{Tar.QOpenAt{4294967295, ".", 33, 0}, Tar.SXChk{True{}, v, "-"}}, Tar.mw_new(Tar.OqM{}, Wo.clear(w, roots), Tar.run_create(w, roots, True{}, level, threads), 1)))) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), Wo.clear(w, roots)) : Fs.World}:
+    c: CE24.CEZ(w, roots, Tar.run_create(w, roots, True{}, level, threads)), lgz: CE24.LGZ(xt), hy: XG19.GHYPS(xt))
+    -> {Tar.mt_world(Tar.m_run(Tar.xdepth_in(Tar.run_create(w, roots, True{}, level, threads)), Tar.m_turn(Tar.Go{Tar.QOpenAt{4294967295, ".", 33, 0}, Tar.SXChk{True{}, v, "-"}}, Tar.mw_new(Tar.OqM{}, Wo.clear(w, roots), Tar.run_create(w, roots, True{}, level, threads), xt)))) == M.fs_apply(Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}, "-", xt), Wo.clear(w, roots)) : Fs.World}:
   match c:
     case (+ms, c1):
       match c1:
@@ -151,10 +151,10 @@ def XGV.c(+w: Fs.World, +roots: List<&2, String>, +level: U32, +threads: U32, +v
                         case (+hT, c6):
                           match c6:
                             case (+T2, +hT2):
-                              %Equal.sym(List<&2, Fs.Xe>, Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}), CE2.rdall(ms), lgz(ms, Tar.run_create(w, roots, True{}, level, threads), gzv, hok, T, hT, T2, hT2)) : {Tar.mt_world(Tar.m_run(Tar.xdepth_in(Tar.run_create(w, roots, True{}, level, threads)), Tar.m_turn(Tar.Go{Tar.QOpenAt{4294967295, ".", 33, 0}, Tar.SXChk{True{}, v, "-"}}, Tar.mw_new(Tar.OqM{}, Wo.clear(w, roots), Tar.run_create(w, roots, True{}, level, threads), 1)))) == M.fs_apply(_, Wo.clear(w, roots)) : Fs.World}
-                              XGV.k(w, roots, v, Tar.run_create(w, roots, True{}, level, threads), ms, ok, sm, gzv, er, hok, T, hT, T2, hT2, hy, RL64.RT_FS(w, roots, ok))
+                              %Equal.sym(List<&2, Fs.Xe>, Tar.run_list(Tar.run_create(w, roots, True{}, level, threads), True{}, "-", xt), CE2.rdall(ms), lgz(ms, Tar.run_create(w, roots, True{}, level, threads), gzv, hok, T, hT, T2, hT2)) : {Tar.mt_world(Tar.m_run(Tar.xdepth_in(Tar.run_create(w, roots, True{}, level, threads)), Tar.m_turn(Tar.Go{Tar.QOpenAt{4294967295, ".", 33, 0}, Tar.SXChk{True{}, v, "-"}}, Tar.mw_new(Tar.OqM{}, Wo.clear(w, roots), Tar.run_create(w, roots, True{}, level, threads), xt)))) == M.fs_apply(_, Wo.clear(w, roots)) : Fs.World}
+                              XGV.k(xt, w, roots, v, Tar.run_create(w, roots, True{}, level, threads), ms, ok, sm, gzv, er, hok, T, hT, T2, hT2, hy, RL64.RT_FS(w, roots, ok))
 
 # Exported: rl65's XGV from CE_GZ, LS_GZ and the member steps
-def XGV_MK(cgz: CE24.CGZ(), lgz: CE24.LGZ(), hy: XG19.GHYPS()) -> RL65.XGV():
+def XGV_MK(+xt: U32, cgz: CE24.CGZ(), lgz: CE24.LGZ(xt), hy: XG19.GHYPS(xt)) -> RL65.XGV(xt):
   w => roots => level => threads => v => ok => alive => sm =>
-    XGV.c(w, roots, level, threads, v, ok, sm, cgz(w, roots, level, threads, ok, alive, CL27.SML(w, roots, sm)), lgz, hy)
+    XGV.c(xt, w, roots, level, threads, v, ok, sm, cgz(w, roots, level, threads, ok, alive, CL27.SML(w, roots, sm)), lgz, hy)

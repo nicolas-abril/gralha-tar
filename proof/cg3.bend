@@ -1624,6 +1624,10 @@ def STEPC(st: Tar.St, ans: Tar.Ans, hs: VS0(st)) -> RG(Tar.step(st, ans), Tar.st
       Empty.absurd(RG(Tar.step(Tar.SOWin{z0, z1, z2, z3, z4, z5}, ans), Tar.step(cs(Tar.SOWin{z0, z1, z2, z3, z4, z5}), ans)), hs)
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
       Empty.absurd(RG(Tar.step(Tar.SORd{z0, z1, z2, z3, z4, z5}, ans), Tar.step(cs(Tar.SORd{z0, z1, z2, z3, z4, z5}), ans)), hs)
+    case Tar.SXOpen{z0, z1, z2}:
+      Empty.absurd(RG(Tar.step(Tar.SXOpen{z0, z1, z2}, ans), Tar.step(cs(Tar.SXOpen{z0, z1, z2}), ans)), hs)
+    case Tar.SLOpen{}:
+      Empty.absurd(RG(Tar.step(Tar.SLOpen{}, ans), Tar.step(cs(Tar.SLOpen{}), ans)), hs)
     case Tar.SCrOut{z0, z1}:
       Empty.absurd(RG(Tar.step(Tar.SCrOut{z0, z1}, ans), Tar.step(cs(Tar.SCrOut{z0, z1}), ans)), hs)
     case Tar.SCrId{z0, z1}:

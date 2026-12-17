@@ -1599,6 +1599,10 @@ def STEPF(+D: Nat, +T0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +B: Tar.Bx, +eU: {
       Empty.absurd(FG(Tar.step(CG3.cs(Tar.SOWin{z0, z1, z2, z3, z4, z5}), ans), D, T0, w0, L, B, U), hv)
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
       Empty.absurd(FG(Tar.step(CG3.cs(Tar.SORd{z0, z1, z2, z3, z4, z5}), ans), D, T0, w0, L, B, U), hv)
+    case Tar.SXOpen{z0, z1, z2}:
+      Empty.absurd(FG(Tar.step(CG3.cs(Tar.SXOpen{z0, z1, z2}), ans), D, T0, w0, L, B, U), hv)
+    case Tar.SLOpen{}:
+      Empty.absurd(FG(Tar.step(CG3.cs(Tar.SLOpen{}), ans), D, T0, w0, L, B, U), hv)
     case Tar.SCrOut{z0, z1}:
       Empty.absurd(FG(Tar.step(CG3.cs(Tar.SCrOut{z0, z1}), ans), D, T0, w0, L, B, U), hv)
     case Tar.SCrId{z0, z1}:

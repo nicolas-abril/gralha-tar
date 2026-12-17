@@ -22,6 +22,7 @@ import ../fst.bend as Ft
 import ./su1.bend as S1
 import ./fst4.bend as G
 import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/u64/u64.bend as U64
 
 # Fine states
 # -----------
@@ -29,6 +30,8 @@ import ../../bend2-libs/proof-kit/array.bend as Arr
 def sok(st: Tar.St) -> Bool:
   match st:
     case Tar.SXIn{gz, x, v}:
+      S1.xok(x)
+    case Tar.SXOpen{gz, x, v}:
       S1.xok(x)
     case Tar.SXSize{gz, x, v, path}:
       S1.xok(x)
@@ -157,6 +160,30 @@ def MSIZE(f: Maybe<&2, List<&2, U32>>, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U3
     case None{}:
       ht
 
+def MGOT(full: Bool, +bs: List<&2, U32>, -a: Array<U32>, +start: U32, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +ht: {Ft.unpriv(tr) == True{} : Bool}) -> {Ft.unpriv(trof(Tar.m_got(full, bs, a, start, os, ps, inp, out, th, tr, ms, log))) == True{} : Bool}:
+  match full:
+    case True{}:
+      ht
+    case False{}:
+      ht
+
+def MFILL(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, -a: Array<U32>, +start: U32, +n: U32, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +ht: {Ft.unpriv(tr) == True{} : Bool}) -> {Ft.unpriv(trof(Tar.m_fill(f, off, a, start, n, os, ps, inp, out, th, tr, ms, log))) == True{} : Bool}:
+  match f:
+    case Some{+d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      MGOT(U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, os, ps, inp, out, th, tr, ms, log, ht)
+    case None{}:
+      ht
+
+def MOPEN(p: M.Pr, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +ht: {Ft.unpriv(tr) == True{} : Bool}) -> {Ft.unpriv(trof(Tar.m_open_in(p, os, ps, inp, out, th, tr, ms, log))) == True{} : Bool}:
+  match p:
+    case M.Pr{ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          ht
+        case M.RErr{+e}:
+          ht
+
 def MWR(so: Bool, app: Bool, +nm: String, r: Tar.Rb, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +ht: {Ft.unpriv(tr) == True{} : Bool}) -> RP(Tar.m_wr(so, app, nm, r, os, ps, inp, out, th, tr, ms, log)):
   match so, r:
     case True{}, Tar.Rb{a, o}:
@@ -199,6 +226,12 @@ def FQ(q: Tar.Req, +hq: {S1.qok(q) == True{} : Bool}) -> FP(Tar.fs_rq(q)):
       (Tar.fs_rq(Tar.QFill{name, off, a, start, n}), ({==}, {==}))
     case Tar.QFillIn{name, off, a, start, n}:
       (Tar.fs_rq(Tar.QFillIn{name, off, a, start, n}), ({==}, {==}))
+    case Tar.QOpenIn{name}:
+      (Tar.fs_rq(Tar.QOpenIn{name}), ({==}, {==}))
+    case Tar.QStatIn{fd}:
+      (Tar.fs_rq(Tar.QStatIn{fd}), ({==}, {==}))
+    case Tar.QPreadIn{fd, off, a, start, n}:
+      (Tar.fs_rq(Tar.QPreadIn{fd, off, a, start, n}), ({==}, {==}))
     case Tar.QPut{name, a, start, n}:
       (Tar.fs_rq(Tar.QPut{name, a, start, n}), ({==}, {==}))
     case Tar.QAppend{name, a, start, n}:
@@ -269,10 +302,16 @@ def MOTHER(q: Tar.Req, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2
       (Tar.m_other(Tar.QThreads{}, os, ps, inp, out, th, tr, ms, log), ({==}, ht))
     case Tar.QSize{+name}:
       (Tar.m_other(Tar.QSize{name}, os, ps, inp, out, th, tr, ms, log), ({==}, MSIZE(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), os, ps, inp, out, th, tr, ms, log, ht)))
-    case Tar.QFill{name, off, a, start, n}:
-      (Tar.m_other(Tar.QFill{name, off, a, start, n}, os, ps, inp, out, th, tr, ms, log), ({==}, ht))
+    case Tar.QFill{+name, +off, a, +start, +n}:
+      (Tar.m_other(Tar.QFill{name, off, a, start, n}, os, ps, inp, out, th, tr, ms, log), ({==}, MFILL(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), off, a, start, n, os, ps, inp, out, th, tr, ms, log, ht)))
     case Tar.QFillIn{name, off, a, start, n}:
       (Tar.m_other(Tar.QFillIn{name, off, a, start, n}, os, ps, inp, out, th, tr, ms, log), ({==}, ht))
+    case Tar.QOpenIn{+name}:
+      (Tar.m_other(Tar.QOpenIn{name}, os, ps, inp, out, th, tr, ms, log), ({==}, MOPEN(M.openat(ps, M.DCwd{}, name, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0), os, ps, inp, out, th, tr, ms, log, ht)))
+    case Tar.QStatIn{fd}:
+      (Tar.m_other(Tar.QStatIn{fd}, os, ps, inp, out, th, tr, ms, log), ({==}, ht))
+    case Tar.QPreadIn{fd, off, a, start, n}:
+      (Tar.m_other(Tar.QPreadIn{fd, off, a, start, n}, os, ps, inp, out, th, tr, ms, log), ({==}, ht))
     case Tar.QPut{+name, a, start, n}:
       MWR(String.eq(name, "/dev/stdout"), False{}, Hs.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), os, ps, inp, out, th, tr, ms, log, ht)
     case Tar.QAppend{+name, a, start, n}:
@@ -413,6 +452,10 @@ def STK(st: Tar.St, -a: Tar.Ans, +h: {sok(st) == True{} : Bool}) -> SK(st, a):
       (Tar.SOWin{g0, g1, g2, g3, g4, g5}, ({==}, h))
     case Tar.SORd{g0, g1, g2, g3, g4, g5}:
       (Tar.SORd{g0, g1, g2, g3, g4, g5}, ({==}, h))
+    case Tar.SXOpen{g0, g1, g2}:
+      (Tar.SXOpen{g0, g1, g2}, ({==}, h))
+    case Tar.SLOpen{}:
+      (Tar.SLOpen{}, ({==}, h))
     case Tar.SCrOut{g0, g1}:
       (Tar.SCrOut{g0, g1}, ({==}, h))
     case Tar.SCrId{g0, g1}:
@@ -505,7 +548,7 @@ def TG(-g0: Tar.Go, c: GP(g0), mw: Tar.Mw, +ht: {Ft.unpriv(mwtr(mw)) == True{} :
 
 # the start: tar x's QWho answered by the model from a world whose euid
 # is not 0
-def START(+bytes: List<&2, U32>, gz: Bool, +w: Fs.World, +nr: {U32.is_eq(Fs.euid(w), 0) == False{} : Bool}) -> ui(Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1))):
+def START(+bytes: List<&2, U32>, gz: Bool, +file: String, +threads: U32, +w: Fs.World, +nr: {U32.is_eq(Fs.euid(w), 0) == False{} : Bool}) -> ui(Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, Tar.mw_new(Tar.OqM{}, w, bytes, threads))):
   (Equal.cong(Bool, Bool, b => Bool.not(b), U32.is_eq(Fs.euid(w), 0), False{}, nr), {==})
 
 def FINR(-st: Tar.St, r: Tar.Mr, +ht: {Ft.unpriv(trof(r)) == True{} : Bool}) -> {Ft.unpriv(Tar.mt_tr(Tar.Mt{st, r})) == True{} : Bool}:

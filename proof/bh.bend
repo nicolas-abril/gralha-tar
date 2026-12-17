@@ -364,6 +364,12 @@ def LQ(q: Tar.Req, -st: Tar.St, +h1: {lq(q) == True{} : Bool}, +h2: {sx_fin(st) 
       Arr.C1.Bool.clash.ft({gq(Tar.QFill{g0, g1, g2, g3, g4}, st) == True{} : Bool}, h1)
     case Tar.QFillIn{g0, g1, g2, g3, g4}:
       Arr.C1.Bool.clash.ft({gq(Tar.QFillIn{g0, g1, g2, g3, g4}, st) == True{} : Bool}, h1)
+    case Tar.QOpenIn{g0}:
+      Arr.C1.Bool.clash.ft({gq(Tar.QOpenIn{g0}, st) == True{} : Bool}, h1)
+    case Tar.QStatIn{g0}:
+      Arr.C1.Bool.clash.ft({gq(Tar.QStatIn{g0}, st) == True{} : Bool}, h1)
+    case Tar.QPreadIn{g0, g1, g2, g3, g4}:
+      Arr.C1.Bool.clash.ft({gq(Tar.QPreadIn{g0, g1, g2, g3, g4}, st) == True{} : Bool}, h1)
     case Tar.QPut{g0, g1, g2, g3}:
       Arr.C1.Bool.clash.ft({gq(Tar.QPut{g0, g1, g2, g3}, st) == True{} : Bool}, h1)
     case Tar.QAppend{g0, g1, g2, g3}:
@@ -1004,6 +1010,10 @@ def S(+p: Nat, st: Tar.St, a: Tar.Ans, +n: U32, +ps: M.Ps, +inp: List<&2, U32>, 
       Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(p, Tar.m_turn(Tar.step(Tar.SOWin{g0, g1, g2, g3, g4, g5}, a), Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
     case Tar.SORd{g0, g1, g2, g3, g4, g5}:
       Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(p, Tar.m_turn(Tar.step(Tar.SORd{g0, g1, g2, g3, g4, g5}, a), Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
+    case Tar.SXOpen{g0, g1, g2}:
+      Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(p, Tar.m_turn(Tar.step(Tar.SXOpen{g0, g1, g2}, a), Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(p, Tar.m_turn(Tar.step(Tar.SLOpen{}, a), Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
     case Tar.SCrOut{g0, g1}:
       Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(p, Tar.m_turn(Tar.step(Tar.SCrOut{g0, g1}, a), Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
     case Tar.SCrId{g0, g1}:
@@ -1044,6 +1054,12 @@ def G0(g: Tar.Go, +n: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, 
           Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(0n, Tar.m_turn(Tar.Go{Tar.QFill{g0, g1, g2, g3, g4}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
         case Tar.QFillIn{g0, g1, g2, g3, g4}:
           Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(0n, Tar.m_turn(Tar.Go{Tar.QFillIn{g0, g1, g2, g3, g4}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
+        case Tar.QOpenIn{g0}:
+          Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(0n, Tar.m_turn(Tar.Go{Tar.QOpenIn{g0}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
+        case Tar.QStatIn{g0}:
+          Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(0n, Tar.m_turn(Tar.Go{Tar.QStatIn{g0}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
+        case Tar.QPreadIn{g0, g1, g2, g3, g4}:
+          Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(0n, Tar.m_turn(Tar.Go{Tar.QPreadIn{g0, g1, g2, g3, g4}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
         case Tar.QPut{g0, g1, g2, g3}:
           Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(0n, Tar.m_turn(Tar.Go{Tar.QPut{g0, g1, g2, g3}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
         case Tar.QAppend{g0, g1, g2, g3}:
@@ -1124,6 +1140,12 @@ def G(fuel: Nat, g: Tar.Go, +n: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<
               Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(1n+p, Tar.m_turn(Tar.Go{Tar.QFill{g0, g1, g2, g3, g4}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
             case Tar.QFillIn{g0, g1, g2, g3, g4}:
               Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(1n+p, Tar.m_turn(Tar.Go{Tar.QFillIn{g0, g1, g2, g3, g4}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
+            case Tar.QOpenIn{g0}:
+              Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(1n+p, Tar.m_turn(Tar.Go{Tar.QOpenIn{g0}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
+            case Tar.QStatIn{g0}:
+              Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(1n+p, Tar.m_turn(Tar.Go{Tar.QStatIn{g0}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
+            case Tar.QPreadIn{g0, g1, g2, g3, g4}:
+              Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(1n+p, Tar.m_turn(Tar.Go{Tar.QPreadIn{g0, g1, g2, g3, g4}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
             case Tar.QPut{g0, g1, g2, g3}:
               Arr.C1.Bool.clash.ft({Tar.mt_log(Tar.m_steps(1n+p, Tar.m_turn(Tar.Go{Tar.QPut{g0, g1, g2, g3}, st}, Tar.Mw{Tar.OqY{n}, ps, inp, out, th, tr, ms, log}))) == List.reverse(&2, Fs.Xe, log) : List<&2, Fs.Xe>}, h)
             case Tar.QAppend{g0, g1, g2, g3}:

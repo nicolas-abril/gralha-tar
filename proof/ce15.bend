@@ -105,6 +105,12 @@ def ANSO(q: Tar.Req, +w: Fs.World, +fds: List<&2, M.Fd>, +inp: List<&2, U32>, +o
       Empty.absurd(AR(Tar.m_answer(Tar.QFill{z0, z1, z2, z3, z4}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), w, out), hq)
     case Tar.QFillIn{z0, z1, z2, z3, z4}:
       Empty.absurd(AR(Tar.m_answer(Tar.QFillIn{z0, z1, z2, z3, z4}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), w, out), hq)
+    case Tar.QOpenIn{z0}:
+      Empty.absurd(AR(Tar.m_answer(Tar.QOpenIn{z0}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), w, out), hq)
+    case Tar.QStatIn{z0}:
+      Empty.absurd(AR(Tar.m_answer(Tar.QStatIn{z0}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), w, out), hq)
+    case Tar.QPreadIn{z0, z1, z2, z3, z4}:
+      Empty.absurd(AR(Tar.m_answer(Tar.QPreadIn{z0, z1, z2, z3, z4}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), w, out), hq)
     case Tar.QPut{z0, z1, z2, z3}:
       Empty.absurd(AR(Tar.m_answer(Tar.QPut{z0, z1, z2, z3}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log}), w, out), hq)
     case Tar.QAppend{z0, z1, z2, z3}:
@@ -283,6 +289,10 @@ def LEAF(g: Tar.Go, +w: Fs.World, +roots0: List<&2, String>, +C: Tar.Cfg, +D: Na
           Empty.absurd(CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.Go{q, Tar.SOWin{f0, f1, f2, f3, f4, f5}}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), h)
         case Tar.SORd{f0, f1, f2, f3, f4, f5}:
           Empty.absurd(CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.Go{q, Tar.SORd{f0, f1, f2, f3, f4, f5}}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), h)
+        case Tar.SXOpen{f0, f1, f2}:
+          Empty.absurd(CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.Go{q, Tar.SXOpen{f0, f1, f2}}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), h)
+        case Tar.SLOpen{}:
+          Empty.absurd(CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.Go{q, Tar.SLOpen{}}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), h)
         case Tar.SCrOut{f0, f1}:
           Empty.absurd(CE9.OM(w, roots0, C, D, L, Tar.m_turn(Tar.Go{q, Tar.SCrOut{f0, f1}}, Tar.Mw{Tar.OqM{}, M.Ps{w, fds}, inp, out, th, tr, mu, log})), h)
         case Tar.SCrId{f0, f1}:

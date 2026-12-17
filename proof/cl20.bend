@@ -201,6 +201,12 @@ def ANSW(q: Tar.Req, +Fu: String, +m0: Fs.Meta, +ns: List<&2, Fs.Node>, +wr: Nat
       Empty.absurd(AR2(Tar.m_answer(Tar.QFill{z0, z1, z2, z3, z4}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(C17.qs(Tar.QFill{z0, z1, z2, z3, z4}), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, inp, th), hq)
     case Tar.QFillIn{z0, z1, z2, z3, z4}:
       Empty.absurd(AR2(Tar.m_answer(Tar.QFillIn{z0, z1, z2, z3, z4}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(C17.qs(Tar.QFillIn{z0, z1, z2, z3, z4}), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, inp, th), hq)
+    case Tar.QOpenIn{z0}:
+      Empty.absurd(AR2(Tar.m_answer(Tar.QOpenIn{z0}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(C17.qs(Tar.QOpenIn{z0}), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, inp, th), hq)
+    case Tar.QStatIn{z0}:
+      Empty.absurd(AR2(Tar.m_answer(Tar.QStatIn{z0}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(C17.qs(Tar.QStatIn{z0}), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, inp, th), hq)
+    case Tar.QPreadIn{z0, z1, z2, z3, z4}:
+      Empty.absurd(AR2(Tar.m_answer(Tar.QPreadIn{z0, z1, z2, z3, z4}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(C17.qs(Tar.QPreadIn{z0, z1, z2, z3, z4}), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, inp, th), hq)
     case Tar.QPut{z0, z1, z2, z3}:
       Empty.absurd(AR2(Tar.m_answer(Tar.QPut{z0, z1, z2, z3}, C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, fds, inp, out, th, tr, ms, log)), Tar.m_answer(C17.qs(Tar.QPut{z0, z1, z2, z3}), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, fds, inp, out, th, tr, ms, log)), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, inp, th), hq)
     case Tar.QWrite{z0, z1, z2, z3}:

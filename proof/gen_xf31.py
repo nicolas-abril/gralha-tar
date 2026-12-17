@@ -1,6 +1,6 @@
 # python3 proof/gen_xf31.py > proof/xf31.bend
 # bridge-xfile 10: rl54 HDR / HL's twin over the archive FILE (CFile, any v, OqM).
-P0 = ("+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, +ps: M.Ps, "
+P0 = ("+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool, +ps: M.Ps, "
       "+inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +h: Hd.Mh, +Q: List<&2, U32>")
 A0 = "f, o, T, t, n, base, sz, ip, x, v, ps, inp, out, th, tr, ms, log, B, h, Q"
 MF = ("+N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} : Bool}, +mok: {RX0.mok(h) == True{} : Bool}, "
@@ -9,7 +9,7 @@ MF = ("+N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} 
 MA = "N, eN, ok, mok, hm, hl, kb, U, eU"
 XO = "+hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}"
 FF = ("+hS: {U64.to_nat(sz) == List.length(&2, U32, B) : Nat}, +h8: {RL40.m8(B) == B : List<&2, U32>}, "
-      "+hF: {Tar.wfile(M.ps_w(ps), Hs.utf8(ip)) == Some{B} : Maybe<&2, List<&2, U32>>}")
+      "+hI: {inp == B : List<&2, U32>}")
 S = "BL.app(BL.str_bytes(Hd.head(h)), Q)"
 P = "3n+RP7.pc(h)"
 P1 = "1n+(3n+RP7.pc(h))"
@@ -154,7 +154,7 @@ def SPLF(b: Bool, {P0}, {MF}, {XO}, {FF},
     case True{{}}:
       sp = RP15.SPH_FINALF(h, Q, {MA}, inp, out, th)
       RP14.HXWF({hxa('f','o','T','t','n','base')}, {P}, {P1}, Nt.lt.succ({P}, {P1}, Nt.lt.self({P})),
-        sp(f, o, T, t, n, base, sz, ip, x, v, ps, tr, ms, log, B, hF, hS, h8, j, rd, q, eq, he, na, hb, hon, hg, hf))
+        sp(f, o, T, t, n, base, sz, ip, x, v, ps, tr, ms, log, B, hI, hS, h8, j, rd, q, eq, he, na, hb, hon, hg, hf))
     case False{{}}:
       RP14.HXWF({hxa('f','o','T','t','n','base')}, 1n, {P1}, {{==}},
         {DIR('False{}', 'he', 'rd', 'hb')})
@@ -169,7 +169,7 @@ def SPLITF(e: Bool, {P0}, {MF}, {XO}, {FF},
       RP14.HXWF({hxa('f','o','T','t','n','base')}, 1n, {P1}, {{==}},
         {DIR('True{}', 'he', 'rd', 'Unit{}')})
     case False{{}}:
-      SPLF(Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h))))), {A0}, {MA}, hon, hg, hS, h8, hF, {{==}}, he, j, rd, q, eq, na, hf)
+      SPLF(Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h))))), {A0}, {MA}, hon, hg, hS, h8, hI, {{==}}, he, j, rd, q, eq, na, hf)
 
 """)
 # HDR4F
@@ -206,7 +206,7 @@ s += pre + f"(Nat.add(c1, Nat.add(C2, Nat.add(c3, C4))), (f5, (o5, (T5, (n5, (ba
 w(s + "\n")
 # HDRF, as a chain of defs (a match cannot scrutinize a local binder)
 BP = f"{P0}, {FF}, {XO}, {MF}, +hf: {{Nat.is_lt(3n+({P}), {lw('f','o')}) == True{{}} : Bool}}"
-BA = f"{A0}, hS, h8, hF, hon, hg, {MA}, hf"
+BA = f"{A0}, hS, h8, hI, hon, hg, {MA}, hf"
 HL4 = f"HLF({A0}, {P4})"
 S2 = f"XF12.SJF(T2, t2, n2, base2, sz, B, {S})"
 RQ = lambda F, O, TT, tt, nn, bb: f"RL48.RDYq({F}, {O}, Tar.WHead{{{tt}}}, Arr.AR.toArr({TT}), Tar.CFile{{{nn}, {bb}, sz, ip}}, x, v, Tar.OqM{{}}, ps, inp, out, th, tr, ms, log)"
@@ -242,7 +242,7 @@ def HDRB({BP}, +qt: Nat, +eqt: {{U32.to_nat(t) == RL41.dd(qt) : Nat}}, +qo: Nat,
     r1: {RQ('f','o','T','t','n','base')}) -> {HL4}:
 """)
 w(mm("r1", ["+c1", "+f1", "+o1", "+e1", "+d1"], [
-  f"HDRC({BA}, qo, eo, {K1a}, XF12.HEADF(f1, o1, T, t, n, base, sz, ip, x, v, Tar.OqM{{}}, ps, inp, out, th, tr, ms, log, B, {S}, hS, h8, hF, qt, eqt, j1))"], "  "))
+  f"HDRC({BA}, qo, eo, {K1a}, XF12.HEADF(f1, o1, T, t, n, base, sz, ip, x, v, Tar.OqM{{}}, ps, inp, out, th, tr, ms, log, B, {S}, hS, h8, hI, qt, eqt, j1))"], "  "))
 w(f"""
 def HDRC({BP}, +qo: Nat, +eo: {EO}, {K1},
     hd: XF12.HDTF(f1, o1, T, t, n, base, sz, ip, x, v, Tar.OqM{{}}, ps, inp, out, th, tr, ms, log, B, {S})) -> {HL4}:
@@ -269,7 +269,7 @@ def HDRG({BP}, {K1}, {K2}, +qt2: Nat, +et2: {{U32.to_nat(t2) == RL41.dd(qt2) : N
 """)
 w(mm("r3", ["+c3", "+f3", "+o3", "+e3", "+d3"], [
   f"HDR4F({A0}, c1, f1, o1, e1, d1, C2, f2, T2, t2, n2, base2, e2, d2, c3, f3, o3, e3, d3,",
-  f"  SPLITF(eb, f3, o3, T2, t2, n2, base2, sz, ip, x, v, ps, inp, out, th, tr, ms, log, B, h, Q, {MA}, hon, hg, hS, h8, hF, he2, j4, r2, qt2, et2, na2,",
+  f"  SPLITF(eb, f3, o3, T2, t2, n2, base2, sz, ip, x, v, ps, inp, out, th, tr, ms, log, B, h, Q, {MA}, hon, hg, hS, h8, hI, he2, j4, r2, qt2, et2, na2,",
   f"    SND(1n, {P}, {lw('f2','o1')}, {lw('1n+f3','o3')}, g2, d3)))"], "  "))
 txt = "".join(out)
 k = txt.index("# Exported: the head read from a member's look over the file, to XQE\n")
@@ -278,7 +278,7 @@ blocks = chain.rstrip("\n").split("\n\n")
 H = "Hd.Mh{path, k, mode, uid, gid, msz, mtime, ns, uname, gname, link, maj, min}"
 MH = ("+path: String, +k: U32, +mode: U32, +uid: U32, +gid: U32, +msz: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32")
 MHa = "path, k, mode, uid, gid, msz, mtime, ns, uname, gname, link, maj, min"
-CX = ("+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, +ps: M.Ps, "
+CX = ("+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool, +ps: M.Ps, "
       "+inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>")
 PH = f"3n+RP7.pc({H})"
 tail = f"""
@@ -325,6 +325,6 @@ def FRONTF({MH}, +d: List<&2, U32>, +tl: List<&2, CE1.Mm>, +z: Nat, {CX},
     +U: Nat, +eU: {{Arr.C4.Nat.up(32n, 1n) == U : Nat}},
     +hf: {{Nat.is_lt(3n+({PH}), RL29.lw(f, o)) == True{{}} : Bool}})
     -> HLF(f, o, T, t, n, base, sz, ip, x, v, ps, inp, out, th, tr, ms, log, B, {H}, rest(d, msz, tl, z), 4n+({PH})):
-  HDRF(f, o, T, t, n, base, sz, ip, x, v, ps, inp, out, th, tr, ms, log, B, {H}, rest(d, msz, tl, z), SJFR(T, t, n, base, sz, B, CE2.plain(Con{{CE1.Mm{{{H}, d}}, tl}}, z), BL.app(BL.str_bytes(Hd.head({H})), rest(d, msz, tl, z)), j, LS16.SP({MHa}, d, tl, z)), qt, eqt, hS, h8, hF, XON(x, hx), XGK(x, hx), N, eN, ok, mok, hm, hl, kb, U, eU, hf)
+  HDRF(f, o, T, t, n, base, sz, ip, x, v, ps, inp, out, th, tr, ms, log, B, {H}, rest(d, msz, tl, z), SJFR(T, t, n, base, sz, B, CE2.plain(Con{{CE1.Mm{{{H}, d}}, tl}}, z), BL.app(BL.str_bytes(Hd.head({H})), rest(d, msz, tl, z)), j, LS16.SP({MHa}, d, tl, z)), qt, eqt, hS, h8, hI, XON(x, hx), XGK(x, hx), N, eN, ok, mok, hm, hl, kb, U, eU, hf)
 """
 print(head + "\n\n".join(reversed(blocks)) + tail, end="")

@@ -186,6 +186,10 @@ def FSTEPD(+D: Nat, +T0: Arr.D.BT, +w0: Nat, +L: U32, +U: Nat, +B: Tar.Bx, +eU: 
       (CG8E.FSTEPB(D, T0, w0, L, U, B, eU, hd, h2, hB, Tar.SOWin{z0, z1, z2, z3, z4, z5}, a, hs, hi, fsi, ah), (Unit{}, Unit{}))
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
       (CG8E.FSTEPB(D, T0, w0, L, U, B, eU, hd, h2, hB, Tar.SORd{z0, z1, z2, z3, z4, z5}, a, hs, hi, fsi, ah), (Unit{}, Unit{}))
+    case Tar.SXOpen{z0, z1, z2}:
+      (CG8E.FSTEPB(D, T0, w0, L, U, B, eU, hd, h2, hB, Tar.SXOpen{z0, z1, z2}, a, hs, hi, fsi, ah), (Unit{}, Unit{}))
+    case Tar.SLOpen{}:
+      (CG8E.FSTEPB(D, T0, w0, L, U, B, eU, hd, h2, hB, Tar.SLOpen{}, a, hs, hi, fsi, ah), (Unit{}, Unit{}))
     case Tar.SCrOut{z0, z1}:
       (CG8E.FSTEPB(D, T0, w0, L, U, B, eU, hd, h2, hB, Tar.SCrOut{z0, z1}, a, hs, hi, fsi, ah), (Unit{}, Unit{}))
     case Tar.SCrId{z0, z1}:

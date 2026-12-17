@@ -126,6 +126,10 @@ def EJR(+w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat, +B64: Nat, 
           Unit{}
         case Tar.SORd{x0, x1, x2, x3, x4, x5}:
           Unit{}
+        case Tar.SXOpen{x0, x1, x2}:
+          Unit{}
+        case Tar.SLOpen{}:
+          Unit{}
         case Tar.SCrOut{x0, x1}:
           Unit{}
         case Tar.SCrId{x0, x1}:

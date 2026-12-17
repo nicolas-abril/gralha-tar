@@ -459,18 +459,18 @@ def TDEC(st: Tar.St, a: Tar.Ans, -mw: Tar.Mw, +C: Nat, +eC: {U64.to_nat(Tar.arch
       Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SXSay{sfuel, sa, sname, soff, ssize, sn, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SXSay{sfuel, sa, sname, soff, ssize, sn, sextract, sverbose}, a), mw)), hj)
     case Tar.SXPut{sfuel, soff, ssize, sn, sextract, sverbose}:
       Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SXPut{sfuel, soff, ssize, sn, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SXPut{sfuel, soff, ssize, sn, sextract, sverbose}, a), mw)), hj)
-    case Tar.SLSize{spath}:
-      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SLSize{spath}), Tar.m_turn(Tar.step(Tar.SLSize{spath}, a), mw)), hj)
-    case Tar.SLFirst{spath, sn, sgot}:
-      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SLFirst{spath, sn, sgot}), Tar.m_turn(Tar.step(Tar.SLFirst{spath, sn, sgot}, a), mw)), hj)
-    case Tar.SLNext{so, soff, spath, sn}:
-      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SLNext{so, soff, spath, sn}), Tar.m_turn(Tar.step(Tar.SLNext{so, soff, spath, sn}, a), mw)), hj)
-    case Tar.SLHdr{so, soff, spath, sn, sgot}:
-      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SLHdr{so, soff, spath, sn, sgot}), Tar.m_turn(Tar.step(Tar.SLHdr{so, soff, spath, sn, sgot}, a), mw)), hj)
-    case Tar.SXSize{sgz, sextract, sverbose, spath}:
-      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SXSize{sgz, sextract, sverbose, spath}), Tar.m_turn(Tar.step(Tar.SXSize{sgz, sextract, sverbose, spath}, a), mw)), hj)
-    case Tar.SXFirst{sgz, sextract, sverbose, spath, ssize, sk}:
-      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SXFirst{sgz, sextract, sverbose, spath, ssize, sk}), Tar.m_turn(Tar.step(Tar.SXFirst{sgz, sextract, sverbose, spath, ssize, sk}, a), mw)), hj)
+    case Tar.SLSize{sfd}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SLSize{sfd}), Tar.m_turn(Tar.step(Tar.SLSize{sfd}, a), mw)), hj)
+    case Tar.SLFirst{sfd, sn, sgot}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SLFirst{sfd, sn, sgot}), Tar.m_turn(Tar.step(Tar.SLFirst{sfd, sn, sgot}, a), mw)), hj)
+    case Tar.SLNext{so, soff, sfd, sn}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SLNext{so, soff, sfd, sn}), Tar.m_turn(Tar.step(Tar.SLNext{so, soff, sfd, sn}, a), mw)), hj)
+    case Tar.SLHdr{so, soff, sfd, sn, sgot}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SLHdr{so, soff, sfd, sn, sgot}), Tar.m_turn(Tar.step(Tar.SLHdr{so, soff, sfd, sn, sgot}, a), mw)), hj)
+    case Tar.SXSize{sgz, sextract, sverbose, sfd}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SXSize{sgz, sextract, sverbose, sfd}), Tar.m_turn(Tar.step(Tar.SXSize{sgz, sextract, sverbose, sfd}, a), mw)), hj)
+    case Tar.SXFirst{sgz, sextract, sverbose, sfd, ssize, sk}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SXFirst{sgz, sextract, sverbose, sfd, ssize, sk}), Tar.m_turn(Tar.step(Tar.SXFirst{sgz, sextract, sverbose, sfd, ssize, sk}, a), mw)), hj)
     case Tar.SOIn{sst, ssrc, sf, so}:
       Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SOIn{sst, ssrc, sf, so}), Tar.m_turn(Tar.step(Tar.SOIn{sst, ssrc, sf, so}, a), mw)), hj)
     case Tar.SLv{spre, st, spost, sk}:
@@ -499,16 +499,20 @@ def TDEC(st: Tar.St, a: Tar.Ans, -mw: Tar.Mw, +C: Nat, +eC: {U64.to_nat(Tar.arch
       Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SXWho{sgz, sv, sfile}), Tar.m_turn(Tar.step(Tar.SXWho{sgz, sv, sfile}, a), mw)), hj)
     case Tar.SOIn2{sw, sbase, skeep, swant, spath, sf, so, sextract, sverbose}:
       Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SOIn2{sw, sbase, skeep, swant, spath, sf, so, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SOIn2{sw, sbase, skeep, swant, spath, sf, so, sextract, sverbose}, a), mw)), hj)
-    case Tar.SOFeed{sw, ss, sstart, sk, spath, sf, so, sextract, sverbose}:
-      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SOFeed{sw, ss, sstart, sk, spath, sf, so, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SOFeed{sw, ss, sstart, sk, spath, sf, so, sextract, sverbose}, a), mw)), hj)
+    case Tar.SOFeed{sw, ss, sstart, sk, sfd, sf, so, sextract, sverbose}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SOFeed{sw, ss, sstart, sk, sfd, sf, so, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SOFeed{sw, ss, sstart, sk, sfd, sf, so, sextract, sverbose}, a), mw)), hj)
     case Tar.SOFeedIn{sw, ss, soff, sstart, sk, spath, sf, so, sextract, sverbose}:
       Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SOFeedIn{sw, ss, soff, sstart, sk, spath, sf, so, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SOFeedIn{sw, ss, soff, sstart, sk, spath, sf, so, sextract, sverbose}, a), mw)), hj)
-    case Tar.SOYield{sw, ss, spath, sf, so, sextract, sverbose}:
-      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SOYield{sw, ss, spath, sf, so, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SOYield{sw, ss, spath, sf, so, sextract, sverbose}, a), mw)), hj)
+    case Tar.SOYield{sw, ss, sfd, sf, so, sextract, sverbose}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SOYield{sw, ss, sfd, sf, so, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SOYield{sw, ss, sfd, sf, so, sextract, sverbose}, a), mw)), hj)
     case Tar.SOWin{sw, sa, ssrc, so, sextract, sverbose}:
       Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SOWin{sw, sa, ssrc, so, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SOWin{sw, sa, ssrc, so, sextract, sverbose}, a), mw)), hj)
-    case Tar.SORd{sw, sq, spath, so, sextract, sverbose}:
-      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SORd{sw, sq, spath, so, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SORd{sw, sq, spath, so, sextract, sverbose}, a), mw)), hj)
+    case Tar.SORd{sw, sq, sfd, so, sextract, sverbose}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SORd{sw, sq, sfd, so, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SORd{sw, sq, sfd, so, sextract, sverbose}, a), mw)), hj)
+    case Tar.SXOpen{sgz, sextract, sverbose}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SXOpen{sgz, sextract, sverbose}), Tar.m_turn(Tar.step(Tar.SXOpen{sgz, sextract, sverbose}, a), mw)), hj)
+    case Tar.SLOpen{}:
+      Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SLOpen{}), Tar.m_turn(Tar.step(Tar.SLOpen{}, a), mw)), hj)
     case Tar.SCrOut{srs, scfg}:
       Nt.clash.ft(C31.TM(C, C30.phi(C, Tar.SCrOut{srs, scfg}), Tar.m_turn(Tar.step(Tar.SCrOut{srs, scfg}, a), mw)), hj)
     case Tar.SCrId{srs, scfg}:

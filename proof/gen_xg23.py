@@ -2,16 +2,16 @@
 # Generates proof/xg23.bend: tar t's gzip'd stdin start on xg21 LGINV
 # (bridge-xgz 8).   python3 proof/gen_xg23.py > proof/xg23.bend
 XN = "Tar.xs_new(False{})"
-MW0 = "L2.MW0(B)"
-S0 = "L1.S0(B, True{})"
+MW0 = "L2.MW0(xt, B)"
+S0 = "L1.S0(xt, B, True{})"
 FL = "Sc.fill(B, U64.zero(), k0)"
 GOT = "Tar.llen(%s, 0)" % FL
 QI = "Tar.gz_start(Arr.AR.toArr(t), %s, Bool.pick(U64.U64, U32.is_lt(%s, Tar.wcap()), U64.from_u32(%s), o), 1048576)" % (GOT, GOT, GOT)
-GZL = "Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, %s, \"/dev/stdin\"}, %s, False{})" % (QI, XN)
+GZL = "Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, %s, Tar.in_fd()}, %s, False{})" % (QI, XN)
 LZ = "Tar.m_turn(%s, %s)" % (GZL, MW0)
 BM = "Nat.add(Nat.add(Pk.lenn(B), Pk.lenn(D)), 2n)"
-LL = ("Tar.m_turn(Tar.pl_go(XG21.lf(q0), XG21.lo(q0), Tar.AcWin{Tar.WHead{XG21.lt(q0)}, Arr.AR.toArr(XG21.lT(q0)), Tar.CGz{gs0, XG21.ln(q0), XG21.le(q0), \"/dev/stdin\"}}, XG21.lx(q0), False{}), "
-      "CE3.mwy(XG21.lk(q0), L12.ps0(), B, [], 1, [], [], []))")
+LL = ("Tar.m_turn(Tar.pl_go(XG21.lf(q0), XG21.lo(q0), Tar.AcWin{Tar.WHead{XG21.lt(q0)}, Arr.AR.toArr(XG21.lT(q0)), Tar.CGz{gs0, XG21.ln(q0), XG21.le(q0), Tar.in_fd()}}, XG21.lx(q0), False{}), "
+      "CE3.mwy(XG21.lk(q0), L12.ps0(), B, [], xt, [], [], []))")
 PRE = ("+B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, "
        "+gzv: Gz.Gzip<B, D>, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool}, +hD: {Nat.is_lt(Pk.lenn(D), U64.up(64n, 1n)) == True{} : Bool}, "
        "+hL: {Nat.is_lt(%s, RL29.lw(Tar.xinner(o), o)) == True{} : Bool}") % BM
@@ -27,12 +27,12 @@ out = '''# bridge-xgz 8, layer 23: tar t (run_list) of a gzip'd standard input, 
 #   the first window: q0 = Lz{f2, o2, T2, 0, n2, 0, e2, c2, xs_new(False),
 #   0} with LGINV(q0, gs0, B, D, D, Bp) (the stream is all of D; any Bp:
 #   no parent is open) and lw(xinner o, o) < 2 + lpot(q0).
-#   LSTT(B, D, Bp, k0, o) = Sigma t. {m_steps(2, ls1 S0(B, True)) == LZ(t)}
+#   LSTT(xt, B, D, Bp, k0, o) = Sigma t. {m_steps(2, ls1 S0(B, True)) == LZ(t)}
 #     (LZ(t): the gzip source's first look, xg22) . Sigma C q0 gs0. xg4
 #     SE(C, LZ(t), xg21's look at (q0, gs0, log [])) x LGINV(q0, gs0, B,
 #     D, D, Bp) x {lw(xinner o, o) < 2 + lpot(q0)} (the 2 steps kept an
 #     equation: SE at the closed start overflows the checker).
-#   LSTART(B, D, Bp, k0, ek, o, ho, gzv, hz, hD, hL) : LSTT(B, D, Bp, k0, o).
+#   LSTART(xt, B, D, Bp, k0, ek, o, ho, gzv, hz, hD, hL) : LSTT(xt, B, D, Bp, k0, o).
 import Base
 import ../core.bend as Tar
 import ./rl29.bend as RL29
@@ -57,7 +57,7 @@ import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ../../bend2-libs/u64/u64.bend as U64
 
 # Exported: the start's result
-def LSTT(+B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +o: U64.U64) -> Type:
+def LSTT(+xt: U32, +B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +o: U64.U64) -> Type:
   Sigma<&1, &1, Arr.D.BT, t => Sigma<&1, &1, {Tar.m_steps(2n, %(S0)s) == %(LZ)s : Tar.Mt}, _ =>
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, XG21.Lz, q0 => Sigma<&1, &1, Rr.Gs, gs0 =>
   Sigma<&1, &1, XG4.SE(C, %(LZ)s, %(LL)s), _ =>
@@ -65,9 +65,9 @@ def LSTT(+B: List<&2, U32>, +D: List<&2, U32>, +Bp: Nat, +k0: U32, +o: U64.U64) 
   {Nat.is_lt(RL29.lw(Tar.xinner(o), o), 2n+XG21.lpot(q0)) == True{} : Bool}>>>>>>>
 
 # GREF's result as LSTT
-def LS2(%(PRE)s, +t: Arr.D.BT, +es: {Tar.m_steps(2n, %(S0)s) == %(LZ)s : Tar.Mt},
-    r: XG6.GRF(Tar.xinner(o), o, Tar.WHead{0}, %(QI)s, U64.zero(), 0n, False{}, "/dev/stdin", %(XN)s, False{}, Tar.OqY{0}, L12.ps0(), B, B, D, [], 1, [], [], []))
-    -> LSTT(B, D, Bp, k0, o):
+def LS2(+xt: U32, %(PRE)s, +t: Arr.D.BT, +es: {Tar.m_steps(2n, %(S0)s) == %(LZ)s : Tar.Mt},
+    r: XG6.GRF(Tar.xinner(o), o, Tar.WHead{0}, %(QI)s, U64.zero(), 0n, False{}, Tar.in_fd(), %(XN)s, False{}, Tar.OqY{0}, L12.ps0(), B, B, D, [], xt, [], [], []))
+    -> LSTT(xt, B, D, Bp, k0, o):
   match r:
     case (+C, r1):
       match r1:
@@ -96,20 +96,20 @@ def LS2(%(PRE)s, +t: Arr.D.BT, +es: {Tar.m_steps(2n, %(S0)s) == %(LZ)s : Tar.Mt}
                                                   XG17.POT(RL29.lw(Tar.xinner(o), o), RL29.lw(f2, o2), c2, hp))))))))
 
 # the start's window taken apart, then GQ0I and GREF
-def LS1(%(PRE)s, s: XG22.STARTYT(B, k0, ek, o, ho)) -> LSTT(B, D, Bp, k0, o):
+def LS1(+xt: U32, %(PRE)s, s: XG22.STARTYT(xt, B, k0, ek, o, ho)) -> LSTT(xt, B, D, Bp, k0, o):
   match s:
     case (+t, s1):
       match s1:
         case (+es, +ea):
-          LS2(%(PRA)s, t, es,
-            XG6.GREF(%(BM)s, Tar.xinner(o), o, Tar.WHead{0}, %(QI)s, U64.zero(), 0n, False{}, "/dev/stdin", %(XN)s, False{}, Tar.OqY{0}, L12.ps0(), B, B, D, [], 1, [], [], [],
+          LS2(xt, %(PRA)s, t, es,
+            XG6.GREF(%(BM)s, Tar.xinner(o), o, Tar.WHead{0}, %(QI)s, U64.zero(), 0n, False{}, Tar.in_fd(), %(XN)s, False{}, Tar.OqY{0}, L12.ps0(), B, B, D, [], xt, [], [], [],
               gzv, hz, {==}, {==},
               XG3.GQT(False{}, B, D, GZR1.sq(B, Arr.AR.toArr(t), k0), %(QI)s, Equal.sym(Rr.Gq, %(QI)s, GZR1.sq(B, Arr.AR.toArr(t), k0), XG22.EQY(B, k0, ek, o, ho, t)), U64.zero(), 0n,
                 XG13.GQ0I(B, D, gzv, hz, hD, k0, ek, Arr.AR.toArr(t), ea)),
               Nt.le.addr(%(BM)s, 0n), hL))
 
 # Exported: the start
-def LSTART(%(PRE)s) -> LSTT(B, D, Bp, k0, o):
-  LS1(%(PRA)s, XG22.STARTY(B, k0, ek, o, ho))
+def LSTART(+xt: U32, %(PRE)s) -> LSTT(xt, B, D, Bp, k0, o):
+  LS1(xt, %(PRA)s, XG22.STARTY(xt, B, k0, ek, o, ho))
 '''
 print(out % d, end="")

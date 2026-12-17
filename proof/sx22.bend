@@ -330,6 +330,10 @@ def STEP(st: Tar.St, +xr: T.Xr, ans: Tar.Ans, h: X11.nxg(xr, st, X.view(ans))) -
       R4.STEP_SOWIN(z1, z2, z3, z4, z5, z6, ans, xr, h)
     case Tar.SORd{z1, z2, +z3, +z4, +z5, +z6}:
       R4.STEP_SORD(z1, z2, z3, z4, z5, z6, ans, xr, h)
+    case Tar.SXOpen{+z1, +z2, +z3}:
+      R4.STEP_SXOPEN(z1, z2, z3, ans, xr, h)
+    case Tar.SLOpen{}:
+      Empty.absurd(X11.GQ(Tar.step(Tar.SLOpen{}, ans), xr), h)
     case Tar.SCrOut{z1, z2}:
       Empty.absurd(X11.GQ(Tar.step(Tar.SCrOut{z1, z2}, ans), xr), h)
     case Tar.SCrId{z1, z2}:

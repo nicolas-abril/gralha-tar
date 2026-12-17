@@ -24,6 +24,13 @@ import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/gzip-frame/reader.bend as Rr
 import ../../bend2-libs/gzip-frame/gzip.bend as Gzip
 
+# a file window read (SOArr, ARead): so_read's count, then the walk or death
+def SOR(r: Tar.Src & U32, +err: U32, +got: U32, w: Tar.Want, a: Array<U32>, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +h: {S1.xok(x) == True{} : Bool})
+    -> S2.GP(Tar.so_read(r, err, got, w, a, f, o, x, v)):
+  match r:
+    case (src, +n):
+      S4.RDF(Tar.rd_ok(err, got, n), Tar.pl_go(f, o, Tar.AcWin{w, a, src}, x, v), S4.PLW(f, o, w, a, src, x, v, h))
+
 # an fs answer taken: x_spend of x_ans
 def XAO(+mc: Tar.Mc, xo: Tar.Xo, ans: Tar.Ans, +x: Tar.Xs, kc: Tar.Cx, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_spend(Tar.x_ans(mc, xo, x, ans), kc)):
   match xo:
@@ -535,6 +542,10 @@ def SOI(st: Tar.St, src: Tar.Src, f: Nat, +o: U64.U64, +h: {S2.sok(st) == True{}
       S3.DIE("tar: internal: a walk state expected")
     case Tar.SORd{z0, z1, z2, z3, z4, z5}:
       S3.DIE("tar: internal: a walk state expected")
+    case Tar.SXOpen{z0, z1, z2}:
+      S3.DIE("tar: internal: a walk state expected")
+    case Tar.SLOpen{}:
+      S3.DIE("tar: internal: a walk state expected")
     case Tar.SCrOut{z0, z1}:
       S3.DIE("tar: internal: a walk state expected")
     case Tar.SCrId{z0, z1}:
@@ -627,39 +638,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
       Arr.C1.Bool.clash.ft(S2.GP(Tar.step(Tar.SLNext{z0, z1, z2, z3}, ans)), h)
     case Tar.SLHdr{z0, z1, z2, z3, z4}:
       Arr.C1.Bool.clash.ft(S2.GP(Tar.step(Tar.SLHdr{z0, z1, z2, z3, z4}, ans)), h)
-    case Tar.SXSize{gz, x, v, path}:
-      match ans:
-        case Tar.AGo{}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AArgs{a0}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AEnv{a0}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.ANum{a0}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.ASize{n}:
-          S4.XSZ(gz, x, v, path, n, h)
-        case Tar.AData{a0}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AArr{a0}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AKv{a0, a1}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AStat{a0, a1, a2}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.ANames{a0, a1}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AStr{a0, a1}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.ARead{a0, a1, a2}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AWr{a0, a1}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AWho{a0, a1, a2}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AWords{a0}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
-    case Tar.SXFirst{gz, x, v, path, size, k}:
+    case Tar.SXSize{gz, x, v, +fd}:
       match ans:
         case Tar.AGo{}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
@@ -673,8 +652,40 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AData{a0}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AArr{a}:
-          S4.XFST(Gzip.is_gzip(a), gz, x, v, path, size, k, h)
+        case Tar.AArr{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AKv{a0, a1}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AStat{+k, e, ws}:
+          S4.XSZD(U32.is_eq(k, 0), gz, x, v, fd, Tar.stt_of(ws), h)
+        case Tar.ANames{a0, a1}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AStr{a0, a1}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.ARead{a0, a1, a2}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AWr{a0, a1}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AWho{a0, a1, a2}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AWords{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+    case Tar.SXFirst{gz, x, v, +fd, +size, +k}:
+      match ans:
+        case Tar.AGo{}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AArgs{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AEnv{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.ANum{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.ASize{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AData{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AArr{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AKv{a0, a1}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AStat{a0, a1, a2}:
@@ -683,8 +694,8 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AStr{a0, a1}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.ARead{a0, a1, a2}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.ARead{a, +err, +got}:
+          S4.RDF(Tar.rd_ok(err, got, k), Tar.x_first(Gzip.is_gzip(a), gz, x, v, fd, size, k), S4.XFST(Gzip.is_gzip(a), gz, x, v, fd, size, k, h))
         case Tar.AWr{a0, a1}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AWho{a0, a1, a2}:
@@ -769,8 +780,8 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AData{a0}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AArr{a}:
-          S4.PLW(f, o, w, a, src, x, v, h)
+        case Tar.AArr{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AKv{a0, a1}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AStat{a0, a1, a2}:
@@ -779,8 +790,8 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AStr{a0, a1}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.ARead{a0, a1, a2}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.ARead{a, +err, +got}:
+          SOR(Tar.src_wn(src), err, got, w, a, f, o, x, v, h)
         case Tar.AWr{a, +err}:
           S4.XW(U32.is_eq(err, 0), err, w, a, src, f, o, x, v, h)
         case Tar.AWho{a0, a1, a2}:
@@ -989,7 +1000,7 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AWords{a0}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
-    case Tar.SOFeed{w, s, start, k, path, f, o, x, v}:
+    case Tar.SOFeed{w, s, start, +k, +fd, f, +o, x, v}:
       match ans:
         case Tar.AGo{}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
@@ -1003,8 +1014,8 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AData{a0}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.AArr{a}:
-          S4.PLR(f, o, w, Tar.gz_fed(a, start, k, s), path, x, v, h)
+        case Tar.AArr{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AKv{a0, a1}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AStat{a0, a1, a2}:
@@ -1013,8 +1024,8 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AStr{a0, a1}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
-        case Tar.ARead{a0, a1, a2}:
-          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.ARead{a, +err, +got}:
+          S4.RDF(Tar.rd_ok(err, got, k), Tar.pl_go(f, o, Tar.AcRd{w, Tar.gz_fed(a, start, k, s), fd}, x, v), S4.PLR(f, o, w, Tar.gz_fed(a, start, k, s), fd, x, v, h))
         case Tar.AWr{a0, a1}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AWho{a0, a1, a2}:
@@ -1149,6 +1160,40 @@ def STEP(st: Tar.St, ans: Tar.Ans, +h: {S2.stok(st, ans) == True{} : Bool}) -> S
           S3.DIE("tar: internal: an answer the machine did not ask for")
         case Tar.AWords{a0}:
           S3.DIE("tar: internal: an answer the machine did not ask for")
+    case Tar.SXOpen{gz, x, v}:
+      match ans:
+        case Tar.AGo{}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AArgs{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AEnv{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.ANum{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.ASize{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AData{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AArr{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AKv{+k, +fd}:
+          S4.XOPD(U32.is_eq(k, 0), gz, x, v, fd, h)
+        case Tar.AStat{a0, a1, a2}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.ANames{a0, a1}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AStr{a0, a1}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.ARead{a0, a1, a2}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AWr{a0, a1}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AWho{a0, a1, a2}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+        case Tar.AWords{a0}:
+          S3.DIE("tar: internal: an answer the machine did not ask for")
+    case Tar.SLOpen{}:
+      Arr.C1.Bool.clash.ft(S2.GP(Tar.step(Tar.SLOpen{}, ans)), h)
     case Tar.SCrOut{z0, z1}:
       Arr.C1.Bool.clash.ft(S2.GP(Tar.step(Tar.SCrOut{z0, z1}, ans)), h)
     case Tar.SCrId{z0, z1}:
@@ -1207,5 +1252,5 @@ def UN.b(-t: Tar.Mt, c: S2.MP(t)) -> {Ft.unpriv(Tar.mt_tr(t)) == True{} : Bool}:
 
 # Laws.tar_unprivileged: tar x run by the model from a world whose euid
 # is not 0 asks no chown and no device mknod
-def UNPRIV(+bytes: List<&2, U32>, +gz: Bool, +w: Fs.World, +nr: {U32.is_eq(Fs.euid(w), 0) == False{} : Bool}) -> {Wo.unpriv(Tar.x_trace_w(bytes, gz, w)) == True{} : Bool}:
-  UN.b(Tar.m_run(Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1))), RUN(Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1)), S2.START(bytes, gz, w, nr)))
+def UNPRIV(+bytes: List<&2, U32>, +gz: Bool, +file: String, +threads: U32, +w: Fs.World, +nr: {U32.is_eq(Fs.euid(w), 0) == False{} : Bool}) -> {Wo.unpriv(Tar.x_trace_w(bytes, gz, file, threads, w)) == True{} : Bool}:
+  UN.b(Tar.m_run(Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, Tar.mw_new(Tar.OqM{}, w, bytes, threads))), RUN(Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, Tar.mw_new(Tar.OqM{}, w, bytes, threads)), S2.START(bytes, gz, file, threads, w, nr)))

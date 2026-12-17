@@ -6,7 +6,7 @@
 #     not Data) is passed beside it.
 #   THE LOOK (written out, as xg15 GL):
 #     LL(q, gs, log) := Tar.m_turn(Tar.pl_go(lf(q), lo(q), Tar.AcWin{Tar.WHead{lt(q)},
-#       Arr.AR.toArr(lT(q)), Tar.CGz{gs, ln(q), le(q), "/dev/stdin"}}, lx(q), False{}),
+#       Arr.AR.toArr(lT(q)), Tar.CGz{gs, ln(q), le(q), Tar.in_fd()}}, lx(q), False{}),
 #       CE3.mwy(lk(q), L12.ps0(), z, out, th, tr, mss, log))   (the input is z itself)
 #   LGINV(q, gs, z, D, S, Bp): xg3 GQ<False, z, D, GWin{toArr T, n, eof, gs},
 #     b, c>, drop(D, b + t) == S, 4 | b, 4 | t, ls13 xq(x) and xv(x, Bp).
@@ -112,13 +112,13 @@ def LGINV(q: Lz, gs: Rr.Gs, +z: List<&2, U32>, +D: List<&2, U32>, +S: List<&2, U
 def LGRT(+ms: List<&2, CE1.Mm>, +q: Lz, -gs: Rr.Gs, +log: List<&2, Fs.Xe>, +z: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, U32, k2 =>
     L11.STT(k2, L12.ps0(), z, out, th, tr, mss, List.reverse.go(&2, Fs.Xe, CE2.rdall(ms), log),
-      Tar.m_steps(C, Tar.m_turn(Tar.pl_go(lf(q), lo(q), Tar.AcWin{Tar.WHead{lt(q)}, Arr.AR.toArr(lT(q)), Tar.CGz{gs, ln(q), le(q), "/dev/stdin"}}, lx(q), False{}), CE3.mwy(lk(q), L12.ps0(), z, out, th, tr, mss, log))))>>
+      Tar.m_steps(C, Tar.m_turn(Tar.pl_go(lf(q), lo(q), Tar.AcWin{Tar.WHead{lt(q)}, Arr.AR.toArr(lT(q)), Tar.CGz{gs, ln(q), le(q), Tar.in_fd()}}, lx(q), False{}), CE3.mwy(lk(q), L12.ps0(), z, out, th, tr, mss, log))))>>
 
 # Exported: one member's steps
 def LGMST(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +Bp: Nat, +q: Lz, -gs: Rr.Gs, +log: List<&2, Fs.Xe>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Lz, q2 => Sigma<&1, &1, Rr.Gs, gs2 =>
-  Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(lf(q), lo(q), Tar.AcWin{Tar.WHead{lt(q)}, Arr.AR.toArr(lT(q)), Tar.CGz{gs, ln(q), le(q), "/dev/stdin"}}, lx(q), False{}), CE3.mwy(lk(q), L12.ps0(), z, out, th, tr, mss, log)),
-    Tar.m_turn(Tar.pl_go(lf(q2), lo(q2), Tar.AcWin{Tar.WHead{lt(q2)}, Arr.AR.toArr(lT(q2)), Tar.CGz{gs2, ln(q2), le(q2), "/dev/stdin"}}, lx(q2), False{}), CE3.mwy(lk(q2), L12.ps0(), z, out, th, tr, mss, Con{CE1.rd(m), log}))), e =>
+  Sigma<&1, &1, XG4.SE(C, Tar.m_turn(Tar.pl_go(lf(q), lo(q), Tar.AcWin{Tar.WHead{lt(q)}, Arr.AR.toArr(lT(q)), Tar.CGz{gs, ln(q), le(q), Tar.in_fd()}}, lx(q), False{}), CE3.mwy(lk(q), L12.ps0(), z, out, th, tr, mss, log)),
+    Tar.m_turn(Tar.pl_go(lf(q2), lo(q2), Tar.AcWin{Tar.WHead{lt(q2)}, Arr.AR.toArr(lT(q2)), Tar.CGz{gs2, ln(q2), le(q2), Tar.in_fd()}}, lx(q2), False{}), CE3.mwy(lk(q2), L12.ps0(), z, out, th, tr, mss, Con{CE1.rd(m), log}))), e =>
   Sigma<&1, &1, LGINV(q2, gs2, z, D, CE2.plain(t, zz), Bp), i2 =>
   {Nat.is_lt(lpot(q), 1n+Nat.add(c, lpot(q2))) == True{} : Bool}>>>>>
 
@@ -153,16 +153,16 @@ def FA0(+c: Nat, +R: Nat, +L: Nat, +A: Nat, +hR: {Nat.is_lt(Nat.add(A, 8n), 1n+R
 # the member's steps, then the rest's run
 def STEP2(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +q: Lz, -gs: Rr.Gs, +log: List<&2, Fs.Xe>, +z: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
     +C1: Nat, +q2: Lz, -gs2: Rr.Gs,
-    e: XG4.SE(C1, Tar.m_turn(Tar.pl_go(lf(q), lo(q), Tar.AcWin{Tar.WHead{lt(q)}, Arr.AR.toArr(lT(q)), Tar.CGz{gs, ln(q), le(q), "/dev/stdin"}}, lx(q), False{}), CE3.mwy(lk(q), L12.ps0(), z, out, th, tr, mss, log)),
-      Tar.m_turn(Tar.pl_go(lf(q2), lo(q2), Tar.AcWin{Tar.WHead{lt(q2)}, Arr.AR.toArr(lT(q2)), Tar.CGz{gs2, ln(q2), le(q2), "/dev/stdin"}}, lx(q2), False{}), CE3.mwy(lk(q2), L12.ps0(), z, out, th, tr, mss, Con{CE1.rd(m), log}))),
+    e: XG4.SE(C1, Tar.m_turn(Tar.pl_go(lf(q), lo(q), Tar.AcWin{Tar.WHead{lt(q)}, Arr.AR.toArr(lT(q)), Tar.CGz{gs, ln(q), le(q), Tar.in_fd()}}, lx(q), False{}), CE3.mwy(lk(q), L12.ps0(), z, out, th, tr, mss, log)),
+      Tar.m_turn(Tar.pl_go(lf(q2), lo(q2), Tar.AcWin{Tar.WHead{lt(q2)}, Arr.AR.toArr(lT(q2)), Tar.CGz{gs2, ln(q2), le(q2), Tar.in_fd()}}, lx(q2), False{}), CE3.mwy(lk(q2), L12.ps0(), z, out, th, tr, mss, Con{CE1.rd(m), log}))),
     r: LGRT(t, q2, gs2, Con{CE1.rd(m), log}, z, out, th, tr, mss)) -> LGRT(Con{m, t}, q, gs, log, z, out, th, tr, mss):
   match r:
     case (+C2, r1):
       match r1:
         case (+k2, s):
           (Nat.add(C1, C2), (k2, L11.END.a(
-            Tar.m_steps(Nat.add(C1, C2), Tar.m_turn(Tar.pl_go(lf(q), lo(q), Tar.AcWin{Tar.WHead{lt(q)}, Arr.AR.toArr(lT(q)), Tar.CGz{gs, ln(q), le(q), "/dev/stdin"}}, lx(q), False{}), CE3.mwy(lk(q), L12.ps0(), z, out, th, tr, mss, log))),
-            Tar.m_steps(C2, Tar.m_turn(Tar.pl_go(lf(q2), lo(q2), Tar.AcWin{Tar.WHead{lt(q2)}, Arr.AR.toArr(lT(q2)), Tar.CGz{gs2, ln(q2), le(q2), "/dev/stdin"}}, lx(q2), False{}), CE3.mwy(lk(q2), L12.ps0(), z, out, th, tr, mss, Con{CE1.rd(m), log}))),
+            Tar.m_steps(Nat.add(C1, C2), Tar.m_turn(Tar.pl_go(lf(q), lo(q), Tar.AcWin{Tar.WHead{lt(q)}, Arr.AR.toArr(lT(q)), Tar.CGz{gs, ln(q), le(q), Tar.in_fd()}}, lx(q), False{}), CE3.mwy(lk(q), L12.ps0(), z, out, th, tr, mss, log))),
+            Tar.m_steps(C2, Tar.m_turn(Tar.pl_go(lf(q2), lo(q2), Tar.AcWin{Tar.WHead{lt(q2)}, Arr.AR.toArr(lT(q2)), Tar.CGz{gs2, ln(q2), le(q2), Tar.in_fd()}}, lx(q2), False{}), CE3.mwy(lk(q2), L12.ps0(), z, out, th, tr, mss, Con{CE1.rd(m), log}))),
             k2, L12.ps0(), z, out, th, tr, mss, List.reverse.go(&2, Fs.Xe, CE2.rdall(t), Con{CE1.rd(m), log}), e(C2), s)))
 
 def STEP(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +zz: Nat, +c: Nat, +Bp: Nat, +R: Nat, +q: Lz, -gs: Rr.Gs, +log: List<&2, Fs.Xe>, +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
@@ -212,7 +212,7 @@ def F80(+A: Nat, +P: Nat, +h: {Nat.is_lt(Nat.add(A, 8n), P) == True{} : Bool}) -
 def LGES.r(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +b: U64.U64, +eof: Bool, +c: Nat, -gs: Rr.Gs, +x: Tar.Xs, +k: U32, +log: List<&2, Fs.Xe>,
     +z: List<&2, U32>, +D: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
     +hx: {Tar.xs_take_defer(x) == [] : List<&2, Tar.Dm>},
-    r: XG16.HEZ(f, o, t, T, n, eof, gs, 0n, False{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), z, z, D, out, th, tr, mss, log))
+    r: XG16.HEZ(f, o, t, T, n, eof, gs, 0n, False{}, Tar.in_fd(), x, False{}, Tar.OqY{k}, L12.ps0(), z, z, D, out, th, tr, mss, log))
     -> LGRT([], Lz{f, o, T, t, n, b, eof, c, x, k}, gs, log, z, out, th, tr, mss):
   match r:
     case (+C, r1):
@@ -223,10 +223,10 @@ def LGES.r(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +b: U64.U64, +e
               match r3:
                 case (se, +hR):
                   (Nat.add(C, 0n), (k, L11.END.a(
-                    Tar.m_steps(Nat.add(C, 0n), Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, "/dev/stdin"}}, x, False{}), CE3.mwy(k, L12.ps0(), z, out, th, tr, mss, log))),
+                    Tar.m_steps(Nat.add(C, 0n), Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, Tar.in_fd()}}, x, False{}), CE3.mwy(k, L12.ps0(), z, out, th, tr, mss, log))),
                     Tar.m_turn(Tar.x_end(True{}, Tar.xs_is_bad(Tar.xs_no_defer(x)), ""), CE3.mwy(k, L12.ps0(), z, out, th, tr, mss, log)),
                     k, L12.ps0(), z, out, th, tr, mss, log,
-                    Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C, 0n), Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, "/dev/stdin"}}, x, False{}), CE3.mwy(k, L12.ps0(), z, out, th, tr, mss, log))),
+                    Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C, 0n), Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, Tar.in_fd()}}, x, False{}), CE3.mwy(k, L12.ps0(), z, out, th, tr, mss, log))),
                       Tar.m_turn(Tar.x_fin(x, "", f4, o4), CE3.mwy(k, L12.ps0(), z, out, th, tr, mss, log)),
                       Tar.m_turn(Tar.x_end(True{}, Tar.xs_is_bad(Tar.xs_no_defer(x)), ""), CE3.mwy(k, L12.ps0(), z, out, th, tr, mss, log)),
                       se(0n), L11.FIN0(x, f4, o4, CE3.mwy(k, L12.ps0(), z, out, th, tr, mss, log), hx)),
@@ -266,7 +266,7 @@ def LGES.k(+e: Nat, +A: Nat, +Bp: Nat, +z: List<&2, U32>, +D: List<&2, U32>, +ou
                           match i4:
                             case (+hx, xv):
                               LGES.r(f, o, T, t, n, b, eof, c, gs, x, k, log, z, D, out, th, tr, mss, HXQ(x, hx),
-                                XG16.HE(f, o, t, T, n, eof, gs, b, c, 0n, A, False{}, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), z, z, D, out, th, tr, mss, log,
+                                XG16.HE(f, o, t, T, n, eof, gs, b, c, 0n, A, False{}, Tar.in_fd(), x, False{}, Tar.OqY{k}, L12.ps0(), z, z, D, out, th, tr, mss, log,
                                   gzv, hz, {==}, {==}, hI, eA, e, g, qb, eb, qt, et, hS, F80(A, Nat.add(Nat.add(c, c), RL29.lw(f, o)), hf)))
 
 # the look's fields taken apart

@@ -17,12 +17,12 @@ def SA(a, b): return f"String.append({a}, {b})"
 def SB(s): return f"BL.str_bytes({s})"
 def SL(s): return f"String.length({s})"
 
-FIX = [("h", "Hd.Mh"), ("l", "U64.U64"), ("pad", "U32"), ("ip", "String"), ("x", "Tar.Xs"), ("v", "Bool"), ("oc", "RP6.OC"),
+FIX = [("h", "Hd.Mh"), ("l", "U64.U64"), ("pad", "U32"), ("ip", "U32"), ("x", "Tar.Xs"), ("v", "Bool"), ("oc", "RP6.OC"),
        ("ps", "M.Ps"), ("inp", LU), ("z", LU), ("D", LU), ("out", LU), ("th", "U32"), ("tr", "List<&2, Ft.Ev>"),
        ("ms", "List<&2, Fs.Mut>"), ("log", "List<&2, Fs.Xe>"), ("rest", LU), ("ks", "Bool"), ("A", "Nat")]
 BM = "Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n)"
 FIXH = [("gzv", "Gz.Gzip<z, D>"), ("hzz", "{Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}"),
-        ("hn", '{String.eq(ip, "/dev/stdin") == Bool.not(ks) : Bool}'),
+        ("hn", '{U32.is_eq(ip, Tar.in_fd()) == Bool.not(ks) : Bool}'),
         ("hF", "{XG6.fsrc(ks, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>}"),
         ("hI", "{Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}"),
         ("eA", f"{{A == Nat.add(Nat.add({BM}, {BM}), 1n+{BM}) : Nat}}"),

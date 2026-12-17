@@ -56,5 +56,5 @@ def SAFE.b(+w0: Fs.World, +d: Nat, -t0: Tar.Mt, c: X13.MP(w0, t0)) -> {T.all_ins
           X13.FINB(w0, Tar.m_run(d, y), RUN(w0, d, y, hy))
 
 # Laws.tar_safe: every change tar x makes on the model is inside
-def SAFE(+bytes: List<&2, U32>, +gz: Bool, +w: Fs.World) -> {Wo.all_inside(Tar.extract_muts(bytes, gz, w)) == True{} : Bool}:
-  SAFE.b(w, Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqM{}, w, bytes, 1)), X13.START(bytes, gz, w))
+def SAFE(+bytes: List<&2, U32>, +gz: Bool, +file: String, +threads: U32, +w: Fs.World) -> {Wo.all_inside(Tar.extract_muts(bytes, gz, file, threads, w)) == True{} : Bool}:
+  SAFE.b(w, Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, Tar.mw_new(Tar.OqM{}, w, bytes, threads)), X13.START(bytes, gz, file, threads, w))

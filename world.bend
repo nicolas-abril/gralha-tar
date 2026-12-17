@@ -130,6 +130,11 @@ def u8_all(xs: List<&2, String>) -> Bool:
 def arch_ok(+w: Fs.World, +roots: List<&2, String>, +f: String) -> Bool:
   Bool.and(M.arch_ok(w, roots, f), Bool.and(Bool.and(Hd.utf8_ok(f), Tar.fits(65536n, f)), u8_all(roots)))
 
+# where tar x reads its archive: "-" (the standard input), or a name as
+# arch_ok's (the roots need not be typed here)
+def in_ok(+w: Fs.World, +roots: List<&2, String>, +f: String) -> Bool:
+  Bool.and(M.arch_ok(w, roots, f), Bool.and(Hd.utf8_ok(f), Tar.fits(65536n, f)))
+
 # a name as typed: its bytes decoded as UTF-8
 def typed(+s: String) -> String:
   Tar.u8text(s)

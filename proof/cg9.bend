@@ -127,6 +127,10 @@ def VSE(stop: Bool, st: Tar.St, +hv: {CG5.vs0b(st) == True{} : Bool}, +he: {Tar.
           Arr.C1.Bool.clash.ft(R, he)
         case Tar.SORd{f0, f1, f2, f3, f4, f5}:
           Arr.C1.Bool.clash.ft(R, he)
+        case Tar.SXOpen{f0, f1, f2}:
+          Arr.C1.Bool.clash.ft(R, he)
+        case Tar.SLOpen{}:
+          Arr.C1.Bool.clash.ft(R, he)
         case Tar.SCrOut{f0, f1}:
           Arr.C1.Bool.clash.ft(R, he)
         case Tar.SCrId{f0, f1}:

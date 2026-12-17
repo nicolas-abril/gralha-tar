@@ -45,19 +45,19 @@ import ../../bend2-libs/u64/u64.bend as U64
 # ----------
 
 # rl49 FITS on CGz
-def FITSZ(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, +nm: String, +sz: U64.U64, +kd: U32, +off: U32, +hfit: {(U32.is_lt(off, 4294966784) && U32.is_le((off + 512 : U32), n)) == True{} : Bool})
+def FITSZ(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, +nm: String, +sz: U64.U64, +kd: U32, +off: U32, +hfit: {(U32.is_lt(off, 4294966784) && U32.is_le((off + 512 : U32), n)) == True{} : Bool})
     -> {Tar.pl_go(f, o, Tar.hd_fit(Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v) == Tar.pl_go(f, o, Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), nm, sz, kd, off, False{}}, n, Tar.CGz{gs, n, False{}, ip}, f, o, Tar.xs_set_at(x, t), v), x, v) : Tar.Go}:
   Equal.cong(Bool, Tar.Go, bb => Tar.pl_go(f, o, Tar.hd_in(bb, U32.is_le(32768, t), Arr.AR.toArr(T), nm, sz, kd, off, False{}, t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v), (U32.is_lt(off, 4294966784) && U32.is_le((off + 512 : U32), n)), True{}, hfit)
 
 # Exported: the stream: the look at WHead{t} becomes the look at WMeta{mx_new(), t}
-def MOREZ(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, +hr: {RL48.hroom(t, n) == True{} : Bool}, +hm: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.hx_more(Arr.AR.toArr(T), t) : Ustar.Hdr},
+def MOREZ(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, +hr: {RL48.hroom(t, n) == True{} : Bool}, +hm: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.hx_more(Arr.AR.toArr(T), t) : Ustar.Hdr},
     +hfit: {(U32.is_lt(t, 4294966784) && U32.is_le((t + 512 : U32), n)) == True{} : Bool})
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WMeta{Tar.mx_new(), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v) : Tar.Go}:
   Equal.trans(Tar.Go, Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v), Tar.pl_go(f, o, Tar.hd_fit(Ustar.hx_more(Arr.AR.toArr(T), t), t, n, Tar.CGz{gs, n, False{}, ip}, f, o, x, v), x, v), Tar.pl_go(f, o, Tar.AcWin{Tar.WMeta{Tar.mx_new(), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v),
     XG14.LV_R(f, o, T, t, n, U64.zero(), gs, ip, x, v, hr, Ustar.hx_more(Arr.AR.toArr(T), t), hm), FITSZ(f, o, T, t, n, gs, ip, x, v, "", U64.zero(), Ustar.more_kind(), t, hfit))
 
 # Exported: the stream's first block: the x header at t, the records from t + 512
-def MX1Z(e: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool,
+def MX1Z(e: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool,
     rd: RL48.RDYH(e, t, n), +hf: {RP1.fitx(t, n) == True{} : Bool}, +X: String, +L: U32,
     +eH1: {Ustar.header_at(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), X, U64.from_u32(L), 120, t, False{}} : Ustar.Hdr})
     -> {Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WMeta{Tar.mx_new(), t}, Arr.AR.toArr(T), Tar.CGz{gs, n, e, ip}}, x, v) == Tar.pl_go(f, o, Tar.AcWin{Tar.WMeta{Tar.Mx{Tar.MLen{}, U64.from_u32(L), Ustar.padding(U64.from_u32(L)), U64.zero(), 0, "", "", 0, False{}, U64.zero(), False{}, 0, []}, (t + 512 : U32)}, Arr.AR.toArr(T), Tar.CGz{gs, n, e, ip}}, x, v) : Tar.Go}:
@@ -114,7 +114,7 @@ def DNZF(+n: U32, +t: U32, +hr: {RL48.hroom(t, n) == True{} : Bool}, +hfar: {U32
   DNZF.a(n, t, hfar, ANDT(U32.is_lt(32768, n), U32.is_le(t, (n - 32768 : U32)), hr))
 
 # the bad look's step is the refill at t
-def BE0(+f1: Nat, +o1: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: String, +x: Tar.Xs, +v: Bool, +hr: {RL48.hroom(t, n) == True{} : Bool},
+def BE0(+f1: Nat, +o1: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip: U32, +x: Tar.Xs, +v: Bool, +hr: {RL48.hroom(t, n) == True{} : Bool},
     +nx: U32, +hb: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), "", U64.zero(), Ustar.bad_kind(), nx, False{}} : Ustar.Hdr}, +hnf: {U32.is_le((nx + 512 : U32), n) == False{} : Bool}, +hfar: {U32.is_le(32768, t) == True{} : Bool})
     -> {Tar.pl_go(1n+f1, o1, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}}, x, v) == Tar.pl_go(f1, o1, Tar.refill(f1, o1, Tar.WHead{t}, t, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}, x, v), x, v) : Tar.Go}:
   +p0 = XG14.LV_R(f1, o1, T, t, n, U64.zero(), gs, ip, x, v, hr, Ustar.Hdr{Arr.AR.toArr(T), "", U64.zero(), Ustar.bad_kind(), nx, False{}}, hb)
@@ -124,7 +124,7 @@ def BE0(+f1: Nat, +o1: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, -gs: Rr.Gs, +ip:
     Equal.trans(Tar.Go, Tar.pl_go(f1, o1, Tar.hd_in((U32.is_lt(nx, 4294966784) && U32.is_le((nx + 512 : U32), n)), U32.is_le(32768, t), Arr.AR.toArr(T), "", U64.zero(), Ustar.bad_kind(), nx, False{}, t, n, Tar.CGz{gs, n, False{}, ip}, f1, o1, x, v), x, v), Tar.pl_go(f1, o1, Tar.hd_in(False{}, U32.is_le(32768, t), Arr.AR.toArr(T), "", U64.zero(), Ustar.bad_kind(), nx, False{}, t, n, Tar.CGz{gs, n, False{}, ip}, f1, o1, x, v), x, v), Tar.pl_go(f1, o1, Tar.refill(f1, o1, Tar.WHead{t}, t, Arr.AR.toArr(T), Tar.CGz{gs, n, False{}, ip}, x, v), x, v), p1, p2))
 
 # Exported: the bad case: hd_in's far branch refills at s = t (pz1 REFW)
-def BADZ(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: String, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {String.eq(ip, "/dev/stdin") == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
+def BADZ(+Kf: Nat, +f: Nat, +o: U64.U64, +t: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +b: U64.U64, +c: Nat, +kb: Bool, +ip: U32, +x: Tar.Xs, +v: Bool, -os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +z: List<&2, U32>, +D: List<&2, U32>, +mo: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +gzv: Gz.Gzip<z, D>, +hz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, +hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(kb) : Bool}, +hF: {XG6.fsrc(kb, ps, ip, inp) == Some{z} : Maybe<&2, List<&2, U32>>},
     g: XG3.GQ<kb, z, D, Rr.GWin{Arr.AR.toArr(T), n, False{}, gs}, b, c>, +hr: {RL48.hroom(t, n) == True{} : Bool}, +nx: U32, +hb: {Ustar.header_at_x(Arr.AR.toArr(T), t, n) == Ustar.Hdr{Arr.AR.toArr(T), "", U64.zero(), Ustar.bad_kind(), nx, False{}} : Ustar.Hdr},
     +hnf: {U32.is_le((nx + 512 : U32), n) == False{} : Bool}, +hfar: {U32.is_le(32768, t) == True{} : Bool}, +hk: {RL28.kz(f, o) == False{} : Bool},
     +hK: {Nat.is_lt(Nat.add(Nat.add(Pk.lenn(z), Pk.lenn(D)), 2n), 1n+Nat.add(Kf, c)) == True{} : Bool}, +hL: {Nat.is_lt(1n+Kf, RL29.lw(f, o)) == True{} : Bool}) -> PZ0A.RWT(f, o, Tar.WHead{t}, t, T, n, gs, b, c, kb, ip, x, v, os, ps, inp, z, D, mo, th, tr, ms, log):

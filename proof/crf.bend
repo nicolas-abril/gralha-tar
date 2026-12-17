@@ -604,6 +604,10 @@ def JSX(st: Tar.St, +w: Fs.World, +roots0: List<&2, String>, +U: Nat, +B40: Nat,
       Empty.absurd(JFP(w, roots0, U, B40, B64, Tar.SOWin{f0, f1, f2, f3, f4, f5}, a, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), js)
     case Tar.SORd{f0, f1, f2, f3, f4, f5}:
       Empty.absurd(JFP(w, roots0, U, B40, B64, Tar.SORd{f0, f1, f2, f3, f4, f5}, a, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), js)
+    case Tar.SXOpen{f0, f1, f2}:
+      Empty.absurd(JFP(w, roots0, U, B40, B64, Tar.SXOpen{f0, f1, f2}, a, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), js)
+    case Tar.SLOpen{}:
+      Empty.absurd(JFP(w, roots0, U, B40, B64, Tar.SLOpen{}, a, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), js)
     case Tar.SCrOut{f0, f1}:
       Empty.absurd(JFP(w, roots0, U, B40, B64, Tar.SCrOut{f0, f1}, a, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), js)
     case Tar.SCrId{f0, f1}:

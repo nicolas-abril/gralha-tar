@@ -93,7 +93,7 @@ def b2u(b: Bool) -> U32:
 # rt_ok, and tar c did not die)
 def rt(+gz: Bool) -> U32:
   +ok = Wo.rt_ok(world(), names()) && Bool.not(Tar.create_died(world(), names(), gz, 6, big()))
-  b2u(ok && same(Wo.view(Tar.run_extract(Tar.run_create(world(), names(), gz, 6, big()), gz, Wo.clear(world(), names())), names()), Wo.expect(world(), names()), True{}))
+  b2u(ok && same(Wo.view(Tar.run_extract(Tar.run_create(world(), names(), gz, 6, big()), gz, "-", 1, Wo.clear(world(), names())), names()), Wo.expect(world(), names()), True{}))
 
 def as15(+gz: Bool) -> U32:
   b2u(leq(Tar.run_create(world(), names(), gz, 6, big()), Tar.run_create(world(), names(), gz, 6, 15), True{}))

@@ -29,7 +29,7 @@ import ../../bend2-libs/u64/u64.bend as U64
 
 # the window's array and source
 def wa(-a: Array<U32>, -src: Tar.Src, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> Type:
-  Pair({a == Arr.AR.toArr(T) : Array<U32>}, {src == Tar.CGz{gs, n0, False{}, "/dev/stdin"} : Tar.Src})
+  Pair({a == Arr.AR.toArr(T) : Array<U32>}, {src == Tar.CGz{gs, n0, False{}, Tar.in_fd()} : Tar.Src})
 
 # an fs request's walk: at the window; the deferred pass: a line
 def cj(k: Tar.Cx, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> Type:
@@ -82,7 +82,7 @@ def gj(g: Tar.Go, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> Type:
             case _:
               Empty
         case Tar.SOArr{w, src, f, o, x, v}:
-          Pair({R5.ns(q) == True{} : Bool}, Pair(wq(q, T), {src == Tar.CGz{gs, n0, False{}, "/dev/stdin"} : Tar.Src}))
+          Pair({R5.ns(q) == True{} : Bool}, Pair(wq(q, T), {src == Tar.CGz{gs, n0, False{}, Tar.in_fd()} : Tar.Src}))
         case Tar.SXMeta{fd, w, a, src, f, o, x, v}:
           Pair({R5.ns(q) == True{} : Bool}, wa(a, src, T, gs, n0))
         case Tar.SXStop{x, line, f, o}:
@@ -97,7 +97,7 @@ def aj(act: Tar.Act, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> Type:
     case Tar.AcWin{w, a, src}:
       wa(a, src, T, gs, n0)
     case Tar.AcRd{w, q, path}:
-      Pair(Sigma<&1, &1, U32, d => {q == Tar.gz_next(Arr.AR.toArr(T), gs, Rr.drop_for(n0, d)) : Rr.Gq}>, {path == "/dev/stdin" : String})
+      Pair(Sigma<&1, &1, U32, d => {q == Tar.gz_next(Arr.AR.toArr(T), gs, Rr.drop_for(n0, d)) : Rr.Gq}>, {path == Tar.in_fd() : U32})
 
 # The deferred pass with a line
 # -----------------------------
@@ -148,7 +148,7 @@ def XFW(+x: Tar.Xs, +line: String, -f0: Nat, -o0: U64.U64, -src: Tar.Src, +f: Na
   XFNW(Tar.xs_take_defer(x), Tar.xs_no_defer(x), line, f0, o0, src, f, o, T, gs, n0, hl)
 
 # a regular file's data written: its metadata (SXMeta at the window)
-def FMT(+fd: U32, +mh: Hd.Mh, -w: Tar.Want, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.x_fmeta(fd, mh, w, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def FMT(+fd: U32, +mh: Hd.Mh, -w: Tar.Want, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.x_fmeta(fd, mh, w, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match mh:
     case Hd.Mh{path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}:
       ({==}, ({==}, {==}))
@@ -156,86 +156,86 @@ def FMT(+fd: U32, +mh: Hd.Mh, -w: Tar.Want, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v
 # The member walk_next decides, wrapped
 # -------------------------------------
 
-def LVG(r: Tar.Lv, +t: U64.U64, +p: Nat, +off: U32, +size: U64.U64, +n: U32, +x: Tar.Xs, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.lv_go(r, t, p, Arr.AR.toArr(T), off, size, n, x, v), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
+def LVG(r: Tar.Lv, +t: U64.U64, +p: Nat, +off: U32, +size: U64.U64, +n: U32, +x: Tar.Xs, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.lv_go(r, t, p, Arr.AR.toArr(T), off, size, n, x, v), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o), T, gs, n0):
   match r:
     case Tar.Lv{pre, post, uw, gw}:
       ({==}, ({==}, {==}))
 
-def LVB(+s: String, +g: U32, +x: Tar.Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +p: Nat, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.lv_begin((Arr.AR.toArr(T), s), g, x, name, size, kind, off, n, p, v), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
+def LVB(+s: String, +g: U32, +x: Tar.Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +p: Nat, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.lv_begin((Arr.AR.toArr(T), s), g, x, name, size, kind, off, n, p, v), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o), T, gs, n0):
   +x2 = Tar.xs_globals(s, (off - g : U32), x)
   +m = Tar.x_meta(s, (off - g : U32), x2, name, size, kind)
   LVG(Tar.lv_wd(x2, m, name), Tar.mh_mtime(m), p, off, size, n, x2, v, f, o, T, gs, n0)
 
-def LEM(verbose: Bool, +x: Tar.Xs, +kind: U32, +p: Nat, +name: String, +size: U64.U64, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.list_emit(verbose, x, kind, p, Arr.AR.toArr(T), name, size, off, n), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
+def LEM(verbose: Bool, +x: Tar.Xs, +kind: U32, +p: Nat, +name: String, +size: U64.U64, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.list_emit(verbose, x, kind, p, Arr.AR.toArr(T), name, size, off, n), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o), T, gs, n0):
   match verbose:
     case False{}:
       ({==}, ({==}, {==}))
     case True{}:
       +g = Tar.pick(U32.is_le(Tar.xs_at(x), off), Tar.xs_at(x), off)
-      %Equal.sym(Array<U32> & String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32)), (Arr.AR.toArr(T), Pair.snd(Array<U32>, String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32)))), R3.BSE(T, g, (off + 512 - g : U32))) : gj(Tar.wrap(Tar.lv_begin(_, g, x, name, size, kind, off, n, p, True{}), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0)
+      %Equal.sym(Array<U32> & String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32)), (Arr.AR.toArr(T), Pair.snd(Array<U32>, String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32)))), R3.BSE(T, g, (off + 512 - g : U32))) : gj(Tar.wrap(Tar.lv_begin(_, g, x, name, size, kind, off, n, p, True{}), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o), T, gs, n0)
       LVB(Pair.snd(Array<U32>, String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32))), g, x, name, size, kind, off, n, p, True{}, f, o, T, gs, n0)
 
-def XBG(+s: String, +g: U32, +x: Tar.Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.x_begin((Arr.AR.toArr(T), s), g, x, name, size, kind, off, n, v), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
+def XBG(+s: String, +g: U32, +x: Tar.Xs, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.x_begin((Arr.AR.toArr(T), s), g, x, name, size, kind, off, n, v), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o), T, gs, n0):
   +x2 = Tar.xs_globals(s, (off - g : U32), x)
   +m = Tar.x_meta(s, (off - g : U32), x2, name, size, kind)
   +cs = Tar.comps(name)
   ({==}, (R5.XPICK(Tar.lnil(cs), Tar.has_dd(cs), v, Tar.mc_plan(m, cs, Tar.ini(cs), Tar.lst(cs), off, False{}, name, Tar.xs_stk(x2), U64.zero(), U64.zero()), x2), ({==}, {==})))
 
-def WEM(on: Bool, +x: Tar.Xs, +kind: U32, +v: Bool, +p: Nat, +name: String, +size: U64.U64, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.walk_emit(on, x, kind, v, p, Arr.AR.toArr(T), name, size, off, n), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
+def WEM(on: Bool, +x: Tar.Xs, +kind: U32, +v: Bool, +p: Nat, +name: String, +size: U64.U64, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.walk_emit(on, x, kind, v, p, Arr.AR.toArr(T), name, size, off, n), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o), T, gs, n0):
   match on:
     case False{}:
       LEM(v, x, kind, p, name, size, off, n, f, o, T, gs, n0)
     case True{}:
       +g = Tar.pick(U32.is_le(Tar.xs_at(x), off), Tar.xs_at(x), off)
-      %Equal.sym(Array<U32> & String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32)), (Arr.AR.toArr(T), Pair.snd(Array<U32>, String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32)))), R3.BSE(T, g, (off + 512 - g : U32))) : gj(Tar.wrap(Tar.x_begin(_, g, x, name, size, kind, off, n, v), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0)
+      %Equal.sym(Array<U32> & String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32)), (Arr.AR.toArr(T), Pair.snd(Array<U32>, String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32)))), R3.BSE(T, g, (off + 512 - g : U32))) : gj(Tar.wrap(Tar.x_begin(_, g, x, name, size, kind, off, n, v), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o), T, gs, n0)
       XBG(Pair.snd(Array<U32>, String, Ustar.bytes_str(Arr.AR.toArr(T), g, (off + 512 - g : U32))), g, x, name, size, kind, off, n, v, f, o, T, gs, n0)
 
-def WSM(bad: Bool, +x: Tar.Xs, +kind: U32, +v: Bool, +p: Nat, +name: String, +size: U64.U64, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.walk_sum(bad, x, kind, v, p, Arr.AR.toArr(T), name, size, off, n), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
+def WSM(bad: Bool, +x: Tar.Xs, +kind: U32, +v: Bool, +p: Nat, +name: String, +size: U64.U64, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.walk_sum(bad, x, kind, v, p, Arr.AR.toArr(T), name, size, off, n), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o), T, gs, n0):
   match bad:
     case True{}:
-      XFW(x, "tar: header checksum error", 0n, U64.zero(), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, T, gs, n0, {==})
+      XFW(x, "tar: header checksum error", 0n, U64.zero(), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, T, gs, n0, {==})
     case False{}:
       WEM(Tar.xs_on(x), x, kind, v, p, name, size, off, n, f, o, T, gs, n0)
 
-def WRN(+name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +x: Tar.Xs, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, False{}}, n, x, v), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o), T, gs, n0):
+def WRN(+name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +x: Tar.Xs, +v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> gj(Tar.wrap(Tar.walk_next(1n, Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, False{}}, n, x, v), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o), T, gs, n0):
   WSM(U32.is_eq(kind, Ustar.bad_kind()), x, kind, v, 0n, name, size, off, n, f, o, T, gs, n0)
 
 # The walk
 # --------
 
 # a refill: the source asked for the window handed back
-def RF(+f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.refill(f, o, w, s, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, x, v), T, gs, n0):
+def RF(+f: Nat, +o: U64.U64, -w: Tar.Want, +s: U32, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.refill(f, o, w, s, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, x, v), T, gs, n0):
   ((s, {==}), {==})
 
-def HN(long: Bool, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_name(long, Arr.AR.toArr(T), name, size, kind, off, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def HN(long: Bool, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_name(long, Arr.AR.toArr(T), name, size, kind, off, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match long:
     case True{}:
       XF(x, "tar: a name longer than 65536 bytes", f, o, T, gs, n0, {==})
     case False{}:
       WRN(name, size, kind, off, n, x, v, f, o, T, gs, n0)
 
-def HK(meta: Bool, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_kind(meta, Arr.AR.toArr(T), name, size, kind, off, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def HK(meta: Bool, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_kind(meta, Arr.AR.toArr(T), name, size, kind, off, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match meta:
     case True{}:
       ({==}, {==})
     case False{}:
       HN(U32.is_lt(65536, Ustar.slen(name, 0)), name, size, kind, off, n, f, o, x, v, T, gs, n0)
 
-def HEND(short: Bool, +f: Nat, +o: U64.U64, +x: Tar.Xs, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_end(short, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x), T, gs, n0):
+def HEND(short: Bool, +f: Nat, +o: U64.U64, +x: Tar.Xs, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_end(short, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x), T, gs, n0):
   match short:
     case True{}:
       XF(x, "tar: unexpected end of archive", f, o, T, gs, n0, {==})
     case False{}:
       ({==}, {==})
 
-def HL(+name: String, +size: U64.U64, +kind: U32, +off: U32, end: Bool, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, end}, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def HL(+name: String, +size: U64.U64, +kind: U32, +off: U32, end: Bool, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_live(Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, end}, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match end:
     case True{}:
       HEND(U32.is_ne(off, n) && U32.is_lt(n, (off + 512 : U32)), f, o, x, T, gs, n0)
     case False{}:
       HK(Tar.meta_kind(kind), name, size, kind, off, n, f, o, x, v, T, gs, n0)
 
-def HIN(fits: Bool, far: Bool, +name: String, +size: U64.U64, +kind: U32, +off: U32, end: Bool, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_in(fits, far, Arr.AR.toArr(T), name, size, kind, off, end, t, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def HIN(fits: Bool, far: Bool, +name: String, +size: U64.U64, +kind: U32, +off: U32, end: Bool, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_in(fits, far, Arr.AR.toArr(T), name, size, kind, off, end, t, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match fits:
     case True{}:
       HL(name, size, kind, off, end, n, f, o, Tar.xs_set_at(x, t), v, T, gs, n0)
@@ -246,30 +246,30 @@ def HIN(fits: Bool, far: Bool, +name: String, +size: U64.U64, +kind: U32, +off: 
         case False{}:
           XF(x, "tar: a header larger than the window", f, o, T, gs, n0, {==})
 
-def HF(+name: String, +size: U64.U64, +kind: U32, +off: U32, +end: Bool, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_fit(Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, end}, t, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def HF(+name: String, +size: U64.U64, +kind: U32, +off: U32, +end: Bool, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_fit(Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, end}, t, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   HIN(end || (U32.is_lt(off, 4294966784) && U32.is_le((off + 512 : U32), n)), U32.is_le(32768, t), name, size, kind, off, end, t, n, f, o, x, v, T, gs, n0)
 
-def HHG(h: Bool, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_held_go(h, Arr.AR.toArr(T), t, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def HHG(h: Bool, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.hd_held_go(h, Arr.AR.toArr(T), t, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match h:
     case True{}:
-      %Equal.sym(Ustar.Hdr, Ustar.header_at_x(Arr.AR.toArr(T), t, n), Ustar.Hdr{Arr.AR.toArr(T), R3.hname(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hsize(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hkind(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hoff(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hend(Ustar.header_at_x(Arr.AR.toArr(T), t, n))}, R3.HXE(T, t, n)) : aj(Tar.hd_live(_, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, Tar.xs_set_at(x, t), v), T, gs, n0)
+      %Equal.sym(Ustar.Hdr, Ustar.header_at_x(Arr.AR.toArr(T), t, n), Ustar.Hdr{Arr.AR.toArr(T), R3.hname(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hsize(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hkind(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hoff(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hend(Ustar.header_at_x(Arr.AR.toArr(T), t, n))}, R3.HXE(T, t, n)) : aj(Tar.hd_live(_, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, Tar.xs_set_at(x, t), v), T, gs, n0)
       HL(R3.hname(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hsize(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hkind(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hoff(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hend(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), n, f, o, Tar.xs_set_at(x, t), v, T, gs, n0)
     case False{}:
       RF(f, o, Tar.WHead{t}, t, x, v, T, gs, n0)
 
 # a header at t (eof False): where the window holds 32 KiB past it, or as
 # src_held says
-def HG(room: Bool, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}) -> aj(Tar.hd_go(False{}, room, Arr.AR.toArr(T), t, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def HG(room: Bool, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}) -> aj(Tar.hd_go(False{}, room, Arr.AR.toArr(T), t, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match room:
     case True{}:
-      %Equal.sym(Ustar.Hdr, Ustar.header_at_x(Arr.AR.toArr(T), t, n), Ustar.Hdr{Arr.AR.toArr(T), R3.hname(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hsize(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hkind(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hoff(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hend(Ustar.header_at_x(Arr.AR.toArr(T), t, n))}, R3.HXE(T, t, n)) : aj(Tar.hd_fit(_, t, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0)
+      %Equal.sym(Ustar.Hdr, Ustar.header_at_x(Arr.AR.toArr(T), t, n), Ustar.Hdr{Arr.AR.toArr(T), R3.hname(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hsize(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hkind(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hoff(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hend(Ustar.header_at_x(Arr.AR.toArr(T), t, n))}, R3.HXE(T, t, n)) : aj(Tar.hd_fit(_, t, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0)
       HF(R3.hname(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hsize(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hkind(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hoff(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), R3.hend(Ustar.header_at_x(Arr.AR.toArr(T), t, n)), t, n, f, o, x, v, T, gs, n0)
     case False{}:
-      %Equal.sym(Tar.Src & Bool, Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}), (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb), hh) : aj(Tar.hd_held(_, Arr.AR.toArr(T), t, n, f, o, x, v), T, gs, n0)
+      %Equal.sym(Tar.Src & Bool, Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}), (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb), hh) : aj(Tar.hd_held(_, Arr.AR.toArr(T), t, n, f, o, x, v), T, gs, n0)
       HHG(hb, t, n, f, o, x, v, T, gs, n0)
 
 # data (eof False)
-def DT(done: Bool, none: Bool, +fd: U32, +mh: Hd.Mh, +left: U64.U64, +take: U32, +t: U32, +pad: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.dt_go(done, none, False{}, fd, mh, left, take, t, pad, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def DT(done: Bool, none: Bool, +fd: U32, +mh: Hd.Mh, +left: U64.U64, +take: U32, +t: U32, +pad: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.dt_go(done, none, False{}, fd, mh, left, take, t, pad, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match done:
     case True{}:
       FMT(fd, mh, Tar.WHead{(t + pad : U32)}, f, o, x, v, T, gs, n0)
@@ -281,7 +281,7 @@ def DT(done: Bool, none: Bool, +fd: U32, +mh: Hd.Mh, +left: U64.U64, +take: U32,
           RF(f, o, Tar.WData{fd, mh, left, t, pad}, t, x, v, T, gs, n0)
 
 # skipped data (eof False)
-def SK(done: Bool, none: Bool, +left: U64.U64, +take: U32, +t: U32, +pad: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.sk_go(done, none, False{}, left, take, t, pad, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def SK(done: Bool, none: Bool, +left: U64.U64, +take: U32, +t: U32, +pad: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.sk_go(done, none, False{}, left, take, t, pad, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match done:
     case True{}:
       ({==}, {==})
@@ -293,18 +293,18 @@ def SK(done: Bool, none: Bool, +left: U64.U64, +take: U32, +t: U32, +pad: U32, +
           RF(f, o, Tar.WSkip{left, t, pad}, t, x, v, T, gs, n0)
 
 # the archive's end (eof False): the source read on
-def EG(+f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.end_go(False{}, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def EG(+f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.end_go(False{}, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   RF(f, o, Tar.WEnd{}, n0, x, v, T, gs, n0)
 
 # A pax or GNU header's read (WMeta)
 # ----------------------------------
 
-def MMB(+m: Tar.Mx, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_member(m, Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, False{}}, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def MMB(+m: Tar.Mx, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_member(m, Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, False{}}, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match m:
     case Tar.Mx{md, left, pad, rl, dg, key, +path, pl, +hp, +msize, +hs, err, +kv}:
       WRN(Ustar.pick_s(hp, Ustar.srev(path, ""), name), Bool.pick(U64.U64, hs, msize, size), kind, off, n, Tar.xs_set_kv(x, kv), v, f, o, T, gs, n0)
 
-def MKD(xh: Bool, sk: Bool, lh: Bool, kh: Bool, +m: Tar.Mx, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_kind(xh, sk, lh, kh, m, Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, False{}}, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def MKD(xh: Bool, sk: Bool, lh: Bool, kh: Bool, +m: Tar.Mx, +name: String, +size: U64.U64, +kind: U32, +off: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_kind(xh, sk, lh, kh, m, Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, False{}}, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match xh:
     case True{}:
       match m:
@@ -331,7 +331,7 @@ def MKD(xh: Bool, sk: Bool, lh: Bool, kh: Bool, +m: Tar.Mx, +name: String, +size
                 case False{}:
                   MMB(m, name, size, kind, off, n, f, o, x, v, T, gs, n0)
 
-def MHR(+m: Tar.Mx, +name: String, +size: U64.U64, +kind: U32, +off: U32, end: Bool, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_hdr(m, Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, end}, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
+def MHR(+m: Tar.Mx, +name: String, +size: U64.U64, +kind: U32, +off: U32, end: Bool, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_hdr(m, Ustar.Hdr{Arr.AR.toArr(T), name, size, kind, off, end}, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
   match end:
     case True{}:
       ({==}, {==})
@@ -339,11 +339,11 @@ def MHR(+m: Tar.Mx, +name: String, +size: U64.U64, +kind: U32, +off: U32, end: B
       MKD(U32.is_eq(kind, 120), U32.is_eq(kind, 103), U32.is_eq(kind, 76), U32.is_eq(kind, 75), m, name, size, kind, off, n, f, o, x, v, T, gs, n0)
 
 # the header at t read (header_at)
-def MHA(+m: Tar.Mx, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_hdr(m, Ustar.header_at(Arr.AR.toArr(T), t, n), n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0):
-  %Equal.sym(Ustar.Hdr, Ustar.header_at(Arr.AR.toArr(T), t, n), Ustar.Hdr{Arr.AR.toArr(T), R3.hname(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hsize(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hkind(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hoff(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hend(Ustar.header_at(Arr.AR.toArr(T), t, n))}, R3.HAE(T, t, n)) : aj(Tar.mt_hdr(m, _, n, Tar.CGz{gs, n0, False{}, "/dev/stdin"}, f, o, x, v), T, gs, n0)
+def MHA(+m: Tar.Mx, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_hdr(m, Ustar.header_at(Arr.AR.toArr(T), t, n), n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0):
+  %Equal.sym(Ustar.Hdr, Ustar.header_at(Arr.AR.toArr(T), t, n), Ustar.Hdr{Arr.AR.toArr(T), R3.hname(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hsize(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hkind(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hoff(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hend(Ustar.header_at(Arr.AR.toArr(T), t, n))}, R3.HAE(T, t, n)) : aj(Tar.mt_hdr(m, _, n, Tar.CGz{gs, n0, False{}, Tar.in_fd()}, f, o, x, v), T, gs, n0)
   MHR(m, R3.hname(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hsize(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hkind(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hoff(Ustar.header_at(Arr.AR.toArr(T), t, n)), R3.hend(Ustar.header_at(Arr.AR.toArr(T), t, n)), n, f, o, x, v, T, gs, n0)
 
-def MHG(h: Bool, fits: Bool, +m: Tar.Mx, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_held_go(h, fits, m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, t, n, f, o, x, v), T, gs, n0):
+def MHG(h: Bool, fits: Bool, +m: Tar.Mx, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_held_go(h, fits, m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, t, n, f, o, x, v), T, gs, n0):
   match h:
     case True{}:
       match fits:
@@ -355,47 +355,47 @@ def MHG(h: Bool, fits: Bool, +m: Tar.Mx, +t: U32, +n: U32, +f: Nat, +o: U64.U64,
       RF(f, o, Tar.WMeta{m, t}, t, x, v, T, gs, n0)
 
 # (eof False)
-def MHD(far: Bool, fits: Bool, +m: Tar.Mx, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}) -> aj(Tar.mt_head(far, False{}, fits, m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, t, n, f, o, x, v), T, gs, n0):
+def MHD(far: Bool, fits: Bool, +m: Tar.Mx, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}) -> aj(Tar.mt_head(far, False{}, fits, m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, t, n, f, o, x, v), T, gs, n0):
   match far:
     case True{}:
       MHA(m, t, n, f, o, x, v, T, gs, n0)
     case False{}:
-      %Equal.sym(Tar.Src & Bool, Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}), (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb), hh) : aj(Tar.mt_held(_, fits, m, Arr.AR.toArr(T), t, n, f, o, x, v), T, gs, n0)
+      %Equal.sym(Tar.Src & Bool, Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}), (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb), hh) : aj(Tar.mt_held(_, fits, m, Arr.AR.toArr(T), t, n, f, o, x, v), T, gs, n0)
       MHG(hb, fits, m, t, n, f, o, x, v, T, gs, n0)
 
-def MTK(md: Tar.Md, +m: Tar.Mx, +t: U32, +room: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_take(md, m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, t, room), T, gs, n0):
+def MTK(md: Tar.Md, +m: Tar.Mx, +t: U32, +room: U32, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_take(md, m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, t, room), T, gs, n0):
   match md:
     case Tar.MHead{}:
-      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, "/dev/stdin"}), T, gs, n0)
+      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, Tar.in_fd()}), T, gs, n0)
       ({==}, {==})
     case Tar.MSkip{}:
       ({==}, {==})
     case Tar.MLen{}:
-      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, "/dev/stdin"}), T, gs, n0)
+      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, Tar.in_fd()}), T, gs, n0)
       ({==}, {==})
     case Tar.MKey{}:
-      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, "/dev/stdin"}), T, gs, n0)
+      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, Tar.in_fd()}), T, gs, n0)
       ({==}, {==})
     case Tar.MPath{}:
-      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, "/dev/stdin"}), T, gs, n0)
+      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, Tar.in_fd()}), T, gs, n0)
       ({==}, {==})
     case Tar.MSize{}:
-      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, "/dev/stdin"}), T, gs, n0)
+      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, Tar.in_fd()}), T, gs, n0)
       ({==}, {==})
     case Tar.MVal{}:
       ({==}, {==})
     case Tar.MName{}:
-      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, "/dev/stdin"}), T, gs, n0)
+      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, Tar.in_fd()}), T, gs, n0)
       ({==}, {==})
     case Tar.MKeep{}:
-      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, "/dev/stdin"}), T, gs, n0)
+      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, Tar.in_fd()}), T, gs, n0)
       ({==}, {==})
     case Tar.MLink{}:
-      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, "/dev/stdin"}), T, gs, n0)
+      %Equal.sym(Tar.Ms & U32, Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t), (Tar.Ms{R3.msm(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t)), Arr.AR.toArr(T), R3.msg(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))}, R3.mst(Tar.mx_scan(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), Tar.Ms{m, Arr.AR.toArr(T), True{}}, t))), R3.MSE(U32.to_nat(U64.clamp(Tar.mx_left(m), room)), m, True{}, t, T)) : aj(Tar.mx_scanned(_, Tar.CGz{gs, n0, False{}, Tar.in_fd()}), T, gs, n0)
       ({==}, {==})
 
 # (eof False)
-def MDT(done: Bool, none: Bool, +m: Tar.Mx, +t: U32, +room: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_data(done, none, False{}, m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, t, room, f, o, x, v), T, gs, n0):
+def MDT(done: Bool, none: Bool, +m: Tar.Mx, +t: U32, +room: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32) -> aj(Tar.mt_data(done, none, False{}, m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, t, room, f, o, x, v), T, gs, n0):
   match done:
     case True{}:
       match m:
@@ -409,7 +409,7 @@ def MDT(done: Bool, none: Bool, +m: Tar.Mx, +t: U32, +room: U32, +f: Nat, +o: U6
           RF(f, o, Tar.WMeta{m, t}, t, x, v, T, gs, n0)
 
 # (eof False)
-def MER(e1: Bool, e2: Bool, md: Tar.Md, +m: Tar.Mx, +t: U32, +n: U32, +room: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}) -> aj(Tar.mt_err(e1, e2, md, m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, t, n, room, False{}, f, o, x, v), T, gs, n0):
+def MER(e1: Bool, e2: Bool, md: Tar.Md, +m: Tar.Mx, +t: U32, +n: U32, +room: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}) -> aj(Tar.mt_err(e1, e2, md, m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, t, n, room, False{}, f, o, x, v), T, gs, n0):
   match e1:
     case True{}:
       XF(x, "tar: a name longer than 65536 bytes", f, o, T, gs, n0, {==})
@@ -440,13 +440,13 @@ def MER(e1: Bool, e2: Bool, md: Tar.Md, +m: Tar.Mx, +t: U32, +n: U32, +room: U32
             case Tar.MLink{}:
               MDT(U64.is_zero(Tar.mx_left(m)), U32.is_eq(room, 0), m, t, room, f, o, x, v, T, gs, n0)
 
-def MG(+m: Tar.Mx, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}) -> aj(Tar.mt_go(m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, t, n, False{}, f, o, x, v), T, gs, n0):
+def MG(+m: Tar.Mx, +t: U32, +n: U32, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}) -> aj(Tar.mt_go(m, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, t, n, False{}, f, o, x, v), T, gs, n0):
   MER(U32.is_eq(Tar.mx_err(m), 1), U32.is_eq(Tar.mx_err(m), 2), Tar.mx_md_of(m), m, t, n, Tar.room_at(t, n), f, o, x, v, T, gs, n0, hb, hh)
 
 # A look at the window
 # --------------------
 
-def WW(w: Tar.Want, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}) -> aj(Tar.win_want(w, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, "/dev/stdin"}, n0, False{}, f, o, x, v), T, gs, n0):
+def WW(w: Tar.Want, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}) -> aj(Tar.win_want(w, Arr.AR.toArr(T), Tar.CGz{gs, n0, False{}, Tar.in_fd()}, n0, False{}, f, o, x, v), T, gs, n0):
   match w:
     case Tar.WHead{+t}:
       HG(U32.is_lt(32768, n0) && U32.is_le(t, (n0 - 32768 : U32)), t, n0, f, o, x, v, T, gs, n0, hb, hh)
@@ -460,5 +460,5 @@ def WW(w: Tar.Want, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -g
       MG(m, t, n0, f, o, x, v, T, gs, n0, hb, hh)
 
 # the walk's look at the window tar holds: whatever it does next keeps it
-def WIN(w: Tar.Want, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, "/dev/stdin"}) == (Tar.CGz{gs, n0, False{}, "/dev/stdin"}, hb) : Tar.Src & Bool}) -> aj(Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, "/dev/stdin"}), w, Arr.AR.toArr(T), f, o, x, v), T, gs, n0):
+def WIN(w: Tar.Want, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +T: Arr.D.BT, -gs: Rr.Gs, +n0: U32, +hb: Bool, +hh: {Tar.src_held(Tar.CGz{gs, n0, False{}, Tar.in_fd()}) == (Tar.CGz{gs, n0, False{}, Tar.in_fd()}, hb) : Tar.Src & Bool}) -> aj(Tar.win_go(Tar.src_win(Tar.CGz{gs, n0, False{}, Tar.in_fd()}), w, Arr.AR.toArr(T), f, o, x, v), T, gs, n0):
   WW(w, f, o, x, v, T, gs, n0, hb, hh)

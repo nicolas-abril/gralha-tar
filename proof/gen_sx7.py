@@ -256,7 +256,7 @@ def SQ(m: Maybe<&2, List<&2, T.Hd>>, g0: Tar.Go) -> Type:
 ''')
 
 READ = {'SOArr': 'SOARR', 'SXMeta': 'SXMETA', 'SXClose': 'SXCLOSE', 'SOIn2': 'SOIN2', 'SOFeed': 'SOFEED', 'SOFeedIn': 'SOFEEDIN',
-        'SOYield': 'SOYIELD', 'SOWin': 'SOWIN', 'SORd': 'SORD', 'SXSize': 'SXSIZE', 'SXFirst': 'SXFIRST', 'SXWho': 'SXWHO', 'SXIn': 'SXIN'}
+        'SOYield': 'SOYIELD', 'SOWin': 'SOWIN', 'SORd': 'SORD', 'SXSize': 'SXSIZE', 'SXFirst': 'SXFIRST', 'SXWho': 'SXWHO', 'SXIn': 'SXIN', 'SXOpen': 'SXOPEN'}
 
 def mm(ind, P, some):
     return ['%smatch m:' % ind, '%s  case None{}:' % ind,
@@ -456,6 +456,36 @@ def MSZV(+f: Maybe<&2, List<&2, U32>>, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32
     case None{}:
       (Tar.Mt{st, Tar.m_size(None{}, os, ps, inp, out, th, tr, ms, log)}, ({==}, (ho, NH0(tr, st, Tar.VNo{}, H, ht, h(Tar.VNo{})))))
 
+def MGTV(full: Bool, +bs: List<&2, U32>, a: Array<U32>, +start: U32, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    st: Tar.St, +H: List<&2, T.Hd>, h: @+v: Tar.Av -> X.nxg(Some{H}, st, v), +ho: {oql(os) == True{} : Bool},
+    +ht: {T.tstate(tr) == Some{H} : Maybe<&2, List<&2, T.Hd>>}) -> MP(Tar.Mt{st, Tar.m_got(full, bs, a, start, os, ps, inp, out, th, tr, ms, log)}):
+  match full:
+    case True{}:
+      MRV(Tar.m_got(True{}, bs, a, start, os, ps, inp, out, th, tr, ms, log), st, os, tr, H, {==}, {==}, ho, ht, h)
+    case False{}:
+      MRV(Tar.m_got(False{}, bs, a, start, os, ps, inp, out, th, tr, ms, log), st, os, tr, H, {==}, {==}, ho, ht, h)
+
+def MFLV(f: Maybe<&2, List<&2, U32>>, +off: U64.U64, a: Array<U32>, +start: U32, +n: U32, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    st: Tar.St, +H: List<&2, T.Hd>, h: @+v: Tar.Av -> X.nxg(Some{H}, st, v), +ho: {oql(os) == True{} : Bool},
+    +ht: {T.tstate(tr) == Some{H} : Maybe<&2, List<&2, T.Hd>>}) -> MP(Tar.Mt{st, Tar.m_fill(f, off, a, start, n, os, ps, inp, out, th, tr, ms, log)}):
+  match f:
+    case Some{+d}:
+      +bs = List.take(&2, U32, List.drop(&2, U32, d, U64.to_nat(off)), U32.to_nat(n))
+      MGTV(U32.is_eq(Tar.llen(bs, 0), n), bs, a, start, os, ps, inp, out, th, tr, ms, log, st, H, h, ho, ht)
+    case None{}:
+      MRV(Tar.m_fill(None{}, off, a, start, n, os, ps, inp, out, th, tr, ms, log), st, os, tr, H, {==}, {==}, ho, ht, h)
+
+def MOIV(p: M.Pr, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    st: Tar.St, +H: List<&2, T.Hd>, h: @+v: Tar.Av -> X.nxg(Some{H}, st, v), +ho: {oql(os) == True{} : Bool},
+    +ht: {T.tstate(tr) == Some{H} : Maybe<&2, List<&2, T.Hd>>}) -> MP(Tar.Mt{st, Tar.m_open_in(p, os, ps, inp, out, th, tr, ms, log)}):
+  match p:
+    case M.Pr{ps2, rs}:
+      match rs:
+        case M.ROk{+fd}:
+          MRV(Tar.m_open_in(M.Pr{ps2, M.ROk{fd}}, os, ps, inp, out, th, tr, ms, log), st, os, tr, H, {==}, {==}, ho, ht, h)
+        case M.RErr{+e}:
+          MRV(Tar.m_open_in(M.Pr{ps2, M.RErr{e}}, os, ps, inp, out, th, tr, ms, log), st, os, tr, H, {==}, {==}, ho, ht, h)
+
 def MWRV(so: Bool, app: Bool, +nm: String, rb: Tar.Rb, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, T.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     st: Tar.St, +H: List<&2, T.Hd>, h: @+v: Tar.Av -> X.nxg(Some{H}, st, v), +ho: {oql(os) == True{} : Bool},
     +ht: {T.tstate(tr) == Some{H} : Maybe<&2, List<&2, T.Hd>>}) -> MP(Tar.Mt{st, Tar.m_wr(so, app, nm, rb, os, ps, inp, out, th, tr, ms, log)}):
@@ -486,6 +516,12 @@ for c, fs in RQ:
     elif c == 'QSize':
         out.append('    case %s:' % pat(c, fs, {'name'}))
         out.append('      MSZV(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), %s, st, H, h, ho, ht)' % MW)
+    elif c == 'QFill':
+        out.append('    case %s:' % pat(c, fs, {'name', 'off', 'start', 'n'}))
+        out.append('      MFLV(Tar.wfile(M.ps_w(ps), Hs.utf8(name)), off, a, start, n, %s, st, H, h, ho, ht)' % MW)
+    elif c == 'QOpenIn':
+        out.append('    case %s:' % pat(c, fs, {'name'}))
+        out.append('      MOIV(M.openat(ps, M.DCwd{}, name, M.Fl{True{}, False{}, False{}, False{}, False{}, False{}}, 0), %s, st, H, h, ho, ht)' % MW)
     elif c in ('QPut', 'QAppend'):
         out.append('    case %s:' % pat(c, fs, {'name'}))
         out.append('      MWRV(String.eq(name, "/dev/stdout"), %s, Hs.utf8(name), Tar.rb_go(U32.to_nat(n), Tar.Rb{a, []}, start), %s, st, H, h, ho, ht)'
@@ -571,10 +607,10 @@ def FINB(-t: Tar.Mt, c: MP(t)) -> {T.trace_ok(Tar.mt_tr(t)) == True{} : Bool}:
           FIN(y, hy)
 
 # the start: x_trace's QWho, answered from the list
-def START(+bytes: List<&2, U32>, +gz: Bool, answers: List<&1, Tar.Ans>)
-    -> MP(Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqL{answers}, Tar.w_empty(), bytes, 1))):
-  TG(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, [], (Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, ({==}, +v => {==})),
-    Tar.mw_new(Tar.OqL{answers}, Tar.w_empty(), bytes, 1), {==}, {==})
+def START(+bytes: List<&2, U32>, +gz: Bool, +file: String, +threads: U32, +w: Fs.World, answers: List<&1, Tar.Ans>)
+    -> MP(Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, Tar.mw_new(Tar.OqL{answers}, w, bytes, threads))):
+  TG(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, [], (Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, ({==}, +v => {==})),
+    Tar.mw_new(Tar.OqL{answers}, w, bytes, threads), {==}, {==})
 
 def SAFE.b(+d: Nat, -t0: Tar.Mt, c: MP(t0)) -> {T.trace_ok(Tar.mt_tr(Tar.m_run(d, t0))) == True{} : Bool}:
   match c:
@@ -585,7 +621,7 @@ def SAFE.b(+d: Nat, -t0: Tar.Mt, c: MP(t0)) -> {T.trace_ok(Tar.mt_tr(Tar.m_run(d
           FINB(Tar.m_run(d, y), RUN(d, y, hy))
 
 # Laws.tar_safe_any: whatever the answers, tar x's trace is safe
-def SAFEANY(+bytes: List<&2, U32>, +gz: Bool, answers: List<&1, Tar.Ans>) -> {Wo.trace_ok(Tar.x_trace(bytes, gz, answers)) == True{} : Bool}:
-  SAFE.b(Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, "-"}}, Tar.mw_new(Tar.OqL{answers}, Tar.w_empty(), bytes, 1)), START(bytes, gz, answers))
+def SAFEANY(+bytes: List<&2, U32>, +gz: Bool, +file: String, +threads: U32, +w: Fs.World, answers: List<&1, Tar.Ans>) -> {Wo.trace_ok(Tar.x_trace(bytes, gz, file, threads, w, answers)) == True{} : Bool}:
+  SAFE.b(Tar.xdepth_in(bytes), Tar.m_turn(Tar.Go{Tar.QWho{}, Tar.SXWho{gz, False{}, file}}, Tar.mw_new(Tar.OqL{answers}, w, bytes, threads)), START(bytes, gz, file, threads, w, answers))
 ''')
 print('\n'.join(out))

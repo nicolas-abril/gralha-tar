@@ -16,7 +16,7 @@ TV = "XF2.ntf(18n, Tar.wcap(), T, B, sz, base, t)"
 NP = "XF2.kf(Tar.wcap(), sz, base, t)"
 BP = "XF2.b2f(sz, base, t)"
 EP = f"XF4.eof(sz, {BP}, {NP})"
-HF = "+hF: {Tar.wfile(M.ps_w(ps), Hs.utf8(ip)) == Some{B} : Maybe<&2, List<&2, U32>>}"
+HF = "+hI: {inp == B : List<&2, U32>}"
 def tr(T, a, b, c, e1, e2): return f"Equal.trans({T}, {a}, {b}, {c}, {e1}, {e2})"
 def cong(A_, B_, lam, a, b, e): return f"Equal.cong({A_}, {B_}, {lam}, {a}, {b}, {e})"
 def HEADG(z1, z2, z3, m=MH): return f"Tar.pl_go(f, o, Tar.mt_head({z1}, {z2}, {z3}, {m}, {A}, {SRC}, t, n, f, o, x, v), x, v)"
@@ -50,6 +50,7 @@ import ./rl41.bend as RL41
 import ./rl48.bend as RL48
 import ./rp1.bend as RP1
 import ./xf2.bend as XF2
+import ./xf3.bend as XF3
 import ./xf4.bend as XF4
 import ./xf12.bend as XF12
 import ../../bend2-libs/ustar/ustar.bend as Ustar
@@ -58,18 +59,18 @@ import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/u64/u64.bend as U64
 
 # not at the file's end, no room: the refill
-def MSTEPF(+f: Nat, +o: U64.U64, {MF}, +t: U32, +T: Arr.D.BT, +hp: {{Arr.AR.perf(18n, T) == True{{}} : Bool}}, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool,
-    os: Tar.Oq, {WA}, +B: {LU}, {HF},
+def MSTEPF(+f: Nat, +o: U64.U64, {MF}, +t: U32, +T: Arr.D.BT, +hp: {{Arr.AR.perf(18n, T) == True{{}} : Bool}}, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool,
+    os: Tar.Oq, {WA}, +B: {LU}, {HF}, +hR: {{Tar.rd_ok(0, Tar.llen(XF2.bsf(Tar.wcap(), B, sz, base, t), 0), XF2.kf(Tar.wcap(), sz, base, t)) == True{{}} : Bool}},
     +he: {{{EOF_} == False{{}} : Bool}}, +hr: {{{HR} == False{{}} : Bool}})
     -> {{{ms1(L0)} == {AFT} : Tar.Mt}}:
   {tr('Tar.Mt', ms1(L0), ms1(HEADG(HR, 'False{}', FX)), AFT,
       cong('Bool', 'Tar.Mt', 'z => ' + ms1(HEADG(HR, 'z', FX)), EOF_, 'False{}', 'he'),
       tr('Tar.Mt', ms1(HEADG(HR, 'False{}', FX)), ms1(REF), AFT,
          cong('Bool', 'Tar.Mt', 'z => ' + ms1(HEADG('z', 'False{}', FX)), HR, 'False{}', 'hr'),
-         f'XF2.STEP18F(f, o, Tar.WMeta{{{MH}, t}}, t, T, hp, n, base, sz, ip, x, v, os, {WN}, B, hF)'))}
+         f'XF2.STEP18F(f, o, Tar.WMeta{{{MH}, t}}, t, T, hp, n, base, sz, ip, x, v, os, {WN}, B, hI, hR)'))}
 
 # a ready look whose header fits: mt_hdr
-def MHT(b: Bool, +f: Nat, +o: U64.U64, {MF}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool,
+def MHT(b: Bool, +f: Nat, +o: U64.U64, {MF}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool,
     +hb: {{{HR} == b : Bool}}, +hf: {{{FX} == True{{}} : Bool}}) -> {{{HEADG(HR, 'True{}', FX)} == {HDR} : Tar.Go}}:
   match b:
     case True{{}}:
@@ -77,7 +78,7 @@ def MHT(b: Bool, +f: Nat, +o: U64.U64, {MF}, +T: Arr.D.BT, +t: U32, +n: U32, +ba
     case False{{}}:
       {tr('Tar.Go', HEADG(HR, 'True{}', FX), HEADG('False{}', 'True{}', FX), HDR, cong('Bool', 'Tar.Go', 'z => ' + HEADG('z', 'True{}', FX), HR, 'False{}', 'hb'), cong('Bool', 'Tar.Go', 'z => ' + HEADG('False{}', 'True{}', 'z'), FX, 'True{}', 'hf'))}
 
-def MHH(e: Bool, +f: Nat, +o: U64.U64, {MF}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool,
+def MHH(e: Bool, +f: Nat, +o: U64.U64, {MF}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool,
     rd: RL48.RDYH(e, t, n), +hf: {{{FX} == True{{}} : Bool}}) -> {{{HEADG(HR, 'e', FX)} == {HDR} : Tar.Go}}:
   match e:
     case True{{}}:
@@ -85,14 +86,14 @@ def MHH(e: Bool, +f: Nat, +o: U64.U64, {MF}, +T: Arr.D.BT, +t: U32, +n: U32, +ba
     case False{{}}:
       {cong('Bool', 'Tar.Go', 'z => ' + HEADG('z', 'False{}', FX), HR, 'True{}', 'rd')}
 
-def MRDF(e: Bool, +f: Nat, +o: U64.U64, {MF}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool,
+def MRDF(e: Bool, +f: Nat, +o: U64.U64, {MF}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool,
     +he: {{{EOF_} == e : Bool}}, rd: RL48.RDYH(e, t, n), +hf: {{{FX} == True{{}} : Bool}}) -> {{{L0} == {HDR} : Tar.Go}}:
   {tr('Tar.Go', L0, HEADG(HR, 'e', FX), HDR, cong('Bool', 'Tar.Go', 'z => ' + HEADG(HR, 'z', FX), EOF_, 'e', 'he'), f'MHH(e, f, o, {MA}, T, t, n, base, sz, ip, x, v, rd, hf)')}
 """)
 
 def look(f, t, T, n, base):
     return f"Tar.m_turn(Tar.pl_go({f}, o, Tar.AcWin{{Tar.WMeta{{{MH}, {t}}}, Arr.AR.toArr({T}), Tar.CFile{{{n}, {base}, sz, ip}}}}, x, v), {MW})"
-HP_ = f"+f: Nat, +o: U64.U64, {MF}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool"
+HP_ = f"+f: Nat, +o: U64.U64, {MF}, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool"
 HA_ = f"f, o, {MA}, T, t, n, base, sz, ip, x, v"
 HYP = f"+hS: {{U64.to_nat(sz) == List.length(&2, U32, B) : Nat}}, +h8: {{RL40.m8(B) == B : {LU}}}, {HF}, +qt: Nat, +et: {{U32.to_nat(t) == RL41.dd(qt) : Nat}}"
 P(f"""# MHNF: the member-header look made ready
@@ -136,7 +137,7 @@ def MHNF.r({HP_}, os: Tar.Oq, {WA}, +B: {LU}, +S: {LU}, +he: {{{EOF_} == False{{
                                       match j01234567:
                                         case (+q, +eq):
                                           MKMHNTF({HA_}, os, {WN}, B, S, 1n, f, {TV}, {TP}, {NP}, {BP},
-                                            MSTEPF(f, o, {MA}, t, T, hp, n, base, sz, ip, x, v, os, {WN}, B, hF, he, hr),
+                                            MSTEPF(f, o, {MA}, t, T, hp, n, base, sz, ip, x, v, os, {WN}, B, hI, XF3.FULLR(Tar.wcap(), B, sz, base, t, Arr.C4.Nat.up(32n, 1n), {{==}}, hS, hbs), he, hr),
                                             XF12.SJF_IN.a(T, t, n, base, sz, B, S, hS, h8, qt, et, hp, hJ, hfw, hbs, htz, q, eq),
                                             {EP}, {{==}}, XF12.RAF.b({EP}, sz, base, t, hbs, htz, {{==}}),
                                             Nt.lt.self(f))
@@ -147,10 +148,10 @@ def MHNF.e({HP_}, os: Tar.Oq, {WA}, +B: {LU}, +S: {LU}, e: Bool, +he: {{{EOF_} =
     case True{{}}:
       MKMHNTF({HA_}, os, {WN}, B, S, 0n, 1n+f, T, t, n, base, {{==}}, j, True{{}}, he, Unit{{}}, Nt.lt.succ(f, 1n+f, Nt.lt.self(f)))
     case False{{}}:
-      MHNF.r({HA_}, os, {WN}, B, S, he, {HR}, {{==}}, hS, h8, hF, qt, et, j)
+      MHNF.r({HA_}, os, {WN}, B, S, he, {HR}, {{==}}, hS, h8, hI, qt, et, j)
 
 def MHNF({HP_}, os: Tar.Oq, {WA}, +B: {LU}, +S: {LU},
     {HYP}, j: XF12.SJF(T, t, n, base, sz, B, S)) -> MHNTF({HA_}, os, {WN}, B, S):
-  MHNF.e({HA_}, os, {WN}, B, S, {EOF_}, {{==}}, hS, h8, hF, qt, et, j)
+  MHNF.e({HA_}, os, {WN}, B, S, {EOF_}, {{==}}, hS, h8, hI, qt, et, j)
 """)
 print("\n".join(out))

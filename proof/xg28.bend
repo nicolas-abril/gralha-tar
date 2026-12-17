@@ -8,7 +8,7 @@
 #   GY_WS: ce8 GY_W with J (same cases, same SPW rewrite).
 #   E1S:   ls9 E1 (QEntry logged, then x_q is x_out: ls9 XQ48).
 #   E2S:   ls9 E2 (GY_WS, then ls4 MEM48: the fs layer ends at FxData).
-#   FIRST_S: ls6 FIRST_Y by xg27w DW1_S.
+#   FIRST_S: ls6 FIRST_Y by DW1_S (ce3 DW1_Y, J steps after).
 import Base
 import ../core.bend as Tar
 import ../../bend2-libs/ustar/hdr.bend as Hd
@@ -26,7 +26,6 @@ import ./ls3.bend as L3
 import ./ls4.bend as L4
 import ./ls9.bend as L9
 import ./xg4.bend as XG4
-import ./xg27w.bend as XG27W
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/u64/u64.bend as U64
@@ -77,7 +76,16 @@ def E2S(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime:
   +J => E2S.j(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, src, ky, ps, inp, out, th, tr, ms, log, hr, hk, J)
 
 
-# Exported: the first write (ls6 FIRST_Y by xg27w DW1_S)
+# ce3 DW1_Y with J more steps after (an SE piece)
+def DW1_S(+T: Arr.D.BT, +fd: U32, +t: U32, +take: U32, -W: Tar.Want, -src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool, +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hb: {Nat.is_lt(Nat.add(U32.to_nat(t), U32.to_nat(take)), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool}, +J: Nat)
+    -> {Tar.m_steps(1n+J, Tar.m_turn(Tar.Go{Tar.QWrite{fd, Arr.AR.toArr(T), t, take}, Tar.SOArr{W, src, f, o, x, v}}, CE3.mwy(k, ps, inp, out, th, tr, ms, log))) == Tar.m_steps(J, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{W, Arr.AR.toArr(T), src}, x, v), CE3.mwy(k, ps, inp, out, th, tr, ms, Tar.log_write(log, Ft.QWrite{U32.to_nat(fd), RL33.wb(T, t, take)})))) : Tar.Mt}:
+  -A = Arr.AR.toArr(T)
+  +fdn = U32.to_nat(fd)
+  +L = RL33.wb(T, t, take)
+  %Equal.sym(Tar.Fq, Tar.fs_rq(Tar.QWrite{fd, A, t, take}), Tar.FqWrite{Ft.QWrite{fdn, L}, A}, RL33.FQW(T, fd, t, take, hb)) : {Tar.m_steps(1n+J, Tar.Mt{Tar.SOArr{W, src, f, o, x, v}, Tar.m_q(_, Tar.OqY{k}, ps, inp, out, th, tr, ms, log)}) == Tar.m_steps(J, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{W, A, src}, x, v), CE3.mwy(k, ps, inp, out, th, tr, ms, Tar.log_write(log, Ft.QWrite{fdn, L})))) : Tar.Mt}
+  {==}
+
+# Exported: the first write (ls6 FIRST_Y by DW1_S)
 def FIRST_S(+T: Arr.D.BT, +fd: U32, +m: Hd.Mh, +x: Tar.Xs, -src: Tar.Src, +f: Nat, +o: U64.U64, +v: Bool, +off: U32, +size: U64.U64, +n: U32, +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
     -> XG4.SE(1n, Tar.m_turn(Tar.x_out(Tar.FxData{x, fd, m}, Tar.CxWalk{Arr.AR.toArr(T), src, f, o, v, off, size, n}), CE3.mwy(k, ps, inp, out, th, tr, ms, log)),
         Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WData{fd, m, U64.sub_u32(size, U64.clamp(size, Tar.room_at((off + 512 : U32), n))), ((off + 512 : U32) + U64.clamp(size, Tar.room_at((off + 512 : U32), n)) : U32), Ustar.padding(size)}, Arr.AR.toArr(T), src}, x, v),
@@ -87,5 +95,5 @@ def FIRST_S(+T: Arr.D.BT, +fd: U32, +m: Hd.Mh, +x: Tar.Xs, -src: Tar.Src, +f: Na
   +R = U32.to_nat(Tar.room_at(s0, n))
   +hm = Nt.le.rw(U32.to_nat(mm), Nat.min(U64.to_nat(size), R), R, RL35.CLAMP(size, Tar.room_at(s0, n)), RL36.MINLE(U64.to_nat(size), R))
   +hb = Nt.le.lt(Nat.add(U32.to_nat(s0), U32.to_nat(mm)), Nat.add(U32.to_nat(s0), R), Arr.C4.Nat.up(32n, 1n), Nt.add.le.r(U32.to_nat(s0), U32.to_nat(mm), R, hm), RL36.RB(s0, n))
-  +J => XG27W.DW1_S(T, fd, s0, mm, Tar.WData{fd, m, U64.sub_u32(size, mm), (s0 + mm : U32), Ustar.padding(size)}, src, f, o, x, v, k, ps, inp, out, th, tr, ms, log, hb, J)
+  +J => DW1_S(T, fd, s0, mm, Tar.WData{fd, m, U64.sub_u32(size, mm), (s0 + mm : U32), Ustar.padding(size)}, src, f, o, x, v, k, ps, inp, out, th, tr, ms, log, hb, J)
 

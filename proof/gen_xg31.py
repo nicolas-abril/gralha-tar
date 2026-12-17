@@ -2,11 +2,11 @@
 # python3 proof/gen_xg31.py > proof/xg31.bend   (run from bend2-tar-demo)
 # bridge-xgz 11, layer 31: ls10 MT<K>'s twins over the gzip source, SE form,
 # the source's state erased (a size-0 member reads no data). The kinds' fs
-# layer data (G, x, counter) is read from gen_ls10.py.
+# layer data (G, x, counter) is read from gen_wk8.py (ls10/lf10 at any source).
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-src10 = open(os.path.join(HERE, "gen_ls10.py")).read()
+src10 = open(os.path.join(HERE, "gen_wk8.py")).read()
 ns = {}
 exec(src10[:src10.index("\nPARS = ")], ns)
 KINDS, MH, MC, MHS, MHA, LU, S0P, PAD, X1, N1 = (ns[k] for k in ("KINDS", "MH", "MC", "MHS", "MHA", "LU", "S0P", "PAD", "X1", "N1"))
@@ -61,7 +61,7 @@ import ./ce8.bend as CE8
 import ./ls3.bend as L3
 import ./ls4.bend as L4
 import ./ls9.bend as L9
-import ./ls10.bend as L10
+import ./wk8.bend as WK8
 import ./xg4.bend as XG4
 import ./xg10.bend as XG10
 import ./xg28.bend as XG28
@@ -104,7 +104,7 @@ def E1S_{K}.j({PARG}, {HYP}, +J: Nat)
     -> {{Tar.m_steps(Nat.add(1n, J), {S0(SRCG)}) == Tar.m_steps(J, {U0(SRCG)}) : Tar.Mt}}:
   %Equal.sym(Bool, Tar.lnil(cs), False{{}}, hl) : {{Tar.m_steps(Nat.add(1n, J), Tar.m_turn(Tar.Go{{Tar.QEntry{{{mh}}}, Tar.SXEntW{{Tar.x_pick(_, Tar.has_dd(cs), False{{}}, {mc}, x), {KW(SRCG, 'f', 'o')}}}}}, {MW0})) == Tar.m_steps(J, {U0(SRCG)}) : Tar.Mt}}
   %Equal.sym(Bool, Tar.has_dd(cs), False{{}}, hd) : {{Tar.m_steps(Nat.add(1n, J), Tar.m_turn(Tar.Go{{Tar.QEntry{{{mh}}}, Tar.SXEntW{{Tar.x_pick(False{{}}, _, False{{}}, {mc}, x), {KW(SRCG, 'f', 'o')}}}}}, {MW0})) == Tar.m_steps(J, {U0(SRCG)}) : Tar.Mt}}
-  %L10.XQ{K}({MHA}, todo, last, cs, p, off, raw, dev, ino, x, hr, {KW(SRCG, 'f', 'o')}, {MW1}) : {{Tar.m_steps(Nat.add(1n, J), Tar.m_turn(Tar.Go{{Tar.QEntry{{{mh}}}, Tar.SXEntW{{{XP}, {KW(SRCG, 'f', 'o')}}}}}, {MW0})) == Tar.m_steps(J, _) : Tar.Mt}}
+  %WK8.XQ{K}({MHA}, todo, last, cs, p, off, raw, dev, ino, x, hr, {KW(SRCG, 'f', 'o')}, {MW1}) : {{Tar.m_steps(Nat.add(1n, J), Tar.m_turn(Tar.Go{{Tar.QEntry{{{mh}}}, Tar.SXEntW{{{XP}, {KW(SRCG, 'f', 'o')}}}}}, {MW0})) == Tar.m_steps(J, _) : Tar.Mt}}
   {{==}}
 
 def E1S_{K}({PARG}, {HYP}) -> XG4.SE(1n, {S0(SRCG)}, {U0(SRCG)}):

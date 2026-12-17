@@ -12,7 +12,7 @@ def kb_sigs(t, prefix):
         if ks: sigs[prefix + m.group(1)] = ks
     return sigs
 SIGS = {}
-for f in glob.glob(P + "xg*.bend"):
+for f in glob.glob(P + "xg*.bend") + [P + "wk7.bend"]:
     SIGS.update(kb_sigs(open(f).read(), f.split("/")[-1][:-5].upper() + "."))
 def kbfix(t):
     sigs = dict(SIGS); sigs.update(kb_sigs(t, ""))

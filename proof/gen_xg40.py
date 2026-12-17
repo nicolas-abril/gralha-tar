@@ -93,7 +93,7 @@ P(full("W.Ph", "DPH", [("W.PHead", []), ("W.PHuf", [("hs", "D.Hs", "DHS")]), ("W
                        ("W.PFull", [("ph", "W.Ph", "DPH")]), ("W.PIn", [("ph", "W.Ph", "DPH")])]))
 P(full("D.Br", "DBR", [("D.Br", [("a", A, "DA"), ("pos", "U32", None), ("n", "U32", None), ("buf", "U32", None), ("cnt", "U32", None)])]))
 P(full("W.Wz", "DWZ", [("W.Wz", [("br", "D.Br", "DBR"), ("out", A, "DA"), ("pos", "U32", None), ("ph", "W.Ph", "DPH"), ("last", "Bool", None)])]))
-P(full("Rr.At", "DAT", [("Rr.AMem", []), ("Rr.ATrl", []), ("Rr.AHdr", []), ("Rr.AFirst", []), ("Rr.AScan", [("flg", "U32", None), ("hp", "Rr.Hp", None)])]))
+P(full("Rr.At", "DAT", [("Rr.AMem", [("seen", "U32", None)]), ("Rr.ATrl", []), ("Rr.AHdr", []), ("Rr.AFirst", []), ("Rr.AScan", [("flg", "U32", None), ("hp", "Rr.Hp", None)])]))
 P(full("Rr.Rs", "DRS", [(c, []) for c in ["Rr.RGo", "Rr.RFull", "Rr.RIn", "Rr.RDone", "Rr.RBadCrc", "Rr.RBadSize", "Rr.RBadData"]]))
 P(full("Rr.Rd", "DRD", [("Rr.Rd", [("z", "W.Wz", "DWZ"), ("crc", "U32", None), ("cnt", "U32", None), ("total", "U32", None), ("from", "U32", None),
                                     ("at", "Rr.At", "DAT"), ("eof", "Bool", None), ("st", "Rr.Rs", "DRS")])]))

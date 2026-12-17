@@ -478,4 +478,13 @@ def MS%(K)sF(%(p13)s, %(env)s, %(prep)s)
 """ % dict(K=K, p13=P13, env=ENVP, prep=PREP(K), H=H(K), HL=HL(K), S=S, C=C(K), MM=MM(K), Q=Q, F=F(K), CH=CH(K), R=R, LW=LW,
            args=", ".join([A13, ENVA, PREA(K), LQA, XA]), a13=A13, enva=ENVA, prea=PREA(K)))
 
-sys.stdout.write("".join(out))
+
+# the stock checker's spelling (x6's szfix.sh / lf19fix.py, folded in): the
+# size as len64(AB, 0), the form a Sigma match hands over (fsize(AB) there
+# sends SJF/WJF to a full compare that overflows), and each "r: LF15.HLF(..)"
+# cost as HDRF states it, 4n+(3n+pc), not Nat.add(4n, 3n+pc)
+def _stock(t):
+    import re as _re
+    t = t.replace("Tar.fsize(AB)", "Tar.len64(AB, U64.U64{0, 0})")
+    return _re.sub(r"r: LF15\.HLF\([^\n]*", lambda m: _re.sub(r"Nat\.add\(4n, 3n\+RP7\.pc\((Hd\.Mh\{[^}]*\})\)\)", r"4n+(3n+RP7.pc(\1))", m.group(0)), t)
+sys.stdout.write(_stock("".join(out)))

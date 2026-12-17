@@ -411,4 +411,13 @@ for p_ in parts:
     elif p_.strip(): pre.append(p_)
 order = ["M3J", "M3", "M2W", "M2", "M1", "MS48F"]
 assert sorted(order) == sorted(byname), byname.keys()
-sys.stdout.write(head + "\n\n" + "\n\n".join(pre + [byname[n] for n in order]) + "\n")
+
+# the stock checker's spelling (x6's szfix.sh / lf19fix.py, folded in): the
+# size as len64(AB, 0), the form a Sigma match hands over (fsize(AB) there
+# sends SJF/WJF to a full compare that overflows), and each "r: LF15.HLF(..)"
+# cost as HDRF states it, 4n+(3n+pc), not Nat.add(4n, 3n+pc)
+def _stock(t):
+    import re as _re
+    t = t.replace("Tar.fsize(AB)", "Tar.len64(AB, U64.U64{0, 0})")
+    return _re.sub(r"r: LF15\.HLF\([^\n]*", lambda m: _re.sub(r"Nat\.add\(4n, 3n\+RP7\.pc\((Hd\.Mh\{[^}]*\})\)\)", r"4n+(3n+RP7.pc(\1))", m.group(0)), t)
+sys.stdout.write(_stock(head + "\n\n" + "\n\n".join(pre + [byname[n] for n in order]) + "\n"))

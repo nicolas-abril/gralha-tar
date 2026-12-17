@@ -44,6 +44,7 @@ import ./xf4.bend as XF4
 import ./xf7.bend as XF7
 import ./xf8.bend as XF8
 import ./xf10.bend as XF10
+import ./wkfm.bend as WKFM
 import ./xf12.bend as XF12
 import ./xf24.bend as XF24
 import ./xf29.bend as XF29
@@ -335,6 +336,6 @@ def DATAF(+path: String, +kind: U32, +mode: U32, +uid: U32, +gid: U32, +size: U6
                                                   DATAF.d(path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, fd, x2, w, fds, i, md, t0, x0, u0, g0, v, ip, B, iF, inp, out, th,
                                                     f, o, T, off, n, base, tr, ms, log, d, R, X, rx, hx, hI, (F, FXP(w, fds, fd, d, x2, uid, gid, mode, mtime, ns, F, iF, B, hkF, hbF, hwF)),
                                                     hS, qb, Nat.add(qo, 128n), e1, eF,
-                                                    XF10.DL(RL58.kd(size), fd, path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, Ustar.padding(size), ip, x2, v, w, fds, i, md, t0, x0, u0, g0, [], inp, sz, B, iF, out, th,
+                                                    WKFM.DL(RL58.kd(size), fd, path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, Ustar.padding(size), ip, x2, v, w, fds, i, md, t0, x0, u0, g0, [], inp, sz, B, iF, out, th,
                                                       REST, d, f, o, L1, t1, T, n, base, RL58.wbk(T, size, off, n), RL58.trk(T, size, off, n, fd, tr), ms, RL58.logk(T, size, off, n, fd, log), DR,
                                                       hf, hn, hS, h8, hI, hW, qb, eqb, hna, hR, hDF, hk, hL))

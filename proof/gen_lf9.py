@@ -109,6 +109,7 @@ import ./ls4.bend as L4
 import ./ls6.bend as L6
 import ./ls8.bend as L8
 import ./lf8.bend as LF8
+import ./wkfy.bend as WKFY
 import ./xf4.bend as XF4
 import ./xf7.bend as XF7
 import ../../bend2-libs/proof-kit/array.bend as Arr
@@ -321,7 +322,7 @@ P(f"""def MT48({PARS}, +hr: {{Tar.xs_root(x) == False{{}} : Bool}}, +hl: {{Tar.l
                           +hk2 = MK(U32.is_lt({T1}, n), U64.to_nat({LP}), {SZ}, hm)
                           +e3 = L6.FIRST_Y(T, {N1}, {MH}, {X1}, {SRC}, {F1}, {O1}, False{{}}, off, size, n, ({N1} + 1 : U32), ps, inp, out, th, tr, ms, {LOG1})
                           MT48.d({PA}, hr, hl, hd, hS, h8, hI, hc, hk, hw, e3,
-                            LF8.DL({KK}, {DLA}, {DLV}, {DR}, hS, h8, hI, XF7.MKWJF(T, {T1}, n, base, sz, B, {APP(DR, 'rest')}, hp, s2, htn2, hN, hfw, hlf, hbs), qa, hQ, na, hR2,
+                            WKFY.DL({KK}, {DLA}, {DLV}, {DR}, hS, h8, hI, XF7.MKWJF(T, {T1}, n, base, sz, B, {APP(DR, 'rest')}, hp, s2, htn2, hN, hfw, hlf, hbs), qa, hQ, na, hR2,
                               Equal.sym({LU}, R, {APP(WB, DR)}, s1), hk2, hL2))
 """)
 print("\n".join(L))

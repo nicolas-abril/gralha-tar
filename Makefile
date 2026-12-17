@@ -22,6 +22,7 @@ tar-fast tar-c-fast: bench/fast.sh
 
 twin-test: tar-c
 	python3 tests/inflate.py ./tar-c
+	python3 tests/cuts.py ./tar-c
 	for suite in meta pax headers gzhead hostile stream integrity; do bash tests/$$suite.sh ./tar-c || exit 1; done
 
 differential-test: tar tar-fast tar-c tar-c-fast

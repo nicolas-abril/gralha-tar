@@ -1676,9 +1676,14 @@ static void field(Reader *r, Fields *f, int key, uint64_t len, int gnu) {
   char *v = malloc(len + 1);
   if (!v) oom();
   consume(r, v, len);
-  if (gnu && len && !v[len - 1]) len--;
+  // A GNU name ends at its first NUL (the rest is padding), as in Bend's
+  // MName/MLink reads; a NUL in a pax value makes the member invalid.
+  if (gnu) {
+    u8 *z = memchr(v, 0, len);
+    if (z) len = z - (u8 *)v;
+  }
   if (len > 65536) die("tar", "a name longer than 65536 bytes");
-  if (memchr(v, 0, len)) f->invalid = 1;
+  if (!gnu && memchr(v, 0, len)) f->invalid = 1;
   v[len] = 0;
   free(f->v[key]);
   f->v[key] = v;
@@ -1964,7 +1969,10 @@ static int walk(const Opts *o) {
   Directory *dirs = NULL;
   int status = 0;
   Fields local = {0}, global = {0};
-  while (available(&r)) {
+  // meta: the last header read was a pax or GNU one, so a member's header
+  // must follow (Bend's MHead: the archive ending there is cut short)
+  int meta = 0;
+  while (meta || available(&r)) {
     u8 h[512];
     consume(&r, h, sizeof h);
     unsigned sum = 0;
@@ -1976,6 +1984,7 @@ static int walk(const Opts *o) {
     int kind = h[156];
     // A global record that cannot fit with its own and the following
     // header takes Bend's streaming skip path (wcap = 1 MiB - 16).
+    meta = kind == 'x' || kind == 'g' || kind == 'L' || kind == 'K';
     if (kind == 'g' && n > ((WINDOW - 16 - 1024) & ~511)) consume(&r, NULL, n);
     else if (kind == 'x' || kind == 'g') pax(&r, kind == 'x' ? &local : &global, n, kind == 'g');
     else if (kind == 'L' || kind == 'K') field(&r, &local, kind == 'L' ? PATH : LINK, n, 1);

@@ -8,8 +8,9 @@ its padding ends, and one byte to each side. tar must fail ("unexpected end of
 archive", exit 1), except on a member boundary: an archive with no
 end-of-archive blocks is accepted there, as bsdtar accepts it. Each cut runs
 under -tf, -tvf, -xf, -tzf and -xzf, from a file and from the standard input.
-Whatever the exit code, the members before the cut are listed or extracted
-whole. bsdtar (BSDTAR, else the one in PATH; none: skipped) must agree on
+A GNU L or K name ends at its first NUL: what follows (NULs, more than a
+block of them, or other bytes) is padding. Whatever the exit code, the
+members before the cut are listed or extracted whole. bsdtar (BSDTAR, else the one in PATH; none: skipped) must agree on
 success or failure, but for one cut: right after a g header and its data it
 accepts the archive, and tar does not.
 """
@@ -133,7 +134,8 @@ recs = {"small": rec(b"comment", b"c"), "one block": rec(b"comment", b"c" * 498)
 shapes = [("ordinary", None, b"")]
 shapes += [(e + " " + n, e.encode(), d) for e in "xg" for n, d in recs.items()]
 shapes += [(e + " " + n, e.encode(), d) for e in "LK"
-           for n, d in (("small", b"second\0"), ("long", b"second\0" + b"\0" * 20000))]
+           for n, d in (("small", b"second\0"), ("long", b"second\0" + b"\0" * 20000),
+                        ("no NUL", b"second"), ("NUL then junk", b"second\0junk\0" + b"\0" * 600))]
 for shape, ext, data in shapes:
     for msize, member in (("empty", b""), ("small", small), ("large", large)):
         if ext and msize == "large" and len(data) > 1000:

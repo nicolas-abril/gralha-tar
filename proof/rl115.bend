@@ -30,6 +30,7 @@ import ./rl46.bend as RL46
 import ./rl48.bend as RL48
 import ./rl53.bend as RL53
 import ./rl56.bend as RL56
+import ./wkm.bend as WKM
 import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -176,7 +177,7 @@ def DATA(+v: Bool, +path: String, +kind: U32, +mode: U32, +uid: U32, +gid: U32, 
                       hW = RL45.MKWJ(T, t1, n, base, eof, inp, List.append(&2, U32, DR, REST), hp, s2, htn1, hN, hB, he)
                       DATA.d(v, path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, fd, x2, w, fds, i, md, t0, x0, u0, g0, inp, out, th,
                         f, o, T, off, n, base, eof, tr, ms, log, d, R, X, rx, hx, qb, Nat.add(qo, 128n), e1, eF,
-                        RL46.DL(RL58.kd(size), fd, path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, Ustar.padding(size), "/dev/stdin", x2, v, w, fds, i, md, t0, x0, u0, g0, [], inp, out, th,
+                        WKM.DL(RL58.kd(size), fd, path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, Ustar.padding(size), "/dev/stdin", x2, v, w, fds, i, md, t0, x0, u0, g0, [], inp, out, th,
                           REST, d, f, o, L1, t1, T, n, base, eof, RL58.wbk(T, size, off, n), RL58.trk(T, size, off, n, fd, tr), ms, RL58.logk(T, size, off, n, fd, log), DR,
                           hf, hn, hI, h8, hW, qb, eqb, na, hR, hDF, hk, hL))
 

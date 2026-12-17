@@ -40,6 +40,7 @@ import ./rl46.bend as RL46
 import ./rl48.bend as RL48
 import ./rl53.bend as RL53
 import ./rl56.bend as RL56
+import ./wkm.bend as WKM
 import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt

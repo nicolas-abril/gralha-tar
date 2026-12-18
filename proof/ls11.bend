@@ -7,8 +7,9 @@
 #   END0: the look at fuel 1 + f is x_fin(x, "", f, o) (eof or not).
 #   FIN0: x_fin with nothing deferred is x_end(True, bad(x), "").
 #   STOPE: x_end's request stops the run, the Mw kept.
-#   ENDR: from any fuel f with kz(f, o) false (ls6 READY_Y first), c steps
-#         reach a stopped Mt{st, Mr{AGo, mwy(k, ..), True}}.
+#   END.a: STT along an equation. END / ENDT / ENDR (from any fuel to a
+#         stopped Mt{st, Mr{AGo, mwy(k, ..), True}}) are wre's, over any
+#         plain source.
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -57,42 +58,3 @@ def END.a(-t: Tar.Mt, -u: Tar.Mt, +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out:
   match s:
     case (st, +e2):
       (st, Equal.trans(Tar.Mt, t, u, Tar.Mt{st, Tar.Mr{Tar.AGo{}, CE3.mwy(k, ps, inp, out, th, tr, ms, log), True{}}}, e, e2))
-
-# the look at WEnd at fuel 1 + f: the run stops, the Mw kept
-def END(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bool, +ip: String, +x: Tar.Xs,
-    +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
-    +hx: {Tar.xs_take_defer(x) == [] : List<&2, Tar.Dm>})
-    -> STT(k, ps, inp, out, th, tr, ms, log, Tar.m_turn(Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, False{}), CE3.mwy(k, ps, inp, out, th, tr, ms, log))):
-  END.a(Tar.m_turn(Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, False{}), CE3.mwy(k, ps, inp, out, th, tr, ms, log)),
-    Tar.m_turn(Tar.x_end(True{}, Tar.xs_is_bad(Tar.xs_no_defer(x)), ""), CE3.mwy(k, ps, inp, out, th, tr, ms, log)), k, ps, inp, out, th, tr, ms, log,
-    Equal.trans(Tar.Mt, Tar.m_turn(Tar.pl_go(1n+f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, False{}), CE3.mwy(k, ps, inp, out, th, tr, ms, log)), Tar.m_turn(Tar.x_fin(x, "", f, o), CE3.mwy(k, ps, inp, out, th, tr, ms, log)), Tar.m_turn(Tar.x_end(True{}, Tar.xs_is_bad(Tar.xs_no_defer(x)), ""), CE3.mwy(k, ps, inp, out, th, tr, ms, log)),
-      END0(f, o, T, n, base, eof, ip, x, CE3.mwy(k, ps, inp, out, th, tr, ms, log)), FIN0(x, f, o, CE3.mwy(k, ps, inp, out, th, tr, ms, log), hx)),
-    STOPE(Tar.xs_is_bad(Tar.xs_no_defer(x)), k, ps, inp, out, th, tr, ms, log))
-
-# from any fuel: ready first (ls6 READY_Y), then END
-def ENDT(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bool, +ip: String, +x: Tar.Xs,
-    +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Type:
-  Sigma<&1, &1, Nat, c => STT(k, ps, inp, out, th, tr, ms, log, Tar.m_steps(c, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, False{}), CE3.mwy(k, ps, inp, out, th, tr, ms, log))))>
-
-def ENDR.a(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bool, +ip: String, +x: Tar.Xs,
-    +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
-    +hx: {Tar.xs_take_defer(x) == [] : List<&2, Tar.Dm>},
-    r: L6.RDY_Y(f, o, Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}, x, False{}, k, ps, inp, out, th, tr, ms, log))
-    -> ENDT(f, o, T, n, base, eof, ip, x, k, ps, inp, out, th, tr, ms, log):
-  match r:
-    case (+c, r1):
-      match r1:
-        case (+f2, r2):
-          match r2:
-            case (+o2, r3):
-              match r3:
-                case (+e, +b):
-                  (c, END.a(Tar.m_steps(c, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, False{}), CE3.mwy(k, ps, inp, out, th, tr, ms, log))),
-                    Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, False{}), CE3.mwy(k, ps, inp, out, th, tr, ms, log)),
-                    k, ps, inp, out, th, tr, ms, log, e, END(f2, o2, T, n, base, eof, ip, x, k, ps, inp, out, th, tr, ms, log, hx)))
-
-def ENDR(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bool, +ip: String, +x: Tar.Xs,
-    +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
-    +hx: {Tar.xs_take_defer(x) == [] : List<&2, Tar.Dm>}, +hz: {RL28.kz(f, o) == False{} : Bool})
-    -> ENDT(f, o, T, n, base, eof, ip, x, k, ps, inp, out, th, tr, ms, log):
-  ENDR.a(f, o, T, n, base, eof, ip, x, k, ps, inp, out, th, tr, ms, log, hx, L6.READY_Y(f, o, Tar.WEnd{}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}, x, False{}, k, ps, inp, out, th, tr, ms, log, hz))

@@ -24,7 +24,7 @@ import ./xf4.bend as XF4
 import ./xf5.bend as XF5
 import ./xf12.bend as XF12
 import ./lf13.bend as LF13
-import ./lf14.bend as LF14
+import ./wre.bend as WRE
 import ./ls24d.bend as L24D
 import ./lf9.bend as LF9
 import ../../bend2-libs/byte-words/lists.bend as BL
@@ -113,5 +113,5 @@ def RUNPF(+xt: U32, +ms: List<&2, CE1.Mm>, +e2z: Nat, +hms: {CE21.msok(ms) == Tr
   +B = L24B.bmx(ms)
   WR.RUN(WR.RsF{F, P, ip}, ms, L24B.csl(ms, B), Nat.add(512n, e2z), 8n, B, P, [], xt, [], [], LQ0F(P, o), [],
     HYPBF(ms, Nat.add(512n, e2z), B, F, P, ip, P, [], xt, [], [], hms, L24B.ALLB(ms, B, Nt.le.refl(B)), hS, h8),
-    LF14.ESP(e2z, F, P, ip, P, [], xt, [], [], hS, h8, B), INV0F(P, o, F, ip, hS, h8, B),
+    WRE.ESPF(e2z, F, P, ip, P, [], xt, [], [], hS, h8, B), INV0F(P, o, F, ip, hS, h8, B),
     LFUELG(ms, Nat.add(512n, e2z), hms, T, hT, o, ho, Tar.fsize(P)))

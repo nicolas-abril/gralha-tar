@@ -33,8 +33,9 @@
 #   proof/gen-x6/mk_lfg.py: printed LFG/LFUELG, pasted into the
 #     hand-written lf24b.bend.
 #   proof/gen-x6/szfix.sh: a one-time sed over lf13/lf14/lf15/lf24b; the
-#     spelling is folded into mk_lf14.py and gen_lf19.py, lf13/lf24b are
-#     hand-written.
+#     spelling is folded into gen_lf19.py, lf13/lf24b are hand-written.
+#   proof/gen-x6/mk_lf11.py, mk_lf14.py: lf11/lf14 (ls11/ls14's file twins)
+#     are gone: wre.bend proves the end once over wr's Rs (xwk 8).
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 LIBS=${LIBS:-$ROOT/../bend2-libs}
@@ -134,8 +135,6 @@ SO proof proof/keb10.bend|python3 gen_keb.py 10
 SO proof proof/keb12.bend|python3 gen_keb.py 12
 SO root proof/lf5.bend|python3 proof/gen-x6/mk_lf5.py
 SO root proof/lz5.bend|python3 proof/gen-x6/mk_lz5.py
-SO root proof/lf11.bend|python3 proof/gen-x6/mk_lf11.py proof/ls11.bend
-SO root proof/lf14.bend|python3 proof/gen-x6/mk_lf14.py
 SO root proof/gen_lf15.py|python3 proof/gen-x6/mk_gen_lf15.py proof/gen_xf31.py
 WR root proof/lz21.bend proof/lz30.bend proof/lz32.bend proof/lz33.bend proof/lz35.bend|python3 proof/gen-x6/mk_lz.py
 EOF

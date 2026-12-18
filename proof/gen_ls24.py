@@ -520,7 +520,7 @@ def RUNP(+xt: U32, +ms: List<&2, CE1.Mm>, +e2z: Nat, +hms: {CE21.msok(ms) == Tru
   +B = bmx(ms)
   WR.RUN(WR.RsI{}, ms, csl(ms, B), Nat.add(512n, e2z), 8n, B, P, [], xt, [], [], LQ0(P, o, z0), [],
     HYPB(ms, Nat.add(512n, e2z), B, P, [], xt, [], [], hms, ALLB(ms, B, Nt.le.refl(B)), hI, h8, px),
-    L14.ESP(e2z, P, [], xt, [], [], hI, h8, B), INV0L(P, o, z0, ez, hI, h8, B), hf)
+    WRE.ESPI(e2z, P, [], xt, [], [], hI, h8, B), INV0L(P, o, z0, ez, hI, h8, B), hf)
 
 # the run's end: run_list's log
 def LEND(+xt: U32, +ms: List<&2, CE1.Mm>, +P: List<&2, U32>, +o: U64.U64, +z0: U32,
@@ -623,5 +623,7 @@ for idx, (a, body, fn, al) in enumerate(parts):
         extra += "import ./%s as %s\n" % (f0, al0)
     hdr = hdr0.replace("(python3 proof/gen_ls24.py > proof/ls24.bend)", "(python3 proof/gen_ls24.py %s > proof/%s)" % (a, fn))
     hdr = hdr.replace("part 24:", "part 24 (%s; the costs and kinds are ls24.bend, the dispatch ls24d.bend, the rest ls24b.bend):" % fn)
+    if a == "b":
+        extra += "import ./wre.bend as WRE\n"  # the end step (ls14/lf14's, xwk 8)
     sys.stdout.write(hdr + imps + extra + body.lstrip("\n"))
     break

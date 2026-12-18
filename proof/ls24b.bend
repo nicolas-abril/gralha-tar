@@ -61,6 +61,7 @@ import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/u64/PROOF.bend as UP
 import ./ls24.bend as L24
 import ./ls24d.bend as L24D
+import ./wre.bend as WRE
 # The members
 # -----------
 
@@ -237,7 +238,7 @@ def RUNP(+xt: U32, +ms: List<&2, CE1.Mm>, +e2z: Nat, +hms: {CE21.msok(ms) == Tru
   +B = bmx(ms)
   WR.RUN(WR.RsI{}, ms, csl(ms, B), Nat.add(512n, e2z), 8n, B, P, [], xt, [], [], LQ0(P, o, z0), [],
     HYPB(ms, Nat.add(512n, e2z), B, P, [], xt, [], [], hms, ALLB(ms, B, Nt.le.refl(B)), hI, h8, px),
-    L14.ESP(e2z, P, [], xt, [], [], hI, h8, B), INV0L(P, o, z0, ez, hI, h8, B), hf)
+    WRE.ESPI(e2z, P, [], xt, [], [], hI, h8, B), INV0L(P, o, z0, ez, hI, h8, B), hf)
 
 # the run's end: run_list's log
 def LEND(+xt: U32, +ms: List<&2, CE1.Mm>, +P: List<&2, U32>, +o: U64.U64, +z0: U32,

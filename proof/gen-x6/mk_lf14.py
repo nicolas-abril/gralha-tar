@@ -266,4 +266,10 @@ def mv(a, b):
     txt = txt[:k] + blk + "\n" + txt[k:]
 mv("ES3b", "ES3")
 mv("ESQb", "ESQ")
-sys.stdout.write(txt.replace("import ./ls14.bend as L14\n", "import ./ls11.bend as L11\nimport ./ls14.bend as L14\n"))
+txt = txt.replace("import ./ls14.bend as L14\n", "import ./ls11.bend as L11\nimport ./ls14.bend as L14\n")
+# the size as the stock checker spells it (was szfix.sh, run after this script)
+txt = txt.replace("Tar.fsize(AB)", "Tar.len64(AB, U64.U64{0, 0})")
+# ls13/lf13's RT and ES are wr's over a source Rs (d47d9fb)
+txt = re.sub(r"LF13\.(RT|ES)\(([^\n]*?), F, AB, ip, inp, out, th, tr, mss\)", r"WR.\1(WR.RsF{F, AB, ip}, \2, inp, out, th, tr, mss)", txt)
+txt = txt.replace("import ./ls11.bend as L11\n", "import ./wr.bend as WR\nimport ./ls11.bend as L11\n", 1)
+sys.stdout.write(txt)

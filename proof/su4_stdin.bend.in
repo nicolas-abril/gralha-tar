@@ -5,6 +5,7 @@
 def INGO(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.in_go(z, short, a, got, o, x, v)):
   match z:
     case True{}:
+      %Equal.sym(Tar.Go, Tar.in_go(True{}, short, a, got, o, x, v), Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), o), 1048576), Tar.in_fd()}, x, v), AK.IGK(short, a, got, o, x, v)) : S2.GP(_)
       PLR(Tar.xinner(o), o, Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), o), 1048576), Tar.in_fd(), x, v, hx)
     case False{}:
       PLW(Tar.xinner(o), o, Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}, x, v, hx)

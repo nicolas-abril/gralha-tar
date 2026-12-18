@@ -1,5 +1,5 @@
-# emits the block part of proof/rx2.bend (after its hand-written head):
-#   python3 proof/gen_rx2.py >> proof/rx2.bend   (from bend2-tar-demo)
+# emits proof/rx2.bend: its hand-written head (rx2_head.bend.in), then the block part:
+#   python3 proof/gen_rx2.py > proof/rx2.bend   (from bend2-tar-demo)
 # BH: hdr.bend block's h; BN: the block as its fields in a row (checksum
 # at 148); BLK: block == BN; R_<f>: hb(block, offset, length) == field f.
 P = [  # (name, expr, len, hyp or None for a literal)
@@ -127,4 +127,6 @@ def read(j):
 
 for nm_ in ["mo", "ui", "gi", "sz", "mt", "lk", "un", "gn", "ma", "mi"]:
   read([p[0] for p in P].index(nm_))
+import os, sys
+sys.stdout.write(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rx2_head.bend.in")).read())
 print("\n".join(out))

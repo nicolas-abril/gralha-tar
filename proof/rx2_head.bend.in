@@ -1,0 +1,31 @@
+# bridge XMETA, layer 2: a header block's fields read back. hdr.bend's
+# block (its 512 bytes: the fields, the checksum spliced in at 148) is BN,
+# the fields one after another (BLK); core's hb(s, at, n) of BN at a
+# field's offset is that field (PEEL steps over a field of known length,
+# HB0 takes one). Lengths are hypotheses here (the writer's: rx3).
+import Base
+import ../core.bend as Tar
+import ../../bend2-libs/ustar/hdr.bend as Hd
+import ../../bend2-libs/ustar/ustar.bend as Ustar
+import ../../bend2-libs/proof-kit/array.bend as Arr
+import ../../bend2-libs/ustar/proof/tar1.bend as T1
+import ../../bend2-libs/ustar/proof/dig.bend as DG
+
+# Strings
+# -------
+
+# the first n bytes of A ++ R, A of n bytes: A
+def STK(+A: String, +R: String, +n: Nat, +hA: {String.length(A) == n : Nat}) -> {Ustar.stake(n, String.append(A, R)) == A : String}:
+  +e0 = Equal.sym(Nat, n, Nat.add(String.length(A), 0n), Equal.trans(Nat, n, String.length(A), Nat.add(String.length(A), 0n), Equal.sym(Nat, String.length(A), n, hA), Equal.sym(Nat, Nat.add(String.length(A), 0n), String.length(A), Arr.C4.Nat.add_zero(String.length(A)))))
+  %e0 : {Ustar.srev(Ustar.stake_rev(_, String.append(A, R), SNil{}), SNil{}) == A : String}
+  %Equal.sym(String, Ustar.stake_rev(Nat.add(String.length(A), 0n), String.append(A, R), SNil{}), Ustar.srev(A, SNil{}), T1.srt(A, 0n, R, SNil{})) : {Ustar.srev(_, SNil{}) == A : String}
+  Equal.trans(String, Ustar.srev(Ustar.srev(A, SNil{}), SNil{}), String.append(A, SNil{}), A, T1.srr(A, SNil{}, SNil{}), T1.sapp.nil(A))
+
+# hb at 0 for X's length: X
+def HB0(+X: String, +T: String, +k: Nat, +hX: {String.length(X) == k : Nat}) -> {Tar.hb(String.append(X, T), 0n, k) == X : String}:
+  STK(X, T, k, hX)
+
+# hb past a part X of L bytes
+def PEEL(+X: String, +T: String, +L: Nat, +i: Nat, +k: Nat, +hL: {String.length(X) == L : Nat}) -> {Tar.hb(String.append(X, T), Nat.add(L, i), k) == Tar.hb(T, i, k) : String}:
+  %hL : {Tar.hb(String.append(X, T), Nat.add(_, i), k) == Tar.hb(T, i, k) : String}
+  Equal.cong(String, String, z => Ustar.stake(k, z), Ustar.sdrop(Nat.add(String.length(X), i), String.append(X, T)), Ustar.sdrop(i, T), T1.sdr(X, i, T))

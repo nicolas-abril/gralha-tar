@@ -167,7 +167,8 @@ def blocks(path, names):
     return "\n\n".join(out)
 
 
-XG27 = blocks("xg27.bend", ["Q4U", "SUBK", "HB", "PB", "TB.g", "TB", "K65", "EF", "W5", "PEF", "POTR", "LWB2", "LWK", "LW3", "FUELZ", "POTC",
+# (xg27's helpers moved to wk7.bend with the generic gzip data loop, bcd6bb0)
+XG27 = blocks("wk7.bend", ["Q4U", "SUBK", "HB", "PB", "TB.g", "TB", "K65", "EF", "W5", "PEF", "POTR", "LWB2", "LWK", "LW3", "FUELZ", "POTC",
                             "HJZ", "DROPZ", "NEWW.f", "NEWW"])
 assert "L8." not in XG27 and "XW." not in XG27 and "L6." not in XG27
 

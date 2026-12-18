@@ -20,6 +20,7 @@ import ./fsm1.bend as F1
 import ./fst4.bend as G
 import ./fst6.bend as X6
 import ./sx2.bend as X
+import ./ak.bend as AK
 import ./sx8.bend as S8
 import ./sx9.bend as S9
 import ./sx11.bend as X11
@@ -93,6 +94,7 @@ def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: U32, +size: U64.U64
     -> X11.GQ(Tar.x_gz(z, a, x, v, path, size, k), xr):
   match z:
     case True{}:
+      %Equal.sym(Tar.Go, Tar.x_gz(True{}, a, x, v, path, size, k), Tar.pl_go(Tar.xinner(size), Tar.u64_max(), Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path}, x, v), AK.XGK(a, x, v, path, size, k)) : X11.GQ(_, xr)
       R2.PLG(Tar.xinner(size), Tar.u64_max(), Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path}, x, v, xr,
         (R1.KRd{}, (Tar.WHead{0}, (Tar.gz_start(a, k, size, 1048576), (path, ({==}, h))))), R2.SUP(Tar.xinner(size)))
     case False{}:
@@ -124,6 +126,7 @@ def INGO(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.X
     -> X11.GQ(Tar.in_go(z, short, a, got, O, x, v), xr):
   match z:
     case True{}:
+      %Equal.sym(Tar.Go, Tar.in_go(True{}, short, a, got, O, x, v), Tar.pl_go(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), Tar.in_fd()}, x, v), AK.IGK(short, a, got, O, x, v)) : X11.GQ(_, xr)
       INGOR(short, a, got, O, x, v, xr, h)
     case False{}:
       INGOW(short, a, got, O, x, v, xr, h)
@@ -192,7 +195,7 @@ def XSIZED(ok: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, st: Tar.Stt, +xr
     case True{}:
       match st:
         case Tar.Stt{t, mode, uid, gid, +size, mtime, ns, dev, ino, nlink, maj, min}:
-          (Tar.x_size(gz, x, v, fd, size), ({==}, (Unit{}, +u => ga => h)))
+          (Tar.x_size(gz, x, v, fd, size), (AK.XZK(gz, x, v, fd, t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min), (Unit{}, +u => ga => h)))
     case False{}:
       X17.DIEQ("tar: cannot read the archive's size", xr, B.RDB_AI(Tar.WEnd{}, x, xr, h))
 

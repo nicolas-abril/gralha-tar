@@ -48,4 +48,7 @@ for l in txt.split("\n"):
         seen.add(l)
     out.append(l)
 txt2 = "\n".join(out)
-sys.stdout.write(oqy(txt2))
+# xf5's .o lemmas (SIZE0.o, FL0.o: c884a5f) already take the oracle before W:
+# lf5 calls them at Tar.OqY{ko}
+txt3 = re.sub(r"(XF5\.[A-Za-z0-9_]+\.o\([^()]*?), ko, ko, W, fds,", r"\1, Tar.OqY{ko}, W, fds,", oqy(txt2))
+sys.stdout.write(txt3)

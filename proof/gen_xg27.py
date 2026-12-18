@@ -25,12 +25,13 @@ def LT(a, b, v="True"): return f"{{Nat.is_lt({a}, {b}) == {v}{{}} : Bool}}"
 def EQ(a, b, t=L): return f"{{{a} == {b} : {t}}}"
 def POT(c, f, o): return f"Nat.add(Nat.add({c}, {c}), RL29.lw({f}, {o}))"
 def SRC(gs, n, eof): return f"Tar.CGz{{{gs}, {n}, {eof}, ip}}"
-def GQT(T, n, eof, gs, b, c): return f"XG3.GQ<False{{}}, z, D, Rr.GWin{{Arr.AR.toArr({T}), {n}, {eof}, {gs}}}, {b}, {c}>"
+KB = ["False{}"]
+def GQT(T, n, eof, gs, b, c): return f"XG3.GQ<{KB[0]}, z, D, Rr.GWin{{Arr.AR.toArr({T}), {n}, {eof}, {gs}}}, {b}, {c}>"
 def DRP(b, t): return f"List.drop(&2, U32, D, Nat.add(U64.to_nat({b}), U32.to_nat({t})))"
 def APP(a, b): return f"List.append(&2, U32, {a}, {b})"
 
 class Y:  # tar t: OqY{ky}, the log head xe_data(Ee, W)
-    FIX = [("ky", "U32"), ("ps", "M.Ps"), ("Ee", "Fs.Xe"), ("Lg", "List<&2, Fs.Xe>"), ("inp", L), ("z", L), ("D", L), ("out", L),
+    FIX = [("kb", "Bool"), ("ky", "U32"), ("ps", "M.Ps"), ("Ee", "Fs.Xe"), ("Lg", "List<&2, Fs.Xe>"), ("inp", L), ("z", L), ("D", L), ("out", L),
            ("th", "U32"), ("tr", "List<&2, Ft.Ev>"), ("ms", "List<&2, Fs.Mut>"), ("rest", L), ("DF", L), ("A", "Nat")]
     PS = "ps"
     LOGS = False
@@ -41,7 +42,7 @@ class Y:  # tar t: OqY{ky}, the log head xe_data(Ee, W)
     MWE = MW
     IMPORTS = ["./ls6.bend as L6"]
 class M_:  # tar x: the model, rl36 mwd; fmc of DF at the next head
-    FIX = [("w", "Fs.World"), ("fds", "List<&2, M.Fd>"), ("i", "Nat"), ("md", "U32"), ("t0", "U64.U64"), ("x0", "U32"), ("u0", "U32"), ("g0", "U32"), ("data", L),
+    FIX = [("kb", "Bool"), ("w", "Fs.World"), ("fds", "List<&2, M.Fd>"), ("i", "Nat"), ("md", "U32"), ("t0", "U64.U64"), ("x0", "U32"), ("u0", "U32"), ("g0", "U32"), ("data", L),
            ("inp", L), ("z", L), ("D", L), ("out", L), ("th", "U32"), ("rest", L), ("DF", L), ("A", "Nat")]
     PS = "M.Ps{w, fds}"
     LOGS = True
@@ -57,6 +58,7 @@ class M_:  # tar x: the model, rl36 mwd; fmc of DF at the next head
 
 def build(mode):
     K = Y if mode == "Y" else M_
+    KB[0] = "kb"
     COMMON = HEAD + K.FIX
     CS, CA = sig(COMMON), arg(COMMON)
     ST = [("f", "Nat"), ("o", "U64.U64"), ("left", "U64.U64"), ("t", "U32"), ("T", "Arr.D.BT"), ("n", "U32"), ("eof", "Bool")]
@@ -68,8 +70,8 @@ def build(mode):
     LOGS2 = "  Sigma<&1, &1, List<&2, Ft.Ev>, tr2 => Sigma<&1, &1, List<&2, Fs.Mut>, ms2 => Sigma<&1, &1, List<&2, Fs.Xe>, log2 =>\n" if K.LOGS else ""
     HP = LT(POT("c", "f", "o"), "1n+Nat.add(L8.k5(k), " + POT("c2", "f2", "o2") + ")")
     GZP = ("+gzv: Gz.Gzip<z, D>, +hzz: {Nat.is_lt(Pk.lenn(z), U64.up(64n, 1n)) == True{} : Bool}, "
-           "+hn: {U32.is_eq(ip, Tar.in_fd()) == Bool.not(False{}) : Bool}, "
-           f"+hF: {{XG6.fsrc(False{{}}, {K.PS}, ip, inp) == Some{{z}} : Maybe<&2, List<&2, U32>>}}, "
+           f"+hn: {{U32.is_eq(ip, Tar.in_fd()) == Bool.not({KB[0]}) : Bool}}, "
+           f"+hF: {{XG6.fsrc({KB[0]}, {K.PS}, ip, inp) == Some{{z}} : Maybe<&2, List<&2, U32>>}}, "
            "+hI: {Nat.is_lt(List.length(&2, U32, D), U64.up(64n, 1n)) == True{} : Bool}, "
            f"+eA: {{A == Nat.add(Nat.add({BM}, {BM}), 1n+{BM}) : Nat}}" + K.GZX)
     LOOP = (f"+R: {L}, g: {GQT('T', 'n', 'eof', 'gs', 'b', 'c')}, +hS: {EQ(DRP('b', 't'), APP('R', 'rest'))}, "
@@ -86,7 +88,8 @@ def build(mode):
 # for tar t (OqY, ls6's mwl: the log head xe_data(Ee, W) holds the data
 # written so far W): ls8 DL's twin over CGz, proved once in wk7 (any sink,
 # any reader) and read here at the sink SkY{{ky, ps, tr, ms, Ee, Lg}} and
-# the gzip'd stdin's reader (GQ<False>). Exported: DLZT / MKDLZT (the
+# reader GQ<kb> (kb False: the gzip'd stdin; True: a gzip'd archive file,
+# lz32's). Exported: DLZT / MKDLZT (the
 # loop's result: C steps (xg4 SE) to the look at the next head WHead{{t2 +
 # pad}} with GQ at (T2, n2, eof2, gs2, b2, c2), drop(D, b2 + t2) == rest,
 # t2 <= n2, 4 | b2, the log head xe_data(Ee, DF), the potential down by at
@@ -97,8 +100,8 @@ def build(mode):
 # source for tar x (OqM, rl36 mwd(w, fds, fd, W, .., tr, ms, log): the data
 # written so far W, the logs moving): rl46 DL's twin over CGz, proved once
 # in wk7 (any sink, any reader) and read here at the sink SkM{{fd, w, fds,
-# i, md, t0, x0, u0, g0, data, hf, hnd}} and the gzip'd stdin's reader
-# (GQ<False>). Exported: DLZT / MKDLZT (the loop's result: C steps (xg4
+# i, md, t0, x0, u0, g0, data, hf, hnd}} and the reader GQ<kb> (kb False:
+# the gzip'd stdin; True: a gzip'd archive file, xg45 at kb True). Exported: DLZT / MKDLZT (the loop's result: C steps (xg4
 # SE) to the look at the next head WHead{{t2 + pad}} with GQ at (T2, n2,
 # eof2, gs2, b2, c2), drop(D, b2 + t2) == rest, t2 <= n2, 4 | b2, fmc of
 # pr_ps(write(Ps{{w, fds}}, fd, DF)) and the logs tr2 / ms2 / log2 at the
@@ -159,7 +162,7 @@ def MKDLZT(+k: Nat, {CS}, {STS}, +C: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT,
   (C, (f2, (o2, (T2, (t2, (n2, (eof2, (gs2, (b2, (c2, {"(tr2, (ms2, (log2, " if K.LOGS else ""}(se, (g2, (hS, (htn, ((q, eq), hp{")" * (18 if K.LOGS else 15)}
 """)
     # the instance: wk7's DLZ at the sink, repacked
-    W7 = f"WK7.DLZT(k, {arg(HEAD)}, {K.SK}, False{{}}, inp, z, D, out, th, rest, DF, A, f, o, left, t, T, n, eof, gs, b, c, W, {K.SKLOGS})"
+    W7 = f"WK7.DLZT(k, {arg(HEAD)}, {K.SK}, {KB[0]}, inp, z, D, out, th, rest, DF, A, f, o, left, t, T, n, eof, gs, b, c, W, {K.SKLOGS})"
     FL = ["C", "f2", "o2", "T2", "t2", "n2", "eof2", "gs2", "b2", "c2", "tr2", "ms2", "log2", "se", "g2", "hS", "htn", "qq", "hp"]
     LIN = {"gs2", "se", "g2", "qq"}
     body, ind, cur = "", 2, "r"
@@ -177,15 +180,24 @@ def MKDLZT(+k: Nat, {CS}, {STS}, +C: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT,
     MKA = "C, f2, o2, T2, t2, n2, eof2, gs2, b2, c2, " + ("tr2, ms2, log2, " if K.LOGS else "") + "se, g2, hS, htn, q, eq, hp"
     body += " " * ind + f"MKDLZT(k, {CA}, {STA}, {MKA})\n"
     GZXA = ", hf, hnd" if K.LOGS else ""
+    HFK, HFA = "", "hF"
+    if K.LOGS:  # the model's sink: wk7's source fact at sps(SkM, fd, []), by kb's cases
+        HFS = "+kb: Bool, +fd: U32, +w: Fs.World, +fds: List<&2, M.Fd>, +i: Nat, +md: U32, +t0: U64.U64, +x0: U32, +u0: U32, +g0: U32, +data: List<&2, U32>" + K.GZX + ", +ip: U32, +inp: List<&2, U32>, +z: List<&2, U32>"
+        HFK = (f"# the source fact at the sink's file system, by kb's cases (at a free kb the\n"
+               f"# conversion overflows the stock checker's stack)\n"
+               f"def HFK({HFS}, +hF: {{XG6.fsrc(kb, M.Ps{{w, fds}}, ip, inp) == Some{{z}} : Maybe<&2, List<&2, U32>>}})\n"
+               f"    -> {{XG6.fsrc(kb, WK0.sps({K.SK}, fd, []), ip, inp) == Some{{z}} : Maybe<&2, List<&2, U32>>}}:\n"
+               f"  match kb:\n    case False{{}}:\n      hF\n    case True{{}}:\n      hF\n\n")
+        HFA = "HFK(kb, fd, w, fds, i, md, t0, x0, u0, g0, data, hf, hnd, ip, inp, z, hF)"
     P(f"""# The loop: wk7's at the sink
 # ---------------------------
 
 def DLZ.a(+k: Nat, {CS}{K.GZX}, {STS}, r: {W7}) -> DLZT(k, {CA}, {STA}):
 {body}
-# Exported: the member's data loop over the gzip source
+{HFK}# Exported: the member's data loop over the gzip source
 def DLZ(+k: Nat, {CS}, {GZP}, {STSL}, {LOOP}) -> DLZT(k, {CA}, {STA}):
   DLZ.a(k, {CA}{GZXA}, {STA},
-    WK7.DLZ(k, {arg(HEAD)}, {K.SK}, False{{}}, inp, z, D, out, th, rest, DF, A, gzv, hzz, hn, hF, hI, eA, {{==}}, f, o, left, t, T, n, eof, gs, b, c, W, {K.SKLOGS}, {LOOPA}))
+    WK7.DLZ(k, {arg(HEAD)}, {K.SK}, {KB[0]}, inp, z, D, out, th, rest, DF, A, gzv, hzz, hn, {HFA}, hI, eA, {{==}}, f, o, left, t, T, n, eof, gs, b, c, W, {K.SKLOGS}, {LOOPA}))
 """)
     return "\n".join(o)
 

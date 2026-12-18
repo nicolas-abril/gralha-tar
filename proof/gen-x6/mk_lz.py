@@ -8,7 +8,7 @@ import re, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from addparam import modify_defs, modify_calls
 from kbfix import kbfix
-TW = ["21", "27", "29", "30", "32", "33", "35"]
+TW = ["21", "30", "32", "33", "35"]  # 27, 29: kb-generic (xg27 / xg29 at kb True)
 IDX = {}
 for n in TW:
     t = open("proof/xg%s.bend" % n).read()

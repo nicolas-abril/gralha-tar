@@ -1,14 +1,13 @@
 # bridge-xfile, layer 29: the end of a size-0 member's step over the
 # archive FILE (tar x, OqM, any v): rl56 SKIP's twin over CFile{n, base,
 # fsize B, ip}, landing in xf24's lookF with INVF there.
-#   SKWF: a size-0 skip is the look at the next head (sk_go's done case;
-#     the file's eof flag is XF4.eof(sz, base, n) by src_win).
+#   the skip of nothing: wks SKW (any source, any v).
 #   LZL: |zeros(p) ++ R| >= p (SJF_PAD's premise).
 #   SKIPF(.., j: xf12 SJF at off + 512 for zeros(pad) ++ R, off a multiple
 #     of 4, n >= off + 512, RX(x2, ps, X), xq(x2), xf8 FX(ps, utf8 ip, iF,
 #     B), fsize B == |B|, size zero, 0 < lw(f, o)): from m_turn(x_out(
 #     FxSkip{x2}, CxWalk{toArr T, CFile{n, base, fsize B, ip}, f, o, v,
-#     off, size, n0}), Mw{OqM, ps, ..}) C steps (READYq, then SKWF) reach
+#     off, size, n0}), Mw{OqM, ps, ..}) C steps (READYq, then wks SKW) reach
 #     lookF at Lx{f3, o3, T, (off + 512) + pad, n, base, XF4.eof(..), x2,
 #     ps, tr, ms, log} with INVF for R at X; lw(f, o) < 3 + lw(f3, o3).
 import Base
@@ -24,6 +23,7 @@ import ./rl42.bend as RL42
 import ./rl48.bend as RL48
 import ./rl53.bend as RL53
 import ./rl56.bend as RL56
+import ./wks.bend as WKS
 import ./xf4.bend as XF4
 import ./xf12.bend as XF12
 import ./xf24.bend as XF24
@@ -49,13 +49,6 @@ def LZL(p: Nat, +R: List<&2, U32>) -> {Nat.is_lt(List.length(&2, U32, BL.app(BL.
       LT0(List.length(&2, U32, R))
     case 1n+q:
       LZL(q, R)
-
-def SKWF(+f2: Nat, +o2: U64.U64, +size: U64.U64, +s0: U32, +T: Arr.D.BT, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +x: Tar.Xs, +v: Bool, -mw: Tar.Mw,
-    +hz: {U64.is_zero(size) == True{} : Bool})
-    -> {Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), mw)
-        == Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), mw) : Tar.Mt}:
-  %Equal.sym(Bool, U64.is_zero(size), True{}, hz) : {Tar.m_turn(Tar.pl_go(f2, o2, Tar.sk_go(_, U32.is_eq(U64.clamp(size, Tar.room_at(s0, n)), 0), U64.le(U64.sub(sz, base), U64.from_u32(n)), size, U64.clamp(size, Tar.room_at(s0, n)), s0, Ustar.padding(size), Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}, f2, o2, x, v), x, v), mw) == Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CFile{n, base, sz, ip}}, x, v), mw) : Tar.Mt}
-  {==}
 
 # the look after the member (q's eof field: the file's flag)
 def nxf(+f3: Nat, +o3: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +B: List<&2, U32>, +x: Tar.Xs, +ps: M.Ps, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> RL53.Lx:
@@ -89,7 +82,7 @@ def SKIPF.r(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Boo
                   +e2 = Equal.trans(Tar.Mt, Tar.m_steps(c, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CFile{n, base, Tar.fsize(B), ip}}, x2, v), MW)),
                     Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CFile{n, base, Tar.fsize(B), ip}}, x2, v), MW),
                     Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CFile{n, base, Tar.fsize(B), ip}}, x2, v), MW),
-                    e, SKWF(f2, o2, size, s0, T, n, base, Tar.fsize(B), ip, x2, v, MW, hz))
+                    e, WKS.SKW(v, f2, o2, size, s0, T, Tar.CFile{n, base, Tar.fsize(B), ip}, n, U64.le(U64.sub(Tar.fsize(B), base), U64.from_u32(n)), x2, MW, {==}, hz))
                   (c, (f2, (o2, (e2, (i(f2, o2), b)))))
 
 def SKIPF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool, +ip: U32, +B: List<&2, U32>, +iF: Nat, +x2: Tar.Xs, +off: U32, +size: U64.U64, +n0: U32,

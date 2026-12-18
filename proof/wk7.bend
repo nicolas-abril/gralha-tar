@@ -5,8 +5,7 @@
 # loop (rl46 DL's twin over CGz) with the Mw wk0's smw(sk, fd, W, ..) while
 # the data W is written and send(sk, fd, DF, ..) at the next head, the
 # window steps wk6's (wk1 at any sink, on xg40 DGS copies of the reader
-# state). Instances: xg44 (SkM, False), xf45 (SkM, True), xg27 (SkY, False),
-# lz27 (SkY, True).
+# state). Instances: xg44 (SkM, any kb), xg27 (SkY, any kb).
 #   The loop carries the source walk's invariant GQ<kb, z, D, GWin{toArr
 #   T, n, eof, gs}, b, c>, the data's place in the inflated stream
 #   (drop(D, b + t) == R ++ rest, |R| == left, W ++ R == DF), t <= n and

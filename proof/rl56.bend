@@ -3,12 +3,12 @@
 # look at the next head, with rl53 INV there.
 #   SZ: a size the walk calls zero is 0; EA (ls17's): t + pad does not wrap.
 #   OFFA (rl52's, copied: rl52 is heavy): t + HL does not wrap below n.
-#   SKW (ls10's, copied): a size-0 skip is the look at the next head.
+#   the skip of nothing: wks SKW (any source, any v).
 #   SKIP(.., w: rl45 WJ at off + 512 for zeros(pad) ++ R, base and off
 #     multiples of 4, n >= off + 512, na, RX(x2, ps, X), xq(x2), size
 #     zero, 0 < lw(f, o)): from m_turn(x_out(FxSkip{x2}, CxWalk{toArr T,
 #     CIn{n, base, eof, stdin}, f, o, False, off, size, n0}), Mw{OqM, ps,
-#     ..}) C steps (READYq, then SKW) reach rl53's look at Lx{f3, o3, T,
+#     ..}) C steps (READYq, then wks SKW) reach rl53's look at Lx{f3, o3, T,
 #     (off + 512) + pad, n, base, eof, x2, ps, tr, ms, log} with INV for R
 #     at X; lw(f, o) < 3 + lw(f3, o3).
 import Base
@@ -25,6 +25,7 @@ import ./rl43.bend as RL43
 import ./rl45.bend as RL45
 import ./rl48.bend as RL48
 import ./rl53.bend as RL53
+import ./wks.bend as WKS
 import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -105,13 +106,6 @@ def DPZ(p: Nat, +X: List<&2, U32>) -> {List.drop(&2, U32, BL.app(BL.zeros(p), X)
 # The skip of a size-0 member
 # ---------------------------
 
-def SKW(+f2: Nat, +o2: U64.U64, +size: U64.U64, +s0: U32, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bool, +ip: String, +x: Tar.Xs, -mw: Tar.Mw,
-    +hz: {U64.is_zero(size) == True{} : Bool})
-    -> {Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, False{}), mw)
-        == Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, False{}), mw) : Tar.Mt}:
-  %Equal.sym(Bool, U64.is_zero(size), True{}, hz) : {Tar.m_turn(Tar.pl_go(f2, o2, Tar.sk_go(_, U32.is_eq(U64.clamp(size, Tar.room_at(s0, n)), 0), eof, size, U64.clamp(size, Tar.room_at(s0, n)), s0, Ustar.padding(size), Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}, f2, o2, x, False{}), x, False{}), mw) == Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, False{}), mw) : Tar.Mt}
-  {==}
-
 # the look after the member
 def nx(+f3: Nat, +o3: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +ps: M.Ps, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> RL53.Lx:
   RL53.Lx{f3, o3, T, t, n, base, eof, x, ps, tr, ms, log}
@@ -144,7 +138,7 @@ def SKIP.r(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bo
                   +e2 = Equal.trans(Tar.Mt, Tar.m_steps(c, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}}, x2, False{}), MW)),
                     Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}}, x2, False{}), MW),
                     Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}}, x2, False{}), MW),
-                    e, SKW(f2, o2, size, s0, T, n, base, eof, "/dev/stdin", x2, MW, hz))
+                    e, WKS.SKW(False{}, f2, o2, size, s0, T, Tar.CIn{n, base, eof, "/dev/stdin"}, n, eof, x2, MW, {==}, hz))
                   (c, (f2, (o2, (e2, (i(f2, o2), b)))))
 
 def SKIP(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bool, +x2: Tar.Xs, +off: U32, +size: U64.U64, +n0: U32,

@@ -5,7 +5,7 @@ import re
 import gen_r31 as G
 XV = [(r'(?<![\w.])(x\d?), False\{\}', r'\1, v'), (r'(?<![\w.])f, o, False\{\}, off', 'f, o, v, off')]
 LK = lambda t: re.sub(r'RL53\.look\((.*?), inp, out, th\)', r'RL140.look(\1, v, inp, out, th)', t)
-imps, res = G.lift('rl56.bend', 'RL56', ['SKW', 'SKR', 'SKIP.r', 'SKIP'], XV, {}, [LK])
+imps, res = G.lift('rl56.bend', 'RL56', ['SKR', 'SKIP.r', 'SKIP'], XV, {}, [LK, lambda t: t.replace('WKS.SKW(False{}, ', 'WKS.SKW(v, ')])
 imps2, res2 = G.lift('rl57.bend', 'RL57', ['FRONT'], XV, {'RL54.HL': 'RL141.HL', 'RL54.HDR': 'RL141.HDR', 'RP13.SPH_FINAL': 'RL142.SPH_FINAL'})
 for l in imps2:
     if l not in imps:

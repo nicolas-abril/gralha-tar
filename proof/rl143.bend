@@ -17,6 +17,7 @@ import ./rl43.bend as RL43
 import ./rl45.bend as RL45
 import ./rl48.bend as RL48
 import ./rl53.bend as RL53
+import ./wks.bend as WKS
 import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -41,13 +42,6 @@ import ./rl57.bend as RL57
 import ./rl140.bend as RL140
 import ./rl141.bend as RL141
 import ./rl142.bend as RL142
-
-def SKW(+v: Bool, +f2: Nat, +o2: U64.U64, +size: U64.U64, +s0: U32, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bool, +ip: String, +x: Tar.Xs, -mw: Tar.Mw,
-    +hz: {U64.is_zero(size) == True{} : Bool})
-    -> {Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, v), mw)
-        == Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, v), mw) : Tar.Mt}:
-  %Equal.sym(Bool, U64.is_zero(size), True{}, hz) : {Tar.m_turn(Tar.pl_go(f2, o2, Tar.sk_go(_, U32.is_eq(U64.clamp(size, Tar.room_at(s0, n)), 0), eof, size, U64.clamp(size, Tar.room_at(s0, n)), s0, Ustar.padding(size), Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}, f2, o2, x, v), x, v), mw) == Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, ip}}, x, v), mw) : Tar.Mt}
-  {==}
 
 def SKR(+v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bool, +x2: Tar.Xs, +off: U32, +size: U64.U64, +n0: U32,
     +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
@@ -77,7 +71,7 @@ def SKIP.r(+v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64
                   +e2 = Equal.trans(Tar.Mt, Tar.m_steps(c, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}}, x2, v), MW)),
                     Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}}, x2, v), MW),
                     Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}}, x2, v), MW),
-                    e, SKW(v, f2, o2, size, s0, T, n, base, eof, "/dev/stdin", x2, MW, hz))
+                    e, WKS.SKW(v, f2, o2, size, s0, T, Tar.CIn{n, base, eof, "/dev/stdin"}, n, eof, x2, MW, {==}, hz))
                   (c, (f2, (o2, (e2, (i(f2, o2), b)))))
 
 def SKIP(+v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bool, +x2: Tar.Xs, +off: U32, +size: U64.U64, +n0: U32,

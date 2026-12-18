@@ -261,7 +261,7 @@ def GMS48Z.e($CP, $QP, -gs: Rr.Gs, $XP, $HP2, -gs2: Rr.Gs, -g3: Rr.Gs, $GP, $FP,
 
 # the data's result unpacked, GLK at t3
 def GMS48Z.r($CP, $QP, -gs: Rr.Gs, $XP, $HP2, -gs2: Rr.Gs, -g3: Rr.Gs, $GP, $FP, $FR, s1: $S1, s2: $S2,
-    dz: XG45.DZT(fd, $MH2, $IP, x2, v, w2, fds2, i, md, t0, x0, u0, g0, inp, z, D, out, th, $REST, d, A, off, $KSF, $KSO, T2, n2, eof2, g3, b2, c2, tr2, ms2, log2))
+    dz: XG45.DZT(fd, $MH2, $IP, x2, v, False{}, w2, fds2, i, md, t0, x0, u0, g0, inp, z, D, out, th, $REST, d, A, off, $KSF, $KSO, T2, n2, eof2, g3, b2, c2, tr2, ms2, log2))
     -> $RT:
   match dz:
     case (+C, r1):
@@ -371,7 +371,7 @@ def GMS48Z.f($CP, $QP, -gs: Rr.Gs, $XP, $HP2, -gs2: Rr.Gs, -g1: Rr.Gs, +ea1: {g1
                                                                                                   +hL0 = XG46.FDL($VK, Nat.add(3n, $GG), $KC, A, $CC, $L2, N, $L3, hFL, hN, fu2)
                                                                                                   +hL = XG46.K5L($KK, A, $W3, hL0)
                                                                                                   GMS48Z.r($CA, $QA, gs, $XA, $HA2, gs2, g3, $GA, $FA, $FRA, s1, s2,
-                                                                                                    XG45.DATAZ(fd, $MH2, $IP, x2, v, w2, fds2, i, md, t0, x0, u0, g0, inp, z, D, out, th, $REST, d, A, gzv, hz, {==}, hF, hI, eA, hfd, hn,
+                                                                                                    XG45.DATAZ(fd, $MH2, $IP, x2, v, False{}, w2, fds2, i, md, t0, x0, u0, g0, inp, z, D, out, th, $REST, d, A, gzv, hz, {==}, hF, hI, eA, hfd, hn,
                                                                                                       off, $KSF, $KSO, T2, n2, eof2, g3, b2, c2, tr2, ms2, log2, gq3, hSm, htnm, qb2, eqb2, hd, hL))
 
 # the second copy of the reader state, the fs layer's fuel, the provider

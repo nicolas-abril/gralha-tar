@@ -21,7 +21,7 @@ import ./ce8.bend as CE8
 import ./ls3.bend as L3
 import ./ls4.bend as L4
 import ./ls6.bend as L6
-import ./ls9.bend as L9
+import ./wks.bend as WKS
 import ./wk8.bend as WK8
 import ./xf4.bend as XF4
 import ../../bend2-libs/proof-kit/array.bend as Arr
@@ -38,7 +38,7 @@ def MTT53(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtim
 # wk8's at this source
 def MT53(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +todo: List<&2, String>, +last: String, +cs: List<&2, String>, +p: Nat, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +ky: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hr: {Tar.xs_root(x) == False{} : Bool}, +hl: {Tar.lnil(cs) == False{} : Bool}, +hd: {Tar.has_dd(cs) == False{} : Bool}, +hz: {U64.is_zero(size) == True{} : Bool},
     +hL: {Nat.is_lt(Nat.add(Nat.add(Nat.double(p), Nat.add(Nat.double(List.length(&2, String, todo)), Nat.add(5n, 0n))), 2n), RL29.lw(f, o)) == True{} : Bool}) -> MTT53(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, base, sz, ip, ky, ps, inp, out, th, tr, ms, log):
-  WK8.MT53(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WK8.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
+  WK8.MT53(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WKS.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
 
 # Kind 50
 # -------
@@ -50,7 +50,7 @@ def MTT50(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtim
 # wk8's at this source
 def MT50(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +todo: List<&2, String>, +last: String, +cs: List<&2, String>, +p: Nat, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +ky: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hr: {Tar.xs_root(x) == False{} : Bool}, +hl: {Tar.lnil(cs) == False{} : Bool}, +hd: {Tar.has_dd(cs) == False{} : Bool}, +hz: {U64.is_zero(size) == True{} : Bool},
     +hL: {Nat.is_lt(Nat.add(Nat.add(Nat.double(p), Nat.add(Nat.double(List.length(&2, String, todo)), Nat.add(7n, 0n))), 2n), RL29.lw(f, o)) == True{} : Bool}) -> MTT50(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, base, sz, ip, ky, ps, inp, out, th, tr, ms, log):
-  WK8.MT50(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WK8.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
+  WK8.MT50(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WKS.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
 
 # Kind 54
 # -------
@@ -62,7 +62,7 @@ def MTT54(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtim
 # wk8's at this source
 def MT54(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +todo: List<&2, String>, +last: String, +cs: List<&2, String>, +p: Nat, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +ky: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hr: {Tar.xs_root(x) == False{} : Bool}, +hl: {Tar.lnil(cs) == False{} : Bool}, +hd: {Tar.has_dd(cs) == False{} : Bool}, +hz: {U64.is_zero(size) == True{} : Bool},
     +hL: {Nat.is_lt(Nat.add(Nat.add(Nat.double(p), Nat.add(Nat.double(List.length(&2, String, todo)), Nat.add(7n, 0n))), 2n), RL29.lw(f, o)) == True{} : Bool}) -> MTT54(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, base, sz, ip, ky, ps, inp, out, th, tr, ms, log):
-  WK8.MT54(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WK8.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
+  WK8.MT54(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WKS.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
 
 # Kind 49
 # -------
@@ -74,7 +74,7 @@ def MTT49(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtim
 # wk8's at this source
 def MT49(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +todo: List<&2, String>, +last: String, +cs: List<&2, String>, +p: Nat, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +ky: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hr: {Tar.xs_root(x) == False{} : Bool}, +hl: {Tar.lnil(cs) == False{} : Bool}, +hd: {Tar.has_dd(cs) == False{} : Bool}, +hz: {U64.is_zero(size) == True{} : Bool},
     +hL: {Nat.is_lt(Nat.add(Nat.add(Nat.double(p), Nat.add(Nat.double(List.length(&2, String, todo)), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(Tar.comps(link)))), Nat.add(Nat.double(List.length(&2, U32, L4.lfd(Tar.ini(Tar.comps(link)), L3.oyn(todo, ky), []))), Nat.add(1n, 0n)))))), 2n), RL29.lw(f, o)) == True{} : Bool}) -> MTT49(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, base, sz, ip, ky, ps, inp, out, th, tr, ms, log):
-  WK8.MT49(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WK8.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
+  WK8.MT49(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WKS.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
 
 # Kind 51
 # -------
@@ -86,7 +86,7 @@ def MTT51(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtim
 # wk8's at this source
 def MT51(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +todo: List<&2, String>, +last: String, +cs: List<&2, String>, +p: Nat, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +ky: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hr: {Tar.xs_root(x) == False{} : Bool}, +hl: {Tar.lnil(cs) == False{} : Bool}, +hd: {Tar.has_dd(cs) == False{} : Bool}, +hz: {U64.is_zero(size) == True{} : Bool},
     +hL: {Nat.is_lt(Nat.add(Nat.add(3n, 0n), 2n), RL29.lw(f, o)) == True{} : Bool}) -> MTT51(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, base, sz, ip, ky, ps, inp, out, th, tr, ms, log):
-  WK8.MT51(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WK8.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
+  WK8.MT51(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WKS.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
 
 # Kind 52
 # -------
@@ -98,5 +98,5 @@ def MTT52(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtim
 # wk8's at this source
 def MT52(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +todo: List<&2, String>, +last: String, +cs: List<&2, String>, +p: Nat, +off: U32, +raw: String, +dev: U64.U64, +ino: U64.U64, +x: Tar.Xs, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +sz: U64.U64, +ip: U32, +ky: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +hr: {Tar.xs_root(x) == False{} : Bool}, +hl: {Tar.lnil(cs) == False{} : Bool}, +hd: {Tar.has_dd(cs) == False{} : Bool}, +hz: {U64.is_zero(size) == True{} : Bool},
     +hL: {Nat.is_lt(Nat.add(Nat.add(3n, 0n), 2n), RL29.lw(f, o)) == True{} : Bool}) -> MTT52(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, base, sz, ip, ky, ps, inp, out, th, tr, ms, log):
-  WK8.MT52(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WK8.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
+  WK8.MT52(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, WKS.SrF{base, sz, ip}, ky, ps, inp, out, th, tr, ms, log, hr, hl, hd, hz, hL)
 

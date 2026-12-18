@@ -63,7 +63,7 @@ import ./ce3.bend as CE3
 import ./ce8.bend as CE8
 import ./ls3.bend as L3
 import ./ls4.bend as L4
-import ./ls9.bend as L9
+import ./wk9.bend as WK9
 import ./xg4.bend as XG4
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -97,7 +97,7 @@ def E1S.j({PARS}, +hr: {{Tar.xs_root(x) == False{{}} : Bool}}, +hl: {{Tar.lnil(c
     -> {{Tar.m_steps(Nat.add(1n, J), {S0}) == Tar.m_steps(J, CE8.vwy({Z}, {KW('f', 'o')})) : Tar.Mt}}:
   %Equal.sym(Bool, Tar.lnil(cs), False{{}}, hl) : {{Tar.m_steps(Nat.add(1n, J), Tar.m_turn(Tar.Go{{Tar.QEntry{{{MH}}}, Tar.SXEntW{{Tar.x_pick(_, Tar.has_dd(cs), False{{}}, {MC}, x), {KW('f', 'o')}}}}}, {MW0})) == Tar.m_steps(J, CE8.vwy({Z}, {KW('f', 'o')})) : Tar.Mt}}
   %Equal.sym(Bool, Tar.has_dd(cs), False{{}}, hd) : {{Tar.m_steps(Nat.add(1n, J), Tar.m_turn(Tar.Go{{Tar.QEntry{{{MH}}}, Tar.SXEntW{{Tar.x_pick(False{{}}, _, False{{}}, {MC}, x), {KW('f', 'o')}}}}}, {MW0})) == Tar.m_steps(J, CE8.vwy({Z}, {KW('f', 'o')})) : Tar.Mt}}
-  %L9.XQ48({MHA}, todo, last, cs, p, off, raw, dev, ino, x, hr, {KW('f', 'o')}, {MW1}) : {{Tar.m_steps(Nat.add(1n, J), Tar.m_turn(Tar.Go{{Tar.QEntry{{{MH}}}, Tar.SXEntW{{{XP}, {KW('f', 'o')}}}}}, {MW0})) == Tar.m_steps(J, _) : Tar.Mt}}
+  %WK9.XQ48({MHA}, todo, last, cs, p, off, raw, dev, ino, x, hr, {KW('f', 'o')}, {MW1}) : {{Tar.m_steps(Nat.add(1n, J), Tar.m_turn(Tar.Go{{Tar.QEntry{{{MH}}}, Tar.SXEntW{{{XP}, {KW('f', 'o')}}}}}, {MW0})) == Tar.m_steps(J, _) : Tar.Mt}}
   {{==}}
 def E1S({PARS}, +hr: {{Tar.xs_root(x) == False{{}} : Bool}}, +hl: {{Tar.lnil(cs) == False{{}} : Bool}}, +hd: {{Tar.has_dd(cs) == False{{}} : Bool}})
     -> XG4.SE(1n, {S0}, CE8.vwy({Z}, {KW('f', 'o')})):

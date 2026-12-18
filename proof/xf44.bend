@@ -11,7 +11,7 @@
 #     True, ip, v, inp, z, D, out, th),
 #     Q = [] ++ (zeros(padding 0) ++ plain(tl, zz)).
 #   Route: xg41's (GINV's parts -> XG26.HXZF -> xg8 GLK -> xg40 DGS copies
-#   -> the fs layer -> xg10 RDYW -> SKWZ -> GINV at the next head), with
+#   -> the fs layer -> xg10 RDYW -> wks SKW -> GINV at the next head), with
 #   GINV's gfx (iF, F, FX(ps, F, iF, z)) giving FK''s hw / hu (xf33 NBL),
 #   and at the next look gfx := (iF, F, xf32 FXE(.., fw)), hF kept.
 import Base
@@ -49,6 +49,7 @@ import ./ce2.bend as CE2
 import ./ls16.bend as LS16
 import ./xg3.bend as XG3
 import ./xg4.bend as XG4
+import ./wks.bend as WKS
 import ./xg6.bend as XG6
 import ./xg8.bend as XG8
 import ./xg10.bend as XG10
@@ -79,14 +80,6 @@ def SEF(+C: Nat, t: Tar.Mt, -Y: Tar.Mt, +e: {Tar.m_steps(C, t) == Y : Tar.Mt}) -
 # Exported: SE along an equation of its start
 def SEX(+C: Nat, -X1: Tar.Mt, -X2: Tar.Mt, -Y: Tar.Mt, +e: {X1 == X2 : Tar.Mt}, s: XG4.SE(C, X1, Y)) -> XG4.SE(C, X2, Y):
   +K => Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(C, K), X2), Tar.m_steps(Nat.add(C, K), X1), Tar.m_steps(K, Y), Equal.cong(Tar.Mt, Tar.Mt, y => Tar.m_steps(Nat.add(C, K), y), X2, X1, Equal.sym(Tar.Mt, X1, X2, e)), s(K))
-
-# Exported: rl143 SKW over the gzip source (the skip of nothing)
-def SKWZ(+v: Bool, +f2: Nat, +o2: U64.U64, +size: U64.U64, +s0: U32, +T: Arr.D.BT, +n: U32, -gs: Rr.Gs, +eof: Bool, +ip: U32, +x: Tar.Xs, -mw: Tar.Mw,
-    +hz: {U64.is_zero(size) == True{} : Bool})
-    -> {Tar.m_turn(Tar.pl_go(1n+f2, o2, Tar.AcWin{Tar.WSkip{size, s0, Ustar.padding(size)}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), mw)
-        == Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), mw) : Tar.Mt}:
-  %Equal.sym(Bool, U64.is_zero(size), True{}, hz) : {Tar.m_turn(Tar.pl_go(f2, o2, Tar.sk_go(_, U32.is_eq(U64.clamp(size, Tar.room_at(s0, n)), 0), eof, size, U64.clamp(size, Tar.room_at(s0, n)), s0, Ustar.padding(size), Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}, f2, o2, x, v), x, v), mw) == Tar.m_turn(Tar.pl_go(f2, o2, Tar.AcWin{Tar.WHead{(s0 + Ustar.padding(size) : U32)}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), mw) : Tar.Mt}
-  {==}
 
 # Fuel
 # ----
@@ -153,7 +146,7 @@ def GMSZ.r(+path: String, +k: U32, +mode: U32, +uid: U32, +gid: U32, +mtime: U64
             case (+o3, r3):
               match r3:
                 case (s3, +b3w):
-                  +eSK = SKWZ(v, f3, o3, U64.zero(), (off + 512 : U32), T2, n2, gs2, eof2, ip, x2, Tar.Mw{Tar.OqM{}, ps2, inp, out, th, tr2, ms2, log2}, {==})
+                  +eSK = WKS.SKW(v, f3, o3, U64.zero(), (off + 512 : U32), T2, Tar.CGz{gs2, n2, eof2, ip}, n2, eof2, x2, Tar.Mw{Tar.OqM{}, ps2, inp, out, th, tr2, ms2, log2}, {==}, {==})
                   s3b = XG4.SEY(cr, Tar.m_turn(Tar.pl_go(RL28.ksf(N, f2, o2), RL28.kso(N, f2, o2), Tar.AcWin{Tar.WSkip{U64.zero(), (off + 512 : U32), Ustar.padding(U64.zero())}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, eof2, ip}}, x2, v), Tar.Mw{Tar.OqM{}, ps2, inp, out, th, tr2, ms2, log2}), Tar.m_turn(Tar.pl_go(1n+f3, o3, Tar.AcWin{Tar.WSkip{U64.zero(), (off + 512 : U32), Ustar.padding(U64.zero())}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, eof2, ip}}, x2, v), Tar.Mw{Tar.OqM{}, ps2, inp, out, th, tr2, ms2, log2}), Tar.m_turn(Tar.pl_go(f3, o3, Tar.AcWin{Tar.WHead{((off + 512 : U32) + Ustar.padding(U64.zero()) : U32)}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, eof2, ip}}, x2, v), Tar.Mw{Tar.OqM{}, ps2, inp, out, th, tr2, ms2, log2}), eSK, s3)
                   s23 = XG4.SEC(Nat.add(1n, N), cr, Tar.m_turn(RL51.XQE(Hd.Mh{path, k, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, eof2, ip}, f2, o2, x, v, off, n2, gg, kv), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(RL28.ksf(N, f2, o2), RL28.kso(N, f2, o2), Tar.AcWin{Tar.WSkip{U64.zero(), (off + 512 : U32), Ustar.padding(U64.zero())}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, eof2, ip}}, x2, v), Tar.Mw{Tar.OqM{}, ps2, inp, out, th, tr2, ms2, log2}), Tar.m_turn(Tar.pl_go(f3, o3, Tar.AcWin{Tar.WHead{((off + 512 : U32) + Ustar.padding(U64.zero()) : U32)}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, eof2, ip}}, x2, v), Tar.Mw{Tar.OqM{}, ps2, inp, out, th, tr2, ms2, log2}), s2, s3b)
                   s13 = XG4.SEC(C1, Nat.add(Nat.add(1n, N), cr), Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WHead{t}, Arr.AR.toArr(T), Tar.CGz{gs, n, eof, ip}}, x, v), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), Tar.m_turn(RL51.XQE(Hd.Mh{path, k, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, eof2, ip}, f2, o2, x, v, off, n2, gg, kv), Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), Tar.m_turn(Tar.pl_go(f3, o3, Tar.AcWin{Tar.WHead{((off + 512 : U32) + Ustar.padding(U64.zero()) : U32)}, Arr.AR.toArr(T2), Tar.CGz{gs2, n2, eof2, ip}}, x2, v), Tar.Mw{Tar.OqM{}, ps2, inp, out, th, tr2, ms2, log2}), s1, s23)

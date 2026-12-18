@@ -37,7 +37,7 @@ def GMSZ.r($CP, $QP, -gs: Rr.Gs, $XP, $HP2, -gs2: Rr.Gs, g3: Rr.Gs, +e3: {g3 == 
             case (+o3, r3):
               match r3:
                 case (s3, +b3w):
-                  +eSK = SKWZ(v, f3, o3, U64.zero(), $S0, T2, n2, gs2, eof2, $IP, x2, $MW2, {==})
+                  +eSK = WKS.SKW(v, f3, o3, U64.zero(), $S0, T2, Tar.CGz{gs2, n2, eof2, $IP}, n2, eof2, x2, $MW2, {==}, {==})
                   s3b = XG4.SEY(cr, ''' + SK('gs2', 'RL28.ksf(N, f2, o2)', 'RL28.kso(N, f2, o2)') + ', ' + SK('gs2', '1n+f3', 'o3') + ', ' + LK3('gs2') + ''', eSK, s3)
                   s23 = XG4.SEC(Nat.add(1n, N), cr, ''' + XQ('gs2') + ', ' + SK('gs2', 'RL28.ksf(N, f2, o2)', 'RL28.kso(N, f2, o2)') + ', ' + LK3('gs2') + ''', s2, s3b)
                   s13 = XG4.SEC(C1, Nat.add(Nat.add(1n, N), cr), $LOOK0, ''' + XQ('gs2') + ', ' + LK3('gs2') + ''', s1, s23)

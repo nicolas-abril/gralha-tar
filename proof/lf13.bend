@@ -13,21 +13,14 @@
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
-import ../fsm.bend as M
 import ../fst.bend as Ft
-import ./rl29.bend as RL29
 import ./rl41.bend as RL41
-import ./ce1.bend as CE1
-import ./ce2.bend as CE2
 import ./ce3.bend as CE3
-import ./ls1.bend as L1
-import ./ls11.bend as L11
 import ./ls13.bend as L13
 import ./lf12.bend as LF12
 import ./xf4.bend as XF4
 import ./xf12.bend as XF12
 import ../../bend2-libs/proof-kit/array.bend as Arr
-import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/u64/u64.bend as U64
 
 def lookF(q: L13.Lq, +F: String, +AB: List<&2, U32>, +ip: U32, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>) -> Tar.Mt:

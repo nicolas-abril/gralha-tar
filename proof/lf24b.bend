@@ -1,8 +1,8 @@
-# tar t of an archive FILE, part 24b: the members (HYPBF: lf13 HYP by
-# recursion over lf24d MSK), the start's lf13 state LQ0F(P, o) (the first
+# tar t of an archive FILE, part 24b: the members (HYPBF: wr HYP at the file by
+# recursion over ls24d MSK at RsF{F, AB, ip}), the start's state LQ0F(P, o) (the first
 # window of P, xf5 t1 at K = clamp(fsize P, wcap()), CFile{K, 0, fsize P,
-# ip}, xs_new(False), OqY{0}) with lf13 INVF there (INV0F: xf12 SJF0), and
-# RUNPF: lf13 RUN from LQ0F(plain(ms, 512 + e2z), o) (o = u64_max(), kept a variable) to the stop (fuel: ls28
+# ip}, xs_new(False), OqY{0}) with wr INV there (INV0F: xf12 SJF0), and
+# RUNPF: wr RUN from LQ0F(plain(ms, 512 + e2z), o) (o = u64_max(), kept a variable) to the stop (fuel: ls28
 # LFUELF at the first fuel xinner(fsize P): LFUELG).
 import Base
 import ../core.bend as Tar
@@ -25,7 +25,8 @@ import ./xf5.bend as XF5
 import ./xf12.bend as XF12
 import ./lf13.bend as LF13
 import ./lf14.bend as LF14
-import ./lf24d.bend as LF24D
+import ./ls24d.bend as L24D
+import ./lf9.bend as LF9
 import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/proof-kit/packed.bend as Pk
@@ -46,9 +47,10 @@ def HYPBF(ms: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +F: String, +AB: List<&2, U32>
             case Hd.Mh{+path, +k, +mode, +uid, +gid, +sz, +mtime, +ns, +uname, +gname, +link, +maj, +min}:
               +mk = F1.andl(CE21.mokm(CE1.Mm{Hd.Mh{path, k, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min}, d}), CE21.msok(t), hms)
               +pb = F1.andl(L24B.pbB(CE1.Mm{Hd.Mh{path, k, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min}, d}, B), L24B.allB(t, B), hb)
-              (LF24D.MSK(path, k, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min, d, t, z, B, F, AB, ip, inp, out, th, tr, mss, mk,
+              (L24D.MSK(WR.RsF{F, AB, ip}, path, k, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min, d, t, z, B, inp, out, th, tr, mss, mk,
                  F1.andl(Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B), Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(link))), 1n+B), pb),
-                 F1.andr(Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B), Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(link))), 1n+B), pb), hS, h8),
+                 F1.andr(Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B), Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(link))), 1n+B), pb),
+                 AB, LF9.TRI(Tar.len64(AB, U64.U64{0, 0}), AB, AB, {==}, hS), h8, {==}, hS, Unit{}),
                HYPBF(t, z, B, F, AB, ip, inp, out, th, tr, mss, F1.andr(CE21.mokm(CE1.Mm{Hd.Mh{path, k, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min}, d}), CE21.msok(t), hms), F1.andr(L24B.pbB(CE1.Mm{Hd.Mh{path, k, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min}, d}, B), L24B.allB(t, B), hb), hS, h8))
 
 # the start's state: P's first window

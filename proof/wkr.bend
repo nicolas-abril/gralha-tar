@@ -38,12 +38,12 @@ import ./rp7.bend as RP7
 import ./ce1.bend as CE1
 import ./ce2.bend as CE2
 import ./ce3.bend as CE3
+import ./ls4.bend as L4
 import ./ls12.bend as L12
 import ./ls13.bend as L13
 import ./ls15.bend as L15
 import ./ls19.bend as L19
 import ./lf12.bend as LF12
-import ./lf13.bend as LF13
 import ./lf15.bend as LF15
 import ./lf19.bend as LF19
 import ./xf4.bend as XF4
@@ -123,6 +123,15 @@ def PXE(+h: Hd.Mh, +c: Nat, px: PXR(WR.RsI{}, h, c)) -> L15.PXH(h, c):
 # and back (stdin's callers hold ls15's PXH)
 def PXI(+h: Hd.Mh, +c: Nat, px: L15.PXH(h, c)) -> PXR(WR.RsI{}, h, c):
   a1 => a2 => a3 => a4 => a5 => a6 => a7 => a8 => a9 => a10 => a11 => a12 => a13 => a14 => a15 => a16 => a17 => a18 => a19 => a20 => a21 => a22 => a23 => a24 => a25 => a26 => a27 => a28 => px(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28)
+
+# ls12 DEFER0 / lf12 DEFER0F at the source's world
+def DFR(+rs: WR.Rs, +x: Tar.Xs, +last: String, +mc: Tar.Mc, +he: {String.is_empty(last) == False{} : Bool}, +ha: {L12.alld(M.comps(last)) == False{} : Bool})
+    -> {L4.dxs(L4.sdir(WR.ps(rs), x, last), mc, x) == x : Tar.Xs}:
+  match rs:
+    case WR.RsI{}:
+      L12.DEFER0(x, last, mc, he, ha)
+    case WR.RsF{F, AB, ip}:
+      LF12.DEFER0F(F, AB, x, last, mc, he, ha)
 
 # Small facts on src
 # ------------------

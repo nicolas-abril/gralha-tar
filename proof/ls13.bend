@@ -26,16 +26,11 @@
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
-import ../fsm.bend as M
 import ../fst.bend as Ft
 import ./rl29.bend as RL29
 import ./rl41.bend as RL41
 import ./rl48.bend as RL48
-import ./ce1.bend as CE1
-import ./ce2.bend as CE2
 import ./ce3.bend as CE3
-import ./ls1.bend as L1
-import ./ls11.bend as L11
 import ./ls12.bend as L12
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt

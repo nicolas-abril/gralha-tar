@@ -105,7 +105,7 @@ def FUELZG(+ms: List<&2, CE1.Mm>, +b: List<&2, U32>, +hms: {CE21.msok(ms) == Tru
   +hG = L27.ADDU(3n, F, 16n, Y1, h3, hF)
   +hM = Nt.le.trans(U64.up(17n, Y1), U64.up(20n, Y1), Nat.mul(Y1, XI), L27.UK(17n, 20n, Y1, {==}),
     Nt.le.rw(U64.up(20n, Y1), Nat.mul(Y1, U64.up(20n, 1n)), Nat.mul(Y1, XI), Equal.sym(Nat, Nat.mul(Y1, U64.up(20n, 1n)), U64.up(20n, Y1), L27.MULUP(Y1, 20n)),
-      Nt.MR(Y1, U64.up(20n, 1n), XI, RL29.XGE(o))))
+      Nt.MR(Y1, U64.up(20n, 1n), XI, RL29.XGE(o, 20n, {==}))))
   +hG2 = Nt.le.trans(3n+F, U64.up(17n, Y1), Nat.mul(Y1, XI), hG, hM)
   +hS2 = Nt.lt.le(3n+F, 2n+F, Nat.add(f, Nat.mul(Y1, XI)), Nt.le.refl(2n+F), Nt.le.trans(3n+F, Nat.mul(Y1, XI), Nat.add(f, Nat.mul(Y1, XI)), hG2, Nt.le.addl(f, Nat.mul(Y1, XI))))
   Nt.lt.rw(2n+RL53.fs(cs, E), 2n+F, RL29.lw(f, o), Equal.cong(Nat, Nat, y => 2n+y, RL53.fs(cs, E), F, e), hS2)

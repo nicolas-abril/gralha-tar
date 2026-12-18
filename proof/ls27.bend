@@ -498,8 +498,8 @@ def LF(+ms: List<&2, CE1.Mm>, +z: Nat, +hms: {CE21.msok(ms) == True{} : Bool},
   +hU = Nt.le.trans(U64.up(15n, L), U64.up(15n, Y), U64.up(20n, Y), UPM(15n, L, Y, hLY), LIFTN(U64.up(15n, Y), 5n, 15n, Y, Nt.le.refl(U64.up(15n, Y))))
   +hM = Nt.le.trans(U64.up(15n, L), U64.up(20n, Y), Nat.mul(Y, XI), hU,
     Nt.le.rw(U64.up(20n, Y), Nat.mul(Y, U64.up(20n, 1n)), Nat.mul(Y, XI), Equal.sym(Nat, Nat.mul(Y, U64.up(20n, 1n)), U64.up(20n, Y), MULUP(Y, 20n)),
-      Nt.MR(Y, U64.up(20n, 1n), XI, RL29.XGE(o))))
-  +h8 = Nt.lt.le(U64.up(20n, 1n), 8n, XI, E8(), RL29.XGE(o))
+      Nt.MR(Y, U64.up(20n, 1n), XI, RL29.XGE(o, 20n, {==}))))
+  +h8 = Nt.lt.le(U64.up(20n, 1n), 8n, XI, E8(), RL29.XGE(o, 20n, {==}))
   +f4 = Nt.lt.add2(8n, XI, U64.up(15n, L), Nat.mul(Y, XI), h8, hM)
   Nt.le.lt(fs(csl(ms, bmx(ms)), 8n), Nat.add(U64.up(15n, L), 8n), RL29.lw(XI, o), f1,
     Nt.lt.sub(Nat.add(U64.up(15n, L), 8n), Nat.add(8n, U64.up(15n, L)), RL29.lw(XI, o), Nt.add.comm(U64.up(15n, L), 8n), f4))

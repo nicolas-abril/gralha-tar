@@ -442,8 +442,8 @@ def CSUM(+ms: List<&2, CE1.Mm>, +z: Nat, +hms: {CE21.msok(ms) == True{} : Bool},
   +h20 = LIFT(A, 16n, 20n, Y, hA, {==})
   +hM = Nt.le.trans(A, U64.up(20n, Y), Nat.mul(Y, XI), h20,
     Nt.le.rw(U64.up(20n, Y), Nat.mul(Y, U64.up(20n, 1n)), Nat.mul(Y, XI), Equal.sym(Nat, Nat.mul(Y, U64.up(20n, 1n)), U64.up(20n, Y), L27.MULUP(Y, 20n)),
-      Nt.MR(Y, U64.up(20n, 1n), XI, RL29.XGE(o))))
-  +h8 = Nt.lt.le(U64.up(20n, 1n), 8n, XI, L27.E8(), RL29.XGE(o))
+      Nt.MR(Y, U64.up(20n, 1n), XI, RL29.XGE(o, 20n, {==}))))
+  +h8 = Nt.lt.le(U64.up(20n, 1n), 8n, XI, L27.E8(), RL29.XGE(o, 20n, {==}))
   +f4 = Nt.lt.add2(8n, XI, A, Nat.mul(Y, XI), h8, hM)
   Nt.le.lt(RL53.fs(RL95.csx(ms, U), 8n), Nat.add(A, 8n), RL29.lw(XI, o), f1,
     Nt.lt.sub(Nat.add(A, 8n), Nat.add(8n, A), RL29.lw(XI, o), Nt.add.comm(A, 8n), f4))

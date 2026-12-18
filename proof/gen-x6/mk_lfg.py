@@ -14,7 +14,7 @@ lf = pref(grab(l27, "LF"), "L27", set(re.findall(r"^def ([A-Za-z0-9_.]+)\(", l27
 lf = lf.replace("def L27.LF(", "def LFG(", 1)
 lf = lf.replace("+o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64})", "+o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +a: U64.U64)", 1)
 lf = lf.replace("RL29.lw(Tar.xinner(o), o)) == True{} : Bool}:", "RL29.lw(Tar.xinner(a), o)) == True{} : Bool}:", 1)
-lf = lf.replace("+h8 = Nt.lt.le(U64.up(20n, 1n), 8n, XI, L27.E8(), RL29.XGE(o))", "+XA = Tar.xinner(a)\n  +h8 = Nt.lt.le(U64.up(20n, 1n), 8n, XA, L27.E8(), RL29.XGE(a))")
+lf = lf.replace("+h8 = Nt.lt.le(U64.up(20n, 1n), 8n, XI, L27.E8(), RL29.XGE(o, 20n, {==}))", "+XA = Tar.xinner(a)\n  +h8 = Nt.lt.le(U64.up(20n, 1n), 8n, XA, L27.E8(), RL29.XGE(a, 20n, {==}))")
 lf = lf.replace("+f4 = Nt.lt.add2(8n, XI, ", "+f4 = Nt.lt.add2(8n, XA, ")
 lf = lf.replace("RL29.lw(XI, o)", "RL29.lw(XA, o)")
 l28 = open(P + 'ls28.bend').read()

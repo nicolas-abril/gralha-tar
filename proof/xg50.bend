@@ -129,7 +129,7 @@ def FUELX(+ms: List<&2, CE1.Mm>, +B: List<&2, U32>, +hms: {CE21.msok(ms) == True
   +hG = L27.ADDU(3n, F, 17n, Y, T3(A, Y, hE), hF)
   +hM = Nt.le.trans(U64.up(18n, Y), U64.up(20n, Y), Nat.mul(Y, XI), L27.UK(18n, 20n, Y, {==}),
     Nt.le.rw(U64.up(20n, Y), Nat.mul(Y, U64.up(20n, 1n)), Nat.mul(Y, XI), Equal.sym(Nat, Nat.mul(Y, U64.up(20n, 1n)), U64.up(20n, Y), L27.MULUP(Y, 20n)),
-      Nt.MR(Y, U64.up(20n, 1n), XI, RL29.XGE(o))))
+      Nt.MR(Y, U64.up(20n, 1n), XI, RL29.XGE(o, 20n, {==}))))
   +hG2 = Nt.le.trans(3n+F, U64.up(18n, Y), Nat.mul(Y, XI), hG, hM)
   +hS2 = Nt.lt.le(3n+F, 2n+F, Nat.add(XI, Nat.mul(Y, XI)), Nt.le.refl(2n+F), Nt.le.trans(3n+F, Nat.mul(Y, XI), Nat.add(XI, Nat.mul(Y, XI)), hG2, Nt.le.addl(XI, Nat.mul(Y, XI))))
   Nt.lt.rw(2n+F, 2n+F, RL29.lw(XI, o), {==}, hS2)

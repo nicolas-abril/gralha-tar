@@ -84,20 +84,25 @@ def DBL(x: Nat, +h: {Nat.is_lt(0n, x) == True{} : Bool}) -> {Nat.is_lt(x, Nat.do
 # two numbers, evaluated once; an EQUALITY by conversion overflows the
 # checker). Everything else about xinner is stated over up(d, 1) (UPD at
 # a symbolic d) and reached from here by rewriting.
-def XIE(o: U64.U64) -> {Tar.xinner(o) == U64.up(20n, 1n) : Nat}:
+# XIE / KLT / rl29 XGE take their exponent as d with e: d == K, so the
+# closed K is met only in e (a statement off in its exponent fails there,
+# not in a 2^20-long compare).
+def XIE(o: U64.U64, +d: Nat, +e: {d == 20n : Nat}) -> {Tar.xinner(o) == U64.up(d, 1n) : Nat}:
   match o:
     case U64.U64{hi, lo}:
+      %Equal.sym(Nat, d, 20n, e) : {Tar.xinner(U64.U64{hi, lo}) == U64.up(_, 1n) : Nat}
       Pk.eq.true(Tar.xinner(U64.U64{hi, lo}), U64.up(20n, 1n), {==})
 
 # up(1 + d, v) is up(d, v) doubled (symbolic d)
 def UPD(+d: Nat, +v: Nat) -> {U64.up(1n+d, v) == Nat.double(U64.up(d, v)) : Nat}:
   {==}
 
-def KLT(+o: U64.U64) -> {Nat.is_lt(Tar.xinner(o), U64.up(21n, 1n)) == True{} : Bool}:
+def KLT(+o: U64.U64, +d: Nat, +e: {d == 21n : Nat}) -> {Nat.is_lt(Tar.xinner(o), U64.up(d, 1n)) == True{} : Bool}:
+  %Equal.sym(Nat, d, 21n, e) : {Nat.is_lt(Tar.xinner(o), U64.up(_, 1n)) == True{} : Bool}
   +U = U64.up(20n, 1n)
-  +e = Equal.cong(Nat, Bool, y => Nat.is_lt(y, U64.up(21n, 1n)), Tar.xinner(o), U, XIE(o))
+  +e1 = Equal.cong(Nat, Bool, y => Nat.is_lt(y, U64.up(21n, 1n)), Tar.xinner(o), U, XIE(o, 20n, {==}))
   +f = Equal.cong(Nat, Bool, y => Nat.is_lt(U, y), U64.up(21n, 1n), Nat.double(U), UPD(20n, 1n))
-  Equal.trans(Bool, Nat.is_lt(Tar.xinner(o), U64.up(21n, 1n)), Nat.is_lt(U, U64.up(21n, 1n)), True{}, e,
+  Equal.trans(Bool, Nat.is_lt(Tar.xinner(o), U64.up(21n, 1n)), Nat.is_lt(U, U64.up(21n, 1n)), True{}, e1,
     Equal.trans(Bool, Nat.is_lt(U, U64.up(21n, 1n)), Nat.is_lt(U, Nat.double(U)), True{}, f, DBL(U, Nx.pos0(20n))))
 
 # u64's law is_zero (its proof's body)
@@ -199,13 +204,13 @@ def yq(g: Bool) -> Nat:
 
 # the walk at the start of input n is below 4 yq: pot(K, n) < 2^21 2^64
 def VQG(+n: U64.U64, +g: Bool) -> {Nat.is_lt(qd(pot(Tar.xinner(n), n)), 1n+qd(yq(g))) == True{} : Bool}:
-  QLE(pot(Tar.xinner(n), n), yq(g), Arr.V.Lt.succ(pot(Tar.xinner(n), n), yq(g), VLE.h(Tar.xinner(n), KLT(n), n, U64.up(64n, one(g)), Nt.lt.le2(U64.to_nat(n), U64.up(64n, 1n), U64.up(64n, one(g)), UP.VAL(n), UPLE(64n, 1n, one(g), ONE(g))))))
+  QLE(pot(Tar.xinner(n), n), yq(g), Arr.V.Lt.succ(pot(Tar.xinner(n), n), yq(g), VLE.h(Tar.xinner(n), KLT(n, 21n, {==}), n, U64.up(64n, one(g)), Nt.lt.le2(U64.to_nat(n), U64.up(64n, 1n), U64.up(64n, one(g)), UP.VAL(n), UPLE(64n, 1n, one(g), ONE(g))))))
 
 
 # VQG with the inner fuel's xinner(m) apart from the yields' count n (x_gz's
 # file walks, gzip'd and plain: xinner(size), u64_max())
 def VQG2(+m: U64.U64, +n: U64.U64, +g: Bool) -> {Nat.is_lt(qd(pot(Tar.xinner(m), n)), 1n+qd(yq(g))) == True{} : Bool}:
-  QLE(pot(Tar.xinner(m), n), yq(g), Arr.V.Lt.succ(pot(Tar.xinner(m), n), yq(g), VLE.h(Tar.xinner(m), KLT(m), n, U64.up(64n, one(g)), Nt.lt.le2(U64.to_nat(n), U64.up(64n, 1n), U64.up(64n, one(g)), UP.VAL(n), UPLE(64n, 1n, one(g), ONE(g))))))
+  QLE(pot(Tar.xinner(m), n), yq(g), Arr.V.Lt.succ(pot(Tar.xinner(m), n), yq(g), VLE.h(Tar.xinner(m), KLT(m, 21n, {==}), n, U64.up(64n, one(g)), Nt.lt.le2(U64.to_nat(n), U64.up(64n, 1n), U64.up(64n, one(g)), UP.VAL(n), UPLE(64n, 1n, one(g), ONE(g))))))
 # The potential
 # -------------
 
@@ -918,7 +923,7 @@ def PKW(z: Bool, +o: U64.U64, +hz: {U64.is_zero(o) == z : Bool}, w: Tar.Want, a:
       (Tar.park_win(True{}, o, w, a, src, x, v), ({==}, {==}))
     case False{}:
       +o2 = U64.sub_u32(o, 1)
-      (Tar.park_win(False{}, o, w, a, src, x, v), ({==}, Nt.lt.le2(qd(pot(Tar.xinner(o2), o2)), qd(pot(0n, o)), G, D1(Nat.double(pot(Tar.xinner(o2), o2)), Nat.double(pot(0n, o)), D1(pot(Tar.xinner(o2), o2), pot(0n, o), YL(Tar.xinner(o2), KLT(o2), o, hz))), hf)))
+      (Tar.park_win(False{}, o, w, a, src, x, v), ({==}, Nt.lt.le2(qd(pot(Tar.xinner(o2), o2)), qd(pot(0n, o)), G, D1(Nat.double(pot(Tar.xinner(o2), o2)), Nat.double(pot(0n, o)), D1(pot(Tar.xinner(o2), o2), pot(0n, o), YL(Tar.xinner(o2), KLT(o2, 21n, {==}), o, hz))), hf)))
 
 def PKR(z: Bool, +o: U64.U64, +hz: {U64.is_zero(o) == z : Bool}, w: Tar.Want, q: Rr.Gq, +path: U32, +x: Tar.Xs, +v: Bool, +G: Nat, +hf: {Nat.is_lt(qd(pot(0n, o)), 1n+G) == True{} : Bool}) -> GR(Tar.park_rd(z, o, w, q, path, x, v), G):
   match z:
@@ -926,7 +931,7 @@ def PKR(z: Bool, +o: U64.U64, +hz: {U64.is_zero(o) == z : Bool}, w: Tar.Want, q:
       (Tar.park_rd(True{}, o, w, q, path, x, v), ({==}, {==}))
     case False{}:
       +o2 = U64.sub_u32(o, 1)
-      (Tar.park_rd(False{}, o, w, q, path, x, v), ({==}, Nt.lt.le2(qd(pot(Tar.xinner(o2), o2)), qd(pot(0n, o)), G, D1(Nat.double(pot(Tar.xinner(o2), o2)), Nat.double(pot(0n, o)), D1(pot(Tar.xinner(o2), o2), pot(0n, o), YL(Tar.xinner(o2), KLT(o2), o, hz))), hf)))
+      (Tar.park_rd(False{}, o, w, q, path, x, v), ({==}, Nt.lt.le2(qd(pot(Tar.xinner(o2), o2)), qd(pot(0n, o)), G, D1(Nat.double(pot(Tar.xinner(o2), o2)), Nat.double(pot(0n, o)), D1(pot(Tar.xinner(o2), o2), pot(0n, o), YL(Tar.xinner(o2), KLT(o2, 21n, {==}), o, hz))), hf)))
 
 # 4 + x < G from 6 + x < G (the walk's bound one look on)
 def L4(+x: Nat, +G: Nat, +h: {Nat.is_lt(4n+x, G) == True{} : Bool}) -> {Nat.is_lt(x, G) == True{} : Bool}:
@@ -1020,7 +1025,7 @@ def XOUT(r: Tar.Fx, k: Tar.Cx, +G: Nat, +hG: {Nat.is_lt(2n+qd(cpot(k)), G) == Tr
 # 2 + 4 pot(K, o - 1) < G from 4 pot(0, o) <= G (a unit of o spent)
 def YQ(+o: U64.U64, +hz: {U64.is_zero(o) == False{} : Bool}, +G: Nat, +hB: {Nat.is_lt(qd(pot(0n, o)), 1n+G) == True{} : Bool}) -> {Nat.is_lt(2n+qd(pot(Tar.xinner(U64.sub_u32(o, 1)), U64.sub_u32(o, 1))), G) == True{} : Bool}:
   +o2 = U64.sub_u32(o, 1)
-  LTP(2n+qd(pot(Tar.xinner(o2), o2)), G, Nt.lt.le2(3n+qd(pot(Tar.xinner(o2), o2)), qd(pot(0n, o)), G, QLT(pot(Tar.xinner(o2), o2), pot(0n, o), YL(Tar.xinner(o2), KLT(o2), o, hz)), hB))
+  LTP(2n+qd(pot(Tar.xinner(o2), o2)), G, Nt.lt.le2(3n+qd(pot(Tar.xinner(o2), o2)), qd(pot(0n, o)), G, QLT(pot(Tar.xinner(o2), o2), pot(0n, o), YL(Tar.xinner(o2), KLT(o2, 21n, {==}), o, hz)), hB))
 
 def XPKW(z: Bool, +o: U64.U64, +hz: {U64.is_zero(o) == z : Bool}, r: Tar.Fx, a: Array<U32>, src: Tar.Src, +v: Bool, +off: U32, +size: U64.U64, +n: U32, +G: Nat, +hB: {Nat.is_lt(qd(pot(0n, o)), 1n+G) == True{} : Bool}) -> GR(Tar.x_park(z, r, Tar.CxWalk{a, src, Tar.xinner(U64.sub_u32(o, 1)), U64.sub_u32(o, 1), v, off, size, n}), G):
   match z:

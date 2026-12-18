@@ -40,21 +40,22 @@ def LWS(+f: Nat, +o: U64.U64) -> {lw(1n+f, o) == 1n+lw(f, o) : Nat}:
 # the inner fuel does not grow with o (both are 2^20: tm2's XIE, rewritten)
 def XLE(+a: U64.U64, +b: U64.U64) -> {Nat.is_lt(Tar.xinner(a), 1n+Tar.xinner(b)) == True{} : Bool}:
   +U = U64.up(20n, 1n)
-  +e1 = Equal.cong(Nat, Bool, y => Nat.is_lt(y, 1n+Tar.xinner(b)), Tar.xinner(a), U, T2.XIE(a))
-  +e2 = Equal.cong(Nat, Bool, y => Nat.is_lt(U, 1n+y), Tar.xinner(b), U, T2.XIE(b))
+  +e1 = Equal.cong(Nat, Bool, y => Nat.is_lt(y, 1n+Tar.xinner(b)), Tar.xinner(a), U, T2.XIE(a, 20n, {==}))
+  +e2 = Equal.cong(Nat, Bool, y => Nat.is_lt(U, 1n+y), Tar.xinner(b), U, T2.XIE(b, 20n, {==}))
   Equal.trans(Bool, Nat.is_lt(Tar.xinner(a), 1n+Tar.xinner(b)), Nat.is_lt(U, 1n+Tar.xinner(b)), True{}, e1,
     Equal.trans(Bool, Nat.is_lt(U, 1n+Tar.xinner(b)), Nat.is_lt(U, 1n+U), True{}, e2, Nt.le.refl(U)))
 
 # 2^20 <= xinner(o)
-def XGE(+o: U64.U64) -> {Nat.is_lt(U64.up(20n, 1n), 1n+Tar.xinner(o)) == True{} : Bool}:
+def XGE(+o: U64.U64, +d: Nat, +e: {d == 20n : Nat}) -> {Nat.is_lt(U64.up(d, 1n), 1n+Tar.xinner(o)) == True{} : Bool}:
+  %Equal.sym(Nat, d, 20n, e) : {Nat.is_lt(U64.up(_, 1n), 1n+Tar.xinner(o)) == True{} : Bool}
   +U = U64.up(20n, 1n)
-  +e = Equal.cong(Nat, Bool, y => Nat.is_lt(U, 1n+y), Tar.xinner(o), U, T2.XIE(o))
-  Equal.trans(Bool, Nat.is_lt(U, 1n+Tar.xinner(o)), Nat.is_lt(U, 1n+U), True{}, e, Nt.le.refl(U))
+  +e1 = Equal.cong(Nat, Bool, y => Nat.is_lt(U, 1n+y), Tar.xinner(o), U, T2.XIE(o, 20n, {==}))
+  Equal.trans(Bool, Nat.is_lt(U, 1n+Tar.xinner(o)), Nat.is_lt(U, 1n+U), True{}, e1, Nt.le.refl(U))
 
 # to_nat(o) 2^20 <= lw(f, o): the budget a run at (f, o) holds
 def LWG(+f: Nat, +o: U64.U64) -> {Nat.is_lt(Nat.mul(U64.to_nat(o), U64.up(20n, 1n)), 1n+lw(f, o)) == True{} : Bool}:
   +K = Nat.mul(U64.to_nat(o), Tar.xinner(o))
-  Nt.le.trans(Nat.mul(U64.to_nat(o), U64.up(20n, 1n)), K, lw(f, o), Nt.MR(U64.to_nat(o), U64.up(20n, 1n), Tar.xinner(o), XGE(o)), Nt.le.addl(f, K))
+  Nt.le.trans(Nat.mul(U64.to_nat(o), U64.up(20n, 1n)), K, lw(f, o), Nt.MR(U64.to_nat(o), U64.up(20n, 1n), Tar.xinner(o), XGE(o, 20n, {==})), Nt.le.addl(f, K))
 
 def KZ0.n(t: Nat, +d: Nat, +h: {Nat.is_lt(1n+d, 1n+t) == True{} : Bool}) -> {Nat.is_eq(t, 0n) == False{} : Bool}:
   match t:

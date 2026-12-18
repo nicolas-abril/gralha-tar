@@ -25,10 +25,6 @@ import ../../bend2-libs/proof-kit/lists.bend as Lk
 import ../../bend2-libs/proof-kit/bytes.bend as By
 import ../../bend2-libs/u64/u64.bend as U64
 
-# the magic test of a window whose bytes 0 and 1 are BV(t, 0), BV(t, 1) (mgw MAGW's value)
-def gmg(+t: Arr.D.BT) -> Bool:
-  U32.is_eq(By.b4(By.byte0(S1.BV(t, 0)), By.byte0(S1.BV(t, 1)), Word.zero(8n), Word.zero(8n)), 35615)
-
 def ANN(a: Bool) -> {Bool.and(Bool.not(a), a) == False{} : Bool}:
   match a:
     case True{}:
@@ -85,11 +81,11 @@ def HM0(B: List<&2, U32>, +K: Nat, +hK: {Nat.is_lt(K, 1n+U32.to_nat(Tar.wcap()))
          {Bool.and(Bool.not(L2.mgz(B)), mg) == False{} : Bool}>>:
   match B:
     case Nil{}:
-      (gmg(L2.T0([], K)), (Mg.MAGW(L2.T0([], K), S1.BV(L2.T0([], K), 0), S1.BV(L2.T0([], K), 1), {==}, {==}), {==}))
+      (U32.is_eq(By.b4(By.byte0(S1.BV(L2.T0([], K), 0)), By.byte0(S1.BV(L2.T0([], K), 1)), Word.zero(8n), Word.zero(8n)), 35615), (Mg.MAGW(L2.T0([], K), S1.BV(L2.T0([], K), 0), S1.BV(L2.T0([], K), 1), {==}, {==}), {==}))
     case Con{+x, +t}:
       match t:
         case Nil{}:
-          (gmg(L2.T0([x], K)), (Mg.MAGW(L2.T0([x], K), S1.BV(L2.T0([x], K), 0), S1.BV(L2.T0([x], K), 1), {==}, {==}), {==}))
+          (U32.is_eq(By.b4(By.byte0(S1.BV(L2.T0([x], K), 0)), By.byte0(S1.BV(L2.T0([x], K), 1)), Word.zero(8n), Word.zero(8n)), 35615), (Mg.MAGW(L2.T0([x], K), S1.BV(L2.T0([x], K), 0), S1.BV(L2.T0([x], K), 1), {==}, {==}), {==}))
         case Con{+y, +s}:
           HMC(Nat.is_lt(1n, K), x, y, s, K, hK, {==})
 
@@ -99,7 +95,7 @@ def EQA(+B: List<&2, U32>)
   +K = U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap()))
   Equal.trans(Array<U32>, Arr.AR.toArr(XF5.t1(B, K)), Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), K), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(L2.T0(B, K)),
     Equal.sym(Array<U32>, Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), K), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(XF5.t1(B, K)), XF5.WIN1(B, Tar.fsize(B))),
-    L2.WINk(B, K, XF5.K0LE(Tar.fsize(B))))
+    L2.WINT(B, K, XF5.K0LE(Tar.fsize(B))))
 
 def HMW.k(-a1: Array<U32>, -a0: Array<U32>, +e: {a1 == a0 : Array<U32>}, +B: List<&2, U32>,
     r: Sigma<&1, &1, Bool, mg => Sigma<&1, &1, {Gz.is_gzip(a0) == (a0, mg) : Array<U32> & Bool}, _ => {Bool.and(Bool.not(L2.mgz(B)), mg) == False{} : Bool}>>)

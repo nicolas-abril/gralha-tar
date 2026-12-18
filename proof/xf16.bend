@@ -90,7 +90,11 @@ def FJ0(+K: R4.Km, +z: List<&2, U32>, +out: List<&2, U32>, +ch: R4.CH(K, True{},
 
 # Exported: core's start over the file's first k bytes is the request for
 # the file's start state (fst, written out: a fst(..) in a type makes the
-# checker expand the reader)
+# checker expand the reader; over any window a, then at the file's)
+def GZS.a(-a: Array<U32>, +k: U32, +sz: U64.U64, +cin: U32)
+    -> {Tar.gz_start(a, k, sz, cin) == GZR1.ga(Sc.Sv{Rr.more(Rr.start(a, k, U64.eq(U64.from_u32(k), sz), 18n), Rr.out_lim()), Rr.Gi{U64.zero(), sz, cin}}) : Rr.Gq}:
+  {==}
+
 def GZS(+z: List<&2, U32>, +k: U32, +sz: U64.U64, +cin: U32)
     -> {Tar.gz_start(Dr.put_bytes(List.take(&2, U32, z, U32.to_nat(k)), Array.new(U32, 18n, 0), 0), k, sz, cin) == GZR1.ga(Sc.Sv{Rr.more(Rr.start(Dr.put_bytes(List.take(&2, U32, z, U32.to_nat(k)), Array.new(U32, 18n, 0), 0), k, U64.eq(U64.from_u32(k), sz), 18n), Rr.out_lim()), Rr.Gi{U64.zero(), sz, cin}}) : Rr.Gq}:
-  {==}
+  GZS.a(Dr.put_bytes(List.take(&2, U32, z, U32.to_nat(k)), Array.new(U32, 18n, 0), 0), k, sz, cin)

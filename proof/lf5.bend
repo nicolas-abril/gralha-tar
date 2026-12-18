@@ -36,7 +36,7 @@ def OPEN1(+gz: Bool, +x: Tar.Xs, +v: Bool, +path: String, +ko: U32, +W: Fs.World
 
 def SIZE0(+gz: Bool, +x: Tar.Xs, +v: Bool, +ko: U32, +W: Fs.World, +fds: List<&2, M.Fd>, +I: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
     -> {Tar.m_steps(1n, Tar.m_turn(Tar.x_opened(True{}, gz, x, v, Tar.afd()), Tar.Mw{Tar.OqY{ko}, M.Ps{W, fds}, I, out, th, tr, ms, log})) == Tar.m_turn(Tar.x_size(gz, x, v, Tar.afd(), G10.SZT(I)), Tar.Mw{Tar.OqY{ko}, M.Ps{W, fds}, I, out, th, tr, ms, log}) : Tar.Mt}:
-  {==}
+  XF5.SIZE0.o(gz, x, v, Tar.OqY{ko}, W, fds, I, out, th, tr, ms, log)
 
 def SIZE1(+gz: Bool, +x: Tar.Xs, +v: Bool, +ko: U32, +W: Fs.World, +fds: List<&2, M.Fd>, +I: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +B: List<&2, U32>, +eI: {I == B : List<&2, U32>}, +hz: {Nat.is_lt(Pk.lenn(B), U64.up(64n, 1n)) == True{} : Bool})
@@ -48,7 +48,7 @@ def SIZE1(+gz: Bool, +x: Tar.Xs, +v: Bool, +ko: U32, +W: Fs.World, +fds: List<&2
 def FL0(+gz: Bool, +x: Tar.Xs, +v: Bool, +sz: U64.U64, +ko: U32, +W: Fs.World, +fds: List<&2, M.Fd>, +I: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +B: List<&2, U32>, +eI: {I == B : List<&2, U32>}, +hR: {Tar.rd_ok(0, Tar.llen(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(U64.clamp(sz, Tar.wcap()))), 0), U64.clamp(sz, Tar.wcap())) == True{} : Bool})
     -> {Tar.m_steps(1n, Tar.m_turn(Tar.x_size(gz, x, v, Tar.afd(), sz), Tar.Mw{Tar.OqY{ko}, M.Ps{W, fds}, I, out, th, tr, ms, log})) == Tar.m_turn(Tar.rd_full(Tar.rd_ok(0, Tar.llen(List.take(&2, U32, List.drop(&2, U32, I, U64.to_nat(U64.zero())), U32.to_nat(U64.clamp(sz, Tar.wcap()))), 0), U64.clamp(sz, Tar.wcap())), Tar.x_first(Gz.is_gzip(Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, I, U64.to_nat(U64.zero())), U32.to_nat(U64.clamp(sz, Tar.wcap()))), Array.new(U32, 18n, 0), 0)), gz, x, v, Tar.afd(), sz, U64.clamp(sz, Tar.wcap()))), Tar.Mw{Tar.OqY{ko}, M.Ps{W, fds}, I, out, th, tr, ms, log}) : Tar.Mt}:
-  {==}
+  XF5.FL0.o(gz, x, v, sz, Tar.OqY{ko}, W, fds, I, out, th, tr, ms, log, B, eI, hR)
 
 def FLI(+gz: Bool, +x: Tar.Xs, +v: Bool, +sz: U64.U64, +ko: U32, +W: Fs.World, +fds: List<&2, M.Fd>, +I: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +B: List<&2, U32>, +eI: {I == B : List<&2, U32>}, +hR: {Tar.rd_ok(0, Tar.llen(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(U64.clamp(sz, Tar.wcap()))), 0), U64.clamp(sz, Tar.wcap())) == True{} : Bool})

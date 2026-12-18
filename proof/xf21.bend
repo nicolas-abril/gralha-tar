@@ -102,9 +102,10 @@ def EA(+B: List<&2, U32>)
   +K = U32.to_nat(U64.clamp(Tar.fsize(B), Tar.wcap()))
   +bs = List.take(&2, U32, B, K)
   +e1 = Equal.sym(Array<U32>, Tar.wb_go(bs, Array.new(U32, 18n, 0), 0), Dr.put_bytes(bs, Array.new(U32, 18n, 0), 0), GZR1.WBP(bs, Array.new(U32, 18n, 0), 0))
-  +e2 = Equal.cong(List<&2, U32>, Array<U32>, y => Tar.wb_go(List.take(&2, U32, y, K), Array.new(U32, 18n, 0), 0), B, List.drop(&2, U32, B, 0n), Equal.sym(List<&2, U32>, List.drop(&2, U32, B, 0n), B, XF1.D0(B)))
+  +eD = Equal.trans(List<&2, U32>, List.drop(&2, U32, B, U64.to_nat(U64.zero())), List.drop(&2, U32, B, 0n), B, Equal.cong(Nat, List<&2, U32>, n => List.drop(&2, U32, B, n), U64.to_nat(U64.zero()), 0n, {==}), XF1.D0(B))
+  +e2 = Equal.cong(List<&2, U32>, Array<U32>, y => Tar.wb_go(List.take(&2, U32, y, K), Array.new(U32, 18n, 0), 0), B, List.drop(&2, U32, B, U64.to_nat(U64.zero())), Equal.sym(List<&2, U32>, List.drop(&2, U32, B, U64.to_nat(U64.zero())), B, eD))
   Equal.trans(Array<U32>, Dr.put_bytes(bs, Array.new(U32, 18n, 0), 0), Tar.wb_go(bs, Array.new(U32, 18n, 0), 0), Arr.AR.toArr(XF5.t1(B, K)), e1,
-    Equal.trans(Array<U32>, Tar.wb_go(bs, Array.new(U32, 18n, 0), 0), Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, 0n), K), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(XF5.t1(B, K)), e2, XF5.WIN1(B, Tar.fsize(B))))
+    Equal.trans(Array<U32>, Tar.wb_go(bs, Array.new(U32, 18n, 0), 0), Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), K), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(XF5.t1(B, K)), e2, XF5.WIN1(B, Tar.fsize(B))))
 
 # Exported: the gzip'd file's first request (xf15 FIRST_Z's AcRd) over B
 def XZ0(+B: List<&2, U32>, +out: List<&2, U32>, +gzv: Gz.Gzip<B, out>, +hS: {U64.to_nat(Tar.fsize(B)) == Pk.lenn(B) : Nat},

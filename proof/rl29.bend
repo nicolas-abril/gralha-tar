@@ -3,8 +3,7 @@
 #   at f = 0 refuels to xinner(o - 1) and spends one o; lw(0, o) <=
 #   lw(xinner(o - 1), o - 1), LWP: a park does not lower it), so a spend
 #   lowers it by at most 1 (LW1; at f = 0 from XLE: xinner(o) <=
-#   xinner(o - 1), both U64s matched; an EQUALITY of the two overflows the
-#   stock checker, it expands the closed 2^20; at 1 + f by conversion, LWS),
+#   xinner(o - 1), both 2^20 by tm2's XIE; at 1 + f by conversion, LWS),
 #   and a death needs f = o = 0; so c spends from lw >= c
 #   never die (KZB: rl28 kzn false) and leave lw >= lw - c (LWN).
 #   xinner(o) stays folded while o is abstract: keep o a variable (with
@@ -38,24 +37,19 @@ def lw(+f: Nat, +o: U64.U64) -> Nat:
 def LWS(+f: Nat, +o: U64.U64) -> {lw(1n+f, o) == 1n+lw(f, o) : Nat}:
   {==}
 
-# the inner fuel does not grow with o (both matched; only an inequality: the
-# checker compares it with the closed 2^20 by type, as tm2's KLT)
-def XLE(a: U64.U64, b: U64.U64) -> {Nat.is_lt(Tar.xinner(a), 1n+Tar.xinner(b)) == True{} : Bool}:
-  match a:
-    case U64.U64{hi, lo}:
-      match b:
-        case U64.U64{hb, lb}:
-          Nt.le.refl(Tar.pow2v(20n, 1n))
+# the inner fuel does not grow with o (both are 2^20: tm2's XIE, rewritten)
+def XLE(+a: U64.U64, +b: U64.U64) -> {Nat.is_lt(Tar.xinner(a), 1n+Tar.xinner(b)) == True{} : Bool}:
+  +U = U64.up(20n, 1n)
+  +e1 = Equal.cong(Nat, Bool, y => Nat.is_lt(y, 1n+Tar.xinner(b)), Tar.xinner(a), U, T2.XIE(a))
+  +e2 = Equal.cong(Nat, Bool, y => Nat.is_lt(U, 1n+y), Tar.xinner(b), U, T2.XIE(b))
+  Equal.trans(Bool, Nat.is_lt(Tar.xinner(a), 1n+Tar.xinner(b)), Nat.is_lt(U, 1n+Tar.xinner(b)), True{}, e1,
+    Equal.trans(Bool, Nat.is_lt(U, 1n+Tar.xinner(b)), Nat.is_lt(U, 1n+U), True{}, e2, Nt.le.refl(U)))
 
 # 2^20 <= xinner(o)
-def XGE0() -> {Nat.is_lt(U64.up(20n, 1n), 1n+Tar.pow2v(20n, 1n)) == True{} : Bool}:
-  %Equal.sym(Nat, Tar.pow2v(20n, 1n), U64.up(20n, 1n), T2.PWU(20n, 1n)) : {Nat.is_lt(U64.up(20n, 1n), 1n+_) == True{} : Bool}
-  Nt.le.refl(U64.up(20n, 1n))
-
-def XGE(o: U64.U64) -> {Nat.is_lt(U64.up(20n, 1n), 1n+Tar.xinner(o)) == True{} : Bool}:
-  match o:
-    case U64.U64{hi, lo}:
-      XGE0()
+def XGE(+o: U64.U64) -> {Nat.is_lt(U64.up(20n, 1n), 1n+Tar.xinner(o)) == True{} : Bool}:
+  +U = U64.up(20n, 1n)
+  +e = Equal.cong(Nat, Bool, y => Nat.is_lt(U, 1n+y), Tar.xinner(o), U, T2.XIE(o))
+  Equal.trans(Bool, Nat.is_lt(U, 1n+Tar.xinner(o)), Nat.is_lt(U, 1n+U), True{}, e, Nt.le.refl(U))
 
 # to_nat(o) 2^20 <= lw(f, o): the budget a run at (f, o) holds
 def LWG(+f: Nat, +o: U64.U64) -> {Nat.is_lt(Nat.mul(U64.to_nat(o), U64.up(20n, 1n)), 1n+lw(f, o)) == True{} : Bool}:

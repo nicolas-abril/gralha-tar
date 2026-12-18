@@ -95,6 +95,7 @@ import ./rl48.bend as RL48
 import ./rl53.bend as RL53
 import ./rl54.bend as RL54
 import ./ls2.bend as L2
+import ./ak.bend as AK
 import ./xf1.bend as XF1
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -155,17 +156,20 @@ def ST2(+xt: U32, +B: List<&2, U32>, +C: Fs.World) -> {{Tar.m_steps(2n, {Y1}) ==
 
 # SXWho's step (mw a variable: the read is not evaluated)
 def SWG(+u: U32, +g: U32, +k: U32, -mw: Tar.Mw) -> {{Tar.m_steps(1n, Tar.Mt{{Tar.SXWho{{False{{}}, False{{}}, "-"}}, Tar.Mr{{Tar.AWho{{u, g, k}}, mw, False{{}}}}}}) == Tar.m_turn(Tar.x_in(False{{}}, Tar.xs_new(U32.is_eq(u, 0)), False{{}}, "-"), mw) : Tar.Mt}}:
-  {{==}}
+  AK.SWK(False{{}}, False{{}}, "-", u, g, k, mw)
 
 def XI(+X: Tar.Xs) -> {{Tar.x_in(False{{}}, X, False{{}}, "-") == Tar.Go{{{QFW}, Tar.SXIn{{False{{}}, X, False{{}}}}}} : Tar.Go}}:
-  {{==}}
+  AK.XIK(False{{}}, X, False{{}})
 
 def MT(-q: Tar.Req, -st: Tar.St, -mw: Tar.Mw) -> {{Tar.m_turn(Tar.Go{{q, st}}, mw) == Tar.Mt{{st, Tar.m_answer(q, mw)}} : Tar.Mt}}:
   {{==}}
 
-# the read's answer, k0 a variable
-def AQF(+xt: U32, +B: List<&2, U32>, +C: Fs.World, +k0: U32) -> {{Tar.m_answer({QFK}, {MW3}) == Tar.Mr{{{AD}, {MW3}, False{{}}}} : Tar.Mr}}:
+# the read's answer, k0 a variable, any window A (the answer carries it)
+def AQF.a(+xt: U32, +B: List<&2, U32>, +C: Fs.World, +k0: U32, -A: Array<U32>) -> {{Tar.m_answer({QFK.replace("Array.new(U32, 18n, 0)", "A")}, {MW3}) == Tar.Mr{{{AD.replace("Array.new(U32, 18n, 0)", "A")}, {MW3}, False{{}}}} : Tar.Mr}}:
   {{==}}
+
+def AQF(+xt: U32, +B: List<&2, U32>, +C: Fs.World, +k0: U32) -> {{Tar.m_answer({QFK}, {MW3}) == Tar.Mr{{{AD}, {MW3}, False{{}}}} : Tar.Mr}}:
+  AQF.a(xt, B, C, k0, Array.new(U32, 18n, 0))
 
 def STEP1(-st: Tar.St, -a: Tar.Ans, -mw: Tar.Mw) -> {{Tar.m_steps(1n, Tar.Mt{{st, Tar.Mr{{a, mw, False{{}}}}}}) == Tar.m_turn(Tar.step(st, a), mw) : Tar.Mt}}:
   {{==}}
@@ -313,7 +317,7 @@ def NTV0(+B: List<&2, U32>, {EZ}) -> {{{TV} == RL40.MS({BSR}, 18n, Pk.Zt(18n), 0
 def EA(+B: List<&2, U32>, +k0: U32, +ek: {{k0 == {W} : U32}}, {EZ}) -> {{{A0} == {AV} : Array<U32>}}:
   +hK = HKW(k0, ek)
   {chain("Array<U32>", [A0, f"Tar.wb_go({bsK}, Array.new(U32, 18n, 0), 0)", f"Tar.wb_go({bsK}, Arr.AR.toArr(Pk.Zt(18n)), 0)", f"Arr.AR.toArr(RL40.MS({bsK}, 18n, Pk.Zt(18n), 0n))", f"Arr.AR.toArr(RL40.MS({BSR}, 18n, Pk.Zt(18n), 0n))", AV],
-    [sym("Array<U32>", f"Tar.wb_go({bsK}, Array.new(U32, 18n, 0), 0)", A0, f"L2.WINk(B, {K}, hK)"),
+    [sym("Array<U32>", f"Tar.wb_go({bsK}, Array.new(U32, 18n, 0), 0)", A0, f"L2.WINT(B, {K}, hK)"),
      cong("Array<U32>", "Array<U32>", f"a => Tar.wb_go({bsK}, a, 0)", "Array.new(U32, 18n, 0)", "Arr.AR.toArr(Pk.Zt(18n))", "Pk.Zt.new(18n)"),
      f"XF1.ARR0(18n, {{==}}, {{==}}, {bsK}, Pk.Zt(18n), Pk.Zt.perf(18n), HBK(B, k0, hK))",
      cong("List<&2, U32>", "Array<U32>", "l => Arr.AR.toArr(RL40.MS(l, 18n, Pk.Zt(18n), 0n))", bsK, BSR, "EBS(B, k0, ek, z0, ez)"),

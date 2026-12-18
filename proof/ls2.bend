@@ -19,6 +19,7 @@ import ./ls1.bend as L1
 import ./mgw.bend as Mg
 import ./sk1.bend as S1
 import ./aw.bend as Aw
+import ./ak.bend as AK
 import ../../bend2-libs/gzip-frame/gzip.bend as Gz
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -54,6 +55,11 @@ def WINk(+z: List<&2, U32>, +K: Nat, +hK: {Nat.is_lt(K, 1n+U32.to_nat(Tar.wcap()
   +e0 = Equal.cong(List<&2, U32>, Array<U32>, xs => Tar.wb_go(List.take(&2, U32, xs, K), Array.new(U32, 18n, 0), 0), List.drop(&2, U32, z, U64.to_nat(U64.zero())), z, Mg.DZ0(z))
   Equal.trans(Array<U32>, Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), K), Array.new(U32, 18n, 0), 0), Tar.wb_go(List.take(&2, U32, z, K), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(Pk.packr(18n, Lk.rev_onto(List.take(&2, U32, z, K), []))), e0, Aw.wb.new(18n, {==}, {==}, List.take(&2, U32, z, K), HLk(z, K, hK)))
 
+# WINk with the window named T0 (the fold kept off the window's array)
+def WINT(+z: List<&2, U32>, +K: Nat, +hK: {Nat.is_lt(K, 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}) -> {Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), K), Array.new(U32, 18n, 0), 0) == Arr.AR.toArr(T0(z, K)) : Array<U32>}:
+  Equal.trans(Array<U32>, Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), K), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(Pk.packr(18n, Lk.rev_onto(List.take(&2, U32, z, K), []))), Arr.AR.toArr(T0(z, K)),
+    WINk(z, K, hK), Equal.cong(Arr.D.BT, Array<U32>, t => Arr.AR.toArr(t), Pk.packr(18n, Lk.rev_onto(List.take(&2, U32, z, K), [])), T0(z, K), {==}))
+
 # the magic test on the first window
 def MGF(+x: U32, +y: U32, +s: List<&2, U32>, +K: Nat, +hK: {Nat.is_lt(K, 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}, +h2: {Nat.is_lt(1n, K) == True{} : Bool}) -> {Gz.is_gzip(Arr.AR.toArr(T0(Con{x, Con{y, s}}, K))) == (Arr.AR.toArr(T0(Con{x, Con{y, s}}, K)), mg(x, y)) : Array<U32> & Bool}:
   Mg.MAGW(T0(Con{x, Con{y, s}}, K), U32.and(x, 255), U32.and(y, 255), W0k(x, y, s, K, hK, h2), W1k(x, y, s, K, hK, h2))
@@ -75,7 +81,7 @@ def XIN_P(+x: U32, +y: U32, +s: List<&2, U32>, +k0: U32, +ek: {k0 == Tar.wcap() 
   +g = Tar.llen(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), K), 0)
   +hK = Equal.trans(Bool, Nat.is_lt(U32.to_nat(k0), 1n+U32.to_nat(Tar.wcap())), Nat.is_lt(U32.to_nat(Tar.wcap()), 1n+U32.to_nat(Tar.wcap())), True{}, Equal.cong(U32, Bool, u => Nat.is_lt(U32.to_nat(u), 1n+U32.to_nat(Tar.wcap())), k0, Tar.wcap(), ek), Nt.lt.self(U32.to_nat(Tar.wcap())))
   +h2 = Equal.trans(Bool, Nat.is_lt(1n, U32.to_nat(k0)), Nat.is_lt(1n, U32.to_nat(Tar.wcap())), True{}, Equal.cong(U32, Bool, u => Nat.is_lt(1n, U32.to_nat(u)), k0, Tar.wcap(), ek), Mg.UNTm(1, Tar.wcap(), {==}))
-  %Equal.sym(Array<U32>, Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), K), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(T0(z, K)), WINk(z, K, hK)) : {Tar.step(Tar.SXIn{False{}, X, v}, Tar.AData{(_, g)}) == Tar.pl_go(Tar.xinner(o), o, Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(T0(z, K)), Tar.CIn{g, U64.zero(), U32.is_lt(g, Tar.wcap()), "/dev/stdin"}}, X, v) : Tar.Go}
+  %Equal.sym(Array<U32>, Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), K), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(T0(z, K)), WINT(z, K, hK)) : {Tar.step(Tar.SXIn{False{}, X, v}, Tar.AData{(_, g)}) == Tar.pl_go(Tar.xinner(o), o, Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(T0(z, K)), Tar.CIn{g, U64.zero(), U32.is_lt(g, Tar.wcap()), "/dev/stdin"}}, X, v) : Tar.Go}
   IP(x, y, s, K, hK, h2, hm, g, o, ho, X, v)
 
 # run_list's first step, in pieces whose conversions stay generic (a
@@ -92,10 +98,11 @@ def QW(+xt: U32, +z: List<&2, U32>) -> {Tar.m_answer(Tar.QWho{}, MW0(xt, z)) == 
   {==}
 
 def SW(-mw: Tar.Mw) -> {Tar.m_steps(1n, Tar.Mt{Tar.SXWho{False{}, False{}, "-"}, Tar.Mr{Tar.AWho{1, 1, 18}, mw, False{}}}) == Tar.m_turn(Tar.x_in(False{}, Tar.xs_new(False{}), False{}, "-"), mw) : Tar.Mt}:
-  {==}
+  Equal.trans(Tar.Mt, Tar.m_steps(1n, Tar.Mt{Tar.SXWho{False{}, False{}, "-"}, Tar.Mr{Tar.AWho{1, 1, 18}, mw, False{}}}), Tar.m_turn(Tar.x_in(False{}, Tar.xs_new(U32.is_eq(1, 0)), False{}, "-"), mw), Tar.m_turn(Tar.x_in(False{}, Tar.xs_new(False{}), False{}, "-"), mw),
+    AK.SWK(False{}, False{}, "-", 1, 1, 18, mw), Equal.cong(Bool, Tar.Mt, b => Tar.m_turn(Tar.x_in(False{}, Tar.xs_new(b), False{}, "-"), mw), U32.is_eq(1, 0), False{}, {==}))
 
 def XI() -> {Tar.x_in(False{}, Tar.xs_new(False{}), False{}, "-") == Tar.Go{Tar.QFillIn{"/dev/stdin", U64.zero(), Array.new(U32, 18n, 0), 0, Tar.wcap()}, Tar.SXIn{False{}, Tar.xs_new(False{}), False{}}} : Tar.Go}:
-  {==}
+  AK.XIK(False{}, Tar.xs_new(False{}), False{})
 
 def START1(+xt: U32, +z: List<&2, U32>) -> {Tar.m_steps(1n, L1.S0(xt, z, False{})) == Tar.Mt{Tar.SXIn{False{}, Tar.xs_new(False{}), False{}}, Tar.m_answer(Tar.QFillIn{"/dev/stdin", U64.zero(), Array.new(U32, 18n, 0), 0, Tar.wcap()}, MW0(xt, z))} : Tar.Mt}:
   -A : Tar.Mt = Tar.Mt{Tar.SXWho{False{}, False{}, "-"}, Tar.Mr{Tar.AWho{1, 1, 18}, MW0(xt, z), False{}}}
@@ -107,8 +114,12 @@ def START1(+xt: U32, +z: List<&2, U32>) -> {Tar.m_steps(1n, L1.S0(xt, z, False{}
 
 # the read's answer (m_other), k0 a variable (instantiated by application:
 # a conversion never meets to_nat(wcap()))
-def AQF(+xt: U32, +z: List<&2, U32>, +k0: U32) -> {Tar.m_answer(Tar.QFillIn{"/dev/stdin", U64.zero(), Array.new(U32, 18n, 0), 0, k0}, MW0(xt, z)) == Tar.Mr{Tar.AData{(Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0), Tar.llen(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(k0)), 0))}, MW0(xt, z), False{}} : Tar.Mr}:
+# (any window A: the answer only carries it)
+def AQF.a(+xt: U32, +z: List<&2, U32>, +k0: U32, -A: Array<U32>) -> {Tar.m_answer(Tar.QFillIn{"/dev/stdin", U64.zero(), A, 0, k0}, MW0(xt, z)) == Tar.Mr{Tar.AData{(Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(k0)), A, 0), Tar.llen(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(k0)), 0))}, MW0(xt, z), False{}} : Tar.Mr}:
   {==}
+
+def AQF(+xt: U32, +z: List<&2, U32>, +k0: U32) -> {Tar.m_answer(Tar.QFillIn{"/dev/stdin", U64.zero(), Array.new(U32, 18n, 0), 0, k0}, MW0(xt, z)) == Tar.Mr{Tar.AData{(Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0), Tar.llen(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(k0)), 0))}, MW0(xt, z), False{}} : Tar.Mr}:
+  AQF.a(xt, z, k0, Array.new(U32, 18n, 0))
 
 # a running state, one step
 def STEP1(-st: Tar.St, -a: Tar.Ans, -mw: Tar.Mw) -> {Tar.m_steps(1n, Tar.Mt{st, Tar.Mr{a, mw, False{}}}) == Tar.m_turn(Tar.step(st, a), mw) : Tar.Mt}:

@@ -362,20 +362,21 @@ def TFD(+z: List<&2, U32>, -q: Tar.Req, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +s
                   %%Equal.sym(Tar.Oq, os, Tar.OqM{}, eo) : MQ(z, Tar.Mt{Tar.SOFeedIn{w, s, off, start, k, path, f, o, x, v}, Tar.m_answer(Tar.QFillIn{path, off, Arr.AR.toArr(t), start, k}, Tar.Mw{_, ps, inp, out, th, tr, ms, log})})
                   (Tar.Mt{Tar.SOFeedIn{w, s, off, start, k, path, f, o, x, v}, Tar.m_answer(Tar.QFillIn{path, off, Arr.AR.toArr(t), start, k}, %(MWO)s)}, ({==}, (({==}, ei), (t, (Equal.cong(List<&2, U32>, Tar.Ans, l => %(FL)s, inp, z, ei), p2)))))
 
-# the first fill (k0 a variable: wcap() is never expanded)
-def TXP(+z: List<&2, U32>, +k0: U32, mw: Tar.Mw) -> Type:
-  Sigma<&1, &1, Tar.Ans, a => Sigma<&1, &1, Tar.Mw, m => Pair({Tar.m_answer(Tar.QFillIn{%(SD)s, U64.zero(), Array.new(U32, 18n, 0), 0, k0}, mw) == Tar.Mr{a, m, False{}} : Tar.Mr}, Pair(mz(z, m), {a == %(FLK)s : Tar.Ans}))>>
+# the first fill (k0 a variable: wcap() is never expanded; the window A a
+# variable: TXK only carries it, so no conversion walks a closed one)
+def TXP(+z: List<&2, U32>, +k0: U32, mw: Tar.Mw, -A: Array<U32>) -> Type:
+  Sigma<&1, &1, Tar.Ans, a => Sigma<&1, &1, Tar.Mw, m => Pair({Tar.m_answer(Tar.QFillIn{%(SD)s, U64.zero(), A, 0, k0}, mw) == Tar.Mr{a, m, False{}} : Tar.Mr}, Pair(mz(z, m), {a == %(FLK)s : Tar.Ans}))>>
 
-def TXK(+z: List<&2, U32>, +k0: U32, mw: Tar.Mw, hm: mz(z, mw)) -> TXP(z, k0, mw):
+def TXK(+z: List<&2, U32>, +k0: U32, A: Array<U32>, mw: Tar.Mw, hm: mz(z, mw)) -> TXP(z, k0, mw, A):
   match mw:
     case Tar.Mw{os, +ps, +inp, +out, +th, +tr, +ms, +log}:
       match hm:
         case (eo, ei0):
           +ei = ei0
-          %%Equal.sym(Tar.Oq, os, Tar.OqM{}, eo) : TXP(z, k0, Tar.Mw{_, ps, inp, out, th, tr, ms, log})
+          %%Equal.sym(Tar.Oq, os, Tar.OqM{}, eo) : TXP(z, k0, Tar.Mw{_, ps, inp, out, th, tr, ms, log}, A)
           (%(FLI)s, (%(MWO)s, ({==}, (({==}, ei), Equal.cong(List<&2, U32>, Tar.Ans, l => %(FLL)s, inp, z, ei)))))
 
-def TXJ(+z: List<&2, U32>, +k0: U32, +gz: Bool, +x: Tar.Xs, +v: Bool, -mw: Tar.Mw, c: TXP(z, k0, mw), ek: {k0 == Tar.wcap() : U32}, hg: R6.gin(z, gz)) -> MQ(z, Tar.Mt{Tar.SXIn{gz, x, v}, Tar.m_answer(Tar.QFillIn{%(SD)s, U64.zero(), Array.new(U32, 18n, 0), 0, k0}, mw)}):
+def TXJ(+z: List<&2, U32>, +k0: U32, +gz: Bool, +x: Tar.Xs, +v: Bool, -mw: Tar.Mw, c: TXP(z, k0, mw, Array.new(U32, 18n, 0)), ek: {k0 == Tar.wcap() : U32}, hg: R6.gin(z, gz)) -> MQ(z, Tar.Mt{Tar.SXIn{gz, x, v}, Tar.m_answer(Tar.QFillIn{%(SD)s, U64.zero(), Array.new(U32, 18n, 0), 0, k0}, mw)}):
   match c:
     case (a, p):
       match p:
@@ -387,12 +388,12 @@ def TXJ(+z: List<&2, U32>, +k0: U32, +gz: Bool, +x: Tar.Xs, +v: Bool, -mw: Tar.M
                   %%Equal.sym(Tar.Mr, Tar.m_answer(Tar.QFillIn{%(SD)s, U64.zero(), Array.new(U32, 18n, 0), 0, k0}, mw), Tar.Mr{a, m, False{}}, er) : MQ(z, Tar.Mt{Tar.SXIn{gz, x, v}, _})
                   (Tar.Mt{Tar.SXIn{gz, x, v}, Tar.Mr{a, m, False{}}}, ({==}, (hm2, (k0, (ek, (ea, hg))))))
 
-def TXI(+z: List<&2, U32>, -q: Tar.Req, +gz: Bool, +x: Tar.Xs, +v: Bool, mw: Tar.Mw, hm: mz(z, mw), j: Pair({q == Tar.QFillIn{%(SD)s, U64.zero(), Array.new(U32, 18n, 0), 0, Tar.wcap()} : Tar.Req}, R6.gin(z, gz))) -> MQ(z, Tar.Mt{Tar.SXIn{gz, x, v}, Tar.m_answer(q, mw)}):
+def TXI(+z: List<&2, U32>, -q: Tar.Req, +gz: Bool, +x: Tar.Xs, +v: Bool, mw: Tar.Mw, hm: mz(z, mw), j: R6.GI(z, Tar.Go{q, Tar.SXIn{gz, x, v}})) -> MQ(z, Tar.Mt{Tar.SXIn{gz, x, v}, Tar.m_answer(q, mw)}):
   match j:
     case (eq, hg):
       %%Equal.sym(Tar.Req, q, Tar.QFillIn{%(SD)s, U64.zero(), Array.new(U32, 18n, 0), 0, Tar.wcap()}, eq) : MQ(z, Tar.Mt{Tar.SXIn{gz, x, v}, Tar.m_answer(_, mw)})
-      TXJ(z, Tar.wcap(), gz, x, v, mw, TXK(z, Tar.wcap(), mw, hm), {==}, hg)
-''' % dict(SD=SD, MWF=MWF, MWO=MWO, FL=FILLA('l', 'off', 'k', 'Arr.AR.toArr(t)', 'start'), FL0=FILLA('z', 'U64.zero()', 'Tar.wcap()', 'Array.new(U32, 18n, 0)', '0'), FLK=FILLA('z', 'U64.zero()', 'k0', 'Array.new(U32, 18n, 0)', '0'), FLI=FILLA('inp', 'U64.zero()', 'k0', 'Array.new(U32, 18n, 0)', '0'), FLL=FILLA('l', 'U64.zero()', 'k0', 'Array.new(U32, 18n, 0)', '0')))
+      TXJ(z, Tar.wcap(), gz, x, v, mw, TXK(z, Tar.wcap(), Array.new(U32, 18n, 0), mw, hm), {==}, hg)
+''' % dict(SD=SD, MWF=MWF, MWO=MWO, FL=FILLA('l', 'off', 'k', 'Arr.AR.toArr(t)', 'start'), FL0=FILLA('z', 'U64.zero()', 'Tar.wcap()', 'Array.new(U32, 18n, 0)', '0'), FLK=FILLA('z', 'U64.zero()', 'k0', 'A', '0'), FLI=FILLA('inp', 'U64.zero()', 'k0', 'A', '0'), FLL=FILLA('l', 'U64.zero()', 'k0', 'A', '0')))
 
 # TURN
 w('''

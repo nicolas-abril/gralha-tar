@@ -368,12 +368,22 @@ def sq(+z: List<&2, U32>, a: Array<U32>, +k0: U32) -> Rr.Gq:
   +bs = Sc.fill(z, U64.zero(), k0)
   Tar.gz_start(a, Tar.llen(bs, 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(bs, 0), k0), U64.from_u32(Tar.llen(bs, 0)), Tar.u64_max()), 1048576)
 
-def SQ(+z: List<&2, U32>, -a: Array<U32>, +k0: U32, +ea: {a == Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0) : Array<U32>}) -> {sq(z, a, k0) == ga(Sc.start(z, k0, 1048576, 18n, Rr.out_lim())) : Rr.Gq}:
+# sq unfolded (a variable: the one conversion that expands gz_start's own
+# reader windows; EQQ/EQY and SQ use it by instantiation)
+def SQD(+z: List<&2, U32>, -a: Array<U32>, +k0: U32) -> {sq(z, a, k0) == Tar.gz_start(a, Tar.llen(Sc.fill(z, U64.zero(), k0), 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(Sc.fill(z, U64.zero(), k0), 0), k0), U64.from_u32(Tar.llen(Sc.fill(z, U64.zero(), k0), 0)), Tar.u64_max()), 1048576) : Rr.Gq}:
+  {==}
+
+# at any window depth d (the window Sc.start fills stays folded)
+def SQ.d(+z: List<&2, U32>, -a: Array<U32>, +k0: U32, +d: Nat, +ea: {a == Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, d, 0), 0) : Array<U32>}) -> {sq(z, a, k0) == ga(Sc.start(z, k0, 1048576, d, Rr.out_lim())) : Rr.Gq}:
   +bs = Sc.fill(z, U64.zero(), k0)
   +L = BL.len(bs)
-  +e1 = Equal.cong(Array<U32>, Rr.Gq, y => sq(z, y, k0), a, Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0), ea)
-  +e2 = Equal.cong(U32, Rr.Gq, x => Tar.gz_start(Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0), x, Bool.pick(U64.U64, U32.is_lt(x, k0), U64.from_u32(x), Tar.u64_max()), 1048576), Tar.llen(bs, 0), L, LL(bs, 0))
-  Equal.trans(Rr.Gq, sq(z, a, k0), sq(z, Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0), k0), ga(Sc.start(z, k0, 1048576, 18n, Rr.out_lim())), e1, e2)
+  +e1 = Equal.cong(Array<U32>, Rr.Gq, y => sq(z, y, k0), a, Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, d, 0), 0), ea)
+  +e2 = Equal.cong(U32, Rr.Gq, x => Tar.gz_start(Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, d, 0), 0), x, Bool.pick(U64.U64, U32.is_lt(x, k0), U64.from_u32(x), Tar.u64_max()), 1048576), Tar.llen(bs, 0), L, LL(bs, 0))
+  +e3 = Equal.trans(Rr.Gq, sq(z, Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, d, 0), 0), k0), Tar.gz_start(Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, d, 0), 0), Tar.llen(bs, 0), Bool.pick(U64.U64, U32.is_lt(Tar.llen(bs, 0), k0), U64.from_u32(Tar.llen(bs, 0)), Tar.u64_max()), 1048576), ga(Sc.start(z, k0, 1048576, d, Rr.out_lim())), SQD(z, Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, d, 0), 0), k0), e2)
+  Equal.trans(Rr.Gq, sq(z, a, k0), sq(z, Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, d, 0), 0), k0), ga(Sc.start(z, k0, 1048576, d, Rr.out_lim())), e1, e3)
+
+def SQ(+z: List<&2, U32>, -a: Array<U32>, +k0: U32, +ea: {a == Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0) : Array<U32>}) -> {sq(z, a, k0) == ga(Sc.start(z, k0, 1048576, 18n, Rr.out_lim())) : Rr.Gq}:
+  SQ.d(z, a, k0, 18n, ea)
 
 # the start is reached (k0 = wcap() at the run's level)
 def ST1(+z: List<&2, U32>, -a: Array<U32>, +k0: U32, +ea: {a == Dr.put_bytes(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0) : Array<U32>}, +hk: {U32.is_le(k0, (1048576 - 16 : U32)) == True{} : Bool}, +hb: {U32.is_lt(1056, k0) == True{} : Bool}) -> RQ<z, sq(z, a, k0)>:

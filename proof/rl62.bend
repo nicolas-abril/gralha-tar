@@ -37,6 +37,7 @@ import ./rl48.bend as RL48
 import ./rl53.bend as RL53
 import ./rl54.bend as RL54
 import ./ls2.bend as L2
+import ./ak.bend as AK
 import ./xf1.bend as XF1
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -97,17 +98,20 @@ def ST2(+xt: U32, +B: List<&2, U32>, +C: Fs.World) -> {Tar.m_steps(2n, Tar.Mt{Ta
 
 # SXWho's step (mw a variable: the read is not evaluated)
 def SWG(+u: U32, +g: U32, +k: U32, -mw: Tar.Mw) -> {Tar.m_steps(1n, Tar.Mt{Tar.SXWho{False{}, False{}, "-"}, Tar.Mr{Tar.AWho{u, g, k}, mw, False{}}}) == Tar.m_turn(Tar.x_in(False{}, Tar.xs_new(U32.is_eq(u, 0)), False{}, "-"), mw) : Tar.Mt}:
-  {==}
+  AK.SWK(False{}, False{}, "-", u, g, k, mw)
 
 def XI(+X: Tar.Xs) -> {Tar.x_in(False{}, X, False{}, "-") == Tar.Go{Tar.QFillIn{"/dev/stdin", U64.zero(), Array.new(U32, 18n, 0), 0, Tar.wcap()}, Tar.SXIn{False{}, X, False{}}} : Tar.Go}:
-  {==}
+  AK.XIK(False{}, X, False{})
 
 def MT(-q: Tar.Req, -st: Tar.St, -mw: Tar.Mw) -> {Tar.m_turn(Tar.Go{q, st}, mw) == Tar.Mt{st, Tar.m_answer(q, mw)} : Tar.Mt}:
   {==}
 
-# the read's answer, k0 a variable
-def AQF(+xt: U32, +B: List<&2, U32>, +C: Fs.World, +k0: U32) -> {Tar.m_answer(Tar.QFillIn{"/dev/stdin", U64.zero(), Array.new(U32, 18n, 0), 0, k0}, MW3(xt, B, C)) == Tar.Mr{Tar.AData{(Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0), Tar.llen(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), 0))}, MW3(xt, B, C), False{}} : Tar.Mr}:
+# the read's answer, k0 a variable, any window A (the answer carries it)
+def AQF.a(+xt: U32, +B: List<&2, U32>, +C: Fs.World, +k0: U32, -A: Array<U32>) -> {Tar.m_answer(Tar.QFillIn{"/dev/stdin", U64.zero(), A, 0, k0}, MW3(xt, B, C)) == Tar.Mr{Tar.AData{(Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), A, 0), Tar.llen(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), 0))}, MW3(xt, B, C), False{}} : Tar.Mr}:
   {==}
+
+def AQF(+xt: U32, +B: List<&2, U32>, +C: Fs.World, +k0: U32) -> {Tar.m_answer(Tar.QFillIn{"/dev/stdin", U64.zero(), Array.new(U32, 18n, 0), 0, k0}, MW3(xt, B, C)) == Tar.Mr{Tar.AData{(Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0), Tar.llen(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), 0))}, MW3(xt, B, C), False{}} : Tar.Mr}:
+  AQF.a(xt, B, C, k0, Array.new(U32, 18n, 0))
 
 def STEP1(-st: Tar.St, -a: Tar.Ans, -mw: Tar.Mw) -> {Tar.m_steps(1n, Tar.Mt{st, Tar.Mr{a, mw, False{}}}) == Tar.m_turn(Tar.step(st, a), mw) : Tar.Mt}:
   {==}
@@ -246,7 +250,7 @@ def NTV0(+B: List<&2, U32>, +z0: U32, +ez: {z0 == 0 : U32}) -> {RL43.ntv(18n, Ta
 def EA(+B: List<&2, U32>, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +z0: U32, +ez: {z0 == 0 : U32}) -> {Arr.AR.toArr(L2.T0(B, U32.to_nat(k0))) == Arr.AR.toArr(RL43.ntv(18n, Tar.wcap(), Pk.Zt(18n), B, U64.zero(), z0, z0)) : Array<U32>}:
   +hK = HKW(k0, ek)
   Equal.trans(Array<U32>, Arr.AR.toArr(L2.T0(B, U32.to_nat(k0))), Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(RL43.ntv(18n, Tar.wcap(), Pk.Zt(18n), B, U64.zero(), z0, z0)),
-    Equal.sym(Array<U32>, Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(L2.T0(B, U32.to_nat(k0))), L2.WINk(B, U32.to_nat(k0), hK)),
+    Equal.sym(Array<U32>, Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(L2.T0(B, U32.to_nat(k0))), L2.WINT(B, U32.to_nat(k0), hK)),
     Equal.trans(Array<U32>, Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0), Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), Arr.AR.toArr(Pk.Zt(18n)), 0), Arr.AR.toArr(RL43.ntv(18n, Tar.wcap(), Pk.Zt(18n), B, U64.zero(), z0, z0)),
     Equal.cong(Array<U32>, Array<U32>, a => Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), a, 0), Array.new(U32, 18n, 0), Arr.AR.toArr(Pk.Zt(18n)), Pk.Zt.new(18n)),
     Equal.trans(Array<U32>, Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), Arr.AR.toArr(Pk.Zt(18n)), 0), Arr.AR.toArr(RL40.MS(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), 18n, Pk.Zt(18n), 0n)), Arr.AR.toArr(RL43.ntv(18n, Tar.wcap(), Pk.Zt(18n), B, U64.zero(), z0, z0)),

@@ -104,9 +104,9 @@ def STZ.k(+xt: U32, +ms: List<&2, CE1.Mm>, +b: List<&2, U32>, +F: String,
         case (+eI, s2):
           match s2:
             case (+e, g):
-              (RL36.COMP(1n, 3n, L1.S0F(b, True{}, Wo.typed(F), xt), Tar.m_turn(Tar.x_start(True{}, Tar.xs_new(False{}), False{}, Wo.typed(F)), Tar.Mw{Tar.OqY{0}, LF12.ps0F(F, b), b, [], xt, [], [], []}), XF23.ZLOOK0(Tar.xs_new(False{}), False{}, Tar.afd(), Tar.OqY{0}, LF12.ps0F(F, b), b, [], xt, [], [], [], b), L1.MS_ADD(1n, 3n, L1.S0F(b, True{}, Wo.typed(F), xt)), e1,
+              (RL36.STN(Nat.add(1n, 3n), 4n, L1.S0F(b, True{}, Wo.typed(F), xt), XF23.ZLOOK0(Tar.xs_new(False{}), False{}, Tar.afd(), Tar.OqY{0}, LF12.ps0F(F, b), b, [], xt, [], [], [], b), {==}, RL36.COMP(1n, 3n, L1.S0F(b, True{}, Wo.typed(F), xt), Tar.m_turn(Tar.x_start(True{}, Tar.xs_new(False{}), False{}, Wo.typed(F)), Tar.Mw{Tar.OqY{0}, LF12.ps0F(F, b), b, [], xt, [], [], []}), XF23.ZLOOK0(Tar.xs_new(False{}), False{}, Tar.afd(), Tar.OqY{0}, LF12.ps0F(F, b), b, [], xt, [], [], [], b), L1.MS_ADD(1n, 3n, L1.S0F(b, True{}, Wo.typed(F), xt)), e1,
                 Equal.trans(Tar.Mt, Tar.m_steps(3n, Tar.m_turn(Tar.x_start(True{}, Tar.xs_new(False{}), False{}, Wo.typed(F)), Tar.Mw{Tar.OqY{0}, LF12.ps0F(F, b), b, [], xt, [], [], []})), XF23.ZLOOK0(Tar.xs_new(False{}), False{}, Tar.afd(), Tar.OqY{0}, LF12.ps0F(F, b), I, [], xt, [], [], [], b), XF23.ZLOOK0(Tar.xs_new(False{}), False{}, Tar.afd(), Tar.OqY{0}, LF12.ps0F(F, b), b, [], xt, [], [], [], b), e,
-                  Equal.cong(List<&2, U32>, Tar.Mt, y => XF23.ZLOOK0(Tar.xs_new(False{}), False{}, Tar.afd(), Tar.OqY{0}, LF12.ps0F(F, b), y, [], xt, [], [], [], b), I, b, eI))), g)
+                  Equal.cong(List<&2, U32>, Tar.Mt, y => XF23.ZLOOK0(Tar.xs_new(False{}), False{}, Tar.afd(), Tar.OqY{0}, LF12.ps0F(F, b), y, [], xt, [], [], [], b), I, b, eI)))), g)
 
 def STZ.m(+xt: U32, +ms: List<&2, CE1.Mm>, +b: List<&2, U32>, +gzv: Gz.Gzip<b, CE2.plain(ms, 1024n)>, +hms: {CE21.msok(ms) == True{} : Bool},
     +Tp: U64.U64, +hTp: {Nat.is_lt(Pk.lenn(CE2.plain(ms, 1024n)), 1n+U64.to_nat(Tp)) == True{} : Bool},

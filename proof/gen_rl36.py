@@ -234,6 +234,12 @@ def RB(+t: U32, +n: U32) -> {Nat.is_lt(Nat.add($TN, $RN), $UP) == True{} : Bool}
 # Runs and writes compose
 # -----------------------
 
+# a run's count as a numeral: m_steps(n) where the steps are counted
+# Nat.add(a, b); keeps the caller's conversions rigid (an m_steps at two
+# spellings of one count is a full run)
+def STN(+n: Nat, +m: Nat, -t: Tar.Mt, -y: Tar.Mt, +en: {n == m : Nat}, +e: {Tar.m_steps(n, t) == y : Tar.Mt}) -> {Tar.m_steps(m, t) == y : Tar.Mt}:
+  Equal.trans(Tar.Mt, Tar.m_steps(m, t), Tar.m_steps(n, t), y, Equal.cong(Nat, Tar.Mt, k => Tar.m_steps(k, t), m, n, Equal.sym(Nat, n, m, en)), e)
+
 def COMP(+a: Nat, +b: Nat, -t: Tar.Mt, -u: Tar.Mt, -y: Tar.Mt, +ea: {Tar.m_steps(Nat.add(a, b), t) == Tar.m_steps(b, Tar.m_steps(a, t)) : Tar.Mt}, +e1: {Tar.m_steps(a, t) == u : Tar.Mt}, +e2: {Tar.m_steps(b, u) == y : Tar.Mt})
     -> {Tar.m_steps(Nat.add(a, b), t) == y : Tar.Mt}:
   Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(a, b), t), Tar.m_steps(b, Tar.m_steps(a, t)), y, ea,

@@ -26,6 +26,7 @@ import ./tm2.bend as TW
 import ./tm3.bend as Tm
 import ./ls1.bend as L1
 import ./ls2.bend as L2
+import ./ak.bend as AK
 import ./cl2.bend as C2
 import ./cl27.bend as CL27
 import ./rl29.bend as RL29
@@ -106,10 +107,10 @@ def ST2V(+xt: U32, +B: List<&2, U32>, +C: Fs.World, +v: Bool) -> {Tar.m_steps(2n
   {==}
 
 def SWGV(+u: U32, +g: U32, +k: U32, +v: Bool, -mw: Tar.Mw) -> {Tar.m_steps(1n, Tar.Mt{Tar.SXWho{False{}, v, "-"}, Tar.Mr{Tar.AWho{u, g, k}, mw, False{}}}) == Tar.m_turn(Tar.x_in(False{}, Tar.xs_new(U32.is_eq(u, 0)), v, "-"), mw) : Tar.Mt}:
-  {==}
+  AK.SWK(False{}, v, "-", u, g, k, mw)
 
 def XIV(+X: Tar.Xs, +v: Bool) -> {Tar.x_in(False{}, X, v, "-") == Tar.Go{Tar.QFillIn{"/dev/stdin", U64.zero(), Array.new(U32, 18n, 0), 0, Tar.wcap()}, Tar.SXIn{False{}, X, v}} : Tar.Go}:
-  {==}
+  AK.XIK(False{}, X, v)
 
 def XINXV(+B: List<&2, U32>, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +hm: {L2.mgz(B) == False{} : Bool}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64}, +X: Tar.Xs, +v: Bool)
     -> {Tar.step(Tar.SXIn{False{}, X, v}, Tar.AData{(Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0), Tar.llen(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), 0))}) == Tar.pl_go(Tar.xinner(o), o, Tar.AcWin{Tar.WHead{0}, Arr.AR.toArr(L2.T0(B, U32.to_nat(k0))), Tar.CIn{Tar.llen(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), 0), U64.zero(), U32.is_lt(Tar.llen(List.take(&2, U32, List.drop(&2, U32, B, U64.to_nat(U64.zero())), U32.to_nat(k0)), 0), Tar.wcap()), "/dev/stdin"}}, X, v) : Tar.Go}:

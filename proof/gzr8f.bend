@@ -25,6 +25,7 @@ import ./xf2.bend as XF2
 import ./xf5.bend as XF5
 import ../world.bend as Wo
 import ./mgw.bend as Mg
+import ./ak.bend as AK
 import ./sk1.bend as S1
 import ./aw.bend as Aw
 import ./tm3.bend as Tm
@@ -100,7 +101,7 @@ def GM(+z: List<&2, U32>, +k0: U32, +hK: {Nat.is_lt(U32.to_nat(k0), 1n+U32.to_na
     case True{}:
       GMI(z, k0, WB.MIR(Tar.wb_go(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0)))
     case False{}:
-      (Pk.packr(18n, Lk.rev_onto(List.take(&2, U32, z, U32.to_nat(k0)), [])), (True{}, (Equal.sym(Array<U32>, Tar.wb_go(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(Pk.packr(18n, Lk.rev_onto(List.take(&2, U32, z, U32.to_nat(k0)), []))), WINk(z, U32.to_nat(k0), hK)), (MTWk(z, U32.to_nat(k0), hK, h2, hg), {==}))))
+      (Pk.packr(18n, Lk.rev_onto(List.take(&2, U32, z, U32.to_nat(k0)), [])), (True{}, (Equal.sym(Array<U32>, Tar.wb_go(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(Pk.packr(18n, Lk.rev_onto(List.take(&2, U32, z, U32.to_nat(k0)), []))), Equal.trans(Array<U32>, Tar.wb_go(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0), Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(Pk.packr(18n, Lk.rev_onto(List.take(&2, U32, z, U32.to_nat(k0)), []))), Equal.cong(List<&2, U32>, Array<U32>, l => Tar.wb_go(l, Array.new(U32, 18n, 0), 0), Sc.fill(z, U64.zero(), k0), List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(k0)), {==}), WINk(z, U32.to_nat(k0), hK))), (Equal.trans(Array<U32> & Bool, Gz.is_gzip(Tar.wb_go(Sc.fill(z, U64.zero(), k0), Array.new(U32, 18n, 0), 0)), Gz.is_gzip(Tar.wb_go(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(k0)), Array.new(U32, 18n, 0), 0)), (Arr.AR.toArr(Pk.packr(18n, Lk.rev_onto(List.take(&2, U32, z, U32.to_nat(k0)), []))), True{}), Equal.cong(List<&2, U32>, Array<U32> & Bool, l => Gz.is_gzip(Tar.wb_go(l, Array.new(U32, 18n, 0), 0)), Sc.fill(z, U64.zero(), k0), List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(k0)), {==}), MTWk(z, U32.to_nat(k0), hK, h2, hg)), {==}))))
 
 # an fs answer: x_ans's move spent
 def XSS(+z: List<&2, U32>, +dm: R2.DM<z>, -r0: Tar.Fx, c: R6.FXR(r0), k: Tar.Cx, j: R6.cz(z, k)) -> R6.GZ(z, Tar.x_spend(r0, k)):
@@ -1062,7 +1063,10 @@ def SZU(+z: List<&2, U32>, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, st: Tar.St
           match hm:
             case (eo, ei0):
               +ei = ei0
+              %Equal.sym(Tar.Go, Tar.x_sized(True{}, gz, x, v, fd, Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}), Tar.x_size(gz, x, v, fd, size), AK.XZK(gz, x, v, fd, t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min)) : R7.MQ(z, Tar.m_turn(_, Tar.Mw{os, ps, inp, out, th, tr, ms, log}))
               %Equal.sym(Tar.Oq, os, Tar.OqM{}, eo) : R7.MQ(z, Tar.m_turn(Tar.x_size(gz, x, v, fd, size), Tar.Mw{_, ps, inp, out, th, tr, ms, log}))
+              %Equal.sym(Tar.Go, Tar.x_size(gz, x, v, fd, size), Tar.Go{Tar.QPreadIn{fd, U64.zero(), Array.new(U32, 18n, 0), 0, U64.clamp(size, Tar.wcap())}, Tar.SXFirst{gz, x, v, fd, size, U64.clamp(size, Tar.wcap())}}, AK.XSK(gz, x, v, fd, size)) : R7.MQ(z, Tar.m_turn(_, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}))
+              %Equal.sym(Tar.Mt, Tar.m_turn(Tar.Go{Tar.QPreadIn{fd, U64.zero(), Array.new(U32, 18n, 0), 0, U64.clamp(size, Tar.wcap())}, Tar.SXFirst{gz, x, v, fd, size, U64.clamp(size, Tar.wcap())}}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log}), Tar.Mt{Tar.SXFirst{gz, x, v, fd, size, U64.clamp(size, Tar.wcap())}, Tar.m_answer(Tar.QPreadIn{fd, U64.zero(), Array.new(U32, 18n, 0), 0, U64.clamp(size, Tar.wcap())}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log})}, AK.TPK(Tar.QPreadIn{fd, U64.zero(), Array.new(U32, 18n, 0), 0, U64.clamp(size, Tar.wcap())}, Tar.SXFirst{gz, x, v, fd, size, U64.clamp(size, Tar.wcap())}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log})) : R7.MQ(z, _)
               %Equal.sym(U32, fd, Tar.afd(), efd) : R7.MQ(z, Tar.Mt{Tar.SXFirst{gz, x, v, fd, size, U64.clamp(size, Tar.wcap())}, Tar.m_answer(Tar.QPreadIn{_, U64.zero(), Array.new(U32, 18n, 0), 0, U64.clamp(size, Tar.wcap())}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log})})
               (Tar.Mt{Tar.SXFirst{gz, x, v, fd, size, U64.clamp(size, Tar.wcap())}, Tar.m_answer(Tar.QPreadIn{Tar.afd(), U64.zero(), Array.new(U32, 18n, 0), 0, U64.clamp(size, Tar.wcap())}, Tar.Mw{Tar.OqM{}, ps, inp, out, th, tr, ms, log})}, ({==}, (({==}, ei), (efd, (sk, ({==}, ((List.take(&2, U32, List.drop(&2, U32, inp, U64.to_nat(U64.zero())), U32.to_nat(U64.clamp(size, Tar.wcap()))), ({==}, G10.PRF(inp, z, ei, U64.zero(), U64.clamp(size, Tar.wcap())))), hg)))))))
 
@@ -1241,7 +1245,8 @@ def XFK(+z: List<&2, U32>, +dm: R2.DM<z>, +size: U64.U64, +esz: {U64.to_nat(size
   +K = U64.clamp(size, Tar.wcap())
   +e1 = Equal.trans(Array<U32>, Arr.AR.toArr(t), Tar.wb_go(Sc.fill(z, U64.zero(), K), Array.new(U32, 18n, 0), 0), Dr.put_bytes(Sc.fill(z, U64.zero(), K), Array.new(U32, 18n, 0), 0), eT, R1.WBP(Sc.fill(z, U64.zero(), K), Array.new(U32, 18n, 0), 0))
   +e2 = Equal.cong(List<&2, U32>, Array<U32>, l => Dr.put_bytes(List.take(&2, U32, l, U32.to_nat(K)), Array.new(U32, 18n, 0), 0), List.drop(&2, U32, z, U64.to_nat(U64.zero())), z, Mg.DZ0(z))
-  +ea = Equal.trans(Array<U32>, Arr.AR.toArr(t), Dr.put_bytes(Sc.fill(z, U64.zero(), K), Array.new(U32, 18n, 0), 0), Dr.put_bytes(List.take(&2, U32, z, U32.to_nat(K)), Array.new(U32, 18n, 0), 0), e1, e2)
+  +e3 = Equal.trans(Array<U32>, Dr.put_bytes(Sc.fill(z, U64.zero(), K), Array.new(U32, 18n, 0), 0), Dr.put_bytes(List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(K)), Array.new(U32, 18n, 0), 0), Dr.put_bytes(List.take(&2, U32, z, U32.to_nat(K)), Array.new(U32, 18n, 0), 0), Equal.cong(List<&2, U32>, Array<U32>, l => Dr.put_bytes(l, Array.new(U32, 18n, 0), 0), Sc.fill(z, U64.zero(), K), List.take(&2, U32, List.drop(&2, U32, z, U64.to_nat(U64.zero())), U32.to_nat(K)), {==}), e2)
+  +ea = Equal.trans(Array<U32>, Arr.AR.toArr(t), Dr.put_bytes(Sc.fill(z, U64.zero(), K), Array.new(U32, 18n, 0), 0), Dr.put_bytes(List.take(&2, U32, z, U32.to_nat(K)), Array.new(U32, 18n, 0), 0), e1, e3)
   +eq = Equal.cong(Array<U32>, Rr.Gq, a => Tar.gz_start(a, K, size, 1048576), Dr.put_bytes(List.take(&2, U32, z, U32.to_nat(K)), Array.new(U32, 18n, 0), 0), Arr.AR.toArr(t), Equal.sym(Array<U32>, Arr.AR.toArr(t), Dr.put_bytes(List.take(&2, U32, z, U32.to_nat(K)), Array.new(U32, 18n, 0), 0), ea))
   F1.FKT(z, Tar.gz_start(Dr.put_bytes(List.take(&2, U32, z, U32.to_nat(K)), Array.new(U32, 18n, 0), 0), K, size, 1048576), Tar.gz_start(Arr.AR.toArr(t), K, size, 1048576), eq,
     F1.FK0(z, dm, K, size, esz, XF20.KZI(z, size, esz, Tar.wcap()), XF20.KK(size, Tar.wcap(), {==}), XF20.KB(size, Tar.wcap(), XF21.HC(Tar.wcap(), {==}))))
@@ -1260,21 +1265,25 @@ def XFG.m(+z: List<&2, U32>, +dm: R2.DM<z>, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd
                   +t = t0
                   %Equal.sym(Array<U32> & Bool, Gz.is_gzip(Tar.wb_go(Sc.fill(z, U64.zero(), U64.clamp(size, Tar.wcap())), Array.new(U32, 18n, 0), 0)), (Arr.AR.toArr(t), m), em) : R6.GZ(z, Tar.x_first(_, gz, x, v, fd, size, U64.clamp(size, Tar.wcap())))
                   %Equal.sym(Bool, gz || m, True{}, hm) : R6.GZ(z, Tar.x_gz(_, Arr.AR.toArr(t), x, v, fd, size, U64.clamp(size, Tar.wcap())))
+                  %Equal.sym(Tar.Go, Tar.x_gz(True{}, Arr.AR.toArr(t), x, v, fd, size, U64.clamp(size, Tar.wcap())), Tar.pl_go(Tar.xinner(size), Tar.u64_max(), Tar.AcRd{Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), U64.clamp(size, Tar.wcap()), size, 1048576), fd}, x, v), AK.XGK(Arr.AR.toArr(t), x, v, fd, size, U64.clamp(size, Tar.wcap()))) : R6.GZ(z, _)
                   R6.PLR(z, dm, Tar.xinner(size), Tar.u64_max(), Tar.WHead{0}, Tar.gz_start(Arr.AR.toArr(t), U64.clamp(size, Tar.wcap()), size, 1048576), fd, x, v, (F1.FKk{XFK(z, dm, size, esz, t, eT)}, efd))
 
 def FSB(+z: List<&2, U32>, +dm: R2.DM<z>, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, +size: U64.U64, +k: U32, mw: Tar.Mw, hm: R7.mz(z, mw), +efd: {fd == Tar.afd() : U32}, +esz: {U64.to_nat(size) == Pk.lenn(z) : Nat}, +ek: {k == U64.clamp(size, Tar.wcap()) : U32}, hg: R6.gin(z, gz), +bs: List<&2, U32>, b: Bool, +hb: {Tar.rd_ok(0, Tar.llen(bs, 0), k) == b : Bool}, full: G10.FULLB(z, U64.zero(), k, bs, b))
     -> R7.MQ(z, Tar.m_turn(Tar.step(Tar.SXFirst{gz, x, v, fd, size, k}, Tar.ARead{Tar.wb_go(bs, Array.new(U32, 18n, 0), 0), 0, Tar.llen(bs, 0)}), mw)):
   match b:
     case True{}:
+      %Equal.sym(Tar.Go, Tar.step(Tar.SXFirst{gz, x, v, fd, size, k}, Tar.ARead{Tar.wb_go(bs, Array.new(U32, 18n, 0), 0), 0, Tar.llen(bs, 0)}), Tar.rd_full(Tar.rd_ok(0, Tar.llen(bs, 0), k), Tar.x_first(Gz.is_gzip(Tar.wb_go(bs, Array.new(U32, 18n, 0), 0)), gz, x, v, fd, size, k)), AK.FRK(gz, x, v, fd, size, k, Tar.wb_go(bs, Array.new(U32, 18n, 0), 0), 0, Tar.llen(bs, 0))) : R7.MQ(z, Tar.m_turn(_, mw))
       %Equal.sym(Bool, Tar.rd_ok(0, Tar.llen(bs, 0), k), True{}, hb) : R7.MQ(z, Tar.m_turn(Tar.rd_full(_, Tar.x_first(Gz.is_gzip(Tar.wb_go(bs, Array.new(U32, 18n, 0), 0)), gz, x, v, fd, size, k)), mw))
       %Equal.sym(List<&2, U32>, bs, Sc.fill(z, U64.zero(), k), full) : R7.MQ(z, Tar.m_turn(Tar.rd_full(True{}, Tar.x_first(Gz.is_gzip(Tar.wb_go(_, Array.new(U32, 18n, 0), 0)), gz, x, v, fd, size, k)), mw))
       %Equal.sym(U32, k, U64.clamp(size, Tar.wcap()), ek) : R7.MQ(z, Tar.m_turn(Tar.rd_full(True{}, Tar.x_first(Gz.is_gzip(Tar.wb_go(Sc.fill(z, U64.zero(), _), Array.new(U32, 18n, 0), 0)), gz, x, v, fd, size, _)), mw))
+      %Equal.sym(Tar.Go, Tar.rd_full(True{}, Tar.x_first(Gz.is_gzip(Tar.wb_go(Sc.fill(z, U64.zero(), U64.clamp(size, Tar.wcap())), Array.new(U32, 18n, 0), 0)), gz, x, v, fd, size, U64.clamp(size, Tar.wcap()))), Tar.x_first(Gz.is_gzip(Tar.wb_go(Sc.fill(z, U64.zero(), U64.clamp(size, Tar.wcap())), Array.new(U32, 18n, 0), 0)), gz, x, v, fd, size, U64.clamp(size, Tar.wcap())), AK.RFK(Tar.x_first(Gz.is_gzip(Tar.wb_go(Sc.fill(z, U64.zero(), U64.clamp(size, Tar.wcap())), Array.new(U32, 18n, 0), 0)), gz, x, v, fd, size, U64.clamp(size, Tar.wcap())))) : R7.MQ(z, Tar.m_turn(_, mw))
       R7.TURNG(z, Tar.x_first(Gz.is_gzip(Tar.wb_go(Sc.fill(z, U64.zero(), U64.clamp(size, Tar.wcap())), Array.new(U32, 18n, 0), 0)), gz, x, v, fd, size, U64.clamp(size, Tar.wcap())), XFG.m(z, dm, gz, x, v, fd, efd, size, esz, GMF(z, size, esz, gz, hg)), mw, hm)
     case False{}:
+      %Equal.sym(Tar.Go, Tar.step(Tar.SXFirst{gz, x, v, fd, size, k}, Tar.ARead{Tar.wb_go(bs, Array.new(U32, 18n, 0), 0), 0, Tar.llen(bs, 0)}), Tar.rd_full(Tar.rd_ok(0, Tar.llen(bs, 0), k), Tar.x_first(Gz.is_gzip(Tar.wb_go(bs, Array.new(U32, 18n, 0), 0)), gz, x, v, fd, size, k)), AK.FRK(gz, x, v, fd, size, k, Tar.wb_go(bs, Array.new(U32, 18n, 0), 0), 0, Tar.llen(bs, 0))) : R7.MQ(z, Tar.m_turn(_, mw))
       %Equal.sym(Bool, Tar.rd_ok(0, Tar.llen(bs, 0), k), False{}, hb) : R7.MQ(z, Tar.m_turn(Tar.rd_full(_, Tar.x_first(Gz.is_gzip(Tar.wb_go(bs, Array.new(U32, 18n, 0), 0)), gz, x, v, fd, size, k)), mw))
       DIEM(z, "tar: error reading the archive", mw, hm)
 
-def FSS(+z: List<&2, U32>, +dm: R2.DM<z>, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, +size: U64.U64, +k: U32, -ans: Tar.Ans, mw: Tar.Mw, h: Pair(R7.mz(z, mw), Pair({fd == Tar.afd() : U32}, Pair({U64.to_nat(size) == Pk.lenn(z) : Nat}, Pair({k == U64.clamp(size, Tar.wcap()) : U32}, Pair(G10.RDA(z, ans, U64.zero(), k, Array.new(U32, 18n, 0), 0), R6.gin(z, gz)))))))
+def FSS(+z: List<&2, U32>, +dm: R2.DM<z>, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, +size: U64.U64, +k: U32, -ans: Tar.Ans, mw: Tar.Mw, h: R7.QS(z, Tar.SXFirst{gz, x, v, fd, size, k}, ans, mw))
     -> R7.MQ(z, Tar.m_turn(Tar.step(Tar.SXFirst{gz, x, v, fd, size, k}, ans), mw)):
   match h:
     case (hm, p):

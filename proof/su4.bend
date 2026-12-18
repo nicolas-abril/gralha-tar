@@ -12,6 +12,7 @@ import ../core.bend as Tar
 import ../../bend2-libs/ustar/hdr.bend as Hd
 import ./su1.bend as S1
 import ./su2.bend as S2
+import ./ak.bend as AK
 import ./su3.bend as S3
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/u64/u64.bend as U64
@@ -861,6 +862,7 @@ def XW(ok: Bool, +err: U32, w: Tar.Want, a: Array<U32>, src: Tar.Src, f: Nat, +o
 def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: U32, +size: U64.U64, +k: U32, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.x_gz(z, a, x, v, path, size, k)):
   match z:
     case True{}:
+      %Equal.sym(Tar.Go, Tar.x_gz(True{}, a, x, v, path, size, k), Tar.pl_go(Tar.xinner(size), Tar.u64_max(), Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path}, x, v), AK.XGK(a, x, v, path, size, k)) : S2.GP(_)
       PLR(Tar.xinner(size), Tar.u64_max(), Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path, x, v, hx)
     case False{}:
       PLW(Tar.xinner(size), Tar.u64_max(), Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, path}, x, v, hx)
@@ -886,6 +888,7 @@ def XSZD(ok: Bool, gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, st: Tar.Stt, +hx: {
     case True{}:
       match st:
         case Tar.Stt{t, mode, uid, gid, +size, mtime, ns, dev, ino, nlink, maj, min}:
+          %Equal.sym(Tar.Go, Tar.x_sized(True{}, gz, x, v, fd, Tar.Stt{t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min}), Tar.x_size(gz, x, v, fd, size), AK.XZK(gz, x, v, fd, t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min)) : S2.GP(_)
           XSZ(gz, x, v, fd, size, hx)
     case False{}:
       S3.DIE("tar: cannot read the archive's size")
@@ -927,6 +930,7 @@ def FDI(r: Array<U32> & U32, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, 
 def INGO(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +o: U64.U64, +x: Tar.Xs, +v: Bool, +hx: {S1.xok(x) == True{} : Bool}) -> S2.GP(Tar.in_go(z, short, a, got, o, x, v)):
   match z:
     case True{}:
+      %Equal.sym(Tar.Go, Tar.in_go(True{}, short, a, got, o, x, v), Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), o), 1048576), Tar.in_fd()}, x, v), AK.IGK(short, a, got, o, x, v)) : S2.GP(_)
       PLR(Tar.xinner(o), o, Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), o), 1048576), Tar.in_fd(), x, v, hx)
     case False{}:
       PLW(Tar.xinner(o), o, Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}, x, v, hx)

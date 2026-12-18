@@ -14,6 +14,7 @@ import ./fsm1.bend as F1
 import ./fst4.bend as G
 import ./sx1.bend as S
 import ./sx2.bend as X
+import ./ak.bend as AK
 import ./sx4.bend as R
 import ./sxr1.bend as R1
 import ./sxr2.bend as R2
@@ -68,6 +69,7 @@ def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: U32, +size: U64.U64
     -> X.GQ(Tar.x_gz(z, a, x, v, path, size, k), H):
   match z:
     case True{}:
+      %Equal.sym(Tar.Go, Tar.x_gz(True{}, a, x, v, path, size, k), Tar.pl_go(Tar.xinner(size), Tar.u64_max(), Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path}, x, v), AK.XGK(a, x, v, path, size, k)) : X.GQ(_, H)
       R2.PLG(Tar.xinner(size), Tar.u64_max(), Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path}, x, v, H,
         (R1.KRd{}, (Tar.WHead{0}, (Tar.gz_start(a, k, size, 1048576), (path, ({==}, h))))), R2.SUP(Tar.xinner(size)))
     case False{}:
@@ -99,6 +101,7 @@ def INGO(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +O: U64.U64, +x: Tar.X
     -> X.GQ(Tar.in_go(z, short, a, got, O, x, v), H):
   match z:
     case True{}:
+      %Equal.sym(Tar.Go, Tar.in_go(True{}, short, a, got, O, x, v), Tar.pl_go(Tar.xinner(O), O, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), O), 1048576), Tar.in_fd()}, x, v), AK.IGK(short, a, got, O, x, v)) : X.GQ(_, H)
       INGOR(short, a, got, O, x, v, H, h)
     case False{}:
       INGOW(short, a, got, O, x, v, H, h)
@@ -152,7 +155,7 @@ def XSIZED(ok: Bool, +gz: Bool, +x: Tar.Xs, +v: Bool, +fd: U32, st: Tar.Stt, +H:
     case True{}:
       match st:
         case Tar.Stt{t, mode, uid, gid, +size, mtime, ns, dev, ino, nlink, maj, min}:
-          (Tar.x_size(gz, x, v, fd, size), ({==}, +u => h))
+          (Tar.x_size(gz, x, v, fd, size), (AK.XZK(gz, x, v, fd, t, mode, uid, gid, size, mtime, ns, dev, ino, nlink, maj, min), +u => h))
     case False{}:
       (Tar.x_sized(False{}, gz, x, v, fd, st), ({==}, +u => {==}))
 

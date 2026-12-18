@@ -26,8 +26,10 @@ import Base
 import ../core.bend as Tar
 import ../../bend2-libs/ustar/hdr.bend as Hd
 import ./tm1.bend as T1
+import ./ak.bend as AK
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
+import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ../../bend2-libs/u64/u64.bend as U64
 import ../../bend2-libs/u64/PROOF.bend as UP
 import ../../bend2-libs/u64/proof/nat.bend as Nx
@@ -70,14 +72,6 @@ def QLT(+a: Nat, +b: Nat, +h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(
 def QLE(+a: Nat, +b: Nat, +h: {Nat.is_lt(a, 1n+b) == True{} : Bool}) -> {Nat.is_lt(qd(a), 1n+qd(b)) == True{} : Bool}:
   Nt.DM(Nat.double(a), Nat.double(b), Nt.DM(a, b, h))
 
-# the inner fuel is 2^20
-def PWU(d: Nat, +v: Nat) -> {Tar.pow2v(d, v) == U64.up(d, v) : Nat}:
-  match d:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      Equal.cong(Nat, Nat, z => Nat.double(z), Tar.pow2v(p, v), U64.up(p, v), PWU(p, v))
-
 # x < 2x for x > 0
 def DBL(x: Nat, +h: {Nat.is_lt(0n, x) == True{} : Bool}) -> {Nat.is_lt(x, Nat.double(x)) == True{} : Bool}:
   match x:
@@ -86,14 +80,25 @@ def DBL(x: Nat, +h: {Nat.is_lt(0n, x) == True{} : Bool}) -> {Nat.is_lt(x, Nat.do
     case 1n+(+y):
       Nt.LE2(y)
 
-def KLT0() -> {Nat.is_lt(Tar.pow2v(20n, 1n), U64.up(21n, 1n)) == True{} : Bool}:
-  %Equal.sym(Nat, Tar.pow2v(20n, 1n), U64.up(20n, 1n), PWU(20n, 1n)) : {Nat.is_lt(_, U64.up(21n, 1n)) == True{} : Bool}
-  DBL(U64.up(20n, 1n), Nx.pos0(20n))
-
-def KLT(o: U64.U64) -> {Nat.is_lt(Tar.xinner(o), U64.up(21n, 1n)) == True{} : Bool}:
+# xinner(o) is 2^20: the one closed compare of the inner fuel (is_eq of the
+# two numbers, evaluated once; an EQUALITY by conversion overflows the
+# checker). Everything else about xinner is stated over up(d, 1) (UPD at
+# a symbolic d) and reached from here by rewriting.
+def XIE(o: U64.U64) -> {Tar.xinner(o) == U64.up(20n, 1n) : Nat}:
   match o:
     case U64.U64{hi, lo}:
-      KLT0()
+      Pk.eq.true(Tar.xinner(U64.U64{hi, lo}), U64.up(20n, 1n), {==})
+
+# up(1 + d, v) is up(d, v) doubled (symbolic d)
+def UPD(+d: Nat, +v: Nat) -> {U64.up(1n+d, v) == Nat.double(U64.up(d, v)) : Nat}:
+  {==}
+
+def KLT(+o: U64.U64) -> {Nat.is_lt(Tar.xinner(o), U64.up(21n, 1n)) == True{} : Bool}:
+  +U = U64.up(20n, 1n)
+  +e = Equal.cong(Nat, Bool, y => Nat.is_lt(y, U64.up(21n, 1n)), Tar.xinner(o), U, XIE(o))
+  +f = Equal.cong(Nat, Bool, y => Nat.is_lt(U, y), U64.up(21n, 1n), Nat.double(U), UPD(20n, 1n))
+  Equal.trans(Bool, Nat.is_lt(Tar.xinner(o), U64.up(21n, 1n)), Nat.is_lt(U, U64.up(21n, 1n)), True{}, e,
+    Equal.trans(Bool, Nat.is_lt(U, U64.up(21n, 1n)), Nat.is_lt(U, Nat.double(U)), True{}, f, DBL(U, Nx.pos0(20n))))
 
 # u64's law is_zero (its proof's body)
 def ISZ(+h: U32, +l: U32) -> {U64.is_zero(U64.U64{h, l}) == Nat.is_eq(U64.to_nat(U64.U64{h, l}), 0n) : Bool}:
@@ -1087,6 +1092,7 @@ def FDI(r: Array<U32> & U32, w: Tar.Want, s: Rr.Gs, +off: U64.U64, +start: U32, 
 def ING(z: Bool, +short: Bool, a: Array<U32>, +got: U32, +o: U64.U64, +x: Tar.Xs, +v: Bool, +G: Nat, +hf: {Nat.is_lt(qd(pot(Tar.xinner(o), o)), 1n+G) == True{} : Bool}) -> GR(Tar.in_go(z, short, a, got, o, x, v), G):
   match z:
     case True{}:
+      %Equal.sym(Tar.Go, Tar.in_go(True{}, short, a, got, o, x, v), Tar.pl_go(Tar.xinner(o), o, Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), o), 1048576), Tar.in_fd()}, x, v), AK.IGK(short, a, got, o, x, v)) : GR(_, G)
       PLTR(Tar.xinner(o), o, Tar.WHead{0}, Tar.gz_start(a, got, Bool.pick(U64.U64, short, U64.from_u32(got), o), 1048576), Tar.in_fd(), x, v, G, hf)
     case False{}:
       PLT(Tar.xinner(o), o, Tar.WHead{0}, a, Tar.CIn{got, U64.zero(), short, "/dev/stdin"}, x, v, G, hf)
@@ -1104,6 +1110,7 @@ def INF(r: Array<U32> & U32, +gz: Bool, +x: Tar.Xs, +v: Bool, +G: Nat, +hY: {Nat
 def XGZ(z: Bool, a: Array<U32>, +x: Tar.Xs, +v: Bool, +path: U32, +size: U64.U64, +k: U32, +gz: Bool, +G: Nat, +hY: {Nat.is_lt(qd(yq(gz)), 1n+G) == True{} : Bool}) -> GR(Tar.x_gz(z, a, x, v, path, size, k), G):
   match z:
     case True{}:
+      %Equal.sym(Tar.Go, Tar.x_gz(True{}, a, x, v, path, size, k), Tar.pl_go(Tar.xinner(size), Tar.u64_max(), Tar.AcRd{Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path}, x, v), AK.XGK(a, x, v, path, size, k)) : GR(_, G)
       PLTR(Tar.xinner(size), Tar.u64_max(), Tar.WHead{0}, Tar.gz_start(a, k, size, 1048576), path, x, v, G, Nt.le.trans(qd(pot(Tar.xinner(size), Tar.u64_max())), qd(yq(gz)), G, VQG2(size, Tar.u64_max(), gz), hY))
     case False{}:
       PLT(Tar.xinner(size), Tar.u64_max(), Tar.WHead{0}, a, Tar.CFile{k, U64.zero(), size, path}, x, v, G, Nt.le.trans(qd(pot(Tar.xinner(size), Tar.u64_max())), qd(yq(gz)), G, VQG2(size, Tar.u64_max(), gz), hY))

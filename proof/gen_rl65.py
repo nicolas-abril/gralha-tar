@@ -86,6 +86,7 @@ import ./tm2.bend as TW
 import ./tm3.bend as Tm
 import ./ls1.bend as L1
 import ./ls2.bend as L2
+import ./ak.bend as AK
 import ./cl2.bend as C2
 import ./cl27.bend as CL27
 import ./rl29.bend as RL29
@@ -166,10 +167,10 @@ def ST2V(+xt: U32, +B: List<&2, U32>, +C: Fs.World, +v: Bool) -> {{Tar.m_steps(2
   {{==}}
 
 def SWGV(+u: U32, +g: U32, +k: U32, +v: Bool, -mw: Tar.Mw) -> {{Tar.m_steps(1n, Tar.Mt{{Tar.SXWho{{False{{}}, v, "-"}}, Tar.Mr{{Tar.AWho{{u, g, k}}, mw, False{{}}}}}}) == Tar.m_turn(Tar.x_in(False{{}}, Tar.xs_new(U32.is_eq(u, 0)), v, "-"), mw) : Tar.Mt}}:
-  {{==}}
+  AK.SWK(False{{}}, v, "-", u, g, k, mw)
 
 def XIV(+X: Tar.Xs, +v: Bool) -> {{Tar.x_in(False{{}}, X, v, "-") == Tar.Go{{{QFW}, Tar.SXIn{{False{{}}, X, v}}}} : Tar.Go}}:
-  {{==}}
+  AK.XIK(False{{}}, X, v)
 
 def XINXV(+B: List<&2, U32>, +k0: U32, +ek: {{k0 == {W} : U32}}, +hm: {{L2.mgz(B) == False{{}} : Bool}}, +o: U64.U64, +ho: {{o == Tar.u64_max() : U64.U64}}, +X: Tar.Xs, +v: Bool)
     -> {{Tar.step(Tar.SXIn{{False{{}}, X, v}}, {AD}) == Tar.pl_go(Tar.xinner(o), o, Tar.AcWin{{Tar.WHead{{0}}, {A0}, Tar.CIn{{{GK}, {Z}, {EK}, "/dev/stdin"}}}}, X, v) : Tar.Go}}:

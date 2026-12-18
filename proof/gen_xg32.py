@@ -1,21 +1,115 @@
 #!/usr/bin/env python3
 # python3 proof/gen_xg32.py [K..] > proof/xg32.bend   (run from bend2-tar-demo)
 # bridge-xgz 11, layer 32: xg21 LGMS for the size-0 kinds over the gzip'd
-# standard input (ls21 MS<K>'s twins). Kind data from gen_ls21.py.
+# standard input (ls21 MS<K>'s twins, now wl21's).
 import os, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-src21 = open(os.path.join(HERE, "gen_ls21.py")).read()
-ns = {}
-argv0 = sys.argv
-sys.argv = [argv0[0]]
-exec(src21[:src21.index("\nout = []")], ns)
-sys.argv = argv0
-exec(src21[src21.index("\ndef xfacts(K):"):src21.index("\ndef E2(K):")], ns)
 KS = sys.argv[1:] or ["54", "50", "51", "52", "49", "53"]
-A13, P13, F, H, MM, PAD, PADN, CS, PAR, TODO, PP, XK, X3, X1, INFO, AK, HL, DQ, O5N, LKC = (ns[k] for k in (
-    "A13", "P13", "F", "H", "MM", "PAD", "PADN", "CS", "PAR", "TODO", "PP", "XK", "X3", "X1", "INFO", "AK", "HL", "DQ", "O5N", "LKC"))
-xfacts = ns["xfacts"]
+
+# The size-0 kinds' data and x facts (once gen_ls21.py's; ls21 now keeps
+# only the costs and x lemmas, wl21 the steps over wr.Rs)
+A13 = "path, mode, uid, gid, mtime, ns, uname, gname, link, maj, min"
+P13 = ("+path: String, +mode: U32, +uid: U32, +gid: U32, +mtime: U64.U64, +ns: U32, "
+       "+uname: String, +gname: String, +link: String, +maj: U32, +min: U32")
+def F(K): return "path, %s, mode, uid, gid, U64.zero(), mtime, ns, uname, gname, link, maj, min" % K
+def H(K): return "Hd.Mh{%s}" % F(K)
+def MM(K): return "CE1.Mm{%s, []}" % H(K)
+PAD = "Ustar.padding(U64.zero())"
+PADN = "U32.to_nat(%s)" % PAD
+REST = "BL.app(BL.zeros(%s), CE2.plain(t, z))" % PADN
+Q = REST
+ENVP = ("+t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, "
+        "+tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>")
+ENVA = "t, z, B, inp, out, th, tr, mss"
+def PREP(K):
+    hil = "+hiL: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(link))), 1n+B) == True{} : Bool}, " if K == "49" else ""
+    return ("+hmk: {CE21.mokm(%s) == True{} : Bool}, "
+            "+hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, " + hil +
+            "+hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}") % MM(K)
+def PREA(K): return "hmk, hiB, hiL, hI, h8" if K == "49" else "hmk, hiB, hI, h8"
+def HL(K): return "RP7.pc(%s)" % H(K)
+def CH(K): return "Nat.add(4n, 3n+%s)" % HL(K)
+CS = "Tar.comps(path)"
+PAR = "Tar.ini(%s)" % CS
+CMX = "L17.cm(x, %s)" % PAR
+TODO = "Tar.ldrop(%s, %s)" % (CMX, PAR)
+PP = "Tar.lnat(Tar.ldrop(%s, L17.nms(x)))" % CMX
+XK = "RL51.xk(x, g, kv)"
+X3 = "L17.x3(x, g, kv, %s, %s, k)" % (TODO, PP)
+X1 = "L3.pusha(%s, L3.popn(%s, %s), k)" % (TODO, PP, XK)
+def GW(c): return "Nat.add(Nat.double(%s), Nat.add(Nat.double(List.length(&2, String, %s)), Nat.add(%s, 0n)))" % (PP, TODO, c)
+LKC = "Tar.comps(link)"
+LB = "M.seq(%s, %s)" % (LKC, "Tar.comps(path)")
+LB2 = "Tar.has_dd(%s) || Tar.lnil(%s)" % (LKC, LKC)
+LFDT = "L4.lfd(Tar.ini(%s), L3.oyn(%s, k), [])" % (LKC, TODO)
+G49 = ("Nat.add(Nat.double(%s), Nat.add(Nat.double(List.length(&2, String, %s)), Nat.add(4n, Nat.add(Nat.double(List.length(&2, String, Tar.ini(%s))), "
+       "Nat.add(Nat.double(List.length(&2, U32, %s)), Nat.add(1n, 0n))))))") % (PP, TODO, LKC, LFDT)
+INFO = {
+    # x after, counter after, G (walk units), gb name
+    "54": (X1, "L3.oyn(%s, k)" % TODO, GW("7n"), "gb7"),
+    "50": ("L4.bx(Tar.has_nul(link), %s)" % X1, "L3.oyn(%s, k)" % TODO, GW("7n"), "gb7"),
+    "51": ("Tar.xs_bad(%s)" % XK, "k", "Nat.add(3n, 0n)", "gb3"),
+    "52": ("Tar.xs_bad(%s)" % XK, "k", "Nat.add(3n, 0n)", "gb3"),
+    "49": ("L4.lkx(%s, %s, %s)" % (LB, LB2, X1), "L4.lkn2(%s, %s, %s, L3.oyn(%s, k))" % (LB, LB2, LKC, TODO), G49, "gb49"),
+    "53": (X1, "L3.oyn(%s, k)" % TODO, GW("5n"), "gb5"),
+}
+def AK(K):
+    return ("path, (mode .&. 4095 : U32), uid, gid, U64.zero(), mtime, Hd.pick(M.needm(%s), ns, 0), uname, gname, link, "
+            "Hd.pick(Hd.is_dev(%s), maj, 0), Hd.pick(Hd.is_dev(%s), min, 0)") % (H(K), K, K)
+def margs(K):
+    return ("%s, %s, Tar.lst(%s), %s, %s, off, path, U64.zero(), U64.zero(), %s, f2, o2, T2, n2, base2, eof2, \"/dev/stdin\", k, L12.ps0(), "
+            "inp, out, th, tr, mss, log") % (AK(K), TODO, CS, CS, PP, XK)
+LQP = "+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t0: U32, +n: U32, +base: U64.U64, +eof: Bool, +x: Tar.Xs, +k: U32, +log: List<&2, Fs.Xe>"
+LQA = "f, o, T, t0, n, base, eof, x, k, log"
+Q0 = "L13.Lq{f, o, T, t0, n, base, eof, x, k}"
+LOOK0 = "L13.look(%s, inp, out, th, tr, mss, log)" % Q0
+TT = "((off + 512 : U32) + %s : U32)" % PAD
+def Q2(K):
+    XS, NC, G, gbn = INFO[K]
+    return "L13.Lq{f3, o3, T2, %s, n2, base2, eof2, %s, %s}" % (TT, XS, NC)
+def LOOK2(K): return "L13.look(%s, inp, out, th, tr, mss, Con{CE1.rd(%s), log})" % (Q2(K), MM(K))
+def C(K): return "c%s(%s, B)" % (K, HL(K))
+def MST(K): return "L13.MST(%s, t, z, %s, B, %s, log, inp, out, th, tr, mss)" % (MM(K), C(K), Q0)
+def XQT(K):
+    return ("Tar.m_turn(RL51.XQE(%s, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, \"/dev/stdin\"}, f2, o2, x, False{}, off, n2, g, kv), "
+            "CE3.mwy(k, L12.ps0(), inp, out, th, tr, mss, log))") % H(K)
+LW = "RL29.lw(f, o)"
+LW2 = "RL29.lw(f2, o2)"
+LW3 = "RL29.lw(f3, o3)"
+def XP(K):
+    return ("+hx: {L13.xq(x) == True{} : Bool}, +hon: {Tar.xs_on(x) == True{} : Bool}, +hg: {Tar.xs_gk(x) == [] : List<&2, Tar.Kv>}, "
+            "+hs: {Nat.is_lt(List.length(&2, Tar.Pd, Tar.xs_stk(x)), 1n+B) == True{} : Bool}, +hf: {Nat.is_lt(%s, %s) == True{} : Bool}") % (C(K), LW)
+XA = "hx, hon, hg, hs, hf"
+def P2(K):
+    return ("+C1: Nat, +f2: Nat, +o2: U64.U64, +T2: Arr.D.BT, +n2: U32, +base2: U64.U64, +eof2: Bool, +off: U32, +g: U32, +kv: List<&2, Tar.Kv>, "
+            "+e1: {Tar.m_steps(C1, %s) == %s : Tar.Mt}, +q2: Nat, +eq2: {U64.to_nat(base2) == RL41.dd(q2) : Nat}, +qo: Nat, +eqo: {U32.to_nat(off) == RL41.dd(qo) : Nat}, "
+            "+ho: {Nat.is_lt(U32.to_nat(n2), Nat.add(U32.to_nat(off), 512n)) == False{} : Bool}, +na2: {Bool.or(eof2, U32.is_eq(n2, Tar.wcap())) == True{} : Bool}, "
+            "+fu1: {Nat.is_lt(%s, 1n+Nat.add(%s, %s)) == True{} : Bool}") % (LOOK0, XQT(K), LW, CH(K), LW2)
+A2 = "C1, f2, o2, T2, n2, base2, eof2, off, g, kv, e1, q2, eq2, qo, eqo, ho, na2, fu1"
+O5N = "U32.to_nat((off + 512 : U32))"
+DQ = "RL41.dd(Nat.add(qo, 128n))"
+
+def xfacts(K):
+    """(hx2, v2, gbh) expressions"""
+    hs3 = "Nt.lt.rw(L17.lstk(%s), Tar.lnat(%s), 1n+B, L17.STKW(x, g, kv, %s, k), hiB)" % (X3, PAR, PAR)
+    xv3 = "L17.XV3(x, g, kv, %s, %s, k, B, (hon, (hg, hs)), %s)" % (TODO, PP, hs3)
+    hx3 = "Equal.trans(Bool, L13.xq(%s), L13.xq(x), True{}, L17.XQ3(x, g, kv, %s, %s, k), hx)" % (X3, TODO, PP)
+    gb7 = "GBC(x, %s, B, 7n, hs, hiB)" % PAR
+    if K == "54":
+        return hx3, xv3, gb7
+    if K == "53":
+        return hx3, xv3, "GBC(x, %s, B, 5n, hs, hiB)" % PAR
+    if K == "49":
+        hx = "Equal.trans(Bool, L13.xq(L4.lkx(%s, %s, %s)), L13.xq(%s), True{}, XQLKX(%s, %s, %s), %s)" % (LB, LB2, X3, X3, LB, LB2, X3, hx3)
+        return hx, "XVLKX(%s, %s, %s, B, %s)" % (LB, LB2, X3, xv3), "GB49(x, %s, %s, L3.oyn(%s, k), B, hs, hiB, hiL)" % (PAR, LKC, TODO)
+    if K == "50":
+        hx = "Equal.trans(Bool, L13.xq(L4.bx(Tar.has_nul(link), %s)), L13.xq(%s), True{}, XQB(Tar.has_nul(link), %s), %s)" % (X3, X3, X3, hx3)
+        return hx, "XVB(Tar.has_nul(link), %s, B, %s)" % (X3, xv3), gb7
+    hx = ("Equal.trans(Bool, L13.xq(Tar.xs_bad(%s)), L13.xq(%s), True{}, XQBAD(%s), Equal.trans(Bool, L13.xq(%s), L13.xq(x), True{}, XQK(x, g, kv), hx))"
+          % (XK, XK, XK, XK))
+    v = "XVBAD(%s, B, XVK(x, g, kv, B, (hon, (hg, hs))))" % XK
+    return hx, v, "Nt.le.refl(Nat.add(3n, 0n))"
+
 
 LU = "List<&2, U32>"
 IP = "Tar.in_fd()"

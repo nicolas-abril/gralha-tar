@@ -4,7 +4,7 @@
 # (size 0) at either window source sr: Sr (stdin CIn or the archive file
 # CFile; a closed Data sum, as wk0's sink: the walk reuses r),
 # ls9 MT48's twin for kinds 53 50 54 49 51 52: QEntry, the fs layer (ls4
-# MEM<K> on ce8's driver) ending at FxSkip, then the skip of nothing: the
+# MEM<K> on ce8's driver; wkf E1 / E2) ending at FxSkip, then the skip of nothing: the
 # look at the next head. Made from gen_ls10.py (stdin CIn). With MODE "I"
 # / "F" (gen_ls10.py / gen_lf10.py) it writes the instances: ls10 (stdin,
 # CIn{n, base, eof, ip}) and lf10 (the archive file, CFile{n, base, sz, ip},
@@ -106,15 +106,13 @@ import ../fsm.bend as M
 import ../fst.bend as Ft
 import ./rl28.bend as RL28
 import ./rl29.bend as RL29
-import ./rl36.bend as RL36
 import ./ce3.bend as CE3
 import ./ce8.bend as CE8
 import ./ls3.bend as L3
 import ./ls4.bend as L4
 import ./ls6.bend as L6
 import ./wks.bend as WKS
-import ./xg4.bend as XG4
-""" + ("import ./wk8.bend as WK8\n" if MODE != "G" else "") + ("import ./xf4.bend as XF4\n" if MODE != "I" else "") + """import ../../bend2-libs/proof-kit/array.bend as Arr
+""" + ("import ./xg4.bend as XG4\nimport ./wkf.bend as WKF\n" if MODE == "G" else "import ./wk8.bend as WK8\n") + ("import ./xf4.bend as XF4\n" if MODE != "I" else "") + """import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/u64/u64.bend as U64
 """)
@@ -147,6 +145,7 @@ for (K, G, XS, NC, split) in KINDS:
     U2 = f"Tar.m_turn(Tar.pl_go(1n+f3, o3, {WS}, {XS}, False{{}}), {MW2})"
     FIN = f"Tar.m_turn(Tar.pl_go(f3, o3, Tar.AcWin{{Tar.WHead{{({S0P} + {PAD} : U32)}}, Arr.AR.toArr(T), {SRC}}}, {XS}, False{{}}), {MW2})"
     FU = f"{{Nat.is_lt(RL29.lw(f, o), Nat.add({G}, 2n+RL29.lw(1n+f3, o3))) == True{{}} : Bool}}"
+    WKA = f"path, {K}, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, todo, last, cs, p, off, raw, dev, ino, x, f, o, T, n, {SRC}, ky, ps, inp, out, th, tr, ms, log"
     UD = f"Tar.x_udev(Bool.or(U32.is_eq(Tar.mh_kind(Tar.mc_m({mc})), 51), U32.is_eq(Tar.mh_kind(Tar.mc_m({mc})), 52)), {mc}, x)"
     P(f"# Kind {K}\n# -------\n")
     if split and MODE == "G":
@@ -176,25 +175,6 @@ for (K, G, XS, NC, split) in KINDS:
   %Equal.sym(Tar.Fx, {XP}, {UD}, L4.PICK({mc}, x, hr)) : {{Tar.m_turn(Tar.x_q(_, k), mw) == Tar.m_turn(Tar.x_out(_, k), mw) : Tar.Mt}}
   {inner}
 
-def QE1_{K}({PARS}) -> {{Tar.m_steps(1n, {S0}) == Tar.m_turn(Tar.x_q({XPL}, {KW('f', 'o')}), {MW1}) : Tar.Mt}}:
-  {{==}}
-
-def E1_{K}({PARS}, {HYP}) -> {{Tar.m_steps(1n, {S0}) == CE8.vwy({Z}, {KW('f', 'o')}) : Tar.Mt}}:
-  +e0 = QE1_{K}({PA})
-  +e1 = Equal.cong(Bool, Tar.Mt, z => Tar.m_turn(Tar.x_q(Tar.x_pick(z, Tar.has_dd(cs), False{{}}, {mc}, x), {KW('f', 'o')}), {MW1}), Tar.lnil(cs), False{{}}, hl)
-  +e2 = Equal.cong(Bool, Tar.Mt, z => Tar.m_turn(Tar.x_q(Tar.x_pick(False{{}}, z, False{{}}, {mc}, x), {KW('f', 'o')}), {MW1}), Tar.has_dd(cs), False{{}}, hd)
-  Equal.trans(Tar.Mt, Tar.m_steps(1n, {S0}), Tar.m_turn(Tar.x_q({XPL}, {KW('f', 'o')}), {MW1}), CE8.vwy({Z}, {KW('f', 'o')}), e0,
-    Equal.trans(Tar.Mt, Tar.m_turn(Tar.x_q({XPL}, {KW('f', 'o')}), {MW1}), Tar.m_turn(Tar.x_q(Tar.x_pick(False{{}}, Tar.has_dd(cs), False{{}}, {mc}, x), {KW('f', 'o')}), {MW1}), CE8.vwy({Z}, {KW('f', 'o')}), e1,
-      Equal.trans(Tar.Mt, Tar.m_turn(Tar.x_q(Tar.x_pick(False{{}}, Tar.has_dd(cs), False{{}}, {mc}, x), {KW('f', 'o')}), {MW1}), Tar.m_turn(Tar.x_q({XP}, {KW('f', 'o')}), {MW1}), CE8.vwy({Z}, {KW('f', 'o')}), e2,
-        XQ{K}({MHA}, todo, last, cs, p, off, raw, dev, ino, x, hr, {KW('f', 'o')}, {MW1}))))
-
-def E2_{K}({PARS}, +hr: {{Tar.xs_root(x) == False{{}} : Bool}}, +hk: {{RL28.kzn({CC}, f, o) == False{{}} : Bool}})
-    -> {{Tar.m_steps({CC}, CE8.vwy({Z}, {KW('f', 'o')})) == {U1} : Tar.Mt}}:
-  +em = L4.MEM{K}(0n, {MHA}, last, cs, off, raw, dev, ino, p, todo, x, hr, ky, ps, inp, out, th, tr, ms, {LOG1})
-  Equal.trans(Tar.Mt, Tar.m_steps({CC}, CE8.vwy({Z}, {KW('f', 'o')})), CE8.vwy(CE8.fyr({G}, {Z}), {KW(F1, O1)}), {U1},
-    XG4.SE0({CC}, CE8.vwy({Z}, {KW('f', 'o')}), CE8.vwy(CE8.fyr({G}, {Z}), {KW(F1, O1)}), +J => CE8.GY_WS({G}, {Z}, Arr.AR.toArr(T), {SRC}, f, o, False{{}}, off, size, n, hk, J)),
-    Equal.cong(CE8.Fy, Tar.Mt, z => CE8.vwy(z, {KW(F1, O1)}), CE8.fyr({G}, {Z}), CE8.FyX{{Tar.FxSkip{{{XS}}}, {MW2}}}, em))
-
 def MTT{K}({PARS}) -> Type:
   Sigma<&1, &1, Nat, C => Sigma<&1, &1, Nat, f3 => Sigma<&1, &1, U64.U64, o3 =>
   Sigma<&1, &1, {{Tar.m_steps(C, {S0}) == {FIN} : Tar.Mt}}, e => {FU}>>>>
@@ -212,9 +192,11 @@ def MT{K}.d({PARS}, {HYP}, +hz: {{U64.is_zero(size) == True{{}} : Bool}},
               match r3:
                 case (+e3, +b3):
                   +e4 = Equal.trans(Tar.Mt, Tar.m_steps(c3, {U1}), {U2}, {FIN}, e3, WKS.SKW(False{{}}, f3, o3, size, {S0P}, T, WKS.ssrc(sr, n), n, WKS.seof(sr, n), {XS}, {MW2}, WKS.SRW(sr, n), hz))
-                  +eb = RL36.COMP({CC}, c3, CE8.vwy({Z}, {KW('f', 'o')}), {U1}, {FIN}, RL29.MS_ADD({CC}, c3, CE8.vwy({Z}, {KW('f', 'o')})), E2_{K}({PA}, hr, hk), e4)
-                  +ea = RL36.COMP(1n, Nat.add({CC}, c3), {S0}, CE8.vwy({Z}, {KW('f', 'o')}), {FIN}, RL29.MS_ADD(1n, Nat.add({CC}, c3), {S0}), E1_{K}({PA}, hr, hl, hd), eb)
-                  (Nat.add(1n, Nat.add({CC}, c3)), (f3, (o3, (ea, WKS.FL2({G}, RL29.lw(f, o), {CC}, RL29.lw({F1}, {O1}), 2n+RL29.lw(1n+f3, o3), hc, hw, b3)))))
+                  +ea = Equal.trans(Tar.Mt, Tar.m_steps(Nat.add(Nat.add(1n, {CC}), c3), {S0}), Tar.m_steps(c3, {U1}), {FIN},
+                    XG4.SEK(Nat.add(1n, {CC}), c3, {S0}, {U1}, XG4.SEC(1n, {CC}, {S0}, CE8.vwy({Z}, {KW('f', 'o')}), {U1},
+                      WKF.E1({WKA}, hl, hd, XQ{K}({MHA}, todo, last, cs, p, off, raw, dev, ino, x, hr, {KW('f', 'o')}, {MW1})),
+                      WKF.E2({WKA}, {G}, Tar.FxSkip{{{XS}}}, {NC}, hk, L4.MEM{K}(0n, {MHA}, last, cs, off, raw, dev, ino, p, todo, x, hr, ky, ps, inp, out, th, tr, ms, {LOG1})))), e4)
+                  (Nat.add(Nat.add(1n, {CC}), c3), (f3, (o3, (ea, WKS.FL2({G}, RL29.lw(f, o), {CC}, RL29.lw({F1}, {O1}), 2n+RL29.lw(1n+f3, o3), hc, hw, b3)))))
 
 def MT{K}({PARS}, {HYP}, +hz: {{U64.is_zero(size) == True{{}} : Bool}},
     +hL: {{Nat.is_lt(Nat.add({G}, 2n), RL29.lw(f, o)) == True{{}} : Bool}}) -> MTT{K}({PA}):

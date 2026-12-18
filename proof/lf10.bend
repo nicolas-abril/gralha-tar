@@ -15,7 +15,6 @@ import ../fsm.bend as M
 import ../fst.bend as Ft
 import ./rl28.bend as RL28
 import ./rl29.bend as RL29
-import ./rl36.bend as RL36
 import ./ce3.bend as CE3
 import ./ce8.bend as CE8
 import ./ls3.bend as L3

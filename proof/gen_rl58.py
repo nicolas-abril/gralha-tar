@@ -29,7 +29,6 @@ out.append("# Copied from ls17 (bridge-list)\n# -------------------------------\
 for n in ["pr", "SUBADD", "CANL", "CANR"]:
     out.append(grab(n) + "\n")
 out.append(grab("ALNN").replace("L14.DDSUB", "DDSUB") + "\n")
-out.append(grab("EA") + "\n")
 out.append(wjlp() + "\n")
 out.append(open(os.path.join(D, "rl58_main.bend.in")).read())
 print("".join(out), end="")

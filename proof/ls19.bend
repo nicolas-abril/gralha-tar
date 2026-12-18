@@ -141,7 +141,7 @@ def SJN(+T: Arr.D.BT, +tt: U32, +n: U32, +base: U64.U64, +eof: Bool, +inp: List<
     he: RL45.eofok(eof, RL43.bin(inp, base, n)))
     -> RL48.SJ(T, (tt + Ustar.padding(size) : U32), n, base, eof, inp, CE2.plain(t, z)):
   %L16.DPZ(U32.to_nat(Ustar.padding(size)), CE2.plain(t, z)) : RL48.SJ(T, (tt + Ustar.padding(size) : U32), n, base, eof, inp, _)
-  RL48.SJ_PAD(T, tt, n, base, eof, inp, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z)), Ustar.padding(size), L17.EA(tt, n, Ustar.padding(size), htn, hN, HDP.PADL(size)),
+  RL48.SJ_PAD(T, tt, n, base, eof, inp, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z)), Ustar.padding(size), RL43.EA(tt, n, Ustar.padding(size), htn, hN, HDP.PADL(size)),
     RL48.SJ_WJ(T, tt, n, base, eof, inp, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z)), qa, eqa, (hp, (hJ, (htn, (hN, (hB, he)))))))
 
 
@@ -163,7 +163,7 @@ def M3J(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime:
                 case (+hN3, j7):
                   match j7:
                     case (+hB3, he3):
-                      +ea = L17.EA(t3, n3, Ustar.padding(size), htn3, hN3, HDP.PADL(size))
+                      +ea = RL43.EA(t3, n3, Ustar.padding(size), htn3, hN3, HDP.PADL(size))
                       +w3 = WJLP(T3, t3, n3, base3, inp, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z)), hJ3, htn3, hB3)
                       +eQL = Equal.trans(Nat, List.length(&2, U32, BL.app(d, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z)))), List.length(&2, U32, List.append(&2, U32, d, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z)))), Nat.add(List.length(&2, U32, d), List.length(&2, U32, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z)))),
                         Equal.cong(List<&2, U32>, Nat, y => List.length(&2, U32, y), BL.app(d, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z))), List.append(&2, U32, d, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z))), L16.APL(d, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z)))), RL38.LEN_APP(d, BL.app(BL.zeros(U32.to_nat(Ustar.padding(size))), CE2.plain(t, z))))

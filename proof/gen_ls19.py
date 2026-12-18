@@ -233,7 +233,7 @@ def SJN(+T: Arr.D.BT, +tt: U32, +n: U32, +base: U64.U64, +eof: Bool, +inp: List<
     he: RL45.eofok(eof, RL43.bin(inp, base, n)))
     -> RL48.SJ(T, (tt + %s : U32), n, base, eof, inp, CE2.plain(t, z)):
   %%L16.DPZ(%s, CE2.plain(t, z)) : RL48.SJ(T, (tt + %s : U32), n, base, eof, inp, _)
-  RL48.SJ_PAD(T, tt, n, base, eof, inp, %s, %s, L17.EA(tt, n, %s, htn, hN, HDP.PADL(size)),
+  RL48.SJ_PAD(T, tt, n, base, eof, inp, %s, %s, RL43.EA(tt, n, %s, htn, hN, HDP.PADL(size)),
     RL48.SJ_WJ(T, tt, n, base, eof, inp, %s, qa, eqa, (hp, (hJ, (htn, (hN, (hB, he)))))))
 """ % (REST, PAD, PADN, PAD, REST, PAD, PAD, REST))
 
@@ -290,7 +290,7 @@ def M3J(%s,
                 case (+hN3, j7):
                   match j7:
                     case (+hB3, he3):
-                      +ea = L17.EA(t3, n3, %s, htn3, hN3, HDP.PADL(size))
+                      +ea = RL43.EA(t3, n3, %s, htn3, hN3, HDP.PADL(size))
                       +w3 = WJLP(T3, t3, n3, base3, inp, %s, hJ3, htn3, hB3)
                       +eQL = Equal.trans(Nat, %s, List.length(&2, U32, List.append(&2, U32, d, %s)), Nat.add(%s, %s),
                         Equal.cong(List<&2, U32>, Nat, y => List.length(&2, U32, y), %s, List.append(&2, U32, d, %s), L16.APL(d, %s)), RL38.LEN_APP(d, %s))

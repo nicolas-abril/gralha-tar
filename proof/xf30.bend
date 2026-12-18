@@ -161,7 +161,7 @@ def AFTERF(+size: U64.U64, +T2: Arr.D.BT, +t2: U32, +n2: U32, +base2: U64.U64, +
                           jS = XF12.MKSJF(T2, t2, n2, base2, sz, B, REST, hp, hJ2, hN, hfw, hl, hbs, htz, na2, aq2, ae2)
                           +eP2 = OFFE(T2, t2, n2, base2, sz, B, REST, hS, hJ2, hfw, hbs, htz)
                           +hPL = HX.PDL(U64.low(size))
-                          +ea = RL56.EA(t2, n2, PAD, htn, hN, hPL)
+                          +ea = RL43.EA(t2, n2, PAD, htn, hN, hPL)
                           j3 = XF12.SJF_PAD(T2, t2, n2, base2, sz, B, REST, PAD, ea, hS, XF29.LZL(PN, R), jS)
                           +eR = RL56.DPZ(PN, R)
                           j4 : XF12.SJF(T2, (t2 + PAD : U32), n2, base2, sz, B, R) =

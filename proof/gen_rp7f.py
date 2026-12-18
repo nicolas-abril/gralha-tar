@@ -362,7 +362,7 @@ w_pat, wind = sjpat(["hp2", "hJ2", "htn2", "hN2", "hfw2", "hl2", "hbs2"], "w2", 
 q_pat, qind = sjpat(["c2", "fb", "ob", "E2", "r2"], "rq", wind)
 P(f"""# SP3: past the padding (xf12 SJF_WJF, SJF_PAD); 4 | t2 + pad (TALF, ALNS)
 def SP3({C3.sig()}, w2: {WJ2}, rq: {RDYa}) -> {PXT('RP7.pc(h)')}:
-{w_pat}{q_pat}{' ' * qind}+ea2 = RP7A.EA(t2, n2, {PAD}, htn2, hN2, HE.PADL({L}))
+{w_pat}{q_pat}{' ' * qind}+ea2 = RL43.EA(t2, n2, {PAD}, htn2, hN2, HE.PADL({L}))
 {' ' * qind}+eo = ALNS(aq, q, Pk.q4({DN_}), U64.to_nat(base), {tn(TL)}, {tn('t')}, List.length(&2, U32, {S1}), {DN_}, List.length(&2, U32, Q), List.length(&2, U32, {SMQ}), {LB},
 {' ' * qind}  ae, RP7A.EAK(t, n, 512, hf, hN), eq, RP7A.ELS(h, Q, N, eN, ok, mok), RP7A.EPAD({L}), e1, LSM(h, Q))
 {' ' * qind}SP3b({C4.args()}, XF12.TALF(T2, {T2P}, n2, base2, sz, B, {SMQ}, hS, {QOS}, eo,

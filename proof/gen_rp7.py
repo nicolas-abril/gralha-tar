@@ -203,7 +203,7 @@ def SJRW(+T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +inp: {LU},
 # t + pad < 512 + n (rp1 MHEAD's ht)
 def HTP(+t: U32, +n: U32, +pad: U32, +htn: {NLT(tn('n'), tn('t'))}, +hN: {HNT('n')}, +hp: {LT(tn('pad'), '512n')})
     -> {LT(tn('(t + pad : U32)'), '512n+' + tn('n'))}:
-  +ea = RP7A.EA(t, n, pad, htn, hN, hp)
+  +ea = RL43.EA(t, n, pad, htn, hN, hp)
   +h = Nt.lt.add2({tn('pad')}, 512n, {tn('t')}, {tn('n')}, hp, Nt.nlt.le({tn('t')}, {tn('n')}, htn))
   Nt.lt.rw({tn('(t + pad : U32)')}, Nat.add({tn('pad')}, {tn('t')}), 512n+{tn('n')}, {tr('Nat', tn('(t + pad : U32)'), f"Nat.add({tn('t')}, {tn('pad')})", f"Nat.add({tn('pad')}, {tn('t')})", 'ea', f"Nt.add.comm({tn('t')}, {tn('pad')})")}, h)
 
@@ -401,7 +401,7 @@ def SP3({C3.sig()}, w2: {WJ2}, rq: {RDYa}) -> {PXT('pc(h)')}:
                                 case (+ob, q2):
                                   match q2:
                                     case (+E2, +r2):
-                                      +ea2 = RP7A.EA(t2, n2, {PAD}, htn2, hN2, HE.PADL({L}))
+                                      +ea2 = RL43.EA(t2, n2, {PAD}, htn2, hN2, HE.PADL({L}))
                                       +ht2 = HTP(t2, n2, {PAD}, htn2, hN2, HE.PADL({L}))
                                       SP4({C4.args()}, RP7B.MHN(fb, ob, h, {PAD}, T2, {T2P}, n2, base2, eof2, {IP}, x, {FF}, {OS}, {WN}, {SMQ}, hI, h8, ht2, na2,
                                         {J2}))

@@ -23,6 +23,7 @@ import ./rl42.bend as RL42
 import ./rl48.bend as RL48
 import ./rl53.bend as RL53
 import ./rl56.bend as RL56
+import ./rl43.bend as RL43
 import ./wks.bend as WKS
 import ./xf4.bend as XF4
 import ./xf12.bend as XF12
@@ -107,7 +108,7 @@ def SKIPF(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +v: Bool,
   +hPL = HX.PDL(U64.low(size))
   +eo = RL56.OFFA(off, n, 512, ho, hN)
   +htn = RL42.RWR(nN, Nat.add(U32.to_nat(off), 512n), S0N, False{}, Equal.sym(Nat, S0N, Nat.add(U32.to_nat(off), 512n), eo), ho)
-  +ea = RL56.EA(s0, n, P, htn, hN, hPL)
+  +ea = RL43.EA(s0, n, P, htn, hN, hPL)
   j3 = XF12.SJF_PAD(T, s0, n, base, Tar.fsize(B), B, Z, P, ea, hS, LZL(PN, R), j)
   +eR = RL56.DPZ(PN, R)
   j4 : XF12.SJF(T, (s0 + P : U32), n, base, Tar.fsize(B), B, R) =

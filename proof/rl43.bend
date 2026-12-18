@@ -136,6 +136,21 @@ def BDG(+W: U32, +d: Nat, +hd: {Nat.is_lt(2n+d, 32n) == True{} : Bool}, +h: {U32
 def WB18() -> {Nat.is_lt(U32.to_nat(Tar.wcap()), Lk.Bd(18n)) == True{} : Bool}:
   BDG(Tar.wcap(), 18n, {==}, {==})
 
+# t + 512 + wcap fits a U32 (the one closed bound EA needs, checked once)
+def WC512() -> {Nat.is_lt(Nat.add(512n, U32.to_nat(Tar.wcap())), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool}:
+  {==}
+
+# no wrap past the data: t + pad, t inside a window (t <= n <= wcap), pad < 512
+# (the one copy: ls17, rl56, rl58 and rp7a had it, each re-deriving 2^20 bounds)
+def EA(+t: U32, +n: U32, +pad: U32, +htn: {Nat.is_lt(U32.to_nat(n), U32.to_nat(t)) == False{} : Bool},
+    +hN: {Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}, +hp: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool})
+    -> {U32.to_nat((t + pad : U32)) == Nat.add(U32.to_nat(t), U32.to_nat(pad)) : Nat}:
+  +hw = Nt.le.trans(U32.to_nat(t), U32.to_nat(n), U32.to_nat(Tar.wcap()), Nt.nlt.le(U32.to_nat(t), U32.to_nat(n), htn), hN)
+  +h4 = Nt.lt.add2(U32.to_nat(pad), 512n, U32.to_nat(t), U32.to_nat(Tar.wcap()), hp, hw)
+  +h5 = Equal.trans(Bool, Nat.is_lt(Nat.add(U32.to_nat(t), U32.to_nat(pad)), Nat.add(512n, U32.to_nat(Tar.wcap()))), Nat.is_lt(Nat.add(U32.to_nat(pad), U32.to_nat(t)), Nat.add(512n, U32.to_nat(Tar.wcap()))), True{},
+    Equal.cong(Nat, Bool, y => Nat.is_lt(y, Nat.add(512n, U32.to_nat(Tar.wcap()))), Nat.add(U32.to_nat(t), U32.to_nat(pad)), Nat.add(U32.to_nat(pad), U32.to_nat(t)), Nt.add.comm(U32.to_nat(t), U32.to_nat(pad))), h4)
+  Arr.BP.U.add(t, pad, Nt.lt.le(Nat.add(512n, U32.to_nat(Tar.wcap())), Nat.add(U32.to_nat(t), U32.to_nat(pad)), Arr.C4.Nat.up(32n, 1n), h5, Nt.lt.le1(Nat.add(512n, U32.to_nat(Tar.wcap())), Arr.C4.Nat.up(32n, 1n), WC512())))
+
 # a - b <= a
 def SUBLE(a: Nat, b: Nat) -> {Nat.is_lt(Nat.sub(a, b), 1n+a) == True{} : Bool}:
   match a b:

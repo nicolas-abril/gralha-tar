@@ -94,7 +94,7 @@ def SJNF(+T: Arr.D.BT, +tt: U32, +n: U32, +base: U64.U64, +sz: U64.U64, +B: List
   +hJ2 = Equal.trans(List<&2, U32>, List.drop(&2, U32, List.append(&2, U32, SK1.LA(T, U32.to_nat(n), 0n), RL43.bin(B, base, n)), U32.to_nat(tt)), List.append(&2, U32, RL37.rw(T, tt, n), RL43.bin(B, base, n)), %s,
     RL48.DSPLIT(T, U32.to_nat(tt), U32.to_nat(n), RL43.bin(B, base, n), htn), hJ)
   %%L16.DPZ(%s, CE2.plain(t, z)) : XF12.SJF(T, (tt + %s : U32), n, base, sz, B, _)
-  XF12.SJF_PAD(T, tt, n, base, sz, B, %s, %s, L17.EA(tt, n, %s, htn, hN, HDP.PADL(size)), hS, XF29.LZL(%s, CE2.plain(t, z)),
+  XF12.SJF_PAD(T, tt, n, base, sz, B, %s, %s, RL43.EA(tt, n, %s, htn, hN, HDP.PADL(size)), hS, XF29.LZL(%s, CE2.plain(t, z)),
     XF12.MKSJF(T, tt, n, base, sz, B, %s, hp, hJ2, hN, hfw, hl, hbs, htz, na, qa, eqa))
 """ % (REST, PAD, REST, PADN, PAD, REST, PAD, PAD, PADN, REST))
 
@@ -150,7 +150,7 @@ def M3J(%s,
                     case (+hfw3, j8):
                       match j8:
                         case (+hl3, +hbs3):
-                          +ea = L17.EA(t3, n3, %s, htn3, hN3, HDP.PADL(size))
+                          +ea = RL43.EA(t3, n3, %s, htn3, hN3, HDP.PADL(size))
                           +w3 = WJFLP(T3, t3, n3, base3, Tar.fsize(AB), AB, %s, hS, hJ3, htn3, hfw3, hl3, hbs3)
                           +eQL = Equal.trans(Nat, %s, List.length(&2, U32, List.append(&2, U32, d, %s)), Nat.add(%s, %s),
                             Equal.cong(List<&2, U32>, Nat, y => List.length(&2, U32, y), %s, List.append(&2, U32, d, %s), L16.APL(d, %s)), RL38.LEN_APP(d, %s))

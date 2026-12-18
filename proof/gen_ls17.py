@@ -4,20 +4,6 @@
 # the next head's alignment) and x's stack bound through a member's walk.
 
 
-EA = """
-# no wrap past the data: t + pad, t inside a window (t <= n <= wcap), pad < 512
-def EA(+t: U32, +n: U32, +pad: U32, +htn: {Nat.is_lt(U32.to_nat(n), U32.to_nat(t)) == False{} : Bool},
-    +hN: {Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}, +hp: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool})
-    -> {U32.to_nat((t + pad : U32)) == Nat.add(U32.to_nat(t), U32.to_nat(pad)) : Nat}:
-  +B = Lk.Bd(18n)
-  +hnB = Nt.le.lt(U32.to_nat(n), U32.to_nat(Tar.wcap()), B, hN, RL43.WB18())
-  +htB = Nt.le.lt(U32.to_nat(t), U32.to_nat(n), B, Nt.nlt.le(U32.to_nat(t), U32.to_nat(n), htn), hnB)
-  +h512 = Nt.lt.le1(512n, B, RL43.BDG(512, 18n, {==}, {==}))
-  +hpB = Nt.lt.le(512n, U32.to_nat(pad), B, hp, h512)
-  +h4 = Nt.lt.add2(U32.to_nat(t), B, U32.to_nat(pad), B, htB, Nt.lt.le1(U32.to_nat(pad), B, hpB))
-  +h5 = Nt.lt.sub(Nat.add(B, B), Nat.double(B), Arr.C4.Nat.up(32n, 1n), Equal.sym(Nat, Nat.double(B), Nat.add(B, B), Nt.dbl.add(B)), Lk.Bd.lt(19n, {==}))
-  Arr.BP.U.add(t, pad, Nt.lt.le(Nat.add(B, B), Nat.add(U32.to_nat(t), U32.to_nat(pad)), Arr.C4.Nat.up(32n, 1n), h4, Nt.lt.le1(Nat.add(B, B), Arr.C4.Nat.up(32n, 1n), h5)))
-"""
 
 XV = """
 # x's flags through a member's walk: x3 = pusha(todo, popn(p, xk(x, g, kv)), k)
@@ -436,6 +422,5 @@ def ALNN(+q2: Nat, +qs: Nat, +q3: Nat, +qp: Nat, +X: Nat, +Dn: Nat, +Rn: Nat, +P
   {fin}
 """)
 P(STK)
-P(EA)
 P(XV)
 print("".join(L))

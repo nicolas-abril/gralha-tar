@@ -146,18 +146,6 @@ def ALNN(+q2: Nat, +qs: Nat, +q3: Nat, +qp: Nat, +X: Nat, +Dn: Nat, +Rn: Nat, +P
   +eK = Equal.trans(Nat, Nat.add(RL41.dd(q3), Nat.add(X, Pn)), Nat.add(Nat.add(RL41.dd(q3), X), Pn), RL41.dd(Nat.add(Nat.add(q2, qs), qp)), Equal.sym(Nat, Nat.add(Nat.add(RL41.dd(q3), X), Pn), Nat.add(RL41.dd(q3), Nat.add(X, Pn)), Arr.C4.Nat.add_assoc(RL41.dd(q3), X, Pn)), Equal.trans(Nat, Nat.add(Nat.add(RL41.dd(q3), X), Pn), Nat.add(Nat.add(Nat.add(RL41.dd(q2), RL41.dd(qs)), Dn), Pn), RL41.dd(Nat.add(Nat.add(q2, qs), qp)), Equal.cong(Nat, Nat, z => Nat.add(z, Pn), Nat.add(RL41.dd(q3), X), Nat.add(Nat.add(RL41.dd(q2), RL41.dd(qs)), Dn), eE), Equal.trans(Nat, Nat.add(Nat.add(Nat.add(RL41.dd(q2), RL41.dd(qs)), Dn), Pn), Nat.add(Nat.add(RL41.dd(q2), RL41.dd(qs)), Nat.add(Dn, Pn)), RL41.dd(Nat.add(Nat.add(q2, qs), qp)), Arr.C4.Nat.add_assoc(Nat.add(RL41.dd(q2), RL41.dd(qs)), Dn, Pn), Equal.trans(Nat, Nat.add(Nat.add(RL41.dd(q2), RL41.dd(qs)), Nat.add(Dn, Pn)), Nat.add(Nat.add(RL41.dd(q2), RL41.dd(qs)), RL41.dd(qp)), RL41.dd(Nat.add(Nat.add(q2, qs), qp)), Equal.cong(Nat, Nat, z => Nat.add(Nat.add(RL41.dd(q2), RL41.dd(qs)), z), Nat.add(Dn, Pn), RL41.dd(qp), ep), Equal.trans(Nat, Nat.add(Nat.add(RL41.dd(q2), RL41.dd(qs)), RL41.dd(qp)), Nat.add(RL41.dd(Nat.add(q2, qs)), RL41.dd(qp)), RL41.dd(Nat.add(Nat.add(q2, qs), qp)), Equal.cong(Nat, Nat, z => Nat.add(z, RL41.dd(qp)), Nat.add(RL41.dd(q2), RL41.dd(qs)), RL41.dd(Nat.add(q2, qs)), Equal.sym(Nat, RL41.dd(Nat.add(q2, qs)), Nat.add(RL41.dd(q2), RL41.dd(qs)), Nt.DDA(q2, qs))), Equal.sym(Nat, RL41.dd(Nat.add(Nat.add(q2, qs), qp)), Nat.add(RL41.dd(Nat.add(q2, qs)), RL41.dd(qp)), Nt.DDA(Nat.add(q2, qs), qp)))))))
   Equal.trans(Nat, Nat.add(X, Pn), Nat.sub(Nat.add(RL41.dd(q3), Nat.add(X, Pn)), RL41.dd(q3)), RL41.dd(Nat.sub(Nat.add(Nat.add(q2, qs), qp), q3)), Equal.sym(Nat, Nat.sub(Nat.add(RL41.dd(q3), Nat.add(X, Pn)), RL41.dd(q3)), Nat.add(X, Pn), SUBADD(RL41.dd(q3), Nat.add(X, Pn))), Equal.trans(Nat, Nat.sub(Nat.add(RL41.dd(q3), Nat.add(X, Pn)), RL41.dd(q3)), Nat.sub(RL41.dd(Nat.add(Nat.add(q2, qs), qp)), RL41.dd(q3)), RL41.dd(Nat.sub(Nat.add(Nat.add(q2, qs), qp), q3)), Equal.cong(Nat, Nat, z => Nat.sub(z, RL41.dd(q3)), Nat.add(RL41.dd(q3), Nat.add(X, Pn)), RL41.dd(Nat.add(Nat.add(q2, qs), qp)), eK), DDSUB(Nat.add(Nat.add(q2, qs), qp), q3)))
 
-def EA(+t: U32, +n: U32, +pad: U32, +htn: {Nat.is_lt(U32.to_nat(n), U32.to_nat(t)) == False{} : Bool},
-    +hN: {Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}, +hp: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool})
-    -> {U32.to_nat((t + pad : U32)) == Nat.add(U32.to_nat(t), U32.to_nat(pad)) : Nat}:
-  +B = Lk.Bd(18n)
-  +hnB = Nt.le.lt(U32.to_nat(n), U32.to_nat(Tar.wcap()), B, hN, RL43.WB18())
-  +htB = Nt.le.lt(U32.to_nat(t), U32.to_nat(n), B, Nt.nlt.le(U32.to_nat(t), U32.to_nat(n), htn), hnB)
-  +h512 = Nt.lt.le1(512n, B, RL43.BDG(512, 18n, {==}, {==}))
-  +hpB = Nt.lt.le(512n, U32.to_nat(pad), B, hp, h512)
-  +h4 = Nt.lt.add2(U32.to_nat(t), B, U32.to_nat(pad), B, htB, Nt.lt.le1(U32.to_nat(pad), B, hpB))
-  +h5 = Nt.lt.sub(Nat.add(B, B), Nat.double(B), Arr.C4.Nat.up(32n, 1n), Equal.sym(Nat, Nat.double(B), Nat.add(B, B), Nt.dbl.add(B)), Lk.Bd.lt(19n, {==}))
-  Arr.BP.U.add(t, pad, Nt.lt.le(Nat.add(B, B), Nat.add(U32.to_nat(t), U32.to_nat(pad)), Arr.C4.Nat.up(32n, 1n), h4, Nt.lt.le1(Nat.add(B, B), Arr.C4.Nat.up(32n, 1n), h5)))
-
 def WJLP(+T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +inp: List<&2, U32>, +S: List<&2, U32>,
     +hJ: {List.append(&2, U32, RL37.rw(T, t, n), RL43.bin(inp, base, n)) == S : List<&2, U32>},
     +htn: {Nat.is_lt(U32.to_nat(n), U32.to_nat(t)) == False{} : Bool},
@@ -218,7 +206,7 @@ def AFTER(+size: U64.U64, +T2: Arr.D.BT, +t2: U32, +n2: U32, +base2: U64.U64, +e
                       +n2N = U32.to_nat(n2)
                       jS = RL48.SJ_WJ(T2, t2, n2, base2, eof2, inp, REST, aq2, ae2, RL45.MKWJ(T2, t2, n2, base2, eof2, inp, REST, hp, hJ, htn, hN, hB, he))
                       +hPL = HX.PDL(U64.low(size))
-                      +ea = EA(t2, n2, PAD, htn, hN, hPL)
+                      +ea = RL43.EA(t2, n2, PAD, htn, hN, hPL)
                       jT = RL56.SJR(T2, (t2 + PAD : U32), n2, base2, eof2, inp, R, PN, RL56.DPZ(PN, R), RL48.SJ_PAD(T2, t2, n2, base2, eof2, inp, REST, PAD, ea, jS))
                       +h1 = Nt.lt.add2(PN, 512n, t2N, n2N, hPL, Nt.nlt.le(t2N, n2N, htn))
                       +ec = Equal.trans(Nat, U32.to_nat((t2 + PAD : U32)), Nat.add(t2N, PN), Nat.add(PN, t2N), ea, Arr.C4.Nat.add_comm(t2N, PN))

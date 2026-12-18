@@ -15,7 +15,7 @@
 #     EZM copied); MSTR: bytes_str of its 512 bytes is m_block h (rl50 HSTR).
 #   K120..K75: meta_kind(k) false gives each meta kind false; XG0: no
 #     globals at d = 0; NBK: rp6's measure entry; SUB512.
-#   pr .. ALNN, WJLP, EA: copies of ls17 (bridge-list) facts (ls17 imports
+#   pr .. ALNN, WJLP: copies of ls17 (bridge-list) facts (ls17 imports
 #     the heavy ls chain); ALN7: the member block's offset is 4-aligned.
 #   CH / FU7 / PCL: fuel chains.
 import Base
@@ -128,19 +128,6 @@ def WJLP(+T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +inp: List<&2, U32>, +S
   
   # the Nat core of the alignment: B3 + X == B2 + S0 + D (from the two
   # offsets), D + P == dd(qp) give X + P == dd(q2 + qs + qp - q3)
-
-# ls17 EA: t + pad (pad < 512, t <= n <= wcap) does not wrap
-def EA(+t: U32, +n: U32, +pad: U32, +htn: {Nat.is_lt(U32.to_nat(n), U32.to_nat(t)) == False{} : Bool},
-    +hN: {Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}, +hp: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool})
-    -> {U32.to_nat((t + pad : U32)) == Nat.add(U32.to_nat(t), U32.to_nat(pad)) : Nat}:
-  +B = Lk.Bd(18n)
-  +hnB = Nt.le.lt(U32.to_nat(n), U32.to_nat(Tar.wcap()), B, hN, RL43.WB18())
-  +htB = Nt.le.lt(U32.to_nat(t), U32.to_nat(n), B, Nt.nlt.le(U32.to_nat(t), U32.to_nat(n), htn), hnB)
-  +h512 = Nt.lt.le1(512n, B, RL43.BDG(512, 18n, {==}, {==}))
-  +hpB = Nt.lt.le(512n, U32.to_nat(pad), B, hp, h512)
-  +h4 = Nt.lt.add2(U32.to_nat(t), B, U32.to_nat(pad), B, htB, Nt.lt.le1(U32.to_nat(pad), B, hpB))
-  +h5 = Nt.lt.sub(Nat.add(B, B), Nat.double(B), Arr.C4.Nat.up(32n, 1n), Equal.sym(Nat, Nat.double(B), Nat.add(B, B), Nt.dbl.add(B)), Lk.Bd.lt(19n, {==}))
-  Arr.BP.U.add(t, pad, Nt.lt.le(Nat.add(B, B), Nat.add(U32.to_nat(t), U32.to_nat(pad)), Arr.C4.Nat.up(32n, 1n), h4, Nt.lt.le1(Nat.add(B, B), Arr.C4.Nat.up(32n, 1n), h5)))
 
 def RPL(k: Nat) -> {List.length(&2, U32, List.replicate(U32, k, 0)) == k : Nat}:
   match k:

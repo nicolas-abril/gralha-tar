@@ -383,7 +383,7 @@ def M2W_%(K)s(%(pre)s,
                             Equal.trans(Nat, Nat.add(U32.to_nat(off), 512n), Nat.add(RL41.dd(qo), 512n), %(DQ)s,
                               Equal.cong(Nat, Nat, y => Nat.add(y, 512n), U32.to_nat(off), RL41.dd(qo), eqo),
                               Equal.sym(Nat, %(DQ)s, Nat.add(RL41.dd(qo), 512n), Nt.DDA(qo, 128n))))
-                          +ea = L17.EA((off + 512 : U32), n2, %(PAD)s, htn, hN, HDP.PADL(U64.zero()))
+                          +ea = RL43.EA((off + 512 : U32), n2, %(PAD)s, htn, hN, HDP.PADL(U64.zero()))
                           +eqt = Equal.trans(Nat, U32.to_nat(%(TT)s), Nat.add(%(O5N)s, %(PADN)s), %(DQ)s, ea,
                             Equal.trans(Nat, Nat.add(%(O5N)s, %(PADN)s), Nat.add(%(DQ)s, %(PADN)s), %(DQ)s,
                               Equal.cong(Nat, Nat, y => Nat.add(y, %(PADN)s), %(O5N)s, %(DQ)s, eO), Arr.C4.Nat.add_zero(%(DQ)s)))

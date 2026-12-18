@@ -50,7 +50,7 @@ def GMSZ.r($CP, $QP, -gs: Rr.Gs, $XP, $HP2, -gs2: Rr.Gs, g3: Rr.Gs, +e3: {g3 == 
                   +ON = U32.to_nat(off)
                   +eo = RL56.OFFA(off, n2, 512, ho, hN2)
                   +htn = Equal.trans(Bool, Nat.is_lt(U32.to_nat(n2), S0N), Nat.is_lt(U32.to_nat(n2), Nat.add(ON, 512n)), False{}, Equal.cong(Nat, Bool, y => Nat.is_lt(U32.to_nat(n2), y), S0N, Nat.add(ON, 512n), eo), ho)
-                  +ea = RL56.EA($S0, n2, $PAD, htn, hN2, HX.PDL(U64.low(U64.zero())))
+                  +ea = RL43.EA($S0, n2, $PAD, htn, hN2, HX.PDL(U64.low(U64.zero())))
                   +eT = Equal.trans(Nat, U32.to_nat($T3), Nat.add(S0N, PN), Nat.add(ON, 512n), ea,
                     Equal.trans(Nat, Nat.add(S0N, PN), Nat.add(S0N, 0n), Nat.add(ON, 512n), Equal.cong(Nat, Nat, y => Nat.add(S0N, y), PN, 0n, {==}),
                       Equal.trans(Nat, Nat.add(S0N, 0n), S0N, Nat.add(ON, 512n), Arr.C4.Nat.add_zero(S0N), eo)))

@@ -103,6 +103,7 @@ import ./rl48.bend as RL48
 import ./rl51.bend as RL51
 import ./rl53.bend as RL53
 import ./rl56.bend as RL56
+import ./rl43.bend as RL43
 import ./rl57.bend as RL57
 import ./rl73.bend as RL73
 import ./rl75.bend as RL75

@@ -104,7 +104,7 @@ def SKIP(+v: Bool, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, 
                       +SN = U64.to_nat(size)
                       +nN = U32.to_nat(n)
                       +hPL = HX.PDL(U64.low(size))
-                      +ea = RL56.EA(s0, n, P, htn, hN, hPL)
+                      +ea = RL43.EA(s0, n, P, htn, hN, hPL)
                       j1 = RL48.SJ_WJ(T, s0, n, base, eof, inp, Z, qb, eqb, RL45.MKWJ(T, s0, n, base, eof, inp, Z, hp, hJ, htn, hN, hB, he))
                       j3 = RL56.SJR(T, (s0 + P : U32), n, base, eof, inp, R, PN, RL56.DPZ(PN, R), RL48.SJ_PAD(T, s0, n, base, eof, inp, Z, P, ea, j1))
                       +hA = Nt.lt.add2(PN, 512n, S0N, nN, hPL, Nt.nlt.le(S0N, nN, htn))

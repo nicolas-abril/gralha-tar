@@ -232,7 +232,7 @@ def GMS48Z.e($CP, $QP, -gs: Rr.Gs, $XP, $HP2, -gs2: Rr.Gs, -g3: Rr.Gs, $GP, $FP,
                     case (+hB3, j4):
                       match p1:
                         case (+hm3, gq4):
-                          +ea = L17.EA(t3, n3, $PADS, htn3, hN3, HDP.PADL(size))
+                          +ea = RL43.EA(t3, n3, $PADS, htn3, hN3, HDP.PADL(size))
                           +hJ3r = XG46.HJS(D, T3, t3, n3, b3, $REST, hJ3, hS3, htn3)
                           +w3 = L19.WJLP(T3, t3, n3, b3, D, $REST, hJ3r, htn3, hB3)
                           +eQL = Equal.trans(Nat, $LQ, List.length(&2, U32, List.append(&2, U32, d, $REST)), Nat.add($LD, $LR),

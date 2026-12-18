@@ -49,19 +49,6 @@ def SZ(+size: U64.U64, +hz: {U64.is_zero(size) == True{} : Bool}) -> {U64.to_nat
         Equal.cong(U32, Nat, z => Nat.add(U64.up(32n, U32.to_nat(z)), U32.to_nat(l)), h, 0, eh),
         Equal.cong(U32, Nat, z => Nat.add(U64.up(32n, U32.to_nat(0)), U32.to_nat(z)), l, 0, el))
 
-# no wrap: t + pad, t inside a window (t <= n <= wcap), pad < 512 (ls17 EA's)
-def EA(+t: U32, +n: U32, +pad: U32, +htn: {Nat.is_lt(U32.to_nat(n), U32.to_nat(t)) == False{} : Bool},
-    +hN: {Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}, +hp: {Nat.is_lt(U32.to_nat(pad), 512n) == True{} : Bool})
-    -> {U32.to_nat((t + pad : U32)) == Nat.add(U32.to_nat(t), U32.to_nat(pad)) : Nat}:
-  +B = Lk.Bd(18n)
-  +hnB = Nt.le.lt(U32.to_nat(n), U32.to_nat(Tar.wcap()), B, hN, RL43.WB18())
-  +htB = Nt.le.lt(U32.to_nat(t), U32.to_nat(n), B, Nt.nlt.le(U32.to_nat(t), U32.to_nat(n), htn), hnB)
-  +h512 = Nt.lt.le1(512n, B, RL43.BDG(512, 18n, {==}, {==}))
-  +hpB = Nt.lt.le(512n, U32.to_nat(pad), B, hp, h512)
-  +h4 = Nt.lt.add2(U32.to_nat(t), B, U32.to_nat(pad), B, htB, Nt.lt.le1(U32.to_nat(pad), B, hpB))
-  +h5 = Nt.lt.sub(Nat.add(B, B), Nat.double(B), Arr.C4.Nat.up(32n, 1n), Equal.sym(Nat, Nat.double(B), Nat.add(B, B), Nt.dbl.add(B)), Lk.Bd.lt(19n, {==}))
-  Arr.BP.U.add(t, pad, Nt.lt.le(Nat.add(B, B), Nat.add(U32.to_nat(t), U32.to_nat(pad)), Arr.C4.Nat.up(32n, 1n), h4, Nt.lt.le1(Nat.add(B, B), Arr.C4.Nat.up(32n, 1n), h5)))
-
 def X32(+t: U32, +n: U32, +HL: U32, +hf: {Nat.is_lt(U32.to_nat(n), Nat.add(U32.to_nat(t), U32.to_nat(HL))) == False{} : Bool}, +hN: {Nat.is_lt(U32.to_nat(n), 1n+U32.to_nat(Tar.wcap())) == True{} : Bool}) -> {Nat.is_lt(Nat.add(U32.to_nat(t), U32.to_nat(HL)), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool}:
   +hXN = Nt.nlt.le(Nat.add(U32.to_nat(t), U32.to_nat(HL)), U32.to_nat(n), hf)
   +hXW = Nt.le.trans(Nat.add(U32.to_nat(t), U32.to_nat(HL)), U32.to_nat(n), U32.to_nat(Tar.wcap()), hXN, hN)
@@ -171,7 +158,7 @@ def SKIP(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +n: U32, +base: U64.U64, +eof: Bool
                       +SN = U64.to_nat(size)
                       +nN = U32.to_nat(n)
                       +hPL = HX.PDL(U64.low(size))
-                      +ea = EA(s0, n, P, htn, hN, hPL)
+                      +ea = RL43.EA(s0, n, P, htn, hN, hPL)
                       j1 = RL48.SJ_WJ(T, s0, n, base, eof, inp, Z, qb, eqb, RL45.MKWJ(T, s0, n, base, eof, inp, Z, hp, hJ, htn, hN, hB, he))
                       j3 = SJR(T, (s0 + P : U32), n, base, eof, inp, R, PN, DPZ(PN, R), RL48.SJ_PAD(T, s0, n, base, eof, inp, Z, P, ea, j1))
                       +hA = Nt.lt.add2(PN, 512n, S0N, nN, hPL, Nt.nlt.le(S0N, nN, htn))

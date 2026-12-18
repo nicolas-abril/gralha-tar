@@ -33,6 +33,7 @@ import ./rl48.bend as RL48
 import ./rl51.bend as RL51
 import ./rl53.bend as RL53
 import ./rl56.bend as RL56
+import ./rl43.bend as RL43
 import ./rl57.bend as RL57
 import ./rl73.bend as RL73
 import ./rl75.bend as RL75
@@ -159,7 +160,7 @@ def GMSZ.r(+path: String, +k: U32, +mode: U32, +uid: U32, +gid: U32, +mtime: U64
                   +ON = U32.to_nat(off)
                   +eo = RL56.OFFA(off, n2, 512, ho, hN2)
                   +htn = Equal.trans(Bool, Nat.is_lt(U32.to_nat(n2), S0N), Nat.is_lt(U32.to_nat(n2), Nat.add(ON, 512n)), False{}, Equal.cong(Nat, Bool, y => Nat.is_lt(U32.to_nat(n2), y), S0N, Nat.add(ON, 512n), eo), ho)
-                  +ea = RL56.EA((off + 512 : U32), n2, Ustar.padding(U64.zero()), htn, hN2, HX.PDL(U64.low(U64.zero())))
+                  +ea = RL43.EA((off + 512 : U32), n2, Ustar.padding(U64.zero()), htn, hN2, HX.PDL(U64.low(U64.zero())))
                   +eT = Equal.trans(Nat, U32.to_nat(((off + 512 : U32) + Ustar.padding(U64.zero()) : U32)), Nat.add(S0N, PN), Nat.add(ON, 512n), ea,
                     Equal.trans(Nat, Nat.add(S0N, PN), Nat.add(S0N, 0n), Nat.add(ON, 512n), Equal.cong(Nat, Nat, y => Nat.add(S0N, y), PN, 0n, {==}),
                       Equal.trans(Nat, Nat.add(S0N, 0n), S0N, Nat.add(ON, 512n), Arr.C4.Nat.add_zero(S0N), eo)))

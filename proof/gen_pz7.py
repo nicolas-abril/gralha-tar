@@ -512,7 +512,7 @@ def SZ3({C3c.sig()}, gl: XG8.GLT(ks, z, D, T2x, t2, n2x, eof2x, gs2x, b2, c2)) -
                         case (+hB2, j24):
                           match j24:
                             case (j2q, he2):
-                              +ea2 = RP7A.EA(t2, n2x, {PAD}, htn2, hN2, HE.PADL({L}))
+                              +ea2 = RL43.EA(t2, n2x, {PAD}, htn2, hN2, HE.PADL({L}))
                               +hS3 = HS2(D, b2, t2, h, Q, N, eN, ok, mok, hS2, ea2)
                               +k3e = KDLE(D, {KB2}, {SMQ}, hS3, {POS})
                               +e3a = {E3A}

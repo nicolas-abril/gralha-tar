@@ -215,7 +215,7 @@ def G5(%s, %s, %s, %s, %s, %s,
                     case (+hB3, j4):
                       match p1:
                         case (+hm3, gq4):
-                          +ea = L17.EA(t3, n3, %s, htn3, hN3, HDP.PADL(size))
+                          +ea = RL43.EA(t3, n3, %s, htn3, hN3, HDP.PADL(size))
                           +hJ3r = HJS(D, T3, t3, n3, b3, %s, hJ3, hS3, htn3)
                           +w3 = L19.WJLP(T3, t3, n3, b3, D, %s, hJ3r, htn3, hB3)
                           +eQL = Equal.trans(Nat, %s, List.length(&2, U32, List.append(&2, U32, d, %s)), Nat.add(%s, %s),

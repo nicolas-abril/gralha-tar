@@ -50,7 +50,7 @@ def AFTER(+size: U64.U64, +T2: Arr.D.BT, +t2: U32, +n2: U32, +base2: U64.U64, +e
                       +n2N = U32.to_nat(n2)
                       jS = RL48.SJ_WJ(T2, t2, n2, base2, eof2, inp, REST, aq2, ae2, RL45.MKWJ(T2, t2, n2, base2, eof2, inp, REST, hp, hJ, htn, hN, hB, he))
                       +hPL = HX.PDL(U64.low(size))
-                      +ea = EA(t2, n2, PAD, htn, hN, hPL)
+                      +ea = RL43.EA(t2, n2, PAD, htn, hN, hPL)
                       jT = RL56.SJR(T2, (t2 + PAD : U32), n2, base2, eof2, inp, R, PN, RL56.DPZ(PN, R), RL48.SJ_PAD(T2, t2, n2, base2, eof2, inp, REST, PAD, ea, jS))
                       +h1 = Nt.lt.add2(PN, 512n, t2N, n2N, hPL, Nt.nlt.le(t2N, n2N, htn))
                       +ec = Equal.trans(Nat, U32.to_nat((t2 + PAD : U32)), Nat.add(t2N, PN), Nat.add(PN, t2N), ea, Arr.C4.Nat.add_comm(t2N, PN))

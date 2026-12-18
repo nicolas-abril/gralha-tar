@@ -92,6 +92,10 @@ def SEY(+C: Nat, -X: Tar.Mt, -Y1: Tar.Mt, -Y2: Tar.Mt, +e: {Y1 == Y2 : Tar.Mt}, 
 def SE0(+C: Nat, -X: Tar.Mt, -Y: Tar.Mt, s: SE(C, X, Y)) -> {Tar.m_steps(C, X) == Y : Tar.Mt}:
   Equal.trans(Tar.Mt, Tar.m_steps(C, X), Tar.m_steps(Nat.add(C, 0n), X), Y, Equal.cong(Nat, Tar.Mt, k => Tar.m_steps(k, X), C, Nat.add(C, 0n), Equal.sym(Nat, Nat.add(C, 0n), C, Arr.C4.Nat.add_zero(C))), s(0n))
 
+# Exported: SE then K more steps (a plain run to compose with)
+def SEK(+C: Nat, +K: Nat, -X: Tar.Mt, -Y: Tar.Mt, s: SE(C, X, Y)) -> {Tar.m_steps(Nat.add(C, K), X) == Tar.m_steps(K, Y) : Tar.Mt}:
+  s(K)
+
 # Exported: FILLI as SE
 def FILLK(p: Nat, +o: U64.U64, -w: Tar.Want, -a: Array<U32>, +off: U64.U64, +start: U32, +k: U32, -gs: Rr.Gs, +x: Tar.Xs, +v: Bool,
     -os: Tar.Oq, +ps: M.Ps, +z: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)

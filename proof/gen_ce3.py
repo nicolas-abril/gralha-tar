@@ -9,7 +9,7 @@ T = r'''# tar_entries, list half: the data phase of tar t's run (OqY: every fs
 # write answers AWr{a, 0} and appends the bytes to the latest log entry
 # (log_write), QFMeta/QClose answer ANum{0}, nothing else changes (the
 # descriptor counter n moves on opens only).
-#   MQW_Y / DW1_Y:   one write step (rl33 MQW / DW1).
+#   MQW_Y / DW1_Y:   one write step (rl33 MQW / DW1); DW1_S: J steps after.
 #   DT_WRITE_Y:      left != 0, take != 0: 1 step to WData{left - take,
 #                    t + take}, the log's head entry grows by wb(T, t, take).
 #   DT_DONE_Y:       left == 0: QFMeta, QClose, 2 steps to WHead{t + pad};
@@ -80,17 +80,25 @@ def MQW_Y(-a: Array<U32>, +k: U32, +fdn: Nat, +L: List<&2, U32>, +ps: M.Ps,
     -> {Tar.m_q(Tar.FqWrite{Ft.QWrite{fdn, L}, a}, Tar.OqY{k}, ps, inp, out, th, tr, ms, log) == Tar.Mr{Tar.AWr{a, 0}, mwy(k, ps, inp, out, th, tr, ms, Tar.log_write(log, Ft.QWrite{fdn, L})), False{}} : Tar.Mr}:
   {==}
 
+# DW1_S: J more steps after (an xg4 SE piece: the gzip walk's and wk9's)
+def DW1_S(+T: Arr.D.BT, +fd: U32, +t: U32, +take: U32, -W: Tar.Want, -src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool,
+    +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
+    +hb: {Nat.is_lt(Nat.add(U32.to_nat(t), U32.to_nat(take)), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool}, +J: Nat)
+    -> {Tar.m_steps(1n+J, Tar.m_turn(Tar.Go{Tar.QWrite{fd, Arr.AR.toArr(T), t, take}, Tar.SOArr{W, src, f, o, x, v}}, mwy(k, ps, inp, out, th, tr, ms, log)))
+        == Tar.m_steps(J, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{W, Arr.AR.toArr(T), src}, x, v), mwy(k, ps, inp, out, th, tr, ms, Tar.log_write(log, Ft.QWrite{U32.to_nat(fd), RL33.wb(T, t, take)})))) : Tar.Mt}:
+  -A = Arr.AR.toArr(T)
+  +fdn = U32.to_nat(fd)
+  +L = RL33.wb(T, t, take)
+$def RHS = Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{W, A, src}, x, v), mwy(k, ps, inp, out, th, tr, ms, Tar.log_write(log, Ft.QWrite{fdn, L})))
+  %Equal.sym(Tar.Fq, Tar.fs_rq(Tar.QWrite{fd, A, t, take}), Tar.FqWrite{Ft.QWrite{fdn, L}, A}, RL33.FQW(T, fd, t, take, hb)) : {Tar.m_steps(1n+J, Tar.Mt{Tar.SOArr{W, src, f, o, x, v}, Tar.m_q(_, Tar.OqY{k}, ps, inp, out, th, tr, ms, log)}) == Tar.m_steps(J, $RHS) : Tar.Mt}
+  {==}
+
 def DW1_Y(+T: Arr.D.BT, +fd: U32, +t: U32, +take: U32, -W: Tar.Want, -src: Tar.Src, +f: Nat, +o: U64.U64, +x: Tar.Xs, +v: Bool,
     +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>,
     +hb: {Nat.is_lt(Nat.add(U32.to_nat(t), U32.to_nat(take)), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool})
     -> {Tar.m_steps(1n, Tar.m_turn(Tar.Go{Tar.QWrite{fd, Arr.AR.toArr(T), t, take}, Tar.SOArr{W, src, f, o, x, v}}, mwy(k, ps, inp, out, th, tr, ms, log)))
         == Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{W, Arr.AR.toArr(T), src}, x, v), mwy(k, ps, inp, out, th, tr, ms, Tar.log_write(log, Ft.QWrite{U32.to_nat(fd), RL33.wb(T, t, take)}))) : Tar.Mt}:
-  -A = Arr.AR.toArr(T)
-  +fdn = U32.to_nat(fd)
-  +L = RL33.wb(T, t, take)
-$def RHS = Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{W, A, src}, x, v), mwy(k, ps, inp, out, th, tr, ms, Tar.log_write(log, Ft.QWrite{fdn, L})))
-  %Equal.sym(Tar.Fq, Tar.fs_rq(Tar.QWrite{fd, A, t, take}), Tar.FqWrite{Ft.QWrite{fdn, L}, A}, RL33.FQW(T, fd, t, take, hb)) : {Tar.m_steps(1n, Tar.Mt{Tar.SOArr{W, src, f, o, x, v}, Tar.m_q(_, Tar.OqY{k}, ps, inp, out, th, tr, ms, log)}) == $RHS : Tar.Mt}
-  {==}
+  DW1_S(T, fd, t, take, W, src, f, o, x, v, k, ps, inp, out, th, tr, ms, log, hb, 0n)
 
 # The data phase's looks (rl34's, answered by OqY)
 # ------------------------------------------------

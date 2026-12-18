@@ -7,7 +7,8 @@
 # take = clamp(left, room_at(t, n)), src_win(src) == (src, n, eof), fuel
 # lw(f, o) >= 3 (hL); every window costs at most 4 of lw (5 in the bounds).
 #   READY_Y:     rl35 READY (a park when f = 0: ce3 PARK_Y).
-#   FIRST_Y:     x_out's FxData under CxWalk: the first write (ce3 DW1_Y).
+#   FIRST_S:     x_out's FxData under CxWalk: the first write, J steps
+#                after (ce3 DW1_S; wk9's and the gzip walk's SE piece).
 #   WIN_DONE_Y:  left 0: the look at WHead{t + pad}, the Mw unchanged.
 #   WIN_ALL_Y:   0 < left <= room: all written, then as WIN_DONE_Y.
 #   WIN_PART_Y:  t < n, room < left: the window filled, then the refill of
@@ -75,16 +76,16 @@ def READY_Y(f: Nat, +o: U64.U64, -W: Tar.Want, -a: Array<U32>, -src: Tar.Src, +x
 # The member's first write
 # ------------------------
 
-def FIRST_Y(+T: Arr.D.BT, +fd: U32, +m: Hd.Mh, +x: Tar.Xs, -src: Tar.Src, +f: Nat, +o: U64.U64, +v: Bool, +off: U32, +size: U64.U64, +n: U32, +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>)
-    -> {Tar.m_steps(1n, Tar.m_turn(Tar.x_out(Tar.FxData{x, fd, m}, Tar.CxWalk{Arr.AR.toArr(T), src, f, o, v, off, size, n}), CE3.mwy(k, ps, inp, out, th, tr, ms, log)))
-        == Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WData{fd, m, U64.sub_u32(size, U64.clamp(size, Tar.room_at((off + 512 : U32), n))), ((off + 512 : U32) + U64.clamp(size, Tar.room_at((off + 512 : U32), n)) : U32), Ustar.padding(size)}, Arr.AR.toArr(T), src}, x, v),
-             CE3.mwy(k, ps, inp, out, th, tr, ms, Tar.log_write(log, Ft.QWrite{U32.to_nat(fd), RL33.wb(T, (off + 512 : U32), U64.clamp(size, Tar.room_at((off + 512 : U32), n)))}))) : Tar.Mt}:
+def FIRST_S(+T: Arr.D.BT, +fd: U32, +m: Hd.Mh, +x: Tar.Xs, -src: Tar.Src, +f: Nat, +o: U64.U64, +v: Bool, +off: U32, +size: U64.U64, +n: U32, +k: U32, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +J: Nat)
+    -> {Tar.m_steps(1n+J, Tar.m_turn(Tar.x_out(Tar.FxData{x, fd, m}, Tar.CxWalk{Arr.AR.toArr(T), src, f, o, v, off, size, n}), CE3.mwy(k, ps, inp, out, th, tr, ms, log)))
+        == Tar.m_steps(J, Tar.m_turn(Tar.pl_go(f, o, Tar.AcWin{Tar.WData{fd, m, U64.sub_u32(size, U64.clamp(size, Tar.room_at((off + 512 : U32), n))), ((off + 512 : U32) + U64.clamp(size, Tar.room_at((off + 512 : U32), n)) : U32), Ustar.padding(size)}, Arr.AR.toArr(T), src}, x, v),
+             CE3.mwy(k, ps, inp, out, th, tr, ms, Tar.log_write(log, Ft.QWrite{U32.to_nat(fd), RL33.wb(T, (off + 512 : U32), U64.clamp(size, Tar.room_at((off + 512 : U32), n)))})))) : Tar.Mt}:
   +s0 = (off + 512 : U32)
   +mm = U64.clamp(size, Tar.room_at(s0, n))
   +R = U32.to_nat(Tar.room_at(s0, n))
   +hm = Nt.le.rw(U32.to_nat(mm), Nat.min(U64.to_nat(size), R), R, RL35.CLAMP(size, Tar.room_at(s0, n)), RL36.MINLE(U64.to_nat(size), R))
   +hb = Nt.le.lt(Nat.add(U32.to_nat(s0), U32.to_nat(mm)), Nat.add(U32.to_nat(s0), R), Arr.C4.Nat.up(32n, 1n), Nt.add.le.r(U32.to_nat(s0), U32.to_nat(mm), R, hm), RL36.RB(s0, n))
-  CE3.DW1_Y(T, fd, s0, mm, Tar.WData{fd, m, U64.sub_u32(size, mm), (s0 + mm : U32), Ustar.padding(size)}, src, f, o, x, v, k, ps, inp, out, th, tr, ms, log, hb)
+  CE3.DW1_S(T, fd, s0, mm, Tar.WData{fd, m, U64.sub_u32(size, mm), (s0 + mm : U32), Ustar.padding(size)}, src, f, o, x, v, k, ps, inp, out, th, tr, ms, log, hb, J)
 
 # Left 0: the member done
 # -----------------------

@@ -113,6 +113,7 @@ import ./ls3.bend as L3
 import ./ls4.bend as L4
 import ./ls6.bend as L6
 import ./wks.bend as WKS
+import ./xg4.bend as XG4
 """ + ("import ./wk8.bend as WK8\n" if MODE != "G" else "") + ("import ./xf4.bend as XF4\n" if MODE != "I" else "") + """import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/u64/u64.bend as U64
@@ -191,7 +192,7 @@ def E2_{K}({PARS}, +hr: {{Tar.xs_root(x) == False{{}} : Bool}}, +hk: {{RL28.kzn(
     -> {{Tar.m_steps({CC}, CE8.vwy({Z}, {KW('f', 'o')})) == {U1} : Tar.Mt}}:
   +em = L4.MEM{K}(0n, {MHA}, last, cs, off, raw, dev, ino, p, todo, x, hr, ky, ps, inp, out, th, tr, ms, {LOG1})
   Equal.trans(Tar.Mt, Tar.m_steps({CC}, CE8.vwy({Z}, {KW('f', 'o')})), CE8.vwy(CE8.fyr({G}, {Z}), {KW(F1, O1)}), {U1},
-    CE8.GY_W({G}, {Z}, Arr.AR.toArr(T), {SRC}, f, o, False{{}}, off, size, n, hk),
+    XG4.SE0({CC}, CE8.vwy({Z}, {KW('f', 'o')}), CE8.vwy(CE8.fyr({G}, {Z}), {KW(F1, O1)}), +J => CE8.GY_WS({G}, {Z}, Arr.AR.toArr(T), {SRC}, f, o, False{{}}, off, size, n, hk, J)),
     Equal.cong(CE8.Fy, Tar.Mt, z => CE8.vwy(z, {KW(F1, O1)}), CE8.fyr({G}, {Z}), CE8.FyX{{Tar.FxSkip{{{XS}}}, {MW2}}}, em))
 
 def MTT{K}({PARS}) -> Type:

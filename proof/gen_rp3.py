@@ -277,11 +277,7 @@ def ADDK(+a: U32, +k: U32, +K: Nat, +eK: {{U32.to_nat(k) == K : Nat}}, +A: Nat, 
 
 # the four partial sums below 2^22 when t, c <= 2^20
 def SB4(+t: U32, +c: U32, +hT: {LE(Tn, G)}, +hC: {LE(Cn, G)}) -> {LT(s4, "Lk.Bd(22n)")}:
-  +m1 = Nt.add.le({Tn}, 512n, {G}, 512n, hT, Nt.le.refl(512n))
-  +m2 = Nt.add.le({s1}, {Cn}, {b1}, {G}, m1, hC)
-  +m3 = Nt.add.le({s2}, {Pn}, {b2}, 512n, m2, Nt.lt.le1({Pn}, 512n, RX7.QL(c)))
-  +m4 = Nt.add.le({s3}, 512n, {b3}, 512n, m3, Nt.le.refl(512n))
-  Nt.le.lt({s4}, {b4}, Lk.Bd(22n), m4, {{==}})
+  Arr.BP.lt.trans({s4}, Lk.Bd(21n), Lk.Bd(22n), RL43.SB4D(18n, {Tn}, {Cn}, {Pn}, hT, hC, RX7.QL(c), {{==}}), RL43.BDM(21n, 22n, {{==}}))
 
 def U22(+x: Nat, +y: Nat, +h1: {LE("x", "y")}, +h2: {LT("y", "Lk.Bd(22n)")}) -> {LT("x", U)}:
   Arr.BP.lt.trans(x, Lk.Bd(22n), {U}, Nt.le.lt(x, y, Lk.Bd(22n), h1, h2), Lk.Bd.lt(22n, {{==}}))

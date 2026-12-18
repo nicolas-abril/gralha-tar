@@ -11,6 +11,7 @@
 #        (any D: no bound on the depth beyond the machine's)
 #   HBC2/HSRC2: ke3's HBC/HSRC from those (no Dd/hHB left).
 import Base
+import ./rl43.bend as RL43
 import ../core.bend as Tar
 import ../fsm.bend as M
 import ../../bend2-libs/ustar/hdr.bend as Hd
@@ -172,7 +173,7 @@ def HL17(+path: String, +kind: U32, +mode: U32, +uid: U32, +gid: U32, +size: U64
   +hXK = Nt.add.le.r(405n, S, K, C26.S4(path, link, gname, uname, hp, hl, hg, hu))
   +hX = Nt.le.lt(X, Nat.add(405n, K), Lk.Bd(17n), hXK, {==})
   +hA17 = Nt.le.lt(A, X, Lk.Bd(17n), hA, hX)
-  +hB = Nt.lt.le2(A, Lk.Bd(17n), Lk.Bd(25n), hA17, Nt.UL(8n, Lk.Bd(17n)))
+  +hB = Arr.BP.lt.trans(A, Lk.Bd(17n), Lk.Bd(25n), hA17, RL43.BDM(17n, 25n, {==}))
   +hR = Arr.BP.lt.trans(A, Lk.Bd(25n), Arr.C4.Nat.up(32n, 1n), hB, Lk.Bd.lt(25n, {==}))
   +eH = BH2.HLENl(path, kind, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, BR5.Lens{C26.L14(path, hp), C26.L14(uname, hu), C26.L14(gname, hg), C26.L14(link, hl)}, hR, hB)
   +n = Hd.slen(r)

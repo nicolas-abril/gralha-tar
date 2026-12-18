@@ -243,11 +243,7 @@ def ADDK(+a: U32, +k: U32, +K: Nat, +eK: {U32.to_nat(k) == K : Nat}, +A: Nat, +e
 
 # the four partial sums below 2^22 when t, c <= 2^20
 def SB4(+t: U32, +c: U32, +hT: {Nat.is_lt(U32.to_nat(t), 1n+Lk.Bd(18n)) == True{} : Bool}, +hC: {Nat.is_lt(U32.to_nat(c), 1n+Lk.Bd(18n)) == True{} : Bool}) -> {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(c)), U32.to_nat(Ustar.pad32(c))), 512n), Lk.Bd(22n)) == True{} : Bool}:
-  +m1 = Nt.add.le(U32.to_nat(t), 512n, Lk.Bd(18n), 512n, hT, Nt.le.refl(512n))
-  +m2 = Nt.add.le(Nat.add(U32.to_nat(t), 512n), U32.to_nat(c), Nat.add(Lk.Bd(18n), 512n), Lk.Bd(18n), m1, hC)
-  +m3 = Nt.add.le(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(c)), U32.to_nat(Ustar.pad32(c)), Nat.add(Nat.add(Lk.Bd(18n), 512n), Lk.Bd(18n)), 512n, m2, Nt.lt.le1(U32.to_nat(Ustar.pad32(c)), 512n, RX7.QL(c)))
-  +m4 = Nt.add.le(Nat.add(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(c)), U32.to_nat(Ustar.pad32(c))), 512n, Nat.add(Nat.add(Nat.add(Lk.Bd(18n), 512n), Lk.Bd(18n)), 512n), 512n, m3, Nt.le.refl(512n))
-  Nt.le.lt(Nat.add(Nat.add(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(c)), U32.to_nat(Ustar.pad32(c))), 512n), Nat.add(Nat.add(Nat.add(Nat.add(Lk.Bd(18n), 512n), Lk.Bd(18n)), 512n), 512n), Lk.Bd(22n), m4, {==})
+  Arr.BP.lt.trans(Nat.add(Nat.add(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(c)), U32.to_nat(Ustar.pad32(c))), 512n), Lk.Bd(21n), Lk.Bd(22n), RL43.SB4D(18n, U32.to_nat(t), U32.to_nat(c), U32.to_nat(Ustar.pad32(c)), hT, hC, RX7.QL(c), {==}), RL43.BDM(21n, 22n, {==}))
 
 def U22(+x: Nat, +y: Nat, +h1: {Nat.is_lt(x, 1n+y) == True{} : Bool}, +h2: {Nat.is_lt(y, Lk.Bd(22n)) == True{} : Bool}) -> {Nat.is_lt(x, Arr.C4.Nat.up(32n, 1n)) == True{} : Bool}:
   Arr.BP.lt.trans(x, Lk.Bd(22n), Arr.C4.Nat.up(32n, 1n), Nt.le.lt(x, y, Lk.Bd(22n), h1, h2), Lk.Bd.lt(22n, {==}))

@@ -136,6 +136,73 @@ def BDG(+W: U32, +d: Nat, +hd: {Nat.is_lt(2n+d, 32n) == True{} : Bool}, +h: {U32
 def WB18() -> {Nat.is_lt(U32.to_nat(Tar.wcap()), Lk.Bd(18n)) == True{} : Bool}:
   BDG(Tar.wcap(), 18n, {==}, {==})
 
+# Bd grows with its exponent (symbolic d, f: no number is built)
+def BDM(+d: Nat, +f: Nat, +h: {Nat.is_lt(d, f) == True{} : Bool}) -> {Nat.is_lt(Lk.Bd(d), Lk.Bd(f)) == True{} : Bool}:
+  Equal.trans(Bool, Nat.is_lt(Nat.double(Nat.double(Arr.AR.P2(d))), Nat.double(Nat.double(Arr.AR.P2(f)))), Nat.is_lt(Nat.double(Arr.AR.P2(d)), Nat.double(Arr.AR.P2(f))), True{},
+    Arr.BP.dbl.lt(Nat.double(Arr.AR.P2(d)), Nat.double(Arr.AR.P2(f))),
+    Equal.trans(Bool, Nat.is_lt(Nat.double(Arr.AR.P2(d)), Nat.double(Arr.AR.P2(f))), Nat.is_lt(Arr.AR.P2(d), Arr.AR.P2(f)), True{}, Arr.BP.dbl.lt(Arr.AR.P2(d), Arr.AR.P2(f)), Arr.AR.p2.lt(d, f, h)))
+
+# Bd(1 + d) is Bd(d) doubled (symbolic d)
+def BDS(+d: Nat) -> {Lk.Bd(1n+d) == Nat.double(Lk.Bd(d)) : Nat}:
+  {==}
+
+# B + K < 2B when K < B
+def KB(+B: Nat, +K: Nat, +h: {Nat.is_lt(K, B) == True{} : Bool}) -> {Nat.is_lt(Nat.add(B, K), Nat.double(B)) == True{} : Bool}:
+  Nt.addlt(B, K, B, Nt.le.refl(B), h)
+
+# 512 + (B + 511) < 2B and 512 + (512 + (B + 511)) < 2B when 1535 < B
+# (B symbolic: the sums are rearranged by computation on 1023 / 1535 steps)
+def KB1(+B: Nat, +h: {Nat.is_lt(1535n, B) == True{} : Bool}) -> {Nat.is_lt(Nat.add(512n, Nat.add(B, 511n)), Nat.double(B)) == True{} : Bool}:
+  +e1 = Equal.cong(Nat, Nat, y => Nat.add(512n, y), Nat.add(B, 511n), Nat.add(511n, B), Nt.add.comm(B, 511n))
+  +e2 = Equal.trans(Nat, Nat.add(512n, Nat.add(B, 511n)), Nat.add(1023n, B), Nat.add(B, 1023n), e1, Nt.add.comm(1023n, B))
+  +h1 = Arr.BP.lt.trans(1023n, 1535n, B, {==}, h)
+  Equal.trans(Bool, Nat.is_lt(Nat.add(512n, Nat.add(B, 511n)), Nat.double(B)), Nat.is_lt(Nat.add(B, 1023n), Nat.double(B)), True{},
+    Equal.cong(Nat, Bool, y => Nat.is_lt(y, Nat.double(B)), Nat.add(512n, Nat.add(B, 511n)), Nat.add(B, 1023n), e2), KB(B, 1023n, h1))
+
+def KB2(+B: Nat, +h: {Nat.is_lt(1535n, B) == True{} : Bool}) -> {Nat.is_lt(Nat.add(512n, Nat.add(512n, Nat.add(B, 511n))), Nat.double(B)) == True{} : Bool}:
+  +e1 = Equal.cong(Nat, Nat, y => Nat.add(512n, Nat.add(512n, y)), Nat.add(B, 511n), Nat.add(511n, B), Nt.add.comm(B, 511n))
+  +e2 = Equal.trans(Nat, Nat.add(512n, Nat.add(512n, Nat.add(B, 511n))), Nat.add(1535n, B), Nat.add(B, 1535n), e1, Nt.add.comm(1535n, B))
+  Equal.trans(Bool, Nat.is_lt(Nat.add(512n, Nat.add(512n, Nat.add(B, 511n))), Nat.double(B)), Nat.is_lt(Nat.add(B, 1535n), Nat.double(B)), True{},
+    Equal.cong(Nat, Bool, y => Nat.is_lt(y, Nat.double(B)), Nat.add(512n, Nat.add(512n, Nat.add(B, 511n))), Nat.add(B, 1535n), e2), KB(B, 1535n, h))
+
+# T + 512 + C + P + 512 < 8B when T, C <= B, P < 512 < B (B symbolic)
+def SB4G(+B: Nat, +T: Nat, +C: Nat, +P: Nat, +hT: {Nat.is_lt(T, 1n+B) == True{} : Bool}, +hC: {Nat.is_lt(C, 1n+B) == True{} : Bool}, +hP: {Nat.is_lt(P, 512n) == True{} : Bool}, +h5: {Nat.is_lt(512n, B) == True{} : Bool})
+    -> {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(T, 512n), C), P), 512n), Nat.double(Nat.double(Nat.double(B)))) == True{} : Bool}:
+  +h512 = Nt.lt.le1(512n, B, h5)
+  +m1 = Nt.add.le(T, 512n, B, B, hT, h512)
+  +m2 = Nt.add.le(Nat.add(T, 512n), C, Nat.add(B, B), B, m1, hC)
+  +m3 = Nt.add.le(Nat.add(Nat.add(T, 512n), C), P, Nat.add(Nat.add(B, B), B), B, m2, Nt.le.trans(P, 512n, B, Nt.lt.le1(P, 512n, hP), h512))
+  +m4 = Nt.add.le(Nat.add(Nat.add(Nat.add(T, 512n), C), P), 512n, Nat.add(Nat.add(Nat.add(B, B), B), B), 512n, m3, Nt.le.refl(512n))
+  +eQ = Equal.trans(Nat, Nat.add(Nat.add(Nat.add(B, B), B), B), Nat.add(Nat.add(B, B), Nat.add(B, B)), Nat.double(Nat.double(B)), Arr.C4.Nat.add_assoc(Nat.add(B, B), B, B),
+    Equal.sym(Nat, Nat.double(Nat.double(B)), Nat.add(Nat.add(B, B), Nat.add(B, B)), Equal.trans(Nat, Nat.double(Nat.double(B)), Nat.add(Nat.double(B), Nat.double(B)), Nat.add(Nat.add(B, B), Nat.add(B, B)), Nt.dbl.add(Nat.double(B)),
+      Equal.cong(Nat, Nat, y => Nat.add(y, y), Nat.double(B), Nat.add(B, B), Nt.dbl.add(B)))))
+  +m5 = Nt.le.rwb(Nat.add(Nat.add(Nat.add(Nat.add(T, 512n), C), P), 512n), Nat.add(Nat.add(Nat.add(Nat.add(B, B), B), B), 512n), Nat.add(Nat.double(Nat.double(B)), 512n), Equal.cong(Nat, Nat, y => Nat.add(y, 512n), Nat.add(Nat.add(Nat.add(B, B), B), B), Nat.double(Nat.double(B)), eQ), m4)
+  +hBQ = Nt.le.trans(B, Nat.double(B), Nat.double(Nat.double(B)), Nt.LE2(B), Nt.LE2(Nat.double(B)))
+  +h5Q = Nt.lt.le(B, 512n, Nat.double(Nat.double(B)), h5, hBQ)
+  Nt.le.lt(Nat.add(Nat.add(Nat.add(Nat.add(T, 512n), C), P), 512n), Nat.add(Nat.double(Nat.double(B)), 512n), Nat.double(Nat.double(Nat.double(B))), m5, KB(Nat.double(Nat.double(B)), 512n, h5Q))
+
+# Bd(3 + d) is Bd(d) doubled three times (symbolic d)
+def BD3(+d: Nat) -> {Lk.Bd(3n+d) == Nat.double(Nat.double(Nat.double(Lk.Bd(d)))) : Nat}:
+  {==}
+
+# SB4G at B = Bd(d): the sum is below Bd(3 + d)
+def SB4D(+d: Nat, +T: Nat, +C: Nat, +P: Nat, +hT: {Nat.is_lt(T, 1n+Lk.Bd(d)) == True{} : Bool}, +hC: {Nat.is_lt(C, 1n+Lk.Bd(d)) == True{} : Bool}, +hP: {Nat.is_lt(P, 512n) == True{} : Bool}, +h5: {Nat.is_lt(512n, Lk.Bd(d)) == True{} : Bool})
+    -> {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(T, 512n), C), P), 512n), Lk.Bd(3n+d)) == True{} : Bool}:
+  Nt.lt.sub2(Nat.add(Nat.add(Nat.add(Nat.add(T, 512n), C), P), 512n), Lk.Bd(3n+d), Nat.double(Nat.double(Nat.double(Lk.Bd(d)))), BD3(d), SB4G(Lk.Bd(d), T, C, P, hT, hC, hP, h5))
+
+# 1535 < Bd(18) (a short walk: the small side stops it)
+def B1535() -> {Nat.is_lt(1535n, Lk.Bd(18n)) == True{} : Bool}:
+  {==}
+
+# 512 + (Bd(18) + 511) < Bd(19), 512 + (512 + (Bd(18) + 511)) < Bd(19)
+def KB1B() -> {Nat.is_lt(Nat.add(512n, Nat.add(Lk.Bd(18n), 511n)), Lk.Bd(19n)) == True{} : Bool}:
+  %Equal.sym(Nat, Lk.Bd(19n), Nat.double(Lk.Bd(18n)), BDS(18n)) : {Nat.is_lt(Nat.add(512n, Nat.add(Lk.Bd(18n), 511n)), _) == True{} : Bool}
+  KB1(Lk.Bd(18n), B1535())
+
+def KB2B() -> {Nat.is_lt(Nat.add(512n, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n))), Lk.Bd(19n)) == True{} : Bool}:
+  %Equal.sym(Nat, Lk.Bd(19n), Nat.double(Lk.Bd(18n)), BDS(18n)) : {Nat.is_lt(Nat.add(512n, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n))), _) == True{} : Bool}
+  KB2(Lk.Bd(18n), B1535())
+
 # t + 512 + wcap fits a U32 (the one closed bound EA needs, checked once)
 def WC512() -> {Nat.is_lt(Nat.add(512n, U32.to_nat(Tar.wcap())), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool}:
   {==}

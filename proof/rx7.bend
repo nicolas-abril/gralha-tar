@@ -9,6 +9,7 @@
 # keeps nothing (the type byte is not 'g': GAX1). The step needs fuel
 # d >> 9 > 0 (SH9: nine halvings of d >= 512).
 import Base
+import ./rl43.bend as RL43
 import ../core.bend as Tar
 import ../../bend2-libs/ustar/hdr.bend as Hd
 import ../../bend2-libs/ustar/ustar.bend as Ustar
@@ -208,7 +209,7 @@ def SB(+R: Nat, +Q: Nat, +hr: {Nat.is_lt(R, Lk.Bd(18n)) == True{} : Bool}, +hq: 
 
 # ... so below 2^32
 def B32(+x: Nat, +hx: {Nat.is_lt(x, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n))) == True{} : Bool}) -> {Nat.is_lt(x, Arr.C4.Nat.up(32n, 1n)) == True{} : Bool}:
-  Arr.BP.lt.trans(x, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n)), Arr.C4.Nat.up(32n, 1n), hx, Arr.BP.lt.trans(Nat.add(512n, Nat.add(Lk.Bd(18n), 511n)), Lk.Bd(19n), Arr.C4.Nat.up(32n, 1n), {==}, Lk.Bd.lt(19n, {==})))
+  Arr.BP.lt.trans(x, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n)), Arr.C4.Nat.up(32n, 1n), hx, Arr.BP.lt.trans(Nat.add(512n, Nat.add(Lk.Bd(18n), 511n)), Lk.Bd(19n), Arr.C4.Nat.up(32n, 1n), RL43.KB1B(), Lk.Bd.lt(19n, {==})))
 
 # the member header's offset: 512 + |r| + |P|
 def DN(+h: Hd.Mh, +hne: {U32.is_eq(Hd.slen(Hd.recs(h)), 0) == False{} : Bool}, +hr: {Nat.is_lt(String.length(Hd.recs(h)), Lk.Bd(18n)) == True{} : Bool}) -> {U32.to_nat(RX0.hd_d(h)) == Nat.add(512n, Nat.add(String.length(Hd.recs(h)), U32.to_nat(Ustar.pad32(Hd.slen(Hd.recs(h)))))) : Nat}:
@@ -226,7 +227,7 @@ def DN(+h: Hd.Mh, +hne: {U32.is_eq(Hd.slen(Hd.recs(h)), 0) == False{} : Bool}, +
   +eL = R2.LAP(X, String.append(r, String.append(P, Mb)), 512n, Y, R6.XBL(h, r), R2.LAP(r, String.append(P, Mb), R, Nat.add(Nat.add(Q, 0n), 512n), {==}, R2.LAP(P, Mb, Nat.add(Q, 0n), 512n, PL(n), R6.MBL(h))))
   +eLS = Equal.trans(Nat, String.length(HX), Nat.add(512n, Y), Nat.add(512n, S), eL, Equal.cong(Nat, Nat, z => Nat.add(512n, z), Y, S, YS(R, Q)))
   +hS = SB(R, Q, hr, QL(n))
-  +hS2 = Nt.lt.le(Nat.add(512n, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n))), Nat.add(512n, S), Lk.Bd(19n), Nt.lt.addl(512n, S, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n)), hS), {==})
+  +hS2 = Nt.lt.le(Nat.add(512n, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n))), Nat.add(512n, S), Lk.Bd(19n), Nt.lt.addl(512n, S, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n)), hS), Nt.lt.le1(Nat.add(512n, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n))), Lk.Bd(19n), RL43.KB2B()))
   +hB = Equal.trans(Bool, Nat.is_lt(String.length(HX), Lk.Bd(19n)), Nat.is_lt(Nat.add(512n, S), Lk.Bd(19n)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, Lk.Bd(19n)), String.length(HX), Nat.add(512n, S), eLS), hS2)
   +eT = Equal.trans(Nat, U32.to_nat(Ustar.slen(HX, 0)), String.length(HX), Nat.add(512n, S), R5.SLW(HX, 19n, {==}, hB), eLS)
   +hnl = Equal.trans(Bool, Nat.is_lt(U32.to_nat(Ustar.slen(HX, 0)), U32.to_nat(512)), Nat.is_lt(Nat.add(512n, S), 512n), False{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, 512n), U32.to_nat(Ustar.slen(HX, 0)), Nat.add(512n, S), eT), Nt.le.flip(512n, Nat.add(512n, S), Nt.le.addr(512n, S)))

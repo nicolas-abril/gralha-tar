@@ -32,6 +32,7 @@ import ./ls1.bend as L1
 import ./ls2.bend as L2
 import ./ls11.bend as L11
 import ./ls13.bend as L13
+import ./wr.bend as WR
 import ./ls22.bend as LS22
 import ./ls24b.bend as L24B
 import ./wr4.bend as WR4
@@ -116,7 +117,7 @@ def RR(xs: List<&2, Fs.Xe>, +a: List<&2, Fs.Xe>) -> {List.reverse(&2, Fs.Xe, Lis
 # the run's end: run_list's log
 def LENDF(+xt: U32, +ms: List<&2, CE1.Mm>, +P: List<&2, U32>, +f: String,
     +e0: {Tar.m_steps(4n, L1.S0F(P, False{}, Wo.typed(f), xt)) == LF13.lookF(LF24B.LQ0F(P, Tar.u64_max()), f, P, Tar.afd(), P, [], xt, [], [], []) : Tar.Mt},
-    r: LF13.RT(ms, LF24B.LQ0F(P, Tar.u64_max()), [], f, P, Tar.afd(), P, [], xt, [], []))
+    r: WR.RT(WR.RsF{f, P, Tar.afd()}, ms, LF24B.LQ0F(P, Tar.u64_max()), [], P, [], xt, [], []))
     -> {Tar.run_list(P, False{}, Wo.typed(f), xt) == CE2.rdall(ms) : List<&2, Fs.Xe>}:
   match r:
     case (+C, r1):

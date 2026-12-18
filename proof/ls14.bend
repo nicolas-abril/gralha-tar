@@ -31,6 +31,7 @@ import ./ls6.bend as L6
 import ./ls11.bend as L11
 import ./ls12.bend as L12
 import ./ls13.bend as L13
+import ./wr.bend as WR
 import ../../bend2-libs/byte-words/lists.bend as BL
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
@@ -146,7 +147,7 @@ def ES5(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
     +e3: {Tar.m_steps(c3, L13.look(L13.Lq{f3, o2, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log)) == L13.look(L13.Lq{1n+f4, o4, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log) : Tar.Mt},
     +eH: {L13.look(L13.Lq{1n+f4, o4, T2, t2, n2, base2, eof2, x, k}, inp, out, th, tr, mss, log) == lend(f4, o4, T2, n2, base2, eof2, x, k, inp, out, th, tr, mss, log) : Tar.Mt},
     en: L11.ENDT(f4, o4, T2, n2, base2, eof2, "/dev/stdin", x, k, L12.ps0(), inp, out, th, tr, mss, log))
-    -> L13.RT([], L13.Lq{f, o, T, t, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+    -> WR.RT(WR.RsI{}, [], L13.Lq{f, o, T, t, n, base, eof, x, k}, log, inp, out, th, tr, mss):
   match en:
     case (+c5, s5):
       (Nat.add(c1, Nat.add(C2, Nat.add(c3, c5))), (k, L11.END.a(
@@ -176,7 +177,7 @@ def ES4(+e2z: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: 
     j2: RL48.SJ(T2, t2, n2, base2, eof2, inp, BL.zeros(Nat.add(512n, e2z))), r2: RL48.RDYH(eof2, t2, n2), +qt2: Nat, +eq2: {U32.to_nat(t2) == RL41.dd(qt2) : Nat},
     +hx: {L13.xq(x) == True{} : Bool}, +h5: {Nat.is_lt(5n, RL29.lw(f3, o2)) == True{} : Bool},
     r3: L6.RDY_Y(f3, o2, Tar.WHead{t2}, Arr.AR.toArr(T2), Tar.CIn{n2, base2, eof2, "/dev/stdin"}, x, False{}, k, L12.ps0(), inp, out, th, tr, mss, log))
-    -> L13.RT([], L13.Lq{f, o, T, t, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+    -> WR.RT(WR.RsI{}, [], L13.Lq{f, o, T, t, n, base, eof, x, k}, log, inp, out, th, tr, mss):
   match r3:
     case (+c3, r31):
       match r31:
@@ -200,7 +201,7 @@ def ES3(+e2z: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: 
     +e1: {Tar.m_steps(c1, L13.look(L13.Lq{f, o, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log)) == L13.look(L13.Lq{1n+f2, o2, T, t, n, base, eof, x, k}, inp, out, th, tr, mss, log) : Tar.Mt},
     +hx: {L13.xq(x) == True{} : Bool}, +h5: {Nat.is_lt(5n, RL29.lw(f2, o2)) == True{} : Bool},
     hd: HDTA(f2, o2, T, t, n, base, eof, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, BL.zeros(Nat.add(512n, e2z))))
-    -> L13.RT([], L13.Lq{f, o, T, t, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+    -> WR.RT(WR.RsI{}, [], L13.Lq{f, o, T, t, n, base, eof, x, k}, log, inp, out, th, tr, mss):
   match hd:
     case (+C2, h1):
       match h1:
@@ -243,7 +244,7 @@ def ES2b(+e2z: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base:
     +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>},
     +qt: Nat, +eqt: {U32.to_nat(t) == RL41.dd(qt) : Nat}, +ht: {Nat.is_lt(U32.to_nat(t), 512n+U32.to_nat(n)) == True{} : Bool},
     j: RL48.SJ(T, t, n, base, eof, inp, BL.zeros(Nat.add(512n, e2z))))
-    -> L13.RT([], L13.Lq{f, o, T, t, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+    -> WR.RT(WR.RsI{}, [], L13.Lq{f, o, T, t, n, base, eof, x, k}, log, inp, out, th, tr, mss):
   ES3(e2z, f, o, T, t, n, base, eof, x, k, inp, out, th, tr, mss, log, c1, f2, o2, e1, hx, h5,
     HEADA(f2, o2, T, t, n, base, eof, "/dev/stdin", x, False{}, Tar.OqY{k}, L12.ps0(), inp, out, th, tr, mss, log, BL.zeros(Nat.add(512n, e2z)), hI, h8, qt, eqt, ht, j))
 
@@ -253,7 +254,7 @@ def ES2(+e2z: Nat, +f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: 
     j: RL48.SJ(T, t, n, base, eof, inp, BL.zeros(Nat.add(512n, e2z))), +ht: {Nat.is_lt(U32.to_nat(t), 512n+U32.to_nat(n)) == True{} : Bool},
     +qt: Nat, +eqt: {U32.to_nat(t) == RL41.dd(qt) : Nat}, +hx: {L13.xq(x) == True{} : Bool}, +hf: {Nat.is_lt(8n, RL29.lw(f, o)) == True{} : Bool},
     r: L6.RDY_Y(f, o, Tar.WHead{t}, Arr.AR.toArr(T), Tar.CIn{n, base, eof, "/dev/stdin"}, x, False{}, k, L12.ps0(), inp, out, th, tr, mss, log))
-    -> L13.RT([], L13.Lq{f, o, T, t, n, base, eof, x, k}, log, inp, out, th, tr, mss):
+    -> WR.RT(WR.RsI{}, [], L13.Lq{f, o, T, t, n, base, eof, x, k}, log, inp, out, th, tr, mss):
   match r:
     case (+c1, r1):
       match r1:
@@ -277,7 +278,7 @@ def TRJ(+T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +eof: Bool, +inp: List<&
 def ESQ(+e2z: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
     +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>},
     +B: Nat, +q: L13.Lq, +log: List<&2, Fs.Xe>, i: L13.INV(q, inp, CE2.plain([], Nat.add(512n, e2z)), B), +hf: {Nat.is_lt(8n, L13.qlw(q)) == True{} : Bool})
-    -> L13.RT([], q, log, inp, out, th, tr, mss):
+    -> WR.RT(WR.RsI{}, [], q, log, inp, out, th, tr, mss):
   match q:
     case L13.Lq{+f, +o, +T, +t, +n, +base, +eof, +x, +k}:
       match i:
@@ -299,5 +300,5 @@ def ESQ(+e2z: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List
 # ls13's ES at z = 512 + e2z, E = 8
 def ESP(+e2z: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
     +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>},
-    +B: Nat) -> L13.ES(Nat.add(512n, e2z), 8n, B, inp, out, th, tr, mss):
+    +B: Nat) -> WR.ES(WR.RsI{}, Nat.add(512n, e2z), 8n, B, inp, out, th, tr, mss):
   q => log => i => hf => ESQ(e2z, inp, out, th, tr, mss, hI, h8, B, q, log, i, hf)

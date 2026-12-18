@@ -42,6 +42,8 @@ import ./ls8.bend as L8
 import ./ls11.bend as L11
 import ./ls12.bend as L12
 import ./ls13.bend as L13
+import ./wr.bend as WR
+import ./wkr.bend as WKR
 import ./ls14.bend as L14
 import ./ls15.bend as L15
 import ./rp7.bend as RP7
@@ -103,7 +105,7 @@ def PXL(ms: List<&2, CE1.Mm>) -> Type:
 def HYPB(ms: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
     +hms: {CE21.msok(ms) == True{} : Bool}, +hb: {allB(ms, B) == True{} : Bool},
     +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>}, px: PXL(ms))
-    -> L13.HYP(ms, csl(ms, B), z, B, inp, out, th, tr, mss):
+    -> WR.HYP(WR.RsI{}, ms, csl(ms, B), z, B, inp, out, th, tr, mss):
   match ms:
     case Nil{}:
       Unit{}
@@ -191,7 +193,7 @@ def LKL(+xt: U32, +B: List<&2, U32>, +k0: U32, +ek: {k0 == Tar.wcap() : U32}, +o
 
 def INV0L(+B: List<&2, U32>, +o: U64.U64, +z0: U32, +ez: {z0 == 0 : U32},
     +hI: {Nat.is_lt(List.length(&2, U32, B), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(B) == B : List<&2, U32>}, +Bd: Nat)
-    -> L13.INV(LQ0(B, o, z0), B, B, Bd):
+    -> WR.INV(WR.RsI{}, LQ0(B, o, z0), B, B, Bd):
   j = RL48.SJ_WJ(RL43.ntv(18n, Tar.wcap(), Pk.Zt(18n), B, U64.zero(), z0, z0), (z0 - RL43.ssv(z0, z0) : U32), (RL43.kv(z0, z0) + RL43.gv(Tar.wcap(), B, U64.zero(), z0, z0) : U32), U64.add_u32(U64.zero(), RL43.ssv(z0, z0)), U32.is_lt(RL43.gv(Tar.wcap(), B, U64.zero(), z0, z0), RL43.wv(Tar.wcap(), z0, z0)), B, B, 0n, RL62.BQ0(z0, ez), RL62.W0(B, z0, ez, hI, h8))
   na = RL54.NAB(U32.is_lt(RL43.gv(Tar.wcap(), B, U64.zero(), z0, z0), RL43.wv(Tar.wcap(), z0, z0)), B, U64.zero(), z0, z0, RL62.HN0(z0, ez), {==})
   (j, (RL62.HT0(B, z0, ez), ((0n, RL62.TQ0(z0, ez)), (na, ({==}, ({==}, ({==}, {==})))))))
@@ -228,17 +230,17 @@ def RUNP(+xt: U32, +ms: List<&2, CE1.Mm>, +e2z: Nat, +hms: {CE21.msok(ms) == Tru
     +h8: {RL40.m8(CE2.plain(ms, Nat.add(512n, e2z))) == CE2.plain(ms, Nat.add(512n, e2z)) : List<&2, U32>},
     +o: U64.U64, +z0: U32, +ez: {z0 == 0 : U32},
     +hf: {Nat.is_lt(L13.fs(csl(ms, bmx(ms)), 8n), RL29.lw(Tar.xinner(o), o)) == True{} : Bool}, px: PXL(ms))
-    -> L13.RT(ms, LQ0(CE2.plain(ms, Nat.add(512n, e2z)), o, z0), [], CE2.plain(ms, Nat.add(512n, e2z)), [], xt, [], []):
+    -> WR.RT(WR.RsI{}, ms, LQ0(CE2.plain(ms, Nat.add(512n, e2z)), o, z0), [], CE2.plain(ms, Nat.add(512n, e2z)), [], xt, [], []):
   +P = CE2.plain(ms, Nat.add(512n, e2z))
   +B = bmx(ms)
-  L13.RUN(ms, csl(ms, B), Nat.add(512n, e2z), 8n, B, P, [], xt, [], [], LQ0(P, o, z0), [],
+  WR.RUN(WR.RsI{}, ms, csl(ms, B), Nat.add(512n, e2z), 8n, B, P, [], xt, [], [], LQ0(P, o, z0), [],
     HYPB(ms, Nat.add(512n, e2z), B, P, [], xt, [], [], hms, ALLB(ms, B, Nt.le.refl(B)), hI, h8, px),
     L14.ESP(e2z, P, [], xt, [], [], hI, h8, B), INV0L(P, o, z0, ez, hI, h8, B), hf)
 
 # the run's end: run_list's log
 def LEND(+xt: U32, +ms: List<&2, CE1.Mm>, +P: List<&2, U32>, +o: U64.U64, +z0: U32,
     +e0: {Tar.m_steps(2n, L1.S0(xt, P, False{})) == L13.look(LQ0(P, o, z0), P, [], xt, [], [], []) : Tar.Mt},
-    r: L13.RT(ms, LQ0(P, o, z0), [], P, [], xt, [], []))
+    r: WR.RT(WR.RsI{}, ms, LQ0(P, o, z0), [], P, [], xt, [], []))
     -> {Tar.run_list(P, False{}, "-", xt) == CE2.rdall(ms) : List<&2, Fs.Xe>}:
   match r:
     case (+C, r1):

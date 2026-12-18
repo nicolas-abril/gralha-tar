@@ -16,6 +16,7 @@ import ./ce1.bend as CE1
 import ./ce2.bend as CE2
 import ./ce21.bend as CE21
 import ./ls13.bend as L13
+import ./wr.bend as WR
 import ./ls24b.bend as L24B
 import ./ls27.bend as L27
 import ./ls28.bend as L28
@@ -34,7 +35,7 @@ import ../../bend2-libs/u64/u64.bend as U64
 def HYPBF(ms: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +F: String, +AB: List<&2, U32>, +ip: U32, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
     +hms: {CE21.msok(ms) == True{} : Bool}, +hb: {L24B.allB(ms, B) == True{} : Bool},
     +hS: {U64.to_nat(Tar.len64(AB, U64.U64{0, 0})) == List.length(&2, U32, AB) : Nat}, +h8: {RL40.m8(AB) == AB : List<&2, U32>})
-    -> LF13.HYP(ms, L24B.csl(ms, B), z, B, F, AB, ip, inp, out, th, tr, mss):
+    -> WR.HYP(WR.RsF{F, AB, ip}, ms, L24B.csl(ms, B), z, B, inp, out, th, tr, mss):
   match ms:
     case Nil{}:
       Unit{}
@@ -63,7 +64,7 @@ def SJ0G(+P: List<&2, U32>, +hS: {U64.to_nat(Tar.fsize(P)) == List.length(&2, U3
   XF12.SJF0(P, hS, h8)
 
 def INV0F(+P: List<&2, U32>, +o: U64.U64, +F: String, +ip: U32, +hS: {U64.to_nat(Tar.fsize(P)) == List.length(&2, U32, P) : Nat}, +h8: {RL40.m8(P) == P : List<&2, U32>}, +Bd: Nat)
-    -> LF13.INVF(LQ0F(P, o), F, P, ip, P, P, Bd):
+    -> WR.INV(WR.RsF{F, P, ip}, LQ0F(P, o), P, P, Bd):
   (SJ0G(P, hS, h8, Tar.len64(P, U64.U64{0, 0}), {==}), ({==}, ({==}, ((0n, {==}), ({==}, (({==}, ({==}, {==})), {==}))))))
 
 # ls27 LF at the first fuel xinner(a) (any a; xinner is never computed)
@@ -105,10 +106,10 @@ def RUNPF(+xt: U32, +ms: List<&2, CE1.Mm>, +e2z: Nat, +hms: {CE21.msok(ms) == Tr
     +hS: {U64.to_nat(Tar.fsize(CE2.plain(ms, Nat.add(512n, e2z)))) == List.length(&2, U32, CE2.plain(ms, Nat.add(512n, e2z))) : Nat},
     +h8: {RL40.m8(CE2.plain(ms, Nat.add(512n, e2z))) == CE2.plain(ms, Nat.add(512n, e2z)) : List<&2, U32>},
     +T: U64.U64, +hT: {Nat.is_lt(Pk.lenn(CE2.plain(ms, Nat.add(512n, e2z))), 1n+U64.to_nat(T)) == True{} : Bool}, +o: U64.U64, +ho: {o == Tar.u64_max() : U64.U64})
-    -> LF13.RT(ms, LQ0F(CE2.plain(ms, Nat.add(512n, e2z)), o), [], F, CE2.plain(ms, Nat.add(512n, e2z)), ip, CE2.plain(ms, Nat.add(512n, e2z)), [], xt, [], []):
+    -> WR.RT(WR.RsF{F, CE2.plain(ms, Nat.add(512n, e2z)), ip}, ms, LQ0F(CE2.plain(ms, Nat.add(512n, e2z)), o), [], CE2.plain(ms, Nat.add(512n, e2z)), [], xt, [], []):
   +P = CE2.plain(ms, Nat.add(512n, e2z))
   +B = L24B.bmx(ms)
-  LF13.RUN(ms, L24B.csl(ms, B), Nat.add(512n, e2z), 8n, B, F, P, ip, P, [], xt, [], [], LQ0F(P, o), [],
+  WR.RUN(WR.RsF{F, P, ip}, ms, L24B.csl(ms, B), Nat.add(512n, e2z), 8n, B, P, [], xt, [], [], LQ0F(P, o), [],
     HYPBF(ms, Nat.add(512n, e2z), B, F, P, ip, P, [], xt, [], [], hms, L24B.ALLB(ms, B, Nt.le.refl(B)), hS, h8),
     LF14.ESP(e2z, F, P, ip, P, [], xt, [], [], hS, h8, B), INV0F(P, o, F, ip, hS, h8, B),
     LFUELG(ms, Nat.add(512n, e2z), hms, T, hT, o, ho, Tar.fsize(P)))

@@ -42,6 +42,8 @@ import ./ls8.bend as L8
 import ./ls11.bend as L11
 import ./ls12.bend as L12
 import ./ls13.bend as L13
+import ./wr.bend as WR
+import ./wkr.bend as WKR
 import ./ls14.bend as L14
 import ./ls15.bend as L15
 import ./rp7.bend as RP7
@@ -84,8 +86,8 @@ def GBC(+c: Nat, +B: Nat, +h: {Nat.is_lt(c, 1n+Nat.add(7n, 0n)) == True{} : Bool
     Nt.add.le.r(Nat.double(B), c, tl(B), SM(c, B, h)))
 
 def MSW.r(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +c2: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
-    +q: L13.Lq, +log: List<&2, Fs.Xe>, +le: {Nat.is_lt(c, 1n+c2) == True{} : Bool}, r: L13.MST(m, t, z, c, B, q, log, inp, out, th, tr, mss))
-    -> L13.MST(m, t, z, c2, B, q, log, inp, out, th, tr, mss):
+    +q: L13.Lq, +log: List<&2, Fs.Xe>, +le: {Nat.is_lt(c, 1n+c2) == True{} : Bool}, r: WR.MST(WR.RsI{}, m, t, z, c, B, q, log, inp, out, th, tr, mss))
+    -> WR.MST(WR.RsI{}, m, t, z, c2, B, q, log, inp, out, th, tr, mss):
   match r:
     case (+C, r1):
       match r1:
@@ -98,7 +100,7 @@ def MSW.r(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +c2: Nat, +B: Nat,
 
 # ls13 MS at a larger cost
 def MSW(+m: CE1.Mm, +t: List<&2, CE1.Mm>, +z: Nat, +c: Nat, +c2: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
-    +le: {Nat.is_lt(c, 1n+c2) == True{} : Bool}, s: L13.MS(m, t, z, c, B, inp, out, th, tr, mss)) -> L13.MS(m, t, z, c2, B, inp, out, th, tr, mss):
+    +le: {Nat.is_lt(c, 1n+c2) == True{} : Bool}, s: WR.MS(WR.RsI{}, m, t, z, c, B, inp, out, th, tr, mss)) -> WR.MS(WR.RsI{}, m, t, z, c2, B, inp, out, th, tr, mss):
   q => log => i => hf => MSW.r(m, t, z, c, c2, B, inp, out, th, tr, mss, q, log, le, s(q, log, i, Nt.le.lt(c, c2, L13.qlw(q), le, hf)))
 
 def LE48(+L: Nat, +B: Nat, +size: U64.U64) -> {Nat.is_lt(L19.c48(L, B, size), 1n+cu(L, B, size)) == True{} : Bool}:

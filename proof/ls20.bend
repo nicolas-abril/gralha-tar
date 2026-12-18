@@ -5,7 +5,7 @@
 #         (65536 == A.pow(16) is a U32 computation, then libs pow.val), and
 #         slen(s, 0) counts s (rx5 SLS).
 #   SHP   short(path) from mokm; HPM = HPS o SHP.
-#   MS48C ls19 MS48 with hok := cgh HOKM (bridge-gzo 2) and hp := HPM.
+#   MS48C wl19 MS48 (either source) with hok := cgh HOKM (bridge-gzo 2) and hp := HPM.
 import Base
 import ../core.bend as Tar
 import ../fs.bend as Fs
@@ -17,9 +17,10 @@ import ./cr26.bend as C26
 import ./ce1.bend as CE1
 import ./ce21.bend as CE21
 import ./cgh.bend as CGH
-import ./ls13.bend as L13
-import ./ls15.bend as L15
+import ./wr.bend as WR
 import ./ls19.bend as L19
+import ./wkr.bend as WKR
+import ./wl19.bend as WL19
 import ./rp7.bend as RP7
 import ../fsm.bend as M
 import ../../bend2-libs/byte-words/lists.bend as BL
@@ -80,13 +81,15 @@ def HPM(+path: String, +k: U32, +mode: U32, +uid: U32, +gid: U32, +sz: U64.U64, 
     -> {U32.is_lt(65536, Ustar.slen(path, 0)) == False{} : Bool}:
   HPS(path, SHP(path, k, mode, uid, gid, sz, mtime, ns, uname, gname, link, maj, min, d, hm))
 
-# ls19 MS48 with no named premises left but px (and the walk bound hiB)
-def MS48C(+path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +d: List<&2, U32>, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
+# wl19 MS48 with no named premises left but px (and the walk bound hiB), at either source rs
+def MS48C(+rs: WR.Rs, +path: String, +mode: U32, +uid: U32, +gid: U32, +size: U64.U64, +mtime: U64.U64, +ns: U32, +uname: String, +gname: String, +link: String, +maj: U32, +min: U32, +d: List<&2, U32>, +t: List<&2, CE1.Mm>, +z: Nat, +B: Nat, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +mss: List<&2, Fs.Mut>,
     +hmk: {CE21.mokm(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}) == True{} : Bool},
-    +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool}, +hI: {Nat.is_lt(List.length(&2, U32, inp), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(inp) == inp : List<&2, U32>},
-    px: L15.PXH(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, 3n+RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min})))
-    -> L13.MS(CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}, t, z, L19.c48(RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), B, size), B, inp, out, th, tr, mss):
-  L19.MS48(path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, t, z, B, inp, out, th, tr, mss, hmk,
+    +hiB: {Nat.is_lt(Tar.lnat(Tar.ini(Tar.comps(path))), 1n+B) == True{} : Bool},
+    +I: List<&2, U32>, +hI: {Nat.is_lt(List.length(&2, U32, I), U64.up(64n, 1n)) == True{} : Bool}, +h8: {RL40.m8(I) == I : List<&2, U32>},
+    +eR: {WKR.rab(rs, inp) == I : List<&2, U32>}, +eS: {WKR.rsl(rs, I) == List.length(&2, U32, I) : Nat},
+    px: WKR.PXR(rs, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, 3n+RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min})))
+    -> WR.MS(rs, CE1.Mm{Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d}, t, z, L19.c48(RP7.pc(Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}), B, size), B, inp, out, th, tr, mss):
+  WL19.MS48(rs, path, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, t, z, B, inp, out, th, tr, mss, hmk,
     1n+Lk.Bd(14n), {==}, CGH.HOKM(1n+Lk.Bd(14n), {==}, Hd.Mh{path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min}, d, hmk),
     HPM(path, 48, mode, uid, gid, size, mtime, ns, uname, gname, link, maj, min, d, hmk),
-    hiB, hI, h8, Arr.C4.Nat.up(32n, 1n), {==}, px)
+    hiB, I, hI, h8, eR, eS, Arr.C4.Nat.up(32n, 1n), {==}, px)

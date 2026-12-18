@@ -123,6 +123,7 @@ import ./rl60.bend as RL60
 import ./rp1.bend as RP1
 import ./rp2.bend as RP2
 import ./rp3.bend as RP3
+import ./ub.bend as UB
 import ./rp6.bend as RP6
 import ./rp7.bend as RP7
 import ./rp8.bend as RP8
@@ -266,11 +267,11 @@ def RD3(e: Bool, +t2: U32, +n2: U32, nf2: XG1.nfl(e, n2), +z0: {{{tn('t2')} == 0
       {tr('Bool', 'Bool.and(U32.is_lt(32768, n2), U32.is_le(t2, S2))', 'Bool.and(True{}, U32.is_le(t2, S2))', 'True{}', cong('Bool', 'Bool', 'y => Bool.and(y, U32.is_le(t2, S2))', 'U32.is_lt(32768, n2)', 'True{}', 'H32(n2, nf2)'), 'hle')}
 
 # l <= 721600, p < 512, (1024 + 721600) + 512 <= W: not W < (1024 + l) + p (rp9 FQN at a = 0)
-def FQ0(+l: Nat, +p: Nat, +W: Nat, +hl: {LT('l', '1n+721600n')}, +hp: {LT('p', '512n')}, +hW: {LT('Nat.add(Nat.add(1024n, 721600n), 512n)', '1n+W')})
+def FQ0(+l: Nat, +p: Nat, +W: Nat, +hl: {LT('l', '1n+U32.to_nat(721600)')}, +hp: {LT('p', '512n')}, +hW: {LT('Nat.add(Nat.add(1024n, U32.to_nat(721600)), 512n)', '1n+W')})
     -> {NLT('W', 'Nat.add(Nat.add(1024n, l), p)')}:
   +X = Nat.add(Nat.add(1024n, l), p)
-  +M = Nat.add(Nat.add(1024n, 721600n), 512n)
-  +m = Nt.add.le(Nat.add(1024n, l), p, Nat.add(1024n, 721600n), 512n, Nt.add.le.r(1024n, l, 721600n, hl), Nt.lt.le1(p, 512n, hp))
+  +M = Nat.add(Nat.add(1024n, U32.to_nat(721600)), 512n)
+  +m = Nt.add.le(Nat.add(1024n, l), p, Nat.add(1024n, U32.to_nat(721600)), 512n, Nt.add.le.r(1024n, l, U32.to_nat(721600), hl), Nt.lt.le1(p, 512n, hp))
   Nt.le.nlt(X, W, Nt.le.trans(X, M, W, m, hW))
 
 # the head is not longer than out_lim - 258
@@ -278,8 +279,8 @@ def HWH(+h: Hd.Mh, +N: Nat, +eN: {{1n+Lk.Bd(14n) == N : Nat}}, +ok: {{UT.h_okn(N
     +hf: {FIT('t', 'n')}, +nf: {LT(tn('n'), f"Nat.add({tn('t')}, {H})")}) -> {NLT(WN, H)}:
   +K = Nat.add(Nat.add(1024n, U32.to_nat({SL})), U32.to_nat(Ustar.pad32({SL})))
   +e1 = {tr('Nat', H, f"BM3.HLn(U32.is_eq({SL}, 0), {SL})", 'K', 'RP8.LH(h, N, eN, ok, mok)', cong('Bool', 'Nat', f'cc => BM3.HLn(cc, {SL})', f'U32.is_eq({SL}, 0)', 'False{}', 'RP8.NZ(t, n, h, N, eN, ok, mok, hf, nf)'))}
-  +hlr = Nt.le.rw(U32.to_nat({SL}), String.length(Hd.recs(h)), 721600n, RP8.RW(h, N, eN, ok, mok), RP3.RLEN(h, mok))
-  +r = FQ0(U32.to_nat({SL}), U32.to_nat(Ustar.pad32({SL})), {WN}, hlr, RX7.QL({SL}), {{==}})
+  +hlr = Nt.le.rw(U32.to_nat({SL}), String.length(Hd.recs(h)), U32.to_nat(721600), RP8.RW(h, N, eN, ok, mok), RP3.RLEN(h, mok))
+  +r = FQ0(U32.to_nat({SL}), U32.to_nat(Ustar.pad32({SL})), {WN}, hlr, RX7.QL({SL}), UB.S2(721600, 1048302, {{==}}, {{==}}, {{==}}))
   {tr('Bool', f'Nat.is_lt({WN}, {H})', f'Nat.is_lt({WN}, K)', 'False{}', cong('Nat', 'Bool', f'y => Nat.is_lt({WN}, y)', H, 'K', 'e1'), 'r')}
 
 # the head fits the window after the refill
@@ -296,11 +297,11 @@ def FQ3(e: Bool, +t2: U32, +n2: U32, +Hn: Nat, nf2: XG1.nfl(e, n2), +z0: {{{tn('
 
 # hfar from nf and nfl (rp8 HFAR's twin: n > out_lim - 258 instead of n == wcap)
 def HFARZ(+t: U32, +n: U32, +L: U32, +hnf: {LT(tn('n'), f"Nat.add(Nat.add(Nat.add(Nat.add({tn('t')}, 512n), {tn('L')}), U32.to_nat(Ustar.pad32(L))), 512n)")},
-    +nf0: {{U32.is_lt({W32}, n) == True{{}} : Bool}}, +hl: {LT(tn('L'), '1n+721600n')}) -> {{U32.is_le(32768, t) == True{{}} : Bool}}:
+    +nf0: {{U32.is_lt({W32}, n) == True{{}} : Bool}}, +hl: {LT(tn('L'), '1n+U32.to_nat(721600)')}) -> {{U32.is_le(32768, t) == True{{}} : Bool}}:
   +S = Nat.add(Nat.add(Nat.add(Nat.add({tn('t')}, 512n), {tn('L')}), U32.to_nat(Ustar.pad32(L))), 512n)
   +hWn = {tr('Bool', f"Nat.is_lt({WN}, {tn('n')})", 'U32.is_lt(1048302, n)', 'True{}', sym('Bool', 'U32.is_lt(1048302, n)', f"Nat.is_lt({WN}, {tn('n')})", 'Arr.AR.u32.lt(1048302, n)'), 'NFW(n, nf0)')}
   +hS = Nt.LTLE({WN}, {tn('n')}, S, hWn, Nt.lt.le1({tn('n')}, S, hnf))
-  +r = RP8.HFN({tn('t')}, {tn('L')}, U32.to_nat(Ustar.pad32(L)), U32.to_nat(32768), {WN}, hS, hl, RX7.QL(L), {{==}})
+  +r = RP8.HFN({tn('t')}, {tn('L')}, U32.to_nat(Ustar.pad32(L)), U32.to_nat(32768), {WN}, hS, hl, RX7.QL(L), UB.S4(32768, 721600, 1048302, {{==}}, {{==}}, {{==}}, {{==}}, {{==}}, {{==}}))
   RP8.LEK(32768, t, r)
 """)
 

@@ -355,21 +355,16 @@ def HPLE(+t: U32, +n: U32, +L: U32, +hf: {HF}, +hN: {HN}, +hnf: {LT(Nn, s4L)})
   LEc((Ustar.hx_next(t, {CL}) + 512 : U32), n, HPk(Nat.is_lt({Nn}, {Ln}), t, n, L, {{==}}, hf, hN, hnf))
 """)
 
-K4 = sums("32767n", "721600n", "511n")[3]
 P(f"""
 # the records' length bound (for hfar: 32768 <= t when the window is full)
 # -----------------------------------------------------------------------
 
-# the records' text: 11 records of at most 65600 bytes
-def RCAP(h: Hd.Mh) -> {{Nat.is_lt(RX8.rcap(RX10.rl(h)), 1n+721600n) == True{{}} : Bool}}:
-  match h:
-    case Hd.Mh{{+path, +ty, +mode, +uid, +gid, +sz, +mtime, +ns, +uname, +gname, +link, +maj, +min}}:
-      {{==}}
-
-def RLEN(+h: Hd.Mh, +mk: {{RX0.mok(h) == True{{}} : Bool}}) -> {{Nat.is_lt(String.length(Hd.recs(h)), 1n+721600n) == True{{}} : Bool}}:
+# the records' text: 11 records of at most 65600 bytes, 721600 as a word's
+# value (rx12 RCAPW; no closed Nat bound is built)
+def RLEN(+h: Hd.Mh, +mk: {{RX0.mok(h) == True{{}} : Bool}}) -> {{Nat.is_lt(String.length(Hd.recs(h)), 1n+U32.to_nat(721600)) == True{{}} : Bool}}:
   +e = Equal.cong(String, Nat, z => String.length(z), Hd.recs(h), RX8.rcat(RX10.rl(h)), RX10.RCAT(h))
-  Nt.le.rw(String.length(Hd.recs(h)), String.length(RX8.rcat(RX10.rl(h))), 721600n, e,
-    Nt.le.trans(String.length(RX8.rcat(RX10.rl(h))), RX8.rcap(RX10.rl(h)), 721600n, RX8.RLENB(RX10.rl(h), RX12.ROK(h, mk)), RCAP(h)))
+  Nt.le.rw(String.length(Hd.recs(h)), String.length(RX8.rcat(RX10.rl(h))), U32.to_nat(721600), e,
+    Nt.le.rwb(String.length(RX8.rcat(RX10.rl(h))), RX8.rcap(RX10.rl(h)), U32.to_nat(721600), RX12.RCAPW(h), RX8.RLENB(RX10.rl(h), RX12.ROK(h, mk))))
 
 # XL(h) as a Nat is the records' length
 def XLN(+h: Hd.Mh, +N: Nat, +eN: {{1n+Lk.Bd(14n) == N : Nat}}, +ok: {{UT.h_okn(N, h) == True{{}} : Bool}}, +mk: {{RX0.mok(h) == True{{}} : Bool}})

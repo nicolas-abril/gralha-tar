@@ -34,6 +34,7 @@ import ./xf13.bend as XF13
 import ./rp1.bend as RP1
 import ./rp2.bend as RP2
 import ./rp3.bend as RP3
+import ./ub.bend as UB
 import ./rp8.bend as RP8
 import ./rp9.bend as RP9
 import ../../bend2-libs/ustar/ustar.bend as Ustar
@@ -120,9 +121,9 @@ def FQBF(b: Bool, +sz: U64.U64, +base: U64.U64, +t: U32, +n: U32, +h: Hd.Mh, +N:
       +A = U32.to_nat((t - XF2.ssf(sz, base, t) : U32))
       +ha = Equal.trans(Bool, Nat.is_lt(A, 516n), Nat.is_lt(0n, 516n), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, 516n), A, 0n, XF12.ET0(sz, base, t, hbs, htz)), {==})
       +e1 = Equal.trans(Nat, Pk.lenn(BL.str_bytes(Hd.head(h))), BM3.HLn(U32.is_eq(Ustar.slen(Hd.recs(h), 0), 0), Ustar.slen(Hd.recs(h), 0)), Nat.add(Nat.add(1024n, U32.to_nat(Ustar.slen(Hd.recs(h), 0))), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0)))), RP8.LH(h, N, eN, ok, mok), Equal.cong(Bool, Nat, c => BM3.HLn(c, Ustar.slen(Hd.recs(h), 0)), U32.is_eq(Ustar.slen(Hd.recs(h), 0), 0), False{}, RP8.NZ(t, n, h, N, eN, ok, mok, hf, nf)))
-      +hlr = Nt.le.rw(U32.to_nat(Ustar.slen(Hd.recs(h), 0)), String.length(Hd.recs(h)), 721600n, RP8.RW(h, N, eN, ok, mok), RP3.RLEN(h, mok))
+      +hlr = Nt.le.rw(U32.to_nat(Ustar.slen(Hd.recs(h), 0)), String.length(Hd.recs(h)), U32.to_nat(721600), RP8.RW(h, N, eN, ok, mok), RP3.RLEN(h, mok))
       +W = U32.to_nat(Tar.wcap())
-      +r = RP9.FQN(A, U32.to_nat(Ustar.slen(Hd.recs(h), 0)), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0))), W, ha, hlr, RX7.QL(Ustar.slen(Hd.recs(h), 0)), {==})
+      +r = RP9.FQN(A, U32.to_nat(Ustar.slen(Hd.recs(h), 0)), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0))), W, ha, hlr, RX7.QL(Ustar.slen(Hd.recs(h), 0)), UB.S3(721600, Tar.wcap(), {==}, {==}, {==}, {==}))
       +c1 = Equal.cong(Nat, Bool, z => Nat.is_lt(z, Nat.add(A, Pk.lenn(BL.str_bytes(Hd.head(h))))), U32.to_nat(XF2.kf(Tar.wcap(), sz, base, t)), W, eK)
       +c2 = Equal.cong(Nat, Bool, z => Nat.is_lt(W, Nat.add(A, z)), Pk.lenn(BL.str_bytes(Hd.head(h))), Nat.add(Nat.add(1024n, U32.to_nat(Ustar.slen(Hd.recs(h), 0))), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0)))), e1)
       Equal.trans(Bool, Nat.is_lt(U32.to_nat(XF2.kf(Tar.wcap(), sz, base, t)), Nat.add(A, Pk.lenn(BL.str_bytes(Hd.head(h))))), Nat.is_lt(W, Nat.add(A, Nat.add(Nat.add(1024n, U32.to_nat(Ustar.slen(Hd.recs(h), 0))), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0)))))), False{},

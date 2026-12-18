@@ -92,6 +92,7 @@ import ./xf13.bend as XF13
 import ./rp1.bend as RP1
 import ./rp2.bend as RP2
 import ./rp3.bend as RP3
+import ./ub.bend as UB
 import ./rp8.bend as RP8
 import ./rp9.bend as RP9
 import ../../bend2-libs/ustar/ustar.bend as Ustar
@@ -198,9 +199,9 @@ def FQBF(b: Bool, +sz: U64.U64, +base: U64.U64, +t: U32, +n: U32, +h: Hd.Mh, {HE
       +A = U32.to_nat({TP})
       +ha = Equal.trans(Bool, Nat.is_lt(A, 516n), Nat.is_lt(0n, 516n), True{{}}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, 516n), A, 0n, XF12.ET0(sz, base, t, hbs, htz)), {{==}})
       +e1 = Equal.trans(Nat, {LN}, {HLN}, {KH}, RP8.LH(h, {HEADA}), Equal.cong(Bool, Nat, c => BM3.HLn(c, {R}), U32.is_eq({R}, 0), False{{}}, RP8.NZ(t, n, h, {HEADA}, hf, nf)))
-      +hlr = Nt.le.rw({RN}, String.length(Hd.recs(h)), 721600n, RP8.RW(h, {HEADA}), RP3.RLEN(h, mok))
+      +hlr = Nt.le.rw({RN}, String.length(Hd.recs(h)), U32.to_nat(721600), RP8.RW(h, {HEADA}), RP3.RLEN(h, mok))
       +W = U32.to_nat(Tar.wcap())
-      +r = RP9.FQN(A, {RN}, {PR}, W, ha, hlr, RX7.QL({R}), {{==}})
+      +r = RP9.FQN(A, {RN}, {PR}, W, ha, hlr, RX7.QL({R}), UB.S3(721600, Tar.wcap(), {{==}}, {{==}}, {{==}}, {{==}}))
       +c1 = Equal.cong(Nat, Bool, z => Nat.is_lt(z, Nat.add(A, {LN})), U32.to_nat({KP}), W, eK)
       +c2 = Equal.cong(Nat, Bool, z => Nat.is_lt(W, Nat.add(A, z)), {LN}, {KH}, e1)
       Equal.trans(Bool, Nat.is_lt(U32.to_nat({KP}), Nat.add(A, {LN})), Nat.is_lt(W, Nat.add(A, {KH})), False{{}},

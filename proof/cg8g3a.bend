@@ -9,7 +9,7 @@
 #   (the batch's length exact, at most PMAX's 15237120 bytes: BOK2), and
 #   (REVISION 3) bmf by cg8g1 BMS from 182 < |xs| (XBIG: a non-final batch
 #   ends past L - 266241, with the payload past 266423: PBIG).
-# Closed powers are never unfolded: Bd(e) and 2^(2+e) meet by B2's
+# Closed powers are never unfolded: Bd(e) and 2^(2+e) meet by ub B2's
 # symbolic {==}, then a transport.
 # TBP(a, ..): the core's claim as a function of the sink a, so a caller
 # moves it along a == rev_onto(xs, rc) in one transport. TBPF / TBCF: fin
@@ -31,6 +31,7 @@ import ../../bend2-libs/deflate/roundtrip.bend as R
 import ../../bend2-libs/deflate/deflate.bend as Df
 import ../../bend2-libs/deflate/batches.bend as Bt
 import ../../bend2-libs/crc32/crc32.bend as Crc32
+import ./ub.bend as UB
 import ./ce1.bend as CE1
 import ./cg1.bend as CG1
 import ./cg2.bend as CG2
@@ -138,33 +139,6 @@ def PBIG(+th: U32) -> {Nat.is_lt(266423n, U32.to_nat(PY(th))) == True{} : Bool}:
 def PMAX(+th: U32) -> {U32.is_le(PY(th), 15237120) == True{} : Bool}:
   Arr.BP.and.l(U32.is_le(PY(th), 15237120), Bool.and(U32.is_lt((32768 + PY(th) : U32), Arr.AR.A.pow(24n)), U32.is_lt(PY(th), Arr.AR.A.pow(24n))), PK(th))
 
-def lts(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      lts(p)
-
-# x < k as Nats
-def ULT(+x: U32, +k: U32, +K: Nat, +ek: {U32.to_nat(k) == K : Nat}, +h: {U32.is_lt(x, k) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(x), K) == True{} : Bool}:
-  +h1 = Equal.trans(Bool, Nat.is_lt(U32.to_nat(x), U32.to_nat(k)), U32.is_lt(x, k), True{}, Lk.u.lt(x, k), h)
-  Equal.trans(Bool, Nat.is_lt(U32.to_nat(x), K), Nat.is_lt(U32.to_nat(x), U32.to_nat(k)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(U32.to_nat(x), z), K, U32.to_nat(k), Equal.sym(Nat, U32.to_nat(k), K, ek)), h1)
-
-# x < 2^e as Nats
-def BLW(+x: U32, +e: Nat, +he: {Nat.is_lt(e, 32n) == True{} : Bool}, +h: {U32.is_lt(x, Arr.AR.A.pow(e)) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(x), Arr.AR.P2(e)) == True{} : Bool}:
-  ULT(x, Arr.AR.A.pow(e), Arr.AR.P2(e), Arr.AR.pow.val(e, he), h)
-
-# a + b, both below 2^24, does not wrap
-def ADD24(+a: U32, +b: U32, +A: Nat, +B: Nat, +ea: {U32.to_nat(a) == A : Nat}, +eb: {U32.to_nat(b) == B : Nat}, +ha: {U32.is_lt(a, Arr.AR.A.pow(24n)) == True{} : Bool}, +hb: {U32.is_lt(b, Arr.AR.A.pow(24n)) == True{} : Bool}) -> {U32.to_nat((a + b : U32)) == Nat.add(A, B) : Nat}:
-  +hA = Equal.trans(Bool, Nat.is_lt(A, Arr.AR.P2(24n)), Nat.is_lt(U32.to_nat(a), Arr.AR.P2(24n)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, Arr.AR.P2(24n)), A, U32.to_nat(a), Equal.sym(Nat, U32.to_nat(a), A, ea)), BLW(a, 24n, {==}, ha))
-  +hB = Equal.trans(Bool, Nat.is_lt(B, Arr.AR.P2(24n)), Nat.is_lt(U32.to_nat(b), Arr.AR.P2(24n)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, Arr.AR.P2(24n)), B, U32.to_nat(b), Equal.sym(Nat, U32.to_nat(b), B, eb)), BLW(b, 24n, {==}, hb))
-  +hA1 = Arr.BP.lt.trans(A, Arr.AR.P2(24n), 1n+Arr.AR.P2(24n), hA, lts(Arr.AR.P2(24n)))
-  +hs = Nt.addlt(A, B, Arr.AR.P2(24n), hA1, hB)
-  +hu = Arr.BP.lt.trans(Nat.add(A, B), Arr.AR.P2(1n+24n), Arr.C4.Nat.up(32n, 1n), Nt.dbl.p2(24n, Nat.add(A, B), hs), Nt.p2up(1n+24n, 32n, {==}))
-  +eAB = Equal.trans(Nat, Nat.add(U32.to_nat(a), U32.to_nat(b)), Nat.add(A, U32.to_nat(b)), Nat.add(A, B), Equal.cong(Nat, Nat, z => Nat.add(z, U32.to_nat(b)), U32.to_nat(a), A, ea), Equal.cong(Nat, Nat, z => Nat.add(A, z), U32.to_nat(b), B, eb))
-  +hab = Equal.trans(Bool, Nat.is_lt(Nat.add(U32.to_nat(a), U32.to_nat(b)), Arr.C4.Nat.up(32n, 1n)), Nat.is_lt(Nat.add(A, B), Arr.C4.Nat.up(32n, 1n)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, Arr.C4.Nat.up(32n, 1n)), Nat.add(U32.to_nat(a), U32.to_nat(b)), Nat.add(A, B), eAB), hu)
-  Equal.trans(Nat, U32.to_nat((a + b : U32)), Nat.add(U32.to_nat(a), U32.to_nat(b)), Nat.add(A, B), Arr.BP.U.add(a, b, hab), eAB)
-
 # 32768 + pay <= 2^24
 def P24T(+th: U32) -> {Nat.is_lt(Nat.add(32768n, U32.to_nat(PY(th))), 1n+Arr.AR.P2(24n)) == True{} : Bool}:
   +p = PY(th)
@@ -173,22 +147,18 @@ def P24T(+th: U32) -> {Nat.is_lt(Nat.add(32768n, U32.to_nat(PY(th))), 1n+Arr.AR.
   +h6 = Arr.BP.and.r(U32.is_lt((32768 + p : U32), Arr.AR.A.pow(24n)), U32.is_lt(p, Arr.AR.A.pow(24n)), hr)
   +Q = U32.to_nat(32768)
   +P = U32.to_nat(p)
-  +eX = ADD24(32768, p, Q, P, {==}, {==}, {==}, h6)
-  +hx = BLW((32768 + p : U32), 24n, {==}, h4)
+  +eX = UB.ADD24(32768, p, Q, P, {==}, {==}, {==}, h6)
+  +hx = UB.BLW((32768 + p : U32), 24n, {==}, h4)
   +hy = Equal.trans(Bool, Nat.is_lt(Nat.add(Q, P), Arr.AR.P2(24n)), Nat.is_lt(U32.to_nat((32768 + p : U32)), Arr.AR.P2(24n)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, Arr.AR.P2(24n)), Nat.add(Q, P), U32.to_nat((32768 + p : U32)), Equal.sym(Nat, U32.to_nat((32768 + p : U32)), Nat.add(Q, P), eX)), hx)
-  +hz = Arr.BP.lt.trans(Nat.add(Q, P), Arr.AR.P2(24n), 1n+Arr.AR.P2(24n), hy, lts(Arr.AR.P2(24n)))
+  +hz = Arr.BP.lt.trans(Nat.add(Q, P), Arr.AR.P2(24n), 1n+Arr.AR.P2(24n), hy, Nt.lt.self(Arr.AR.P2(24n)))
   Equal.trans(Bool, Nat.is_lt(Nat.add(32768n, P), 1n+Arr.AR.P2(24n)), Nat.is_lt(Nat.add(Q, P), 1n+Arr.AR.P2(24n)), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(Nat.add(z, P), 1n+Arr.AR.P2(24n)), 32768n, Q, Pk.eq.true(32768n, Q, {==})), hz)
 
 # pay < 2^25 (Bd(23)), from cf p24: 32768 + pay <= 2^24
-# 2^(2+e) is Bd(e), symbolically (no closed power is ever unfolded)
-def B2(+e: Nat) -> {Arr.AR.P2(2n+e) == Lk.Bd(e) : Nat}:
-  {==}
-
 def PYB(+threads: U32, +a: Nat, +ha: {Nat.is_lt(a, 1n+32768n) == True{} : Bool}) -> {Nat.is_lt(Nat.add(a, U32.to_nat(PY(threads))), Lk.Bd(23n)) == True{} : Bool}:
   +P = U32.to_nat(PY(threads))
   Nt.lelt(Nat.add(a, P), Arr.AR.P2(24n), Lk.Bd(23n),
     Nt.le.trans(Nat.add(a, P), Nat.add(32768n, P), Arr.AR.P2(24n), Nt.add.le.l(a, 32768n, P, ha), P24T(threads)),
-    CG8F.TRG(Nat, Arr.AR.P2(2n+23n), Lk.Bd(23n), B2(23n), z => {Nat.is_lt(Arr.AR.P2(24n), z) == True{} : Bool}, Arr.AR.p2.lt(24n, 2n+23n, {==})))
+    CG8F.TRG(Nat, Arr.AR.P2(2n+23n), Lk.Bd(23n), UB.B2(23n), z => {Nat.is_lt(Arr.AR.P2(24n), z) == True{} : Bool}, Arr.AR.p2.lt(24n, 2n+23n, {==})))
 
 # the limit is the dictionary's length plus the payload
 def HLIM(+threads: U32, +d0: U32, +rc: List<&2, U32>, +hd0: {U32.to_nat(d0) == Pk.lenn(rc) : Nat}, +hr: {Nat.is_lt(Pk.lenn(rc), 1n+32768n) == True{} : Bool})
@@ -275,10 +245,10 @@ def HSC(+level: U32, +bs: List<&2, List<&2, U32>>, +out: List<&2, U32>, +rc: Lis
         Equal.trans(Nat, Nat.add(Pk.lenn(xs), Pk.lenn(c)), Nat.add(Pk.lenn(xs), Pk.lenn(rc2)), Pk.lenn(T),
           Equal.cong(Nat, Nat, z => Nat.add(Pk.lenn(xs), z), Pk.lenn(c), Pk.lenn(rc2), Equal.sym(Nat, Pk.lenn(rc2), Pk.lenn(c), elc)),
           Equal.sym(Nat, Pk.lenn(T), Nat.add(Pk.lenn(xs), Pk.lenn(rc2)), eTl)))))
-  +hBD24 = CG8F.TRG(Nat, Arr.AR.P2(2n+D), Lk.Bd(D), B2(D), z => {Nat.is_lt(z, 1n+Arr.AR.P2(24n)) == True{} : Bool}, G1.P2LE(2n+D, 24n, h23))
+  +hBD24 = CG8F.TRG(Nat, Arr.AR.P2(2n+D), Lk.Bd(D), UB.B2(D), z => {Nat.is_lt(z, 1n+Arr.AR.P2(24n)) == True{} : Bool}, G1.P2LE(2n+D, 24n, h23))
   +hDN = Nt.le.rw(Nat.add(NC, NX), Pk.lenn(T), Arr.AR.P2(24n), hL, Arr.V.Lt.succ(Pk.lenn(T), Arr.AR.P2(24n), Nt.lt.le(Lk.Bd(D), Pk.lenn(T), Arr.AR.P2(24n), hlT, hBD24)))
-  +hBDa = CG8F.TRG(Nat, Arr.AR.P2(2n+D), Lk.Bd(D), B2(D), z => {Nat.is_lt(z, 1n+Arr.AR.P2(2n+23n)) == True{} : Bool}, G1.P2LE(2n+D, 2n+23n, Arr.BP.lt.trans(D, 23n, 24n, h23, {==})))
-  +hBD = CG8F.TRG(Nat, Arr.AR.P2(2n+23n), Lk.Bd(23n), B2(23n), z => {Nat.is_lt(Lk.Bd(D), 1n+z) == True{} : Bool}, hBDa)
+  +hBDa = CG8F.TRG(Nat, Arr.AR.P2(2n+D), Lk.Bd(D), UB.B2(D), z => {Nat.is_lt(z, 1n+Arr.AR.P2(2n+23n)) == True{} : Bool}, G1.P2LE(2n+D, 2n+23n, Arr.BP.lt.trans(D, 23n, 24n, h23, {==})))
+  +hBD = CG8F.TRG(Nat, Arr.AR.P2(2n+23n), Lk.Bd(23n), UB.B2(23n), z => {Nat.is_lt(Lk.Bd(D), 1n+z) == True{} : Bool}, hBDa)
   +hP = Nt.lt.le(Lk.Bd(D), Pk.lenn(T), Lk.Bd(23n), hlT, hBD)
   +hB23 = Nt.lt.le(Lk.Bd(D), Nat.add(Pk.lenn(T), 16n), Lk.Bd(23n), hlaT, hBD)
   +E1 = CG2.BPM(level, c, xs, fin, [], D, Arr.BP.lt.trans(D, 23n, 29n, h23, {==}), hneT, hL, hDN, hP, hlaT, hB23)

@@ -68,6 +68,7 @@ import ./rl49.bend as RL49
 import ./sk1.bend as SK1
 import ./rl41.bend as RL41
 import ./rp3.bend as RP3
+import ./ub.bend as UB
 import ./rp4.bend as RP4
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/ustar/hdr.bend as Hd
@@ -93,24 +94,24 @@ def NA(+t: Nat, +r: Nat, +p: Nat) -> {{Nat.add(t, Nat.add(Nat.add(1024n, r), p))
 
 # W < a + 512 + l + p + 512, l <= 721600, p < 512, K + 512 + 721600 + 512 + 512 <= W: K <= a
 def HFk(c: Bool, +a: Nat, +l: Nat, +p: Nat, +K: Nat, +W: Nat, +ec: {{Nat.is_lt(a, K) == c : Bool}},
-    +hS: {{Nat.is_lt(W, {s4('a', 'l', 'p')}) == True{{}} : Bool}}, +hl: {{Nat.is_lt(l, 1n+721600n) == True{{}} : Bool}},
-    +hp: {{Nat.is_lt(p, 512n) == True{{}} : Bool}}, +hKW: {{Nat.is_lt({s4('K', '721600n', '512n')}, 1n+W) == True{{}} : Bool}})
+    +hS: {{Nat.is_lt(W, {s4('a', 'l', 'p')}) == True{{}} : Bool}}, +hl: {{Nat.is_lt(l, 1n+U32.to_nat(721600)) == True{{}} : Bool}},
+    +hp: {{Nat.is_lt(p, 512n) == True{{}} : Bool}}, +hKW: {{Nat.is_lt({s4('K', 'U32.to_nat(721600)', '512n')}, 1n+W) == True{{}} : Bool}})
     -> {{Nat.is_lt(a, K) == False{{}} : Bool}}:
   match c:
     case False{{}}:
       ec
     case True{{}}:
       +m1 = Nt.add.le(a, 512n, K, 512n, Nt.lt.le1(a, K, ec), Nt.le.refl(512n))
-      +m2 = Nt.add.le(Nat.add(a, 512n), l, Nat.add(K, 512n), 721600n, m1, hl)
-      +m3 = Nt.add.le(Nat.add(Nat.add(a, 512n), l), p, Nat.add(Nat.add(K, 512n), 721600n), 512n, m2, Nt.lt.le1(p, 512n, hp))
-      +m4 = Nt.add.le(Nat.add(Nat.add(Nat.add(a, 512n), l), p), 512n, Nat.add(Nat.add(Nat.add(K, 512n), 721600n), 512n), 512n, m3, Nt.le.refl(512n))
-      +hWM = Nt.LTLE(W, {s4('a', 'l', 'p')}, {s4('K', '721600n', '512n')}, hS, m4)
-      Nt.clash.ft({{Nat.is_lt(a, K) == False{{}} : Bool}}, Equal.trans(Bool, False{{}}, Nat.is_lt(W, {s4('K', '721600n', '512n')}), True{{}},
-        Equal.sym(Bool, Nat.is_lt(W, {s4('K', '721600n', '512n')}), False{{}}, Nt.le.nlt({s4('K', '721600n', '512n')}, W, hKW)), hWM))
+      +m2 = Nt.add.le(Nat.add(a, 512n), l, Nat.add(K, 512n), U32.to_nat(721600), m1, hl)
+      +m3 = Nt.add.le(Nat.add(Nat.add(a, 512n), l), p, Nat.add(Nat.add(K, 512n), U32.to_nat(721600)), 512n, m2, Nt.lt.le1(p, 512n, hp))
+      +m4 = Nt.add.le(Nat.add(Nat.add(Nat.add(a, 512n), l), p), 512n, Nat.add(Nat.add(Nat.add(K, 512n), U32.to_nat(721600)), 512n), 512n, m3, Nt.le.refl(512n))
+      +hWM = Nt.LTLE(W, {s4('a', 'l', 'p')}, {s4('K', 'U32.to_nat(721600)', '512n')}, hS, m4)
+      Nt.clash.ft({{Nat.is_lt(a, K) == False{{}} : Bool}}, Equal.trans(Bool, False{{}}, Nat.is_lt(W, {s4('K', 'U32.to_nat(721600)', '512n')}), True{{}},
+        Equal.sym(Bool, Nat.is_lt(W, {s4('K', 'U32.to_nat(721600)', '512n')}), False{{}}, Nt.le.nlt({s4('K', 'U32.to_nat(721600)', '512n')}, W, hKW)), hWM))
 
 def HFN(+a: Nat, +l: Nat, +p: Nat, +K: Nat, +W: Nat,
-    +hS: {{Nat.is_lt(W, {s4('a', 'l', 'p')}) == True{{}} : Bool}}, +hl: {{Nat.is_lt(l, 1n+721600n) == True{{}} : Bool}},
-    +hp: {{Nat.is_lt(p, 512n) == True{{}} : Bool}}, +hKW: {{Nat.is_lt({s4('K', '721600n', '512n')}, 1n+W) == True{{}} : Bool}})
+    +hS: {{Nat.is_lt(W, {s4('a', 'l', 'p')}) == True{{}} : Bool}}, +hl: {{Nat.is_lt(l, 1n+U32.to_nat(721600)) == True{{}} : Bool}},
+    +hp: {{Nat.is_lt(p, 512n) == True{{}} : Bool}}, +hKW: {{Nat.is_lt({s4('K', 'U32.to_nat(721600)', '512n')}, 1n+W) == True{{}} : Bool}})
     -> {{Nat.is_lt(a, K) == False{{}} : Bool}}:
   HFk(Nat.is_lt(a, K), a, l, p, K, W, {{==}}, hS, hl, hp, hKW)
 
@@ -121,12 +122,12 @@ def LEK(+k: U32, +t: U32, +r: {{Nat.is_lt(U32.to_nat(t), U32.to_nat(k)) == False
 
 # hfar: the window full (n == wcap) and the head past it put t at 32768 or more
 def HFAR(+t: U32, +n: U32, +L: U32, +hnf: {{Nat.is_lt({Nn}, {s4(Tn, 'U32.to_nat(L)', 'U32.to_nat(Ustar.pad32(L))')}) == True{{}} : Bool}},
-    +na: {NA_}, +hl: {{Nat.is_lt(U32.to_nat(L), 1n+721600n) == True{{}} : Bool}}) -> {{U32.is_le(32768, t) == True{{}} : Bool}}:
+    +na: {NA_}, +hl: {{Nat.is_lt(U32.to_nat(L), 1n+U32.to_nat(721600)) == True{{}} : Bool}}) -> {{U32.is_le(32768, t) == True{{}} : Bool}}:
   +S = {s4(Tn, 'U32.to_nat(L)', 'U32.to_nat(Ustar.pad32(L))')}
   +en = Nt.ueq(n, Tar.wcap(), na)
   +hS = Equal.trans(Bool, Nat.is_lt(U32.to_nat(Tar.wcap()), S), Nat.is_lt({Nn}, S), True{{}},
     Equal.cong(U32, Bool, z => Nat.is_lt(U32.to_nat(z), S), Tar.wcap(), n, Equal.sym(U32, n, Tar.wcap(), en)), hnf)
-  +r = HFN({Tn}, U32.to_nat(L), U32.to_nat(Ustar.pad32(L)), U32.to_nat(32768), U32.to_nat(Tar.wcap()), hS, hl, RX7.QL(L), {{==}})
+  +r = HFN({Tn}, U32.to_nat(L), U32.to_nat(Ustar.pad32(L)), U32.to_nat(32768), U32.to_nat(Tar.wcap()), hS, hl, RX7.QL(L), UB.S4(32768, 721600, Tar.wcap(), {{==}}, {{==}}, {{==}}, {{==}}, {{==}}, {{==}}))
   LEK(32768, t, r)
 """)
 
@@ -183,8 +184,8 @@ def HNF(+t: U32, +n: U32, +h: Hd.Mh, {HEADP}, +hf: {HF}, +nf: {NF}) -> {{Nat.is_
     Equal.cong(Nat, Bool, z => Nat.is_lt({Nn}, z), {S4L}, Nat.add({Tn}, {LN}), Equal.sym(Nat, Nat.add({Tn}, {LN}), {S4L}, Equal.trans(Nat, Nat.add({Tn}, {LN}), {S4R}, {S4L}, e2, e3))), nf)
 
 # |recs h| <= 721600 as XL(h)
-def XLB(+h: Hd.Mh, {HEADP}) -> {{Nat.is_lt(U32.to_nat({L}), 1n+721600n) == True{{}} : Bool}}:
-  Nt.le.rw(U32.to_nat({L}), String.length(Hd.recs(h)), 721600n, RP3.XLN(h, {HEADA}), RP3.RLEN(h, mk))
+def XLB(+h: Hd.Mh, {HEADP}) -> {{Nat.is_lt(U32.to_nat({L}), 1n+U32.to_nat(721600)) == True{{}} : Bool}}:
+  Nt.le.rw(U32.to_nat({L}), String.length(Hd.recs(h)), U32.to_nat(721600), RP3.XLN(h, {HEADA}), RP3.RLEN(h, mk))
 """)
 
 # ---- FRONTS

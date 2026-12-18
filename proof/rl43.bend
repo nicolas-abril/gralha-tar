@@ -26,6 +26,7 @@ import ./rl37.bend as RL37
 import ./rl40.bend as RL40
 import ./rl41.bend as RL41
 import ./rl42.bend as RL42
+import ./ub.bend as UB
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/proof-kit/packed.bend as Pk
@@ -203,9 +204,10 @@ def KB2B() -> {Nat.is_lt(Nat.add(512n, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n)))
   %Equal.sym(Nat, Lk.Bd(19n), Nat.double(Lk.Bd(18n)), BDS(18n)) : {Nat.is_lt(Nat.add(512n, Nat.add(512n, Nat.add(Lk.Bd(18n), 511n))), _) == True{} : Bool}
   KB2(Lk.Bd(18n), B1535())
 
-# t + 512 + wcap fits a U32 (the one closed bound EA needs, checked once)
+# t + 512 + wcap fits a U32 (the one closed bound EA needs: ub W32 from the
+# words' sum, no closed 2^32 walk)
 def WC512() -> {Nat.is_lt(Nat.add(512n, U32.to_nat(Tar.wcap())), Arr.C4.Nat.up(32n, 1n)) == True{} : Bool}:
-  {==}
+  UB.W32(Tar.wcap(), {==}, {==})
 
 # no wrap past the data: t + pad, t inside a window (t <= n <= wcap), pad < 512
 # (the one copy: ls17, rl56, rl58 and rp7a had it, each re-deriving 2^20 bounds)

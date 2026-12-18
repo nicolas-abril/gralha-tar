@@ -26,6 +26,7 @@ import ./rl52.bend as RL52
 import ./rl54.bend as RL54
 import ./ls14.bend as LS14
 import ./rp3.bend as RP3
+import ./ub.bend as UB
 import ./rp6.bend as RP6
 import ./rp8.bend as RP8
 import ../../bend2-libs/ustar/ustar.bend as Ustar
@@ -89,13 +90,13 @@ def HXP(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +e
                                                                           RL51.MKHX(f, o, T, t, n, base, eof, ip, x, v, os, ps, inp, out, th, tr, ms, log, h, Q, Nat.add(k, c), Nat.add(a, Nat.add(b, C)), f2, o2, T2, n2, base2, eof2, off, g, kv, e2, w, ho, na2, q, eq, qo, eqo, hc2)
 
 # a < 516, l <= 721600, p < 512, 516 + 1024 + 721600 + 512 <= W: not W < a + (1024 + l) + p
-def FQN(+a: Nat, +l: Nat, +p: Nat, +W: Nat, +ha: {Nat.is_lt(a, 516n) == True{} : Bool}, +hl: {Nat.is_lt(l, 1n+721600n) == True{} : Bool},
-    +hp: {Nat.is_lt(p, 512n) == True{} : Bool}, +hW: {Nat.is_lt(Nat.add(516n, Nat.add(Nat.add(1024n, 721600n), 512n)), 1n+W) == True{} : Bool})
+def FQN(+a: Nat, +l: Nat, +p: Nat, +W: Nat, +ha: {Nat.is_lt(a, 516n) == True{} : Bool}, +hl: {Nat.is_lt(l, 1n+U32.to_nat(721600)) == True{} : Bool},
+    +hp: {Nat.is_lt(p, 512n) == True{} : Bool}, +hW: {Nat.is_lt(Nat.add(516n, Nat.add(Nat.add(1024n, U32.to_nat(721600)), 512n)), 1n+W) == True{} : Bool})
     -> {Nat.is_lt(W, Nat.add(a, Nat.add(Nat.add(1024n, l), p))) == False{} : Bool}:
   +X = Nat.add(a, Nat.add(Nat.add(1024n, l), p))
-  +M = Nat.add(516n, Nat.add(Nat.add(1024n, 721600n), 512n))
-  +m = Nt.add.le(a, Nat.add(Nat.add(1024n, l), p), 516n, Nat.add(Nat.add(1024n, 721600n), 512n), Nt.lt.le1(a, 516n, ha),
-    Nt.add.le(Nat.add(1024n, l), p, Nat.add(1024n, 721600n), 512n, Nt.add.le.r(1024n, l, 721600n, hl), Nt.lt.le1(p, 512n, hp)))
+  +M = Nat.add(516n, Nat.add(Nat.add(1024n, U32.to_nat(721600)), 512n))
+  +m = Nt.add.le(a, Nat.add(Nat.add(1024n, l), p), 516n, Nat.add(Nat.add(1024n, U32.to_nat(721600)), 512n), Nt.lt.le1(a, 516n, ha),
+    Nt.add.le(Nat.add(1024n, l), p, Nat.add(1024n, U32.to_nat(721600)), 512n, Nt.add.le.r(1024n, l, U32.to_nat(721600), hl), Nt.lt.le1(p, 512n, hp)))
   Nt.le.nlt(X, W, Nt.le.trans(X, M, W, m, hW))
 
 # the head fits the window after the refill (rl49 FITQ at the new look)
@@ -107,10 +108,10 @@ def FQB(b: Bool, +inp: List<&2, U32>, +base: U64.U64, +t: U32, +n: U32, +h: Hd.M
     case False{}:
       +eN2 = RL54.NAW.n(18n, {==}, Tar.wcap(), RL43.WB18(), inp, base, t, n, hN, hb)
       +e1 = Equal.trans(Nat, Pk.lenn(BL.str_bytes(Hd.head(h))), BM3.HLn(U32.is_eq(Ustar.slen(Hd.recs(h), 0), 0), Ustar.slen(Hd.recs(h), 0)), Nat.add(Nat.add(1024n, U32.to_nat(Ustar.slen(Hd.recs(h), 0))), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0)))), RP8.LH(h, N, eN, ok, mk), Equal.cong(Bool, Nat, c => BM3.HLn(c, Ustar.slen(Hd.recs(h), 0)), U32.is_eq(Ustar.slen(Hd.recs(h), 0), 0), False{}, RP8.NZ(t, n, h, N, eN, ok, mk, hf, nf)))
-      +hlr = Nt.le.rw(U32.to_nat(Ustar.slen(Hd.recs(h), 0)), String.length(Hd.recs(h)), 721600n, RP8.RW(h, N, eN, ok, mk), RP3.RLEN(h, mk))
+      +hlr = Nt.le.rw(U32.to_nat(Ustar.slen(Hd.recs(h), 0)), String.length(Hd.recs(h)), U32.to_nat(721600), RP8.RW(h, N, eN, ok, mk), RP3.RLEN(h, mk))
       +W = U32.to_nat(Tar.wcap())
       +A = U32.to_nat((t - RL43.ssv(t, n) : U32))
-      +r = FQN(A, U32.to_nat(Ustar.slen(Hd.recs(h), 0)), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0))), W, RL48.TSMALL(t, n, ht), hlr, RX7.QL(Ustar.slen(Hd.recs(h), 0)), {==})
+      +r = FQN(A, U32.to_nat(Ustar.slen(Hd.recs(h), 0)), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0))), W, RL48.TSMALL(t, n, ht), hlr, RX7.QL(Ustar.slen(Hd.recs(h), 0)), UB.S3(721600, Tar.wcap(), {==}, {==}, {==}, {==}))
       +c1 = Equal.cong(Nat, Bool, z => Nat.is_lt(z, Nat.add(A, Pk.lenn(BL.str_bytes(Hd.head(h))))), U32.to_nat((RL43.kv(t, n) + RL43.gv(Tar.wcap(), inp, base, t, n) : U32)), W, eN2)
       +c2 = Equal.cong(Nat, Bool, z => Nat.is_lt(W, Nat.add(A, z)), Pk.lenn(BL.str_bytes(Hd.head(h))), Nat.add(Nat.add(1024n, U32.to_nat(Ustar.slen(Hd.recs(h), 0))), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0)))), e1)
       Equal.trans(Bool, Nat.is_lt(U32.to_nat((RL43.kv(t, n) + RL43.gv(Tar.wcap(), inp, base, t, n) : U32)), Nat.add(A, Pk.lenn(BL.str_bytes(Hd.head(h))))), Nat.is_lt(W, Nat.add(A, Nat.add(Nat.add(1024n, U32.to_nat(Ustar.slen(Hd.recs(h), 0))), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0)))))), False{},

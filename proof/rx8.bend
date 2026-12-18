@@ -5,6 +5,8 @@
 # F >= their count reads them all (RGOF), and on nothing left it changes
 # nothing (RE). With n = |records| as a U32 and every record at least 8
 # bytes, (n >> 3) + 1 is enough fuel (RALL).
+# rcap(l) (65600 a record) is the value of its U32 sum rcu(l) when no
+# partial sum reaches 2^24 (RCN), so its closed bound is a word's.
 import Base
 import ../core.bend as Tar
 import ../../bend2-libs/ustar/hdr.bend as Hd
@@ -12,12 +14,14 @@ import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/proof-kit/array.bend as Arr
 import ../../bend2-libs/proof-kit/nat.bend as Nt
 import ../../bend2-libs/proof-kit/lists.bend as Lk
+import ../../bend2-libs/proof-kit/packed.bend as Pk
 import ../../bend2-libs/ustar/proof/tar1.bend as T1
 import ../../bend2-libs/ustar/proof/px.bend as PX
 import ../../bend2-libs/ustar/proof/dg.bend as DGL
 import ./rx5.bend as R5
 import ./rx6.bend as R6
 import ./rx7.bend as R7
+import ./ub.bend as UB
 
 # Records
 # -------
@@ -404,3 +408,35 @@ def RLENB(l: RL, +hok: {rok(l) == True{} : Bool}) -> {Nat.is_lt(String.length(rc
           +h8 = Nt.add.le(LR, LA, rcap(t), 65600n, RLENB(t, hkt), Nt.lt.succ(LA, 65600n, RCAP(k, v, hb)))
           +e1 = Equal.trans(Nat, String.length(String.append(A, rcat(t))), Nat.add(LA, LR), Nat.add(LR, LA), T1.slen.app(A, rcat(t)), Arr.C4.Nat.add_comm(LA, LR))
           Equal.trans(Bool, Nat.is_lt(String.length(String.append(A, rcat(t))), CP), Nat.is_lt(Nat.add(LR, LA), CP), True{}, Equal.cong(Nat, Bool, z => Nat.is_lt(z, CP), String.length(String.append(A, rcat(t))), Nat.add(LR, LA), e1), h8)
+
+# the cap as a word: 65600 a record, summed in U32 (rcok: no partial sum
+# reaches 2^24, so no wrap); RCN: rcap is its value, proved once over l
+def rcu(l: RL) -> U32:
+  match l:
+    case RNil{}:
+      0
+    case RCon{c, k, v, t}:
+      (rcu(t) + 65600 : U32)
+
+def rcok(l: RL) -> Bool:
+  match l:
+    case RNil{}:
+      True{}
+    case RCon{c, k, v, +t}:
+      Bool.and(U32.is_lt(rcu(t), Arr.AR.A.pow(24n)), rcok(t))
+
+# the one closed 65600 (one Nat.cmp walk of 65600; a {==} would recurse
+# 65600 deep)
+def V65600() -> {U32.to_nat(65600) == 65600n : Nat}:
+  Pk.eq.true(U32.to_nat(65600), 65600n, {==})
+
+def RCN(l: RL, +h: {rcok(l) == True{} : Bool}) -> {rcap(l) == U32.to_nat(rcu(l)) : Nat}:
+  match l:
+    case RNil{}:
+      {==}
+    case RCon{+c, +k, +v, +t}:
+      +ha = Arr.BP.and.l(U32.is_lt(rcu(t), Arr.AR.A.pow(24n)), rcok(t), h)
+      +ht = Arr.BP.and.r(U32.is_lt(rcu(t), Arr.AR.A.pow(24n)), rcok(t), h)
+      Equal.trans(Nat, Nat.add(rcap(t), 65600n), Nat.add(U32.to_nat(rcu(t)), 65600n), U32.to_nat((rcu(t) + 65600 : U32)),
+        Equal.cong(Nat, Nat, z => Nat.add(z, 65600n), rcap(t), U32.to_nat(rcu(t)), RCN(t, ht)),
+        UB.AD(rcu(t), 65600, U32.to_nat(rcu(t)), 65600n, {==}, V65600(), ha, {==}))

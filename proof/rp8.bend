@@ -22,6 +22,7 @@ import ./rl49.bend as RL49
 import ./sk1.bend as SK1
 import ./rl41.bend as RL41
 import ./rp3.bend as RP3
+import ./ub.bend as UB
 import ./rp4.bend as RP4
 import ../../bend2-libs/ustar/ustar.bend as Ustar
 import ../../bend2-libs/ustar/hdr.bend as Hd
@@ -45,24 +46,24 @@ def NA(+t: Nat, +r: Nat, +p: Nat) -> {Nat.add(t, Nat.add(Nat.add(1024n, r), p)) 
 
 # W < a + 512 + l + p + 512, l <= 721600, p < 512, K + 512 + 721600 + 512 + 512 <= W: K <= a
 def HFk(c: Bool, +a: Nat, +l: Nat, +p: Nat, +K: Nat, +W: Nat, +ec: {Nat.is_lt(a, K) == c : Bool},
-    +hS: {Nat.is_lt(W, Nat.add(Nat.add(Nat.add(Nat.add(a, 512n), l), p), 512n)) == True{} : Bool}, +hl: {Nat.is_lt(l, 1n+721600n) == True{} : Bool},
-    +hp: {Nat.is_lt(p, 512n) == True{} : Bool}, +hKW: {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), 721600n), 512n), 512n), 1n+W) == True{} : Bool})
+    +hS: {Nat.is_lt(W, Nat.add(Nat.add(Nat.add(Nat.add(a, 512n), l), p), 512n)) == True{} : Bool}, +hl: {Nat.is_lt(l, 1n+U32.to_nat(721600)) == True{} : Bool},
+    +hp: {Nat.is_lt(p, 512n) == True{} : Bool}, +hKW: {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), U32.to_nat(721600)), 512n), 512n), 1n+W) == True{} : Bool})
     -> {Nat.is_lt(a, K) == False{} : Bool}:
   match c:
     case False{}:
       ec
     case True{}:
       +m1 = Nt.add.le(a, 512n, K, 512n, Nt.lt.le1(a, K, ec), Nt.le.refl(512n))
-      +m2 = Nt.add.le(Nat.add(a, 512n), l, Nat.add(K, 512n), 721600n, m1, hl)
-      +m3 = Nt.add.le(Nat.add(Nat.add(a, 512n), l), p, Nat.add(Nat.add(K, 512n), 721600n), 512n, m2, Nt.lt.le1(p, 512n, hp))
-      +m4 = Nt.add.le(Nat.add(Nat.add(Nat.add(a, 512n), l), p), 512n, Nat.add(Nat.add(Nat.add(K, 512n), 721600n), 512n), 512n, m3, Nt.le.refl(512n))
-      +hWM = Nt.LTLE(W, Nat.add(Nat.add(Nat.add(Nat.add(a, 512n), l), p), 512n), Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), 721600n), 512n), 512n), hS, m4)
-      Nt.clash.ft({Nat.is_lt(a, K) == False{} : Bool}, Equal.trans(Bool, False{}, Nat.is_lt(W, Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), 721600n), 512n), 512n)), True{},
-        Equal.sym(Bool, Nat.is_lt(W, Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), 721600n), 512n), 512n)), False{}, Nt.le.nlt(Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), 721600n), 512n), 512n), W, hKW)), hWM))
+      +m2 = Nt.add.le(Nat.add(a, 512n), l, Nat.add(K, 512n), U32.to_nat(721600), m1, hl)
+      +m3 = Nt.add.le(Nat.add(Nat.add(a, 512n), l), p, Nat.add(Nat.add(K, 512n), U32.to_nat(721600)), 512n, m2, Nt.lt.le1(p, 512n, hp))
+      +m4 = Nt.add.le(Nat.add(Nat.add(Nat.add(a, 512n), l), p), 512n, Nat.add(Nat.add(Nat.add(K, 512n), U32.to_nat(721600)), 512n), 512n, m3, Nt.le.refl(512n))
+      +hWM = Nt.LTLE(W, Nat.add(Nat.add(Nat.add(Nat.add(a, 512n), l), p), 512n), Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), U32.to_nat(721600)), 512n), 512n), hS, m4)
+      Nt.clash.ft({Nat.is_lt(a, K) == False{} : Bool}, Equal.trans(Bool, False{}, Nat.is_lt(W, Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), U32.to_nat(721600)), 512n), 512n)), True{},
+        Equal.sym(Bool, Nat.is_lt(W, Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), U32.to_nat(721600)), 512n), 512n)), False{}, Nt.le.nlt(Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), U32.to_nat(721600)), 512n), 512n), W, hKW)), hWM))
 
 def HFN(+a: Nat, +l: Nat, +p: Nat, +K: Nat, +W: Nat,
-    +hS: {Nat.is_lt(W, Nat.add(Nat.add(Nat.add(Nat.add(a, 512n), l), p), 512n)) == True{} : Bool}, +hl: {Nat.is_lt(l, 1n+721600n) == True{} : Bool},
-    +hp: {Nat.is_lt(p, 512n) == True{} : Bool}, +hKW: {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), 721600n), 512n), 512n), 1n+W) == True{} : Bool})
+    +hS: {Nat.is_lt(W, Nat.add(Nat.add(Nat.add(Nat.add(a, 512n), l), p), 512n)) == True{} : Bool}, +hl: {Nat.is_lt(l, 1n+U32.to_nat(721600)) == True{} : Bool},
+    +hp: {Nat.is_lt(p, 512n) == True{} : Bool}, +hKW: {Nat.is_lt(Nat.add(Nat.add(Nat.add(Nat.add(K, 512n), U32.to_nat(721600)), 512n), 512n), 1n+W) == True{} : Bool})
     -> {Nat.is_lt(a, K) == False{} : Bool}:
   HFk(Nat.is_lt(a, K), a, l, p, K, W, {==}, hS, hl, hp, hKW)
 
@@ -73,12 +74,12 @@ def LEK(+k: U32, +t: U32, +r: {Nat.is_lt(U32.to_nat(t), U32.to_nat(k)) == False{
 
 # hfar: the window full (n == wcap) and the head past it put t at 32768 or more
 def HFAR(+t: U32, +n: U32, +L: U32, +hnf: {Nat.is_lt(U32.to_nat(n), Nat.add(Nat.add(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(L)), U32.to_nat(Ustar.pad32(L))), 512n)) == True{} : Bool},
-    +na: {U32.is_eq(n, Tar.wcap()) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(L), 1n+721600n) == True{} : Bool}) -> {U32.is_le(32768, t) == True{} : Bool}:
+    +na: {U32.is_eq(n, Tar.wcap()) == True{} : Bool}, +hl: {Nat.is_lt(U32.to_nat(L), 1n+U32.to_nat(721600)) == True{} : Bool}) -> {U32.is_le(32768, t) == True{} : Bool}:
   +S = Nat.add(Nat.add(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(L)), U32.to_nat(Ustar.pad32(L))), 512n)
   +en = Nt.ueq(n, Tar.wcap(), na)
   +hS = Equal.trans(Bool, Nat.is_lt(U32.to_nat(Tar.wcap()), S), Nat.is_lt(U32.to_nat(n), S), True{},
     Equal.cong(U32, Bool, z => Nat.is_lt(U32.to_nat(z), S), Tar.wcap(), n, Equal.sym(U32, n, Tar.wcap(), en)), hnf)
-  +r = HFN(U32.to_nat(t), U32.to_nat(L), U32.to_nat(Ustar.pad32(L)), U32.to_nat(32768), U32.to_nat(Tar.wcap()), hS, hl, RX7.QL(L), {==})
+  +r = HFN(U32.to_nat(t), U32.to_nat(L), U32.to_nat(Ustar.pad32(L)), U32.to_nat(32768), U32.to_nat(Tar.wcap()), hS, hl, RX7.QL(L), UB.S4(32768, 721600, Tar.wcap(), {==}, {==}, {==}, {==}, {==}, {==}))
   LEK(32768, t, r)
 
 # a word equal to a list's length, not 0: the list is not empty
@@ -133,8 +134,8 @@ def HNF(+t: U32, +n: U32, +h: Hd.Mh, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +
     Equal.cong(Nat, Bool, z => Nat.is_lt(U32.to_nat(n), z), Nat.add(Nat.add(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(RP3.XL(h))), U32.to_nat(Ustar.pad32(RP3.XL(h)))), 512n), Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h)))), Equal.sym(Nat, Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h)))), Nat.add(Nat.add(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(RP3.XL(h))), U32.to_nat(Ustar.pad32(RP3.XL(h)))), 512n), Equal.trans(Nat, Nat.add(U32.to_nat(t), Pk.lenn(BL.str_bytes(Hd.head(h)))), Nat.add(Nat.add(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(Ustar.slen(Hd.recs(h), 0))), U32.to_nat(Ustar.pad32(Ustar.slen(Hd.recs(h), 0)))), 512n), Nat.add(Nat.add(Nat.add(Nat.add(U32.to_nat(t), 512n), U32.to_nat(RP3.XL(h))), U32.to_nat(Ustar.pad32(RP3.XL(h)))), 512n), e2, e3))), nf)
 
 # |recs h| <= 721600 as XL(h)
-def XLB(+h: Hd.Mh, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} : Bool}, +mk: {RX0.mok(h) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(RP3.XL(h)), 1n+721600n) == True{} : Bool}:
-  Nt.le.rw(U32.to_nat(RP3.XL(h)), String.length(Hd.recs(h)), 721600n, RP3.XLN(h, N, eN, ok, mk), RP3.RLEN(h, mk))
+def XLB(+h: Hd.Mh, +N: Nat, +eN: {1n+Lk.Bd(14n) == N : Nat}, +ok: {UT.h_okn(N, h) == True{} : Bool}, +mk: {RX0.mok(h) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(RP3.XL(h)), 1n+U32.to_nat(721600)) == True{} : Bool}:
+  Nt.le.rw(U32.to_nat(RP3.XL(h)), String.length(Hd.recs(h)), U32.to_nat(721600), RP3.XLN(h, N, eN, ok, mk), RP3.RLEN(h, mk))
 
 # rp4 FRONT from SPH's premises at the look: nf (the head not held whole), na (the window full)
 def FRONTS(+f: Nat, +o: U64.U64, +T: Arr.D.BT, +t: U32, +n: U32, +base: U64.U64, +ip: String, +x: Tar.Xs, +v: Bool, os: Tar.Oq, +ps: M.Ps, +inp: List<&2, U32>, +out: List<&2, U32>, +th: U32, +tr: List<&2, Ft.Ev>, +ms: List<&2, Fs.Mut>, +log: List<&2, Fs.Xe>, +B: List<&2, U32>, +S: List<&2, U32>, +Q: List<&2, U32>,

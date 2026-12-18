@@ -193,9 +193,22 @@ def KHZ(t: Tar.Mt, -ts: Tar.Mt, @RPZ@, @HP@, rel: C23.Rel(t, ts, @RAZ@), tq: C19
 # The runs, gzip'd
 # ----------------
 
+# the first pair unfolded at a variable gz (cr_body / cr_begin are stuck on
+# it, so the conversion runs no machine step), used at True{} by
+# instantiation: STARTZ and LOCKZ meet their types rigidly
+def TFE(+gz: Bool, @LPZ@)
+    -> {Tar.m_turn(Tar.cr_body(gz, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(gz, level, threads, True{}), Fo, gz)), C18.MWF(@W@, Fu, m0, [], [], [], threads, [], [], [])) == Tar.m_steps(0n, C23.TF0(gz, @WA@, roots, level, threads, Fu, m0, D, X, Fo)) : Tar.Mt}:
+  {==}
+
+def T0E(+gz: Bool, @WP@, +roots: List<&2, String>, +level: U32, +threads: U32)
+    -> {Tar.m_turn(Tar.cr_begin(True{}, roots, Tar.m_cfg(gz, level, threads, True{})), C18.MWS(@W@, [], [], [], threads, [], [], [])) == Tar.m_steps(0n, C19.T0(gz, @W@, roots, level, threads)) : Tar.Mt}:
+  {==}
+
 # the first move
 def STARTZ(@LPZ@, @HP@, tg: C19.TG(Tar.cr_begin(True{}, roots, Tar.m_cfg(True{}, level, threads, True{})), @W@, [], Fu))
-    -> C23.Rel(@TFZ@, @T0Z@, @LRZ@):
+    -> C23.Rel(Tar.m_steps(0n, @TFZ@), Tar.m_steps(0n, @T0Z@), @LRZ@):
+  %TFE(True{}, @LAZ@) : C23.Rel(_, Tar.m_steps(0n, @T0Z@), @LRZ@)
+  %T0E(True{}, @WA@, roots, level, threads) : C23.Rel(Tar.m_turn(Tar.cr_body(True{}, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(True{}, level, threads, True{}), Fo, True{})), C18.MWF(@W@, Fu, m0, [], [], [], threads, [], [], [])), _, @LRZ@)
   MVGZ(Tar.cr_body(True{}, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(True{}, level, threads, True{}), Fo, True{})), Tar.cr_begin(True{}, roots, Tar.m_cfg(True{}, level, threads, True{})), C22.TNo{}, @LRY@, [], [], [], [], [], @HA@,
     C21.L.cr_body(D, X, Fo, True{}, True{}, Tar.sc_new(roots, D, X), Tar.m_cfg(True{}, level, threads, True{})), tg)
 

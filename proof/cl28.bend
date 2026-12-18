@@ -163,9 +163,22 @@ def KHZ(t: Tar.Mt, -ts: Tar.Mt, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us:
 # The runs, gzip'd
 # ----------------
 
+# the first pair unfolded at a variable gz (cr_body / cr_begin are stuck on
+# it, so the conversion runs no machine step), used at True{} by
+# instantiation: STARTZ and LOCKZ meet their types rigidly
+def TFE(+gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String)
+    -> {Tar.m_turn(Tar.cr_body(gz, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(gz, level, threads, True{}), Fo, gz)), C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, [], [], [], threads, [], [], [])) == Tar.m_steps(0n, C23.TF0(gz, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)) : Tar.Mt}:
+  {==}
+
+def T0E(+gz: Bool, +ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32)
+    -> {Tar.m_turn(Tar.cr_begin(True{}, roots, Tar.m_cfg(gz, level, threads, True{})), C18.MWS(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, [], [], [], threads, [], [], [])) == Tar.m_steps(0n, C19.T0(gz, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)) : Tar.Mt}:
+  {==}
+
 # the first move
 def STARTZ(+ns: List<&2, Fs.Node>, +wr: Nat, +wc: Nat, +us: List<&2, Fs.Acct>, +gs: List<&2, Fs.Acct>, +eu: U32, +eg: U32, +um: U32, +nw: U64.U64, +roots: List<&2, String>, +level: U32, +threads: U32, +Fu: String, +m0: Fs.Meta, +D: U64.U64, +X: U64.U64, +Fo: String, +hd: {M.is_dir(M.nget(ns, wc)) == True{} : Bool}, +hno: {M.nodes_ok(ns, ns, 0n, wr) == True{} : Bool}, +hcF: {M.cname_ok(Fu) == True{} : Bool}, +hfF: {Maybe.is_none(&2, Nat, M.kfind(M.kids_of(M.nget(ns, wc)), Fu)) == True{} : Bool}, +hne: {String.eq(Fo, "/dev/stdout") == False{} : Bool}, +hu0: {Hs.utf8(Fo) == Fu : String}, +hX: {X == U64.from_nat(M.nlen(ns)) : U64.U64}, tg: C19.TG(Tar.cr_begin(True{}, roots, Tar.m_cfg(True{}, level, threads, True{})), Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, [], Fu))
-    -> C23.Rel(C23.TF0(True{}, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo), C19.T0(True{}, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, True{}):
+    -> C23.Rel(Tar.m_steps(0n, C23.TF0(True{}, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo)), Tar.m_steps(0n, C19.T0(True{}, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, True{}):
+  %TFE(True{}, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads, Fu, m0, D, X, Fo) : C23.Rel(_, Tar.m_steps(0n, C19.T0(True{}, Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, roots, level, threads)), ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, True{})
+  %T0E(True{}, ns, wr, wc, us, gs, eu, eg, um, nw, roots, level, threads) : C23.Rel(Tar.m_turn(Tar.cr_body(True{}, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(True{}, level, threads, True{}), Fo, True{})), C18.MWF(Fs.World{ns, wr, wc, us, gs, eu, eg, um, nw}, Fu, m0, [], [], [], threads, [], [], [])), _, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, True{})
   MVGZ(Tar.cr_body(True{}, Tar.sc_new(roots, D, X), C21.pco(Tar.m_cfg(True{}, level, threads, True{}), Fo, True{})), Tar.cr_begin(True{}, roots, Tar.m_cfg(True{}, level, threads, True{})), C22.TNo{}, ns, wr, wc, us, gs, eu, eg, um, nw, Fu, m0, [], threads, D, X, Fo, [], [], [], [], [], hd, hno, hcF, hfF, hne, hu0, hX,
     C21.L.cr_body(D, X, Fo, True{}, True{}, Tar.sc_new(roots, D, X), Tar.m_cfg(True{}, level, threads, True{})), tg)
 

@@ -2,7 +2,7 @@ BEND ?= bend
 BINARY ?= tar
 TWIN ?= tar-c
 LIBS ?= ../bend2-libs
-LIB_SRC = $(wildcard $(LIBS)/byte-words/*.bend $(LIBS)/byte-words/effs/* $(LIBS)/crc32/*.bend $(LIBS)/deflate/deflate.bend $(LIBS)/gzip-frame/gzip.bend $(LIBS)/gzip-frame/reader.bend $(LIBS)/deflate/window.bend $(LIBS)/ustar/*.bend $(LIBS)/u64/u64.bend $(LIBS)/posix-at/at.bend $(LIBS)/posix-at/effs/*)
+LIB_SRC = $(wildcard $(LIBS)/byte-words/*.bend $(LIBS)/byte-words/effs/* $(LIBS)/crc32/*.bend $(LIBS)/deflate/deflate.bend $(LIBS)/gzip-frame/gzip.bend $(LIBS)/gzip-frame/head.bend $(LIBS)/gzip-frame/drive.bend $(LIBS)/gzip-frame/reader.bend $(LIBS)/deflate/window.bend $(LIBS)/ustar/*.bend $(LIBS)/u64/u64.bend $(LIBS)/posix-at/at.bend $(LIBS)/posix-at/effs/*)
 
 BEND_SRC = tar.bend core.bend parcrc.bend fs.bend fsm.bend fst.bend hdr.bend $(LIB_SRC)
 
